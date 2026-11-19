@@ -104,6 +104,12 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// Tooltip of the button that empties the medicines search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get medsClearSearch;
+
   /// No description provided for @medsNextTomorrow.
   ///
   /// In en, this message translates to:

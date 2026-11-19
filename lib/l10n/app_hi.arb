@@ -1,5 +1,6 @@
 {
   "@@locale": "hi",
+  "medsClearSearch": "खोज साफ़ करें",
   "medsNextTomorrow": "अगली: कल, {time}",
   "medsNextOn": "अगली: {day}, {time}",
   "inventoryCountNotSet": "मात्रा सेट नहीं है",

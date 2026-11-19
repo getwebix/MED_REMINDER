@@ -1,5 +1,6 @@
 {
   "@@locale": "ar",
+  "medsClearSearch": "مسح البحث",
   "medsNextTomorrow": "التالية: غداً، {time}",
   "medsNextOn": "التالية: {day}، {time}",
   "inventoryCountNotSet": "لم يتم تحديد الكمية",

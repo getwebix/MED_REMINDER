@@ -7,6 +7,7 @@ import 'package:med_remind_app/core/medicine_type.dart';
 import 'package:med_remind_app/core/profile/profile_controller.dart';
 import 'package:med_remind_app/features/meds/inventory_data.dart';
 import 'package:med_remind_app/features/meds/inventory_source.dart';
+import 'package:med_remind_app/features/home/notifications_inbox_screen.dart';
 import 'package:med_remind_app/features/meds/meds_list_filter.dart';
 import 'package:med_remind_app/features/meds/meds_screen.dart';
 import 'package:med_remind_app/features/meds/meds_source.dart';
@@ -685,6 +686,120 @@ void main() {
       expect(find.textContaining('Metformin'), findsOneWidget);
       expect(find.textContaining('days left'), findsNothing);
       expect(t.takeException(), isNull);
+    });
+  });
+
+  // ================================================================ header
+  group('Header and search controls', () {
+    Medication med({
+      ScheduleType type = ScheduleType.daily,
+      List<String> times = const ['08:00', '21:00'],
+    }) {
+      return Medication(
+        id: '1',
+        profileId: 'p',
+        name: 'Metformin',
+        form: 'Tablet',
+        schedule: Schedule(
+          type: type,
+          times: times,
+          weekdays: const [1],
+          startDate: DateTime(2026, 1, 1),
+        ),
+        createdAt: _date,
+        createdBy: 'u',
+        updatedAt: _date,
+        updatedBy: 'u',
+      );
+    }
+
+    Future<void> open(
+      WidgetTester t,
+      List<Medication> meds, {
+      FakeStock? stock,
+      Locale? locale,
+    }) async {
+      await show(
+        t,
+        MedsScreen(
+          source: FakeMeds(active: {'p': meds}),
+          inventorySource: stock ?? FakeStock(),
+          profileId: 'p',
+          clock: () => DateTime(2026, 11, 19, 6),
+        ),
+        locale: locale,
+      );
+      await t.pump(const Duration(milliseconds: 50));
+    }
+
+    testWidgets('there is one add button, not two', (t) async {
+      await open(t, [med()]);
+      expect(find.byIcon(Icons.add), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
+    });
+
+    testWidgets('the search box has no do-nothing filter icon', (t) async {
+      await open(t, [med()]);
+      expect(find.byIcon(Icons.tune_rounded), findsNothing);
+    });
+
+    testWidgets('clearing the search has a tooltip and works', (t) async {
+      await open(t, [med()]);
+      await t.enterText(find.byType(TextField), 'zzz');
+      await t.pump();
+      expect(find.byTooltip('Clear search'), findsOneWidget);
+      await t.tap(find.byKey(const Key('meds-search-clear')));
+      await t.pump();
+      expect(find.byKey(const Key('meds-search-clear')), findsNothing);
+      expect(find.textContaining('Metformin'), findsOneWidget);
+    });
+
+    testWidgets('the add button has a tooltip', (t) async {
+      await open(t, [med()]);
+      expect(find.byTooltip('Add Medication'), findsOneWidget);
+    });
+
+    testWidgets('no red dot on the bell when nothing needs attention', (
+      t,
+    ) async {
+      await open(t, [med()]);
+      expect(find.byKey(const Key('meds-bell-dot')), findsNothing);
+    });
+
+    testWidgets('red dot when a medicine is low on stock', (t) async {
+      await open(t, [med()], stock: FakeStock([stockOf('1', remaining: 6)]));
+      expect(find.byKey(const Key('meds-bell-dot')), findsOneWidget);
+    });
+
+    testWidgets('the bell opens Notifications', (t) async {
+      await open(t, [med()]);
+      expect(find.byTooltip('Notifications'), findsOneWidget);
+      await t.tap(find.byKey(const Key('meds-bell')));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.byType(NotificationsInboxScreen), findsOneWidget);
+    });
+
+    testWidgets('the schedule is worded in English', (t) async {
+      await open(t, [med()]);
+      expect(find.textContaining('2x daily'), findsOneWidget);
+      expect(find.textContaining('Daily at'), findsNothing);
+    });
+
+    testWidgets('the schedule follows the language', (t) async {
+      await open(t, [med()], locale: const Locale('es'));
+      expect(find.textContaining('Daily at'), findsNothing);
+      expect(find.textContaining('2x'), findsOneWidget);
+    });
+
+    testWidgets('as needed and not set', (t) async {
+      await open(t, [med(type: ScheduleType.prn)]);
+      expect(find.textContaining('As needed'), findsOneWidget);
+    });
+
+    testWidgets('no times: says the schedule is not set', (t) async {
+      await open(t, [med(times: const [])]);
+      expect(find.textContaining('Schedule not set'), findsOneWidget);
     });
   });
 

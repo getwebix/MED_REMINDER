@@ -10,6 +10,9 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get medsClearSearch => 'खोज साफ़ करें';
+
+  @override
   String medsNextTomorrow(String time) {
     return 'अगली: कल, $time';
   }

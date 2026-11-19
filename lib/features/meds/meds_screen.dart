@@ -25,6 +25,9 @@ import 'med_card_info.dart';
 import 'medication_detail_screen.dart';
 import 'meds_list_filter.dart';
 import 'meds_source.dart';
+import 'schedule_label.dart';
+import '../../core/notification_feed.dart';
+import '../home/notifications_inbox_screen.dart';
 import 'pharmacy_info_screen.dart';
 import 'side_effects_screen.dart';
 
@@ -274,7 +277,10 @@ class _MedsScreenState extends State<MedsScreen> {
       name: medication.name,
       dose: medication.strength ?? '',
       type: medicineTypeFromForm(medication.form),
-      frequency: medication.schedule.description,
+      frequency: ScheduleLabel.of(
+        AppLocalizations.of(context),
+        medication.schedule,
+      ),
       // Archived medicines are not taken any more: no next dose, no supply.
       asOf: _asOf,
       info: _showArchived
@@ -306,6 +312,21 @@ class _MedsScreenState extends State<MedsScreen> {
   // ============================================================
   // ACTIONS
   // ============================================================
+
+  void _openNotifications() {
+    final id = _profileId;
+    if (id == null || id.isEmpty) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => NotificationsInboxScreen(
+          profileId: id,
+          initial: _lowStockCount > 0
+              ? FeedCategory.medicine
+              : FeedCategory.app,
+        ),
+      ),
+    );
+  }
 
   void _addMedicine() {
     final memberId = _profileId;
@@ -404,6 +425,7 @@ class _MedsScreenState extends State<MedsScreen> {
         ),
         child: FloatingActionButton(
           heroTag: null,
+          tooltip: AppLocalizations.of(context).addMedTitle,
           onPressed: _addMedicine,
           backgroundColor: AppColors.formAccent,
           foregroundColor: AppColors.surface,
@@ -575,29 +597,42 @@ class _MedsScreenState extends State<MedsScreen> {
                       ),
                     ),
                   ),
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(
-                        Icons.notifications_none_rounded,
-                        color: AppColors.surface,
-                        size: 24,
-                      ),
-                      Positioned(
-                        top: 1,
-                        right: 1,
-                        child: Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: AppColors.notificationDot,
-                            shape: BoxShape.circle,
-                          ),
+                  Tooltip(
+                    message: l10n.inboxBellLabel,
+                    child: InkResponse(
+                      key: const Key('meds-bell'),
+                      onTap: _openNotifications,
+                      radius: 24,
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            const Icon(
+                              Icons.notifications_none_rounded,
+                              color: AppColors.surface,
+                              size: 24,
+                            ),
+                            if (_lowStockCount > 0)
+                              Positioned(
+                                top: 1,
+                                right: 1,
+                                child: Container(
+                                  key: const Key('meds-bell-dot'),
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.notificationDot,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                  const SizedBox(width: 15),
+                  const SizedBox(width: 5),
                   const AppAvatarPlaceholder(),
                 ],
               ),
@@ -627,22 +662,6 @@ class _MedsScreenState extends State<MedsScreen> {
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: _addMedicine,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(
-                        color: AppColors.formAccent,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.add,
-                        color: AppColors.surface,
-                        size: 26,
-                      ),
                     ),
                   ),
                 ],
@@ -698,23 +717,20 @@ class _MedsScreenState extends State<MedsScreen> {
             ),
           ),
           if (_searchController.text.isNotEmpty)
-            GestureDetector(
-              onTap: () {
+            IconButton(
+              key: const Key('meds-search-clear'),
+              tooltip: l10n.medsClearSearch,
+              onPressed: () {
                 _searchController.clear();
                 setState(() {});
               },
-              child: const Icon(
+              icon: const Icon(
                 Icons.close_rounded,
                 color: AppColors.formAccent,
               ),
             )
           else
-            const Icon(
-              Icons.tune_rounded,
-              color: AppColors.formAccent,
-              size: 23,
-            ),
-          const SizedBox(width: 15),
+            const SizedBox(width: 15),
         ],
       ),
     );

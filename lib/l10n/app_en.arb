@@ -1,5 +1,7 @@
 {
   "@@locale": "en",
+  "medsClearSearch": "Clear search",
+  "@medsClearSearch": {"description": "Tooltip of the button that empties the medicines search box."},
   "medsNextTomorrow": "Next: Tomorrow, {time}",
   "medsNextOn": "Next: {day}, {time}",
   "@medsNextTomorrow": {"placeholders": {"time": {"type": "String"}}},

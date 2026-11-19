@@ -1,5 +1,6 @@
 {
   "@@locale": "fr",
+  "medsClearSearch": "Effacer la recherche",
   "medsNextTomorrow": "Prochaine : demain, {time}",
   "medsNextOn": "Prochaine : {day}, {time}",
   "inventoryCountNotSet": "Stock non renseigné",

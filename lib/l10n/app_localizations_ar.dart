@@ -10,6 +10,9 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get medsClearSearch => 'مسح البحث';
+
+  @override
   String medsNextTomorrow(String time) {
     return 'التالية: غداً، $time';
   }

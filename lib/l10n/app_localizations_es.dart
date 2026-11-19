@@ -10,6 +10,9 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get medsClearSearch => 'Borrar búsqueda';
+
+  @override
   String medsNextTomorrow(String time) {
     return 'Próxima: mañana, $time';
   }
