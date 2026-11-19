@@ -342,6 +342,23 @@ service cloud.firestore {
         && (!diff.hasAny(['schedule']) || validSchedule(data.schedule));
     }
 
+    // Discontinue: an active medicine becomes archived, with a reason. Nothing
+    // else may change in the same write, and it cannot be undone from here.
+    // (Spark has no Cloud Function to do this, so the app does it itself.)
+    function validMedicationArchive() {
+      let data = request.resource.data;
+      let diff = data.diff(resource.data).affectedKeys();
+
+      return resource.data.get('status', 'active') == 'active'
+        && data.status == 'archived'
+        && diff.hasOnly(['status', 'archivedReason', 'updatedAt', 'updatedBy'])
+        && diff.hasAll(['status', 'updatedAt'])
+        && data.archivedReason is string
+        && data.archivedReason.size() >= 1
+        && data.archivedReason.size() <= 200
+        && (!('updatedBy' in data) || data.updatedBy == request.auth.uid);
+    }
+
     // =====================================
     // M21: SHAPE RULES FOR FREE-FORM COLLECTIONS
     // =====================================
@@ -1556,6 +1573,7 @@ service cloud.firestore {
         // (validMedicationUpdate blocks immutable + server-maintained + lifecycle fields)
         allow update: if (canEditMedications(profileId)
             && validMedicationUpdate())
+          || (canEditMedications(profileId) && validMedicationArchive())
           || (canLogDoses(profileId) && validStockOnlyUpdate());
 
         // M5: "Archive, never delete." — deletion not allowed

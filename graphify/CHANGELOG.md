@@ -136,3 +136,7 @@
 - Discontinue (swipe or screen-reader action) now works for real: a localized confirmation naming the medicine, optional reason, then archive (future doses removed) with a "moved to Archived" message, an offline-queued notice, or a clear error. New `MedsSource.archive` seam.
 - l10n: medsDiscontinueTitle/Body/ReasonLabel/ReasonHint in 5 languages.
 - Tests: 6 new; full suite 1,543 pass.
+
+## Meds screen - step 7 (emulator pass) + rules fix
+- Checked on the Android emulator: header (one "+", bell with dot only when low), search, tool tiles, tabs, cards with localized schedule, bell -> Notifications (Medicine tab), swipe -> Discontinue dialog, confirm -> moved to Archived, counts and dot update.
+- Found and fixed: Firestore rules blocked ANY change of `status`/`archivedReason`, so Discontinue (here and in Detail) always failed with "no access". Added `validMedicationArchive()` in `firestore.rules`: an owner/editor may turn an active medicine into archived with a 1..200 char reason, changing nothing else.

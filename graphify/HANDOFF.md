@@ -659,3 +659,6 @@ Not checked on the emulator. Next: step 6 (card tap -> Detail instead of Edit; r
 
 ### Meds step 6 (done)
 Not checked on the emulator. Open: Detail screen still has hard-coded English (incl. its own archive dialog) and no test seam; a medicine can be un-archived nowhere. Next: step 7 (final emulator pass).
+
+### Meds step 7 (done)
+**firestore.rules changed (validMedicationArchive) - NOT deployed to staging yet.** Deploy before testing Discontinue on staging/real phones. No automated rules test covers it (only emulator-checked by hand). Emulator data: m16_a is now archived. Meds screen cleanup is complete; open items listed in earlier sections still stand (Detail English, un-archive, "Schedule not set" for seed meds, pictures untracked, compliance wording).
