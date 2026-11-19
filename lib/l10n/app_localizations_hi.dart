@@ -10,6 +10,13 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get medsNoMatches => 'आपकी खोज से कोई दवा मेल नहीं खाती।';
+
+  @override
+  String get medsNoProfile =>
+      'कोई प्रोफ़ाइल नहीं मिली। कृपया फिर से साइन इन करें।';
+
+  @override
   String get addMedStockTitle => 'स्टॉक में';
 
   @override

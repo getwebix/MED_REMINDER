@@ -104,6 +104,18 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @medsNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines match your search.'**
+  String get medsNoMatches;
+
+  /// No description provided for @medsNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile found. Please sign in again.'**
+  String get medsNoProfile;
+
   /// No description provided for @addMedStockTitle.
   ///
   /// In en, this message translates to:

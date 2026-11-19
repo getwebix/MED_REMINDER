@@ -10,6 +10,13 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get medsNoMatches => 'Ningún medicamento coincide con tu búsqueda.';
+
+  @override
+  String get medsNoProfile =>
+      'No se encontró ningún perfil. Inicia sesión de nuevo.';
+
+  @override
   String get addMedStockTitle => 'Existencias';
 
   @override

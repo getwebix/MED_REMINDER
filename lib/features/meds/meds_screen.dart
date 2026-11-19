@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/services/access_guard.dart';
@@ -10,8 +9,6 @@ import '../../core/medicine_type.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/medication.dart';
-import '../../repositories/auth_repository.dart';
-import '../../repositories/medication_repository.dart';
 import '../../widgets/error_retry_view.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/app_avatar.dart';
@@ -20,16 +17,20 @@ import 'allergies_screen.dart';
 import 'edit_medication_screen.dart';
 import 'inventory_screen.dart';
 import 'medication_detail_screen.dart';
+import 'meds_list_filter.dart';
+import 'meds_source.dart';
 import 'pharmacy_info_screen.dart';
 import 'side_effects_screen.dart';
 
 /// ============================================================
 /// MEDS: the person's medications.
 ///
-/// Reads Firestore live through [MedicationRepository] (active and archived
-/// lists) for the selected profile. Header, search, four manage tiles
-/// (Inventory / Allergies / Side Effects / Pharmacy), Active / Archived tabs,
-/// and cards that can be swiped to discontinue.
+/// Reads the medications of the selected profile live through a
+/// [MedsSource] (Firestore unless a test gives another). The profile comes
+/// from [ProfileController]; the list is read again only when the selected
+/// profile CHANGES. Header, search, four manage tiles (Inventory / Allergies /
+/// Side Effects / Pharmacy), Active / Archived tabs, and cards that can be
+/// swiped to discontinue.
 /// ============================================================
 
 /// The pictures of the four tools under the search box.
@@ -43,7 +44,14 @@ abstract final class MedsToolAssets {
 }
 
 class MedsScreen extends StatefulWidget {
-  const MedsScreen({super.key});
+  const MedsScreen({super.key, this.source, this.profileId});
+
+  /// Where the medications come from (Firestore unless a test gives another).
+  final MedsSource? source;
+
+  /// The profile to show. Null = the selected profile (follows a change of
+  /// profile); a value fixes the screen to that profile.
+  final String? profileId;
 
   @override
   State<MedsScreen> createState() => _MedsScreenState();
@@ -52,8 +60,10 @@ class MedsScreen extends StatefulWidget {
 class _MedsScreenState extends State<MedsScreen> {
   final _searchController = TextEditingController();
 
-  String? _firestoreProfileId;
-  bool _profileLoading = true;
+  late final MedsSource _source = widget.source ?? FirebaseMedsSource();
+
+  /// The profile the lists below belong to.
+  String? _profileId;
 
   List<Medication> _activeMedications = [];
   List<Medication> _archivedMedications = [];
@@ -67,11 +77,16 @@ class _MedsScreenState extends State<MedsScreen> {
 
   bool _showArchived = false;
 
+  String? get _currentProfileId =>
+      widget.profileId ?? ProfileController.instance.memberId;
+
   @override
   void initState() {
     super.initState();
-    ProfileController.instance.addListener(_handleProfileChanged);
-    _fetchFirestoreProfileId();
+    if (widget.profileId == null) {
+      ProfileController.instance.addListener(_handleProfileChanged);
+    }
+    _subscribe();
   }
 
   @override
@@ -83,95 +98,52 @@ class _MedsScreenState extends State<MedsScreen> {
     super.dispose();
   }
 
+  /// The controller also notifies for a new name or picture: only a different
+  /// profile needs the lists read again.
   void _handleProfileChanged() {
-    _fetchFirestoreProfileId();
-  }
-
-  // ============================================================
-  // FIRESTORE PROFILE ID
-  // ============================================================
-
-  Future<void> _fetchFirestoreProfileId() async {
-    if (_loadError != null && mounted) setState(() => _loadError = null);
-    try {
-      final uid = AuthRepository.instance.currentUid;
-      if (uid == null) {
-        if (!mounted) return;
-        setState(() {
-          _firestoreProfileId = null;
-          _profileLoading = false;
-          _medicationsLoading = false;
-        });
-        return;
-      }
-
-      final userDoc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .get();
-
-      String? profileId;
-      if (userDoc.exists) {
-        profileId = userDoc.data()!['selectedMemberId'] as String?;
-      }
-
-      if (profileId == null || profileId.isEmpty) {
-        final q = await FirebaseFirestore.instance
-            .collection('profiles')
-            .where('ownerUid', isEqualTo: uid)
-            .where('kind', isEqualTo: 'self')
-            .limit(1)
-            .get();
-        if (q.docs.isNotEmpty) {
-          profileId = q.docs.first.id;
-          await FirebaseFirestore.instance.collection('users').doc(uid).update({
-            'selectedMemberId': profileId,
-          });
-        }
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _firestoreProfileId = profileId;
-        _profileLoading = false;
-      });
-      _subscribeMedications();
-    } catch (e) {
-      debugPrint('Failed to fetch profile ID: $e');
-      if (!mounted) return;
-      setState(() {
-        _profileLoading = false;
-        _medicationsLoading = false;
-        _loadError = e;
-      });
+    if (_currentProfileId != _profileId) {
+      _subscribe();
+    } else if (mounted) {
+      // Same profile, new name or picture: only the header needs to redraw.
+      setState(() {});
     }
   }
 
   // ============================================================
-  // MEDICATION STREAMS (Firestore)
+  // MEDICATION STREAMS
   // ============================================================
 
-  void _subscribeMedications() {
+  void _subscribe() {
     _activeSubscription?.cancel();
     _archivedSubscription?.cancel();
 
-    final memberId = _firestoreProfileId;
-    if (memberId == null || memberId.isEmpty) {
+    final profileId = _currentProfileId;
+    _profileId = profileId;
+
+    if (profileId == null || profileId.isEmpty) {
+      // Signed in people always have a profile; without one there is nothing
+      // to show and "Try again" reads the selected profile once more.
       setState(() {
         _activeMedications = [];
         _archivedMedications = [];
         _medicationsLoading = false;
+        _loadError = const AppException(
+          type: AppExceptionType.unknown,
+          message: 'No profile selected',
+        );
       });
       return;
     }
 
     setState(() {
+      _activeMedications = [];
+      _archivedMedications = [];
       _medicationsLoading = true;
       _loadError = null;
     });
 
-    _activeSubscription = MedicationRepository.instance
-        .watchActiveMedications(memberId)
+    _activeSubscription = _source
+        .watchActive(profileId)
         .listen(
           (medications) {
             if (!mounted) return;
@@ -193,14 +165,13 @@ class _MedsScreenState extends State<MedsScreen> {
           },
         );
 
-    _archivedSubscription = MedicationRepository.instance
-        .watchArchivedMedications(memberId)
+    // The archived list is a bonus: if it fails the active list still works.
+    _archivedSubscription = _source
+        .watchArchived(profileId)
         .listen(
           (medications) {
             if (!mounted) return;
-            setState(() {
-              _archivedMedications = medications;
-            });
+            setState(() => _archivedMedications = medications);
           },
           onError: (Object error, StackTrace stackTrace) {
             debugPrint('Archived medications stream failed: $error');
@@ -231,18 +202,18 @@ class _MedsScreenState extends State<MedsScreen> {
     );
   }
 
+  List<Medication> get _sourceMedications =>
+      _showArchived ? _archivedMedications : _activeMedications;
+
+  bool get _hasSearch =>
+      MedsListFilter.words(_searchController.text).isNotEmpty;
+
   List<_MedicinePresentation> get _filteredMeds {
     final source = _showArchived ? _archivedMedications : _activeMedications;
-    final presentations = source.map(_toPresentation).toList();
-    final query = _searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return presentations;
-    return presentations
-        .where(
-          (m) =>
-              m.name.toLowerCase().contains(query) ||
-              m.dose.toLowerCase().contains(query),
-        )
-        .toList();
+    return MedsListFilter.apply(
+      source,
+      _searchController.text,
+    ).map(_toPresentation).toList();
   }
 
   int get _lowStockCount =>
@@ -253,11 +224,11 @@ class _MedsScreenState extends State<MedsScreen> {
   // ============================================================
 
   void _addMedicine() {
-    final memberId = _firestoreProfileId;
+    final memberId = _profileId;
     if (memberId == null || memberId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No Firestore profile found. Please login again.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).medsNoProfile),
           backgroundColor: AppColors.error,
         ),
       );
@@ -271,7 +242,7 @@ class _MedsScreenState extends State<MedsScreen> {
   }
 
   Future<void> _openMedicine(_MedicinePresentation med) async {
-    final memberId = _firestoreProfileId;
+    final memberId = _profileId;
     if (memberId == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -282,7 +253,7 @@ class _MedsScreenState extends State<MedsScreen> {
   }
 
   Future<void> _editMedicine(_MedicinePresentation med) async {
-    final memberId = _firestoreProfileId;
+    final memberId = _profileId;
     if (memberId == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -323,13 +294,6 @@ class _MedsScreenState extends State<MedsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_profileLoading) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
@@ -387,21 +351,28 @@ class _MedsScreenState extends State<MedsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                l10n.medsManageHeader,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 10,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w800,
+              // Flexible: long translations or big text wrap, not overflow.
+              Flexible(
+                child: Text(
+                  l10n.medsManageHeader,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 10,
+                    letterSpacing: 1.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              Text(
-                l10n.medsQuickTools,
-                style: const TextStyle(
-                  color: AppColors.formAccent,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.medsQuickTools,
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    color: AppColors.formAccent,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -466,7 +437,7 @@ class _MedsScreenState extends State<MedsScreen> {
               child: ErrorRetryView(
                 error: AppException.fromAny(_loadError!),
                 retryKey: const Key('meds-retry'),
-                onRetry: _fetchFirestoreProfileId,
+                onRetry: _subscribe,
               ),
             )
           else if (items.isEmpty)
@@ -671,7 +642,11 @@ class _MedsScreenState extends State<MedsScreen> {
 
   Widget _buildTabs() {
     final l10n = AppLocalizations.of(context);
-    return Row(
+    // Wrap, not Row: on a small phone or with big text the second tab goes on
+    // to the next line instead of overflowing.
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
         _TabButton(
           label: l10n.medsTabActive(_activeMedications.length),
@@ -682,7 +657,6 @@ class _MedsScreenState extends State<MedsScreen> {
             });
           },
         ),
-        const SizedBox(width: 8),
         _TabButton(
           label: l10n.medsTabArchived(_archivedMedications.length),
           selected: _showArchived,
@@ -723,7 +697,11 @@ class _MedsScreenState extends State<MedsScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            _showArchived ? l10n.medsEmptyArchived : l10n.medsEmpty,
+            _hasSearch && _sourceMedications.isNotEmpty
+                ? l10n.medsNoMatches
+                : _showArchived
+                ? l10n.medsEmptyArchived
+                : l10n.medsEmpty,
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 15,
@@ -832,29 +810,33 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? AppColors.formAccent : AppColors.surface,
-          borderRadius: BorderRadius.circular(9),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.textPrimary.withValues(alpha: 0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+    // IntrinsicWidth keeps a tab as wide as its text inside a Wrap; the
+    // minimum height is a comfortable 44 dp touch target.
+    return IntrinsicWidth(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? AppColors.formAccent : AppColors.surface,
+            borderRadius: BorderRadius.circular(9),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.textPrimary.withValues(alpha: 0.03),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? AppColors.surface : AppColors.formAccent,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
-          ],
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? AppColors.surface : AppColors.formAccent,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
           ),
         ),
       ),

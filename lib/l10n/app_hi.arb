@@ -1,5 +1,7 @@
 {
   "@@locale": "hi",
+  "medsNoMatches": "आपकी खोज से कोई दवा मेल नहीं खाती।",
+  "medsNoProfile": "कोई प्रोफ़ाइल नहीं मिली। कृपया फिर से साइन इन करें।",
   "addMedStockTitle": "स्टॉक में",
   "addMedStockLabel": "अभी आपके पास कितनी हैं?",
   "addMedStockHint": "जैसे, 30",

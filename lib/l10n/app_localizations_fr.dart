@@ -10,6 +10,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get medsNoMatches =>
+      'Aucun médicament ne correspond à votre recherche.';
+
+  @override
+  String get medsNoProfile => 'Aucun profil trouvé. Veuillez vous reconnecter.';
+
+  @override
   String get addMedStockTitle => 'En stock';
 
   @override

@@ -1,5 +1,7 @@
 {
   "@@locale": "ar",
+  "medsNoMatches": "لا توجد أدوية تطابق بحثك.",
+  "medsNoProfile": "لم يتم العثور على ملف شخصي. يرجى تسجيل الدخول مرة أخرى.",
   "addMedStockTitle": "المخزون",
   "addMedStockLabel": "كم لديك الآن؟",
   "addMedStockHint": "مثال: 30",

@@ -1,5 +1,7 @@
 {
   "@@locale": "en",
+  "medsNoMatches": "No medicines match your search.",
+  "medsNoProfile": "No profile found. Please sign in again.",
   "addMedStockTitle": "In stock",
   "addMedStockLabel": "How many do you have now?",
   "addMedStockHint": "e.g., 30",

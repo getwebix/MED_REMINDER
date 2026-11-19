@@ -10,6 +10,13 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get medsNoMatches => 'لا توجد أدوية تطابق بحثك.';
+
+  @override
+  String get medsNoProfile =>
+      'لم يتم العثور على ملف شخصي. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
   String get addMedStockTitle => 'المخزون';
 
   @override

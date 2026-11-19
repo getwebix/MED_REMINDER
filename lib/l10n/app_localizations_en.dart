@@ -10,6 +10,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get medsNoMatches => 'No medicines match your search.';
+
+  @override
+  String get medsNoProfile => 'No profile found. Please sign in again.';
+
+  @override
   String get addMedStockTitle => 'In stock';
 
   @override

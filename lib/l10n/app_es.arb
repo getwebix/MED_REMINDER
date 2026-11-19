@@ -1,5 +1,7 @@
 {
   "@@locale": "es",
+  "medsNoMatches": "Ningún medicamento coincide con tu búsqueda.",
+  "medsNoProfile": "No se encontró ningún perfil. Inicia sesión de nuevo.",
   "addMedStockTitle": "Existencias",
   "addMedStockLabel": "¿Cuántas tienes ahora?",
   "addMedStockHint": "p. ej., 30",
