@@ -336,7 +336,10 @@ class _MedsScreenState extends State<MedsScreen> {
         children: [
           _buildHeader(),
           Expanded(
-            child: Center(
+            // Top, not centre: with a short list a centred column left a big
+            // empty gap between the header and the search box.
+            child: Align(
+              alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: _buildContent(),
