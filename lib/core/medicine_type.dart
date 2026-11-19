@@ -20,6 +20,23 @@ extension MedicineTypeX on MedicineType {
     };
   }
 
+  /// The photo for this kind of medicine. Drops use the dropper-bottle photo
+  /// (there is no separate "drops" file).
+  String get imageAsset {
+    return switch (this) {
+      MedicineType.tablet => 'assets/images/tablet.jpg',
+      MedicineType.capsule => 'assets/images/capsule.jpg',
+      MedicineType.liquid => 'assets/images/liquid.jpg',
+      MedicineType.drops => 'assets/images/liquid.jpg',
+      MedicineType.injection => 'assets/images/injection.jpg',
+    };
+  }
+
+  /// How much to zoom the photo inside a small circle. The tablet photo has a
+  /// lot of empty space around the pill; the others already fill the frame.
+  double get photoZoom => this == MedicineType.tablet ? 1.6 : 1.0;
+
+  /// The fallback if the photo cannot be shown.
   IconData get icon {
     return switch (this) {
       MedicineType.tablet => Icons.medication_rounded,

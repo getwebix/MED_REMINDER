@@ -760,7 +760,7 @@ class _MedicinePresentation {
 
   IconData get typeIcon => medicineTypeIcon(type);
 
-  String? get typeImageAsset => null;
+  String get typeImageAsset => type.imageAsset;
 
   double get progressValue {
     if (isCourse && courseTotalDays > 0) {
@@ -1113,26 +1113,11 @@ class _MedicineCardContent extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.cardFill,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.textPrimary.withValues(alpha: 0.08),
-                  blurRadius: 5,
-                ),
-              ],
-            ),
-            child: Center(
-              child: Icon(
-                medicine.typeIcon,
-                color: isLow ? AppColors.lowBadgeText : AppColors.formAccent,
-                size: 25,
-              ),
-            ),
+          _MedicinePhoto(
+            assetPath: medicine.typeImageAsset,
+            zoom: medicine.type.photoZoom,
+            fallbackIcon: medicine.typeIcon,
+            highlight: isLow,
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -1258,6 +1243,76 @@ class _MedicineCardContent extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ============================================================
+// MEDICINE PHOTO
+//
+// The round picture on a card: the photo of the medicine's kind (tablet,
+// capsule, ...). If the photo cannot be loaded the kind's icon is shown.
+// A low-stock medicine gets a thin warning ring.
+// ============================================================
+
+class _MedicinePhoto extends StatelessWidget {
+  const _MedicinePhoto({
+    required this.assetPath,
+    required this.zoom,
+    required this.fallbackIcon,
+    required this.highlight,
+  });
+
+  final String assetPath;
+  final double zoom;
+  final IconData fallbackIcon;
+  final bool highlight;
+
+  static const double _size = 50;
+
+  @override
+  Widget build(BuildContext context) {
+    final ringColor = highlight ? AppColors.lowBadgeText : Colors.transparent;
+
+    return ExcludeSemantics(
+      child: Container(
+        key: const Key('medicine-photo'),
+        width: _size,
+        height: _size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.cardFill,
+          border: Border.all(color: ringColor, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.textPrimary.withValues(alpha: 0.08),
+              blurRadius: 5,
+            ),
+          ],
+        ),
+        child: ClipOval(
+          child: Transform.scale(
+            scale: zoom,
+            child: Image.asset(
+              assetPath,
+              width: _size,
+              height: _size,
+              fit: BoxFit.cover,
+              // Decode small: the picture is shown at 50 dp.
+              cacheWidth: (_size * 3).round(),
+              errorBuilder: (context, error, stackTrace) => Center(
+                child: Icon(
+                  fallbackIcon,
+                  color: highlight
+                      ? AppColors.lowBadgeText
+                      : AppColors.formAccent,
+                  size: 25,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/medicine_type.dart';
@@ -17,6 +19,22 @@ void main() {
       expect(medicineTypeFromForm(null), MedicineType.tablet);
       expect(medicineTypeFromForm(''), MedicineType.tablet);
       expect(medicineTypeFromForm('Extended Release'), MedicineType.tablet);
+    });
+  });
+
+  group('photos', () {
+    test('every type has a photo file that really exists', () {
+      for (final t in MedicineType.values) {
+        expect(File(t.imageAsset).existsSync(), isTrue, reason: t.name);
+      }
+    });
+
+    test('each kind shows its own photo (drops share the dropper bottle)', () {
+      expect(MedicineType.tablet.imageAsset, endsWith('tablet.jpg'));
+      expect(MedicineType.capsule.imageAsset, endsWith('capsule.jpg'));
+      expect(MedicineType.injection.imageAsset, endsWith('injection.jpg'));
+      expect(MedicineType.liquid.imageAsset, endsWith('liquid.jpg'));
+      expect(MedicineType.drops.imageAsset, MedicineType.liquid.imageAsset);
     });
   });
 
