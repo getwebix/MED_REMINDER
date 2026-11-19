@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../meds/meds_data.dart';
+import '../../core/medicine_type.dart';
 import 'calendar_data.dart';
 
 // ============================================================

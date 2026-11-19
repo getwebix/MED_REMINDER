@@ -6,13 +6,8 @@ import 'pharmacy_info_data.dart';
 ///
 /// Add/Edit Pharmacy screen ke form/result models.
 ///
-/// UI pharmacy ya medication-specific values hardcode nahi karti.
-/// Edit mode existing PharmacyInfoData ko use karta hai.
-/// Medication assignments InventoryData se resolve hoti hain.
-///
-/// TODO Backend:
-/// Pharmacy document current authenticated user / selected family
-/// member ke account ke under persist/update karna hai.
+/// The screen gets the pharmacy to edit and the medicines to choose from from
+/// its caller; saving is done by the caller's `onSave`.
 /// ============================================================
 
 class AddEditPharmacyResult {
@@ -38,36 +33,6 @@ class AddEditPharmacyResult {
 
 class AddEditPharmacyData {
   AddEditPharmacyData._();
-
-  /// Edit mode ke liye existing pharmacy.
-  ///
-  /// Abhi dummy provider se aa rahi hai.
-  ///
-  /// TODO Backend:
-  /// pharmacyId ke through Firestore/repository se existing
-  /// pharmacy document fetch karna hai.
-  static PharmacyInfoData? pharmacyForEdit(String? pharmacyId) {
-    if (pharmacyId == null) {
-      return null;
-    }
-
-    final pharmacy = PharmacyInfoData.current();
-
-    if (pharmacy.id == pharmacyId) {
-      return pharmacy;
-    }
-
-    return null;
-  }
-
-  /// Current user's active inventory medications.
-  ///
-  /// TODO Backend:
-  /// Current user / selected family member ke active medication
-  /// documents + inventory records repository se load karne hain.
-  static List<InventoryItem> medications() {
-    return InventoryData.inventory();
-  }
 
   static Set<String> initialSelectedMedicationIds(PharmacyInfoData? pharmacy) {
     if (pharmacy == null) {

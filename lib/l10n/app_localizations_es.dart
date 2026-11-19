@@ -10,6 +10,49 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get pharmacyEmpty =>
+      'Aún no hay farmacia guardada. Añade tu farmacia para llamarla y ver qué medicamentos suministra.';
+
+  @override
+  String get pharmacyAdd => 'Añadir farmacia';
+
+  @override
+  String get pharmacySaved => 'Datos de la farmacia guardados';
+
+  @override
+  String get pharmacySaveFailed => 'No se pudo guardar la farmacia.';
+
+  @override
+  String get pharmacyCannotOpenPhone =>
+      'No se pudo abrir la aplicación de teléfono para este número.';
+
+  @override
+  String get pharmacyCannotOpenMaps => 'No se pudo abrir el mapa.';
+
+  @override
+  String get pharmacyNoAddress =>
+      'Esta farmacia no tiene dirección guardada. Edítala para añadir una.';
+
+  @override
+  String get refillNoPharmacy => 'Ninguna farmacia guardada';
+
+  @override
+  String get refillSaveFailed => 'No se pudo guardar el reabastecimiento.';
+
+  @override
+  String refillMarked(String name) {
+    return '$name marcado como reabastecido';
+  }
+
+  @override
+  String get inventoryEmpty =>
+      'Aún no hay medicamentos. Añade uno para seguir su existencia.';
+
+  @override
+  String get inventoryCountSaveFailed =>
+      'No se pudo guardar el nuevo recuento. Inténtalo de nuevo.';
+
+  @override
   String get signupTitle => 'Crear cuenta';
 
   @override

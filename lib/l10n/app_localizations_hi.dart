@@ -10,6 +10,48 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get pharmacyEmpty =>
+      'अभी कोई फार्मेसी सहेजी नहीं है। फार्मेसी जोड़ें ताकि कॉल कर सकें और देख सकें कि कौन सी दवाएँ वहाँ से मिलती हैं।';
+
+  @override
+  String get pharmacyAdd => 'फार्मेसी जोड़ें';
+
+  @override
+  String get pharmacySaved => 'फार्मेसी की जानकारी सहेजी गई';
+
+  @override
+  String get pharmacySaveFailed => 'फार्मेसी सहेजी नहीं जा सकी।';
+
+  @override
+  String get pharmacyCannotOpenPhone => 'इस नंबर के लिए फ़ोन ऐप नहीं खुल सका।';
+
+  @override
+  String get pharmacyCannotOpenMaps => 'मैप नहीं खुल सका।';
+
+  @override
+  String get pharmacyNoAddress =>
+      'इस फार्मेसी का पता सहेजा नहीं है। पता जोड़ने के लिए संपादित करें।';
+
+  @override
+  String get refillNoPharmacy => 'कोई फार्मेसी सहेजी नहीं';
+
+  @override
+  String get refillSaveFailed => 'रीफ़िल सहेजा नहीं जा सका।';
+
+  @override
+  String refillMarked(String name) {
+    return '$name को रीफ़िल के रूप में चिह्नित किया गया';
+  }
+
+  @override
+  String get inventoryEmpty =>
+      'अभी कोई दवा नहीं है। स्टॉक देखने के लिए दवा जोड़ें।';
+
+  @override
+  String get inventoryCountSaveFailed =>
+      'नई गिनती सहेजी नहीं जा सकी। कृपया फिर कोशिश करें।';
+
+  @override
   String get signupTitle => 'खाता बनाएँ';
 
   @override

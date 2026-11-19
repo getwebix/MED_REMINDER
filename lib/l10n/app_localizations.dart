@@ -104,6 +104,78 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @pharmacyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pharmacy saved yet. Add your pharmacy to call it and see which medicines it supplies.'**
+  String get pharmacyEmpty;
+
+  /// No description provided for @pharmacyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Pharmacy'**
+  String get pharmacyAdd;
+
+  /// No description provided for @pharmacySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy details saved'**
+  String get pharmacySaved;
+
+  /// No description provided for @pharmacySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the pharmacy.'**
+  String get pharmacySaveFailed;
+
+  /// No description provided for @pharmacyCannotOpenPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the phone app for this number.'**
+  String get pharmacyCannotOpenPhone;
+
+  /// No description provided for @pharmacyCannotOpenMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open maps.'**
+  String get pharmacyCannotOpenMaps;
+
+  /// No description provided for @pharmacyNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This pharmacy has no address saved. Edit it to add one.'**
+  String get pharmacyNoAddress;
+
+  /// No description provided for @refillNoPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'No pharmacy saved'**
+  String get refillNoPharmacy;
+
+  /// No description provided for @refillSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the refill.'**
+  String get refillSaveFailed;
+
+  /// No description provided for @refillMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} marked as refilled'**
+  String refillMarked(String name);
+
+  /// No description provided for @inventoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No medications yet. Add a medication to track its supply.'**
+  String get inventoryEmpty;
+
+  /// No description provided for @inventoryCountSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the new count. Please try again.'**
+  String get inventoryCountSaveFailed;
+
   /// No description provided for @signupTitle.
   ///
   /// In en, this message translates to:

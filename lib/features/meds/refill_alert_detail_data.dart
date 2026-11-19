@@ -3,47 +3,36 @@ import 'inventory_data.dart';
 /// ============================================================
 /// REFILL ALERT DETAIL DATA
 ///
-/// Refill Alert Detail screen ke liye presentation/data layer.
-///
-/// IMPORTANT:
-/// Medication ki inventory information InventoryItem se aati hai.
-/// UI medicine name, remaining stock, days, progress ya run-out
-/// date manually hardcode nahi karti.
-///
-/// Abhi pharmacy information deterministic dummy data hai.
-///
-/// TODO Backend:
-/// Current authenticated user / selected family member ke:
-/// • medication inventory document
-/// • linked pharmacy document
-/// • refill preferences
-///
-/// Firestore/repository se load karne hain.
+/// What the Refill Alert Detail screen shows about the medicine's stock:
+/// name, count, days left, progress and the day the supply runs out. All of
+/// it comes from the [InventoryItem]; nothing is typed in here.
 /// ============================================================
 
+/// The pharmacy shown on the refill screen (the one that supplies the
+/// medicine, else the primary one).
 class RefillPharmacyInfo {
   const RefillPharmacyInfo({
     required this.id,
     required this.name,
-    required this.openStatus,
+    this.openStatus,
     this.phoneNumber,
   });
 
+  /// Null when the pharmacy has no opening hours: nothing is guessed.
+  final String? openStatus;
+
   final String id;
   final String name;
-  final String openStatus;
   final String? phoneNumber;
 }
 
 class RefillAlertDetailData {
   const RefillAlertDetailData({
     required this.inventoryItem,
-    required this.pharmacy,
     required this.referenceDate,
   });
 
   final InventoryItem inventoryItem;
-  final RefillPharmacyInfo pharmacy;
 
   /// Dummy/frontend phase mein screen open hone ki date.
   ///
@@ -83,6 +72,9 @@ class RefillAlertDetailData {
     return inventoryItem.isLowStock;
   }
 
+  /// Whether days left / run-out day can be worked out.
+  bool get hasSupplyEstimate => inventoryItem.hasSupplyEstimate;
+
   String get supplyStatusLabel {
     if (isLowStock) {
       return 'Running low on supply';
@@ -91,7 +83,7 @@ class RefillAlertDetailData {
     return 'Supply available';
   }
 
-  String? get medicineImageAsset {
+  String get medicineImageAsset {
     return inventoryItem.medicineImageAsset;
   }
 
@@ -219,17 +211,6 @@ class RefillAlertDetailData {
   factory RefillAlertDetailData.fromInventoryItem(InventoryItem item) {
     return RefillAlertDetailData(
       inventoryItem: item,
-
-      // TODO Backend:
-      // User ki linked/default pharmacy repository se resolve
-      // karni hai. Medicine-specific pharmacy ho to usko priority.
-      pharmacy: const RefillPharmacyInfo(
-        id: 'pharmacy_green_cross',
-        name: 'Green Cross Pharmacy',
-        openStatus: 'Open until 9 PM',
-        phoneNumber: null,
-      ),
-
       referenceDate: DateTime.now(),
     );
   }

@@ -10,6 +10,49 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get pharmacyEmpty =>
+      'No pharmacy saved yet. Add your pharmacy to call it and see which medicines it supplies.';
+
+  @override
+  String get pharmacyAdd => 'Add Pharmacy';
+
+  @override
+  String get pharmacySaved => 'Pharmacy details saved';
+
+  @override
+  String get pharmacySaveFailed => 'Could not save the pharmacy.';
+
+  @override
+  String get pharmacyCannotOpenPhone =>
+      'Could not open the phone app for this number.';
+
+  @override
+  String get pharmacyCannotOpenMaps => 'Could not open maps.';
+
+  @override
+  String get pharmacyNoAddress =>
+      'This pharmacy has no address saved. Edit it to add one.';
+
+  @override
+  String get refillNoPharmacy => 'No pharmacy saved';
+
+  @override
+  String get refillSaveFailed => 'Could not save the refill.';
+
+  @override
+  String refillMarked(String name) {
+    return '$name marked as refilled';
+  }
+
+  @override
+  String get inventoryEmpty =>
+      'No medications yet. Add a medication to track its supply.';
+
+  @override
+  String get inventoryCountSaveFailed =>
+      'Could not save the new count. Please try again.';
+
+  @override
   String get signupTitle => 'Create Account';
 
   @override

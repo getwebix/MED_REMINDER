@@ -10,6 +10,47 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get pharmacyEmpty =>
+      'لا توجد صيدلية محفوظة بعد. أضف صيدليتك للاتصال بها ومعرفة الأدوية التي توفرها.';
+
+  @override
+  String get pharmacyAdd => 'إضافة صيدلية';
+
+  @override
+  String get pharmacySaved => 'تم حفظ بيانات الصيدلية';
+
+  @override
+  String get pharmacySaveFailed => 'تعذّر حفظ الصيدلية.';
+
+  @override
+  String get pharmacyCannotOpenPhone => 'تعذّر فتح تطبيق الهاتف لهذا الرقم.';
+
+  @override
+  String get pharmacyCannotOpenMaps => 'تعذّر فتح الخريطة.';
+
+  @override
+  String get pharmacyNoAddress =>
+      'لا يوجد عنوان محفوظ لهذه الصيدلية. عدّلها لإضافة عنوان.';
+
+  @override
+  String get refillNoPharmacy => 'لا توجد صيدلية محفوظة';
+
+  @override
+  String get refillSaveFailed => 'تعذّر حفظ إعادة التعبئة.';
+
+  @override
+  String refillMarked(String name) {
+    return 'تم تمييز $name على أنه أُعيد تعبئته';
+  }
+
+  @override
+  String get inventoryEmpty => 'لا توجد أدوية بعد. أضف دواءً لتتبع مخزونه.';
+
+  @override
+  String get inventoryCountSaveFailed =>
+      'تعذّر حفظ العدد الجديد. حاول مرة أخرى.';
+
+  @override
   String get signupTitle => 'إنشاء حساب';
 
   @override

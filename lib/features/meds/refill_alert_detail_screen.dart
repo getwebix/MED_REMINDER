@@ -1,13 +1,22 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/app_error_text.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/medicine_type.dart';
+import '../../core/profile/profile_controller.dart';
+import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
+import '../../repositories/pharmacy_repository.dart';
+import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import 'inventory_data.dart';
-import 'meds_data.dart';
-import 'refill_alert_detail_data.dart';
+import 'inventory_source.dart';
 import 'pharmacy_info_screen.dart';
-import '../../widgets/app_avatar.dart';
+import 'pharmacy_source.dart';
+import 'refill_alert_detail_data.dart';
 
 /// ============================================================
 /// REFILL ALERT DETAIL
@@ -27,14 +36,30 @@ import '../../widgets/app_avatar.dart';
 /// • Call Pharmacy
 /// • Snooze alert for 3 days
 ///
-/// TODO Backend:
-/// Firebase inventory/refill/pharmacy repositories se real data
-/// load/persist karna hai.
+/// Data: the stock comes from the Inventory screen; the pharmacy is the one
+/// that supplies this medicine (else the primary one), live. "Mark as
+/// refilled" saves the new count with a record of the refill.
 /// ============================================================
 class RefillAlertDetailScreen extends StatefulWidget {
-  const RefillAlertDetailScreen({super.key, required this.inventoryItem});
+  const RefillAlertDetailScreen({
+    super.key,
+    required this.inventoryItem,
+    this.profileId,
+    this.inventorySource,
+    this.pharmacySource,
+    this.openUri,
+  });
 
   final InventoryItem inventoryItem;
+
+  /// The profile of the medicine (the selected profile unless given).
+  final String? profileId;
+
+  final InventorySource? inventorySource;
+  final PharmacySource? pharmacySource;
+
+  /// Opens a link (phone dialer). Real launcher unless a test gives one.
+  final Future<bool> Function(Uri uri)? openUri;
 
   @override
   State<RefillAlertDetailScreen> createState() =>
@@ -44,11 +69,58 @@ class RefillAlertDetailScreen extends StatefulWidget {
 class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   late final RefillAlertDetailData _data;
 
+  late final InventorySource _inventorySource =
+      widget.inventorySource ?? FirebaseInventorySource();
+  late final PharmacySource _pharmacySource =
+      widget.pharmacySource ?? FirebasePharmacySource();
+
+  StreamSubscription<List<Pharmacy>>? _pharmacySub;
+
+  /// The pharmacy that supplies this medicine; null when there is none.
+  RefillPharmacyInfo? _pharmacy;
+
+  bool _saving = false;
+
+  String? get _profileId =>
+      widget.profileId ?? ProfileController.instance.memberId;
+
   @override
   void initState() {
     super.initState();
 
     _data = RefillAlertDetailData.fromInventoryItem(widget.inventoryItem);
+
+    final profileId = _profileId;
+    if (profileId != null && profileId.isNotEmpty) {
+      _pharmacySub = _pharmacySource.watch(profileId).listen(
+        (list) {
+          if (!mounted) return;
+          final picked = pharmacyForMedication(
+            list,
+            widget.inventoryItem.medicationId,
+          );
+          setState(() {
+            _pharmacy = picked == null
+                ? null
+                : RefillPharmacyInfo(
+                    id: picked.id,
+                    name: picked.name,
+                    phoneNumber: picked.phone.trim().isEmpty
+                        ? null
+                        : picked.phone.trim(),
+                  );
+          });
+        },
+        // Without the pharmacy the screen still works.
+        onError: (Object _, StackTrace _) {},
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _pharmacySub?.cancel();
+    super.dispose();
   }
 
   // ============================================================
@@ -56,57 +128,71 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   // ============================================================
 
   Future<void> _markAsRefilled() async {
-    // Frontend dummy behavior:
-    // Refill par inventory ko full package quantity tak reset.
-    setState(() {
-      widget.inventoryItem.remainingQuantity =
-          widget.inventoryItem.packageQuantity;
-    });
+    final profileId = _profileId;
+    if (profileId == null || _saving) return;
 
-    // TODO Backend:
-    // Existing inventory document ko medicationId se update:
-    //
-    // remainingQuantity = packageQuantity / actual refill quantity
-    // lastAdjustedAt = serverTimestamp
-    // adjustmentSource = 'refill'
-    // adjustedByUserId = currentUser.uid
-    //
-    // Refill history/event bhi persist karna hai.
-    // Duplicate inventory document create NAHI karna.
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final item = widget.inventoryItem;
 
-    if (!mounted) {
-      return;
-    }
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            '${widget.inventoryItem.medicineName} marked as refilled',
-          ),
-        ),
+    setState(() => _saving = true);
+    try {
+      // A full package is back on the shelf; saved with the reason "refill".
+      await _inventorySource.setCount(
+        profileId: profileId,
+        item: item,
+        newQuantity: item.packageQuantity,
+        reason: 'refill',
       );
-
-    Navigator.of(context).pop(true);
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.refillMarked(item.medicineName))),
+        );
+      navigator.pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              '${l10n.refillSaveFailed} ${AppErrorText.of(l10n, e)}',
+            ),
+          ),
+        );
+    }
   }
 
   // ============================================================
   // CALL PHARMACY
   // ============================================================
 
-  void _callPharmacy() {
-    // TODO Backend / Integration:
-    // Linked pharmacy phone number repository se load karke
-    // url_launcher ke tel: URI ke through phone dialer open karna hai.
+  Future<void> _callPharmacy() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final phone = (_pharmacy?.phoneNumber ?? '').replaceAll(
+      RegExp(r'[^0-9+]'),
+      '',
+    );
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Calling ${_data.pharmacy.name} — integration pending'),
-        ),
-      );
+    var ok = false;
+    if (phone.isNotEmpty) {
+      final uri = Uri(scheme: 'tel', path: phone);
+      final opener = widget.openUri;
+      ok = opener != null
+          ? await opener(uri)
+          : await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+
+    if (!ok && mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.pharmacyCannotOpenPhone)));
+    }
   }
 
   // ============================================================
@@ -116,29 +202,9 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   void _openPharmacyInfo() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => PharmacyInfoScreen(pharmacyId: _data.pharmacy.id),
+        builder: (_) => PharmacyInfoScreen(pharmacyId: _pharmacy?.id),
       ),
     );
-  }
-
-  // ============================================================
-  // SNOOZE
-  // ============================================================
-
-  void _snoozeAlert() {
-    // TODO Backend / Notifications:
-    // Existing refill alert document update:
-    //
-    // snoozedUntil = serverTimestamp + 3 days
-    // snoozedByUserId = currentUser.uid
-    //
-    // Local/push refill notification bhi reschedule karni hai.
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Refill alert snoozed for 3 days')),
-      );
   }
 
   // ============================================================
@@ -190,13 +256,11 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
 
                       _buildMarkRefilledButton(),
 
-                      const SizedBox(height: 10),
+                      if (_pharmacy?.phoneNumber != null) ...[
+                        const SizedBox(height: 10),
 
-                      _buildCallPharmacyButton(),
-
-                      const SizedBox(height: 16),
-
-                      _buildSnoozeButton(),
+                        _buildCallPharmacyButton(),
+                      ],
                     ],
                   ),
                 ),
@@ -438,6 +502,8 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   // ============================================================
 
   Widget _buildPharmacyCard() {
+    final pharmacy = _pharmacy;
+    final l10n = AppLocalizations.of(context);
     return Material(
       color: AppColors.transparent,
       child: InkWell(
@@ -495,7 +561,7 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _data.pharmacy.name,
+                          pharmacy?.name ?? l10n.refillNoPharmacy,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -505,16 +571,18 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 5),
+                        if (pharmacy?.openStatus != null) ...[
+                          const SizedBox(height: 5),
 
-                        Text(
-                          _data.pharmacy.openStatus,
-                          style: const TextStyle(
-                            color: AppColors.inventoryOk,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                          Text(
+                            pharmacy!.openStatus!,
+                            style: const TextStyle(
+                              color: AppColors.inventoryOk,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -529,23 +597,24 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
 
                   const SizedBox(width: 6),
 
-                  InkWell(
-                    onTap: _callPharmacy,
-                    borderRadius: BorderRadius.circular(22),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        color: AppColors.inventoryOkBackground,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.phone_outlined,
-                        color: AppColors.inventoryOk,
-                        size: 20,
+                  if (pharmacy?.phoneNumber != null)
+                    InkWell(
+                      onTap: _callPharmacy,
+                      borderRadius: BorderRadius.circular(22),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          color: AppColors.inventoryOkBackground,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.phone_outlined,
+                          color: AppColors.inventoryOk,
+                          size: 20,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ],
@@ -564,7 +633,7 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
       width: double.infinity,
       height: 48,
       child: FilledButton.icon(
-        onPressed: _markAsRefilled,
+        onPressed: _saving ? null : _markAsRefilled,
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.inventoryOk,
           foregroundColor: AppColors.surface,
@@ -605,24 +674,6 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
     );
   }
 
-  Widget _buildSnoozeButton() {
-    return TextButton(
-      onPressed: _snoozeAlert,
-      style: TextButton.styleFrom(
-        foregroundColor: AppColors.formAccent,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      ),
-      child: const Text(
-        'Snooze this alert for 3 days',
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-          decoration: TextDecoration.underline,
-        ),
-      ),
-    );
-  }
-
   // ============================================================
   // MEDICINE IMAGE
   // ============================================================
@@ -636,24 +687,18 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
         color: AppColors.cardFill,
         shape: BoxShape.circle,
       ),
-      child: item.medicineImageAsset != null
-          ? Image.asset(
-              item.medicineImageAsset!,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (context, error, stackTrace) {
-                return Icon(
-                  _medicineTypeIcon(item.medicineType),
-                  color: AppColors.formAccent,
-                  size: 24,
-                );
-              },
-            )
-          : Icon(
-              _medicineTypeIcon(item.medicineType),
-              color: AppColors.formAccent,
-              size: 24,
-            ),
+      child: Image.asset(
+        item.medicineImageAsset,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (context, error, stackTrace) {
+          return Icon(
+            _medicineTypeIcon(item.medicineType),
+            color: AppColors.formAccent,
+            size: 24,
+          );
+        },
+      ),
     );
   }
 

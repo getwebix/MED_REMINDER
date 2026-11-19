@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/medicine_type.dart';
 import '../../l10n/app_localizations.dart';
 import 'adjust_inventory_count_data.dart';
 import 'inventory_data.dart';
-import 'meds_data.dart';
 
 /// ============================================================
 /// ADJUST INVENTORY COUNT SHEET
@@ -113,7 +113,10 @@ class _AdjustInventoryCountSheetState
 
     final l10n = AppLocalizations.of(context);
 
-    final refillOption = AdjustInventoryCountData.refillOption(l10n, widget.item);
+    final refillOption = AdjustInventoryCountData.refillOption(
+      l10n,
+      widget.item,
+    );
 
     final secondaryOption = AdjustInventoryCountData.secondaryOption(
       l10n,
@@ -437,16 +440,14 @@ class _MedicineImage extends StatelessWidget {
         color: AppColors.cardFill,
         shape: BoxShape.circle,
       ),
-      child: item.medicineImageAsset != null
-          ? Image.asset(
-              item.medicineImageAsset!,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (context, error, stackTrace) {
-                return _fallbackIcon();
-              },
-            )
-          : _fallbackIcon(),
+      child: Image.asset(
+        item.medicineImageAsset,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (context, error, stackTrace) {
+          return _fallbackIcon();
+        },
+      ),
     );
   }
 

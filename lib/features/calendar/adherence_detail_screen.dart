@@ -11,7 +11,7 @@ import '../../models/dose.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/dose_repository.dart';
 import '../../widgets/app_bottom_navigation.dart';
-import '../meds/meds_data.dart';
+import '../../core/medicine_type.dart';
 import '../reports/report_preview_screen.dart';
 import 'adherence_data.dart';
 

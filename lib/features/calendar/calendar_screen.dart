@@ -14,7 +14,7 @@ import '../../core/constants/app_colors.dart';
 import '../../models/dose.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/dose_repository.dart';
-import '../meds/meds_data.dart';
+import '../../core/medicine_type.dart';
 import 'adherence_detail_screen.dart';
 import 'calendar_data.dart';
 import 'missed_dose_reason_modal.dart';

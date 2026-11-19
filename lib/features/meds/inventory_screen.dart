@@ -1,14 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../core/app_error_text.dart';
+import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/medicine_type.dart';
+import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
-import 'inventory_data.dart';
-import 'meds_data.dart';
-import 'refill_alert_detail_screen.dart';
+import '../../widgets/error_retry_view.dart';
+import '../../widgets/skeleton.dart';
 import 'adjust_inventory_count_sheet.dart';
+import 'inventory_data.dart';
+import 'inventory_source.dart';
+import 'refill_alert_detail_screen.dart';
 
 /// ============================================================
 /// INVENTORY
@@ -24,13 +32,17 @@ import 'adjust_inventory_count_sheet.dart';
 /// • Manual count adjustment
 /// • Refill Detail navigation
 ///
-/// Backend:
-/// InventoryData abhi dummy provider hai.
-/// Future mein Firebase inventory repository same UI ko real
-/// stock data provide karegi.
+/// Data: the real stock of the selected profile, live, through an
+/// [InventorySource]. A corrected count is saved with a record of the change.
 /// ============================================================
 class InventoryScreen extends StatefulWidget {
-  const InventoryScreen({super.key});
+  const InventoryScreen({super.key, this.source, this.profileId});
+
+  /// Where the stock comes from (Firestore unless a test gives another).
+  final InventorySource? source;
+
+  /// The profile whose stock is shown (the selected profile unless given).
+  final String? profileId;
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -41,7 +53,67 @@ enum _InventoryFilter { all, lowStock, ok }
 class _InventoryScreenState extends State<InventoryScreen> {
   _InventoryFilter _selectedFilter = _InventoryFilter.all;
 
-  late final List<InventoryItem> _items = InventoryData.inventory();
+  late final InventorySource _source =
+      widget.source ?? FirebaseInventorySource();
+
+  StreamSubscription<List<InventoryItem>>? _subscription;
+  List<InventoryItem> _items = const [];
+  bool _loading = true;
+  Object? _loadError;
+
+  String? get _profileId =>
+      widget.profileId ?? ProfileController.instance.memberId;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscribe();
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  void _subscribe() {
+    _subscription?.cancel();
+    final profileId = _profileId;
+
+    if (profileId == null || profileId.isEmpty) {
+      setState(() {
+        _items = const [];
+        _loading = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
+
+    _subscription = _source
+        .watch(profileId)
+        .listen(
+          (items) {
+            if (!mounted) return;
+            setState(() {
+              _items = items;
+              _loading = false;
+              _loadError = null;
+            });
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            if (!mounted) return;
+            setState(() {
+              _loading = false;
+              // Keep the last list when there is one.
+              if (_items.isEmpty) _loadError = error;
+            });
+          },
+        );
+  }
 
   // ============================================================
   // COMPUTED DATA
@@ -67,51 +139,53 @@ class _InventoryScreenState extends State<InventoryScreen> {
   // ============================================================
 
   Future<void> _adjustCount(InventoryItem item) async {
+    final profileId = _profileId;
     final result = await showAdjustInventoryCountSheet(context, item: item);
 
-    // Cancel / outside tap / back → kuch save nahi hoga.
-    if (!mounted || result == null) {
+    // Cancel / outside tap / back: nothing is saved.
+    if (!mounted || result == null || profileId == null) {
       return;
     }
 
-    // Safety: result isi medication ka hona chahiye.
+    // Safety: the result must be for this medication.
     if (result.medicationId != item.medicationId) {
       return;
     }
 
-    setState(() {
-      item.remainingQuantity = result.remainingQuantity;
-    });
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
 
-    // LOW / OK, estimatedDaysRemaining aur supplyProgress
-    // InventoryItem ke computed getters hain, isliye count update
-    // hote hi automatically recalculate ho jayenge.
-
-    // TODO Backend:
-    // Existing inventory document ko medicationId se UPDATE karna hai:
-    //
-    // medicationId = result.medicationId
-    // remainingQuantity = result.remainingQuantity
-    // adjustmentReason = result.reason
-    // adjustmentSource = 'manual'
-    // lastAdjustedAt = serverTimestamp
-    // adjustedByUserId = currentUser.uid
-    //
-    // IMPORTANT:
-    // Duplicate inventory document create NAHI karna.
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).inventoryCountUpdated(
-              item.medicineName,
-              result.remainingQuantity,
+    try {
+      await _source.setCount(
+        profileId: profileId,
+        item: item,
+        newQuantity: result.remainingQuantity,
+      );
+      // The live list shows the new count by itself.
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.inventoryCountUpdated(
+                item.medicineName,
+                result.remainingQuantity,
+              ),
             ),
           ),
-        ),
-      );
+        );
+    } catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              '${l10n.inventoryCountSaveFailed} '
+              '${AppErrorText.of(l10n, e)}',
+            ),
+          ),
+        );
+    }
   }
 
   // ============================================================
@@ -119,24 +193,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
   // ============================================================
 
   Future<void> _openRefillDetail(InventoryItem item) async {
-    final refilled = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => RefillAlertDetailScreen(inventoryItem: item),
+        builder: (_) =>
+            RefillAlertDetailScreen(inventoryItem: item, profileId: _profileId),
       ),
     );
-
-    if (!mounted) {
-      return;
-    }
-
-    if (refilled == true) {
-      setState(() {});
-
-      // TODO Backend:
-      // Firebase phase mein Refill Detail screen existing inventory
-      // document update karegi aur inventory stream automatically
-      // refreshed values provide karegi.
-    }
+    // The live list shows any change by itself.
   }
 
   // ============================================================
@@ -183,10 +246,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       const SizedBox(height: 12),
 
                       _buildInventoryList(),
-
-                      const SizedBox(height: 4),
-
-                      _buildAutoSyncCard(),
                     ],
                   ),
                 ),
@@ -314,35 +373,42 @@ class _InventoryScreenState extends State<InventoryScreen> {
           ),
 
           if (_lowStockCount > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.inventoryLowBackground,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppColors.inventoryLow,
-                      shape: BoxShape.circle,
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.inventoryLowBackground,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: AppColors.inventoryLow,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(width: 5),
+                    const SizedBox(width: 5),
 
-                  Text(
-                    l10n.inventoryLowStockCount(_lowStockCount),
-                    style: const TextStyle(
-                      color: AppColors.inventoryLow,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        l10n.inventoryLowStockCount(_lowStockCount),
+                        style: const TextStyle(
+                          color: AppColors.inventoryLow,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
         ],
@@ -356,21 +422,30 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   Widget _buildFilters() {
     final l10n = AppLocalizations.of(context);
-    return Row(
-      children: [
-        _filterButton(title: l10n.inventoryFilterAll, filter: _InventoryFilter.all),
+    // Wrap, not Row: on a small phone or with long translations the chips go
+    // on to a second line instead of overflowing.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          _filterButton(
+            title: l10n.inventoryFilterAll,
+            filter: _InventoryFilter.all,
+          ),
 
-        const SizedBox(width: 8),
+          _filterButton(
+            title: l10n.inventoryFilterLow,
+            filter: _InventoryFilter.lowStock,
+          ),
 
-        _filterButton(
-          title: l10n.inventoryFilterLow,
-          filter: _InventoryFilter.lowStock,
-        ),
-
-        const SizedBox(width: 8),
-
-        _filterButton(title: l10n.inventoryFilterOk, filter: _InventoryFilter.ok),
-      ],
+          _filterButton(
+            title: l10n.inventoryFilterOk,
+            filter: _InventoryFilter.ok,
+          ),
+        ],
+      ),
     );
   }
 
@@ -380,34 +455,38 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }) {
     final selected = _selectedFilter == filter;
 
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedFilter = filter;
-        });
-      },
-      borderRadius: BorderRadius.circular(18),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.formAccent
-              : AppColors.inventoryFilterBackground,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Text(
-          title,
-          style: TextStyle(
+    // IntrinsicWidth: inside a Wrap the chip would otherwise stretch to the
+    // full width (its Container centres its text).
+    return IntrinsicWidth(
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            _selectedFilter = filter;
+          });
+        },
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
             color: selected
-                ? AppColors.surface
-                : filter == _InventoryFilter.lowStock
-                ? AppColors.inventoryLow
-                : AppColors.formAccent,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+                ? AppColors.formAccent
+                : AppColors.inventoryFilterBackground,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Text(
+            title,
+            style: TextStyle(
+              color: selected
+                  ? AppColors.surface
+                  : filter == _InventoryFilter.lowStock
+                  ? AppColors.inventoryLow
+                  : AppColors.formAccent,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
@@ -422,6 +501,35 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final l10n = AppLocalizations.of(context);
     final items = _visibleItems;
 
+    if (_loading) {
+      return const SkeletonList(count: 3);
+    }
+
+    if (_loadError != null) {
+      return SizedBox(
+        height: 260,
+        child: ErrorRetryView(
+          error: AppException.fromAny(_loadError!),
+          retryKey: const Key('inventory-retry'),
+          onRetry: _subscribe,
+        ),
+      );
+    }
+
+    if (_items.isEmpty) {
+      return Container(
+        key: const Key('inventory-empty'),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 12),
+        alignment: Alignment.center,
+        child: Text(
+          l10n.inventoryEmpty,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.formSubtitle, fontSize: 13),
+        ),
+      );
+    }
+
     if (items.isEmpty) {
       return Container(
         width: double.infinity,
@@ -429,10 +537,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         alignment: Alignment.center,
         child: Text(
           l10n.inventoryEmptyFilter,
-          style: const TextStyle(
-            color: AppColors.formSubtitle,
-            fontSize: 13,
-          ),
+          style: const TextStyle(color: AppColors.formSubtitle, fontSize: 13),
         ),
       );
     }
@@ -726,132 +831,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
         color: AppColors.cardFill,
         shape: BoxShape.circle,
       ),
-      child: item.medicineImageAsset != null
-          ? Image.asset(
-              item.medicineImageAsset!,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (context, error, stackTrace) {
-                return Icon(
-                  _medicineTypeIcon(item.medicineType),
-                  color: fallbackColor,
-                  size: 22,
-                );
-              },
-            )
-          : Icon(
-              _medicineTypeIcon(item.medicineType),
-              color: fallbackColor,
-              size: 22,
-            ),
-    );
-  }
-
-  IconData _medicineTypeIcon(MedicineType type) {
-    switch (type) {
-      case MedicineType.tablet:
-        return Icons.medication_outlined;
-
-      case MedicineType.capsule:
-        return Icons.medication_outlined;
-
-      case MedicineType.liquid:
-        return Icons.medication_liquid_outlined;
-
-      case MedicineType.drops:
-        return Icons.opacity_outlined;
-
-      case MedicineType.injection:
-        return Icons.vaccines_outlined;
-    }
-  }
-
-  // ============================================================
-  // AUTO-SYNC PHARMACY
-  // ============================================================
-
-  Widget _buildAutoSyncCard() {
-    final l10n = AppLocalizations.of(context);
-    return InkWell(
-      onTap: () {
-        // TODO Backend / Integration:
-        // Pharmacy account/provider connect flow open karna hai.
-        // Linked pharmacy ID aur refill-sync permission current
-        // authenticated user's account mein securely persist karni hai.
-
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(l10n.inventoryAutoSyncPending),
-            ),
-          );
-      },
-      borderRadius: BorderRadius.circular(11),
-      child: Container(
-        width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 66),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-        decoration: BoxDecoration(
-          color: AppColors.inventorySyncBackground,
-          borderRadius: BorderRadius.circular(11),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColors.surface.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.local_pharmacy_outlined,
-                color: AppColors.formAccent,
-                size: 20,
-              ),
-            ),
-
-            const SizedBox(width: 11),
-
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.inventoryAutoSyncTitle,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  Text(
-                    l10n.inventoryAutoSyncSubtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.formSubtitle,
-                      fontSize: 11,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 7),
-
-            const Icon(
-              Icons.sync_rounded,
-              color: AppColors.formAccent,
-              size: 20,
-            ),
-          ],
+      child: Transform.scale(
+        scale: item.medicineType.photoZoom,
+        child: Image.asset(
+          item.medicineImageAsset,
+          fit: BoxFit.cover,
+          cacheWidth: 132,
+          errorBuilder: (context, error, stackTrace) {
+            return Icon(item.medicineType.icon, color: fallbackColor, size: 22);
+          },
         ),
       ),
     );

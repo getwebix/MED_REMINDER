@@ -1,29 +1,14 @@
+import '../../repositories/pharmacy_repository.dart';
 import 'inventory_data.dart';
 
 /// ============================================================
 /// PHARMACY INFO DATA
 ///
-/// Pharmacy Details screen ka data/presentation layer.
-///
-/// IMPORTANT:
-/// UI pharmacy name, phone, address, timings aur linked medicine
-/// values manually hardcode nahi karti.
-///
-/// Abhi deterministic dummy data use ho raha hai.
-///
-/// TODO Backend:
-/// Current authenticated user / selected family member ke linked
-/// pharmacy document ko Firestore repository se load karna hai.
-///
-/// Suggested pharmacy fields:
-/// • pharmacyId
-/// • name
-/// • phone
-/// • address
-/// • latitude / longitude
-/// • isPrimary
-/// • medicationIds
-/// • openingHours
+/// What the Pharmacy Details and Refill screens show about a pharmacy, built
+/// from the real [Pharmacy] with [PharmacyInfoData.fromPharmacy]. Opening
+/// hours are shown (and "open / closed" worked out) only when the pharmacy has
+/// them; the add / edit form does not collect them yet, so a pharmacy never
+/// shows a made-up status.
 /// ============================================================
 
 class PharmacyOpeningHours {
@@ -76,6 +61,9 @@ class PharmacyInfoData {
   final List<PharmacyOpeningHours> openingHours;
 
   final List<String> linkedMedicationIds;
+
+  /// Whether the pharmacy has opening hours at all.
+  bool get hasOpeningHours => openingHours.isNotEmpty;
 
   // ============================================================
   // LINKED MEDICATIONS
@@ -197,42 +185,35 @@ class PharmacyInfoData {
   }
 
   // ============================================================
-  // CURRENT DUMMY PHARMACY
+  // FROM THE REAL PHARMACY
   // ============================================================
 
-  static PharmacyInfoData current() {
-    return const PharmacyInfoData(
-      id: 'pharmacy_green_cross',
-      name: 'Green Cross Pharmacy',
-      phone: '+1 (555) 234-8890',
-      address: '124 Maple Street, Springfield',
-      distanceLabel: '0.8 miles away',
-      landmark: 'Springfield Medical Plaza',
-      isPrimary: true,
+  factory PharmacyInfoData.fromPharmacy(Pharmacy pharmacy) {
+    final hours = <PharmacyOpeningHours>[];
 
-      // TODO Backend:
-      // Stable medication document IDs Firestore relation se
-      // load karne hain.
-      linkedMedicationIds: ['med_0', 'med_1'],
+    for (final h in pharmacy.openingHours ?? const <Map<String, dynamic>>[]) {
+      final label = (h['label'] as String?)?.trim() ?? '';
+      if (label.isEmpty) continue;
+      hours.add(
+        PharmacyOpeningHours(
+          label: label,
+          openTime: (h['openTime'] as String?) ?? '',
+          closeTime: (h['closeTime'] as String?) ?? '',
+          isClosed: (h['isClosed'] as bool?) ?? false,
+        ),
+      );
+    }
 
-      openingHours: [
-        PharmacyOpeningHours(
-          label: 'Mon–Fri',
-          openTime: '8:00 AM',
-          closeTime: '9:00 PM',
-        ),
-        PharmacyOpeningHours(
-          label: 'Saturday',
-          openTime: '9:00 AM',
-          closeTime: '6:00 PM',
-        ),
-        PharmacyOpeningHours(
-          label: 'Sunday',
-          openTime: '',
-          closeTime: '',
-          isClosed: true,
-        ),
-      ],
+    final address = pharmacy.address?.trim();
+
+    return PharmacyInfoData(
+      id: pharmacy.id,
+      name: pharmacy.name,
+      phone: pharmacy.phone,
+      address: (address == null || address.isEmpty) ? null : address,
+      isPrimary: pharmacy.isPrimary,
+      openingHours: hours,
+      linkedMedicationIds: pharmacy.linkedMedicationIds,
     );
   }
 }

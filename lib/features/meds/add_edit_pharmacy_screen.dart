@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_error_text.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/medicine_type.dart';
+import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import 'add_edit_pharmacy_data.dart';
 import 'inventory_data.dart';
-import 'meds_data.dart';
+import 'pharmacy_info_data.dart';
 
 /// ============================================================
 /// ADD / EDIT PHARMACY
@@ -29,17 +32,28 @@ import 'meds_data.dart';
 /// NAVIGATION:
 /// Save / Cancel → Pharmacy Info
 ///
-/// TODO Backend:
-/// Add mode mein pharmacy document create karna hai.
-/// Edit mode mein existing pharmacy document UPDATE karna hai.
-/// Edit par duplicate document create NAHI karna.
+/// The caller gives the pharmacy to change (none = add) and the medicines to
+/// choose from, and [onSave] does the saving. The screen closes only when the
+/// save worked; if it fails the message is shown and the form stays.
 /// ============================================================
-class AddEditPharmacyScreen extends StatefulWidget {
-  const AddEditPharmacyScreen({super.key, this.pharmacyId});
+typedef PharmacySaver = Future<void> Function(AddEditPharmacyResult result);
 
-  /// null → Add mode
-  /// non-null → Edit mode
-  final String? pharmacyId;
+class AddEditPharmacyScreen extends StatefulWidget {
+  const AddEditPharmacyScreen({
+    super.key,
+    this.pharmacy,
+    this.medications = const [],
+    required this.onSave,
+  });
+
+  /// null: add a pharmacy. Otherwise: change this one.
+  final PharmacyInfoData? pharmacy;
+
+  /// The medicines that can be linked to the pharmacy.
+  final List<InventoryItem> medications;
+
+  /// Saves the form; throw to show the error and keep the form open.
+  final PharmacySaver onSave;
 
   @override
   State<AddEditPharmacyScreen> createState() => _AddEditPharmacyScreenState();
@@ -52,13 +66,13 @@ class _AddEditPharmacyScreenState extends State<AddEditPharmacyScreen> {
   late final TextEditingController _phoneController;
   late final TextEditingController _addressController;
 
-  late final List<InventoryItem> _medications;
-
   late Set<String> _selectedMedicationIds;
 
   bool _saving = false;
 
-  bool get _isEdit => widget.pharmacyId != null;
+  bool get _isEdit => widget.pharmacy != null;
+
+  List<InventoryItem> get _medications => widget.medications;
 
   int get _connectedCount {
     return _selectedMedicationIds.length;
@@ -68,7 +82,7 @@ class _AddEditPharmacyScreenState extends State<AddEditPharmacyScreen> {
   void initState() {
     super.initState();
 
-    final existing = AddEditPharmacyData.pharmacyForEdit(widget.pharmacyId);
+    final existing = widget.pharmacy;
 
     _nameController = TextEditingController(text: existing?.name ?? '');
 
@@ -79,8 +93,6 @@ class _AddEditPharmacyScreenState extends State<AddEditPharmacyScreen> {
     _selectedMedicationIds = AddEditPharmacyData.initialSelectedMedicationIds(
       existing,
     );
-
-    _medications = AddEditPharmacyData.medications();
   }
 
   @override
@@ -128,33 +140,35 @@ class _AddEditPharmacyScreenState extends State<AddEditPharmacyScreen> {
     );
 
     final result = AddEditPharmacyResult(
-      pharmacyId: widget.pharmacyId,
+      pharmacyId: widget.pharmacy?.id,
       name: _nameController.text.trim(),
       phone: _phoneController.text.trim(),
       address: address.isEmpty ? null : address,
       linkedMedicationIds: _selectedMedicationIds.toList(),
     );
 
-    // TODO Backend:
-    //
-    // ADD MODE:
-    // Current user / selected member ke under new pharmacy
-    // document create karna hai.
-    //
-    // EDIT MODE:
-    // result.pharmacyId ke existing pharmacy document ko update
-    // karna hai. Duplicate document create NAHI karna.
-    //
-    // Persist:
-    // name
-    // phone
-    // address
-    // linkedMedicationIds
-    // updatedAt = serverTimestamp
-    // updatedByUserId = currentUser.uid
-    //
-    // Medication documents mein linkedPharmacyId relation bhi
-    // repository transaction/batch ke through synchronize karna hai.
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    try {
+      await widget.onSave(result);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+      });
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              '${l10n.pharmacySaveFailed} ${AppErrorText.of(l10n, e)}',
+            ),
+          ),
+        );
+      return;
+    }
 
     if (!mounted) {
       return;
@@ -164,7 +178,7 @@ class _AddEditPharmacyScreenState extends State<AddEditPharmacyScreen> {
       _saving = false;
     });
 
-    Navigator.of(context).pop(result);
+    navigator.pop(result);
   }
 
   void _cancel() {
@@ -698,24 +712,18 @@ class _AddEditPharmacyScreenState extends State<AddEditPharmacyScreen> {
         color: AppColors.cardFill,
         shape: BoxShape.circle,
       ),
-      child: item.medicineImageAsset != null
-          ? Image.asset(
-              item.medicineImageAsset!,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (context, error, stackTrace) {
-                return Icon(
-                  _medicineTypeIcon(item.medicineType),
-                  color: AppColors.formAccent,
-                  size: 22,
-                );
-              },
-            )
-          : Icon(
-              _medicineTypeIcon(item.medicineType),
-              color: AppColors.formAccent,
-              size: 22,
-            ),
+      child: Image.asset(
+        item.medicineImageAsset,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (context, error, stackTrace) {
+          return Icon(
+            _medicineTypeIcon(item.medicineType),
+            color: AppColors.formAccent,
+            size: 22,
+          );
+        },
+      ),
     );
   }
 

@@ -1,4 +1,4 @@
-import '../meds/meds_data.dart';
+import '../../core/medicine_type.dart';
 
 /// ============================================================
 /// CALENDAR DATA — dose history

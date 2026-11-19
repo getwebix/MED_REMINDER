@@ -10,6 +10,49 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get pharmacyEmpty =>
+      'Aucune pharmacie enregistrée. Ajoutez la vôtre pour l\'appeler et voir les médicaments qu\'elle fournit.';
+
+  @override
+  String get pharmacyAdd => 'Ajouter une pharmacie';
+
+  @override
+  String get pharmacySaved => 'Informations de la pharmacie enregistrées';
+
+  @override
+  String get pharmacySaveFailed => 'Impossible d\'enregistrer la pharmacie.';
+
+  @override
+  String get pharmacyCannotOpenPhone =>
+      'Impossible d\'ouvrir l\'application téléphone pour ce numéro.';
+
+  @override
+  String get pharmacyCannotOpenMaps => 'Impossible d\'ouvrir la carte.';
+
+  @override
+  String get pharmacyNoAddress =>
+      'Cette pharmacie n\'a pas d\'adresse enregistrée. Modifiez-la pour en ajouter une.';
+
+  @override
+  String get refillNoPharmacy => 'Aucune pharmacie enregistrée';
+
+  @override
+  String get refillSaveFailed => 'Impossible d\'enregistrer le renouvellement.';
+
+  @override
+  String refillMarked(String name) {
+    return '$name marqué comme renouvelé';
+  }
+
+  @override
+  String get inventoryEmpty =>
+      'Aucun médicament pour l\'instant. Ajoutez-en un pour suivre son stock.';
+
+  @override
+  String get inventoryCountSaveFailed =>
+      'Impossible d\'enregistrer le nouveau stock. Réessayez.';
+
+  @override
   String get signupTitle => 'Créer un compte';
 
   @override
