@@ -10,6 +10,82 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get loginTitle => 'Welcome Back';
+
+  @override
+  String get loginSubtitle => 'Log in to continue your health journey';
+
+  @override
+  String get loginEmailHint => 'Email Address';
+
+  @override
+  String get loginPasswordHint => 'Password';
+
+  @override
+  String get loginEmailRequired => 'Enter your email address.';
+
+  @override
+  String get loginPasswordRequired => 'Enter your password.';
+
+  @override
+  String get loginForgot => 'Forgot Password?';
+
+  @override
+  String get loginButton => 'Log In';
+
+  @override
+  String get loginLoggingIn => 'Logging in...';
+
+  @override
+  String get loginNoAccount => 'Don\'t have an account?';
+
+  @override
+  String get loginSignUp => 'Sign Up';
+
+  @override
+  String get loginWelcomeBack => 'Welcome back!';
+
+  @override
+  String get loginBadCredentials => 'Incorrect email or password.';
+
+  @override
+  String get loginNotVerified =>
+      'Your email is not verified yet. Check your inbox for the verification link.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'Too many attempts. Please wait a few minutes and try again.';
+
+  @override
+  String get loginAccountDisabled =>
+      'This account has been disabled. Please contact support.';
+
+  @override
+  String get loginResendAction => 'Resend Email';
+
+  @override
+  String get resendTitle => 'Resend Verification Email';
+
+  @override
+  String get resendBody => 'We will resend the verification link to:';
+
+  @override
+  String get resendPasswordPrompt => 'Enter your password to confirm:';
+
+  @override
+  String get resendCancel => 'Cancel';
+
+  @override
+  String get resendConfirm => 'Resend';
+
+  @override
+  String get resendSent => 'Verification email sent! Please check your inbox.';
+
+  @override
+  String get resendAlreadyVerified =>
+      'This email is already verified. You can log in.';
+
+  @override
   String get resetTitle => 'Reset Password';
 
   @override

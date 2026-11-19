@@ -10,6 +10,83 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get loginTitle => 'Te damos la bienvenida';
+
+  @override
+  String get loginSubtitle => 'Inicia sesión para continuar con tu salud';
+
+  @override
+  String get loginEmailHint => 'Correo electrónico';
+
+  @override
+  String get loginPasswordHint => 'Contraseña';
+
+  @override
+  String get loginEmailRequired => 'Introduce tu correo electrónico.';
+
+  @override
+  String get loginPasswordRequired => 'Introduce tu contraseña.';
+
+  @override
+  String get loginForgot => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get loginButton => 'Iniciar sesión';
+
+  @override
+  String get loginLoggingIn => 'Iniciando sesión...';
+
+  @override
+  String get loginNoAccount => '¿No tienes una cuenta?';
+
+  @override
+  String get loginSignUp => 'Regístrate';
+
+  @override
+  String get loginWelcomeBack => '¡Bienvenido de nuevo!';
+
+  @override
+  String get loginBadCredentials => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get loginNotVerified =>
+      'Tu correo aún no está verificado. Revisa tu bandeja de entrada.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
+
+  @override
+  String get loginAccountDisabled =>
+      'Esta cuenta ha sido deshabilitada. Contacta con soporte.';
+
+  @override
+  String get loginResendAction => 'Reenviar correo';
+
+  @override
+  String get resendTitle => 'Reenviar correo de verificación';
+
+  @override
+  String get resendBody => 'Reenviaremos el enlace de verificación a:';
+
+  @override
+  String get resendPasswordPrompt => 'Introduce tu contraseña para confirmar:';
+
+  @override
+  String get resendCancel => 'Cancelar';
+
+  @override
+  String get resendConfirm => 'Reenviar';
+
+  @override
+  String get resendSent =>
+      '¡Correo de verificación enviado! Revisa tu bandeja de entrada.';
+
+  @override
+  String get resendAlreadyVerified =>
+      'Este correo ya está verificado. Puedes iniciar sesión.';
+
+  @override
   String get resetTitle => 'Restablecer contraseña';
 
   @override

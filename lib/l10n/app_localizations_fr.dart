@@ -10,6 +10,84 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get loginTitle => 'Bon retour';
+
+  @override
+  String get loginSubtitle => 'Connectez-vous pour continuer votre suivi santé';
+
+  @override
+  String get loginEmailHint => 'Adresse e-mail';
+
+  @override
+  String get loginPasswordHint => 'Mot de passe';
+
+  @override
+  String get loginEmailRequired => 'Saisissez votre adresse e-mail.';
+
+  @override
+  String get loginPasswordRequired => 'Saisissez votre mot de passe.';
+
+  @override
+  String get loginForgot => 'Mot de passe oublié ?';
+
+  @override
+  String get loginButton => 'Se connecter';
+
+  @override
+  String get loginLoggingIn => 'Connexion...';
+
+  @override
+  String get loginNoAccount => 'Vous n\'avez pas de compte ?';
+
+  @override
+  String get loginSignUp => 'S\'inscrire';
+
+  @override
+  String get loginWelcomeBack => 'Content de vous revoir !';
+
+  @override
+  String get loginBadCredentials => 'E-mail ou mot de passe incorrect.';
+
+  @override
+  String get loginNotVerified =>
+      'Votre e-mail n\'est pas encore vérifié. Consultez votre boîte de réception.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'Trop de tentatives. Patientez quelques minutes puis réessayez.';
+
+  @override
+  String get loginAccountDisabled =>
+      'Ce compte a été désactivé. Contactez le support.';
+
+  @override
+  String get loginResendAction => 'Renvoyer l\'e-mail';
+
+  @override
+  String get resendTitle => 'Renvoyer l\'e-mail de vérification';
+
+  @override
+  String get resendBody => 'Nous renverrons le lien de vérification à :';
+
+  @override
+  String get resendPasswordPrompt =>
+      'Saisissez votre mot de passe pour confirmer :';
+
+  @override
+  String get resendCancel => 'Annuler';
+
+  @override
+  String get resendConfirm => 'Renvoyer';
+
+  @override
+  String get resendSent =>
+      'E-mail de vérification envoyé ! Consultez votre boîte de réception.';
+
+  @override
+  String get resendAlreadyVerified =>
+      'Cet e-mail est déjà vérifié. Vous pouvez vous connecter.';
+
+  @override
   String get resetTitle => 'Réinitialiser le mot de passe';
 
   @override

@@ -104,6 +104,150 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome Back'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to continue your health journey'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get loginEmailHint;
+
+  /// No description provided for @loginPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPasswordHint;
+
+  /// No description provided for @loginEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address.'**
+  String get loginEmailRequired;
+
+  /// No description provided for @loginPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get loginPasswordRequired;
+
+  /// No description provided for @loginForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get loginForgot;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In'**
+  String get loginButton;
+
+  /// No description provided for @loginLoggingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging in...'**
+  String get loginLoggingIn;
+
+  /// No description provided for @loginNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get loginNoAccount;
+
+  /// No description provided for @loginSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get loginSignUp;
+
+  /// No description provided for @loginWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back!'**
+  String get loginWelcomeBack;
+
+  /// No description provided for @loginBadCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get loginBadCredentials;
+
+  /// No description provided for @loginNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is not verified yet. Check your inbox for the verification link.'**
+  String get loginNotVerified;
+
+  /// No description provided for @loginTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a few minutes and try again.'**
+  String get loginTooManyAttempts;
+
+  /// No description provided for @loginAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled. Please contact support.'**
+  String get loginAccountDisabled;
+
+  /// No description provided for @loginResendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Email'**
+  String get loginResendAction;
+
+  /// No description provided for @resendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Verification Email'**
+  String get resendTitle;
+
+  /// No description provided for @resendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We will resend the verification link to:'**
+  String get resendBody;
+
+  /// No description provided for @resendPasswordPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to confirm:'**
+  String get resendPasswordPrompt;
+
+  /// No description provided for @resendCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get resendCancel;
+
+  /// No description provided for @resendConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend'**
+  String get resendConfirm;
+
+  /// No description provided for @resendSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent! Please check your inbox.'**
+  String get resendSent;
+
+  /// No description provided for @resendAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already verified. You can log in.'**
+  String get resendAlreadyVerified;
+
   /// No description provided for @resetTitle.
   ///
   /// In en, this message translates to:

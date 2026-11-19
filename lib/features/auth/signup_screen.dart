@@ -1,4 +1,5 @@
-﻿import '../../core/setup_flow.dart';
+import '../../core/setup_flow.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -279,9 +280,7 @@ class _SignupScreenState extends State<SignupScreen> {
         final data = userDoc.data()!;
         memberId = data['selectedMemberId'] as String?;
         memberDisplayName = data['selectedDisplayName'] as String?;
-        debugPrint(
-          'ðŸ” GOOGLE SIGN-UP: Firestore user doc found',
-        );
+        debugPrint('ðŸ” GOOGLE SIGN-UP: Firestore user doc found');
       } else {
         debugPrint(
           'ðŸ” GOOGLE SIGN-UP: âŒ Firestore user doc NOT FOUND â€” using fallback',

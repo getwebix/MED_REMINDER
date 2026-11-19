@@ -10,6 +10,83 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get loginTitle => 'वापसी पर स्वागत है';
+
+  @override
+  String get loginSubtitle =>
+      'अपनी सेहत की यात्रा जारी रखने के लिए लॉग इन करें';
+
+  @override
+  String get loginEmailHint => 'ईमेल पता';
+
+  @override
+  String get loginPasswordHint => 'पासवर्ड';
+
+  @override
+  String get loginEmailRequired => 'अपना ईमेल पता दर्ज करें।';
+
+  @override
+  String get loginPasswordRequired => 'अपना पासवर्ड दर्ज करें।';
+
+  @override
+  String get loginForgot => 'पासवर्ड भूल गए?';
+
+  @override
+  String get loginButton => 'लॉग इन करें';
+
+  @override
+  String get loginLoggingIn => 'लॉग इन हो रहा है...';
+
+  @override
+  String get loginNoAccount => 'खाता नहीं है?';
+
+  @override
+  String get loginSignUp => 'साइन अप करें';
+
+  @override
+  String get loginWelcomeBack => 'वापसी पर स्वागत है!';
+
+  @override
+  String get loginBadCredentials => 'ईमेल या पासवर्ड गलत है।';
+
+  @override
+  String get loginNotVerified =>
+      'आपका ईमेल अभी सत्यापित नहीं है। अपना इनबॉक्स देखें।';
+
+  @override
+  String get loginTooManyAttempts =>
+      'बहुत अधिक प्रयास। कुछ मिनट रुककर फिर कोशिश करें।';
+
+  @override
+  String get loginAccountDisabled =>
+      'यह खाता अक्षम कर दिया गया है। कृपया सहायता से संपर्क करें।';
+
+  @override
+  String get loginResendAction => 'ईमेल दोबारा भेजें';
+
+  @override
+  String get resendTitle => 'सत्यापन ईमेल दोबारा भेजें';
+
+  @override
+  String get resendBody => 'हम सत्यापन लिंक दोबारा यहाँ भेजेंगे:';
+
+  @override
+  String get resendPasswordPrompt => 'पुष्टि के लिए अपना पासवर्ड दर्ज करें:';
+
+  @override
+  String get resendCancel => 'रद्द करें';
+
+  @override
+  String get resendConfirm => 'दोबारा भेजें';
+
+  @override
+  String get resendSent => 'सत्यापन ईमेल भेज दिया गया! अपना इनबॉक्स देखें।';
+
+  @override
+  String get resendAlreadyVerified =>
+      'यह ईमेल पहले से सत्यापित है। आप लॉग इन कर सकते हैं।';
+
+  @override
   String get resetTitle => 'पासवर्ड रीसेट करें';
 
   @override

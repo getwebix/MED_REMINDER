@@ -10,6 +10,83 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get loginTitle => 'مرحباً بعودتك';
+
+  @override
+  String get loginSubtitle => 'سجّل الدخول لمتابعة رحلتك الصحية';
+
+  @override
+  String get loginEmailHint => 'البريد الإلكتروني';
+
+  @override
+  String get loginPasswordHint => 'كلمة المرور';
+
+  @override
+  String get loginEmailRequired => 'أدخل بريدك الإلكتروني.';
+
+  @override
+  String get loginPasswordRequired => 'أدخل كلمة المرور.';
+
+  @override
+  String get loginForgot => 'هل نسيت كلمة المرور؟';
+
+  @override
+  String get loginButton => 'تسجيل الدخول';
+
+  @override
+  String get loginLoggingIn => 'جارٍ تسجيل الدخول...';
+
+  @override
+  String get loginNoAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get loginSignUp => 'إنشاء حساب';
+
+  @override
+  String get loginWelcomeBack => 'أهلاً بعودتك!';
+
+  @override
+  String get loginBadCredentials =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get loginNotVerified =>
+      'لم يتم التحقق من بريدك الإلكتروني بعد. تحقق من صندوق الوارد.';
+
+  @override
+  String get loginTooManyAttempts =>
+      'محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.';
+
+  @override
+  String get loginAccountDisabled =>
+      'تم تعطيل هذا الحساب. يرجى التواصل مع الدعم.';
+
+  @override
+  String get loginResendAction => 'إعادة إرسال البريد';
+
+  @override
+  String get resendTitle => 'إعادة إرسال بريد التحقق';
+
+  @override
+  String get resendBody => 'سنعيد إرسال رابط التحقق إلى:';
+
+  @override
+  String get resendPasswordPrompt => 'أدخل كلمة المرور للتأكيد:';
+
+  @override
+  String get resendCancel => 'إلغاء';
+
+  @override
+  String get resendConfirm => 'إعادة الإرسال';
+
+  @override
+  String get resendSent => 'تم إرسال بريد التحقق! تحقق من صندوق الوارد.';
+
+  @override
+  String get resendAlreadyVerified =>
+      'تم التحقق من هذا البريد بالفعل. يمكنك تسجيل الدخول.';
+
+  @override
   String get resetTitle => 'إعادة تعيين كلمة المرور';
 
   @override

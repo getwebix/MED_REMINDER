@@ -118,8 +118,10 @@ class AuthRepository {
       if (!user.emailVerified) {
         // Sign out — user should not stay logged in
         await _signOutExpected();
-        throw AppException.validation(
-          'Email not verified. Please check your inbox and click the verification link.',
+        throw const AppException(
+          type: AppExceptionType.validation,
+          message: 'Email not verified. Please check your inbox and click the verification link.',
+          code: emailNotVerifiedCode,
         );
       }
 
@@ -240,8 +242,10 @@ class AuthRepository {
       if (user.emailVerified) {
         // Already verified — sign out and inform
         await _signOutExpected();
-        throw AppException.validation(
-          'Email is already verified. You can log in.',
+        throw const AppException(
+          type: AppExceptionType.validation,
+          message: 'Email is already verified. You can log in.',
+          code: emailAlreadyVerifiedCode,
         );
       }
 
@@ -492,7 +496,18 @@ class AuthRepository {
     }
   }
 
+  /// Firebase Auth error -> typed error. The Firebase `code` is KEPT so a
+  /// screen can tell "wrong password" from "too many attempts" and show the
+  /// right words (it used to be dropped here).
   AppException _mapAuthException(FirebaseAuthException e) {
+    final message = e.message ?? e.code;
+    AppException make(AppExceptionType type) => AppException(
+      type: type,
+      message: message,
+      code: e.code,
+      originalError: e,
+    );
+
     switch (e.code) {
       case 'invalid-email':
       case 'email-already-in-use':
@@ -500,18 +515,23 @@ class AuthRepository {
       case 'weak-password':
       case 'wrong-password':
       case 'invalid-credential':
-        return AppException.validation(e.message ?? e.code);
+        return make(AppExceptionType.validation);
       case 'user-not-found':
       case 'user-disabled':
       case 'account-exists-with-different-credential':
-        return AppException.notFound(e.message ?? e.code);
+        return make(AppExceptionType.notFound);
       case 'network-request-failed':
       case 'too-many-requests':
-        return AppException.network(e.message ?? e.code);
+        return make(AppExceptionType.network);
       case 'permission-denied':
-        return AppException.permission(e.message ?? e.code);
+        return make(AppExceptionType.permission);
       default:
-        return AppException.unknown('${e.code}: ${e.message}');
+        return AppException(
+          type: AppExceptionType.unknown,
+          message: '${e.code}: ${e.message}',
+          code: e.code,
+          originalError: e,
+        );
     }
   }
 }

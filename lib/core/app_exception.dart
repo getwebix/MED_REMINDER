@@ -18,6 +18,11 @@ import 'package:cloud_functions/cloud_functions.dart' as functions;
 ///   - Any unknown error → AppException.unknown
 /// ============================================================
 
+/// Codes of sign-in problems that Firebase has no code for: the e-mail was
+/// never verified, or a "resend" was asked for an already verified e-mail.
+const String emailNotVerifiedCode = 'email-not-verified';
+const String emailAlreadyVerifiedCode = 'email-already-verified';
+
 /// Enum representing a small set of error types for the app UI.
 enum AppExceptionType {
   /// Connection issues, timeout, offline
