@@ -1,5 +1,9 @@
 {
   "@@locale": "es",
+  "medsDiscontinueTitle": "¿Suspender {name}?",
+  "medsDiscontinueBody": "Pasará a Archivados. Podrás verlo allí, pero ya no te recordará ni aparecerá en tus medicamentos activos.",
+  "medsDiscontinueReasonLabel": "Motivo (opcional)",
+  "medsDiscontinueReasonHint": "p. ej., tratamiento terminado, cambio de medicamento",
   "medsClearSearch": "Borrar búsqueda",
   "medsNextTomorrow": "Próxima: mañana, {time}",
   "medsNextOn": "Próxima: {day}, {time}",

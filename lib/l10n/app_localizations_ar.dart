@@ -10,6 +10,21 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String medsDiscontinueTitle(String name) {
+    return 'إيقاف $name؟';
+  }
+
+  @override
+  String get medsDiscontinueBody =>
+      'سينتقل إلى المؤرشفة. يمكنك رؤيته هناك، لكنه لن يذكّرك بعد الآن ولن يظهر ضمن أدويتك النشطة.';
+
+  @override
+  String get medsDiscontinueReasonLabel => 'السبب (اختياري)';
+
+  @override
+  String get medsDiscontinueReasonHint => 'مثال: انتهى العلاج، تم تغيير الدواء';
+
+  @override
   String get medsClearSearch => 'مسح البحث';
 
   @override

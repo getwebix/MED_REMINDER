@@ -130,3 +130,9 @@
 - Screen readers get a "Discontinue" custom action on each card (no swipe needed).
 - Header bell touch area is now 48 dp. Tabs (44 dp) and tiles (84 dp) were already fine.
 - Tests: 5 new swipe/semantics tests in `test/meds_screen_test.dart`.
+
+## Meds screen - step 6 (card tap, real Discontinue)
+- Tapping a card (active or archived) opens its Detail screen instead of Edit; Edit is reached from Detail.
+- Discontinue (swipe or screen-reader action) now works for real: a localized confirmation naming the medicine, optional reason, then archive (future doses removed) with a "moved to Archived" message, an offline-queued notice, or a clear error. New `MedsSource.archive` seam.
+- l10n: medsDiscontinueTitle/Body/ReasonLabel/ReasonHint in 5 languages.
+- Tests: 6 new; full suite 1,543 pass.

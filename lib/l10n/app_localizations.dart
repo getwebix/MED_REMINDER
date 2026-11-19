@@ -104,6 +104,30 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @medsDiscontinueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discontinue {name}?'**
+  String medsDiscontinueTitle(String name);
+
+  /// No description provided for @medsDiscontinueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It moves to Archived. You can still see it there, but it will no longer remind you or appear in your active medicines.'**
+  String get medsDiscontinueBody;
+
+  /// No description provided for @medsDiscontinueReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get medsDiscontinueReasonLabel;
+
+  /// No description provided for @medsDiscontinueReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Course completed, switched medicine'**
+  String get medsDiscontinueReasonHint;
+
   /// Tooltip of the button that empties the medicines search box.
   ///
   /// In en, this message translates to:

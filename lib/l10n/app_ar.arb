@@ -1,5 +1,9 @@
 {
   "@@locale": "ar",
+  "medsDiscontinueTitle": "إيقاف {name}؟",
+  "medsDiscontinueBody": "سينتقل إلى المؤرشفة. يمكنك رؤيته هناك، لكنه لن يذكّرك بعد الآن ولن يظهر ضمن أدويتك النشطة.",
+  "medsDiscontinueReasonLabel": "السبب (اختياري)",
+  "medsDiscontinueReasonHint": "مثال: انتهى العلاج، تم تغيير الدواء",
   "medsClearSearch": "مسح البحث",
   "medsNextTomorrow": "التالية: غداً، {time}",
   "medsNextOn": "التالية: {day}، {time}",

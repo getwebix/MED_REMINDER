@@ -1,5 +1,10 @@
 {
   "@@locale": "en",
+  "medsDiscontinueTitle": "Discontinue {name}?",
+  "@medsDiscontinueTitle": {"placeholders": {"name": {"type": "String"}}},
+  "medsDiscontinueBody": "It moves to Archived. You can still see it there, but it will no longer remind you or appear in your active medicines.",
+  "medsDiscontinueReasonLabel": "Reason (optional)",
+  "medsDiscontinueReasonHint": "e.g., Course completed, switched medicine",
   "medsClearSearch": "Clear search",
   "@medsClearSearch": {"description": "Tooltip of the button that empties the medicines search box."},
   "medsNextTomorrow": "Next: Tomorrow, {time}",

@@ -10,6 +10,21 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String medsDiscontinueTitle(String name) {
+    return '$name बंद करें?';
+  }
+
+  @override
+  String get medsDiscontinueBody =>
+      'यह संग्रहीत में चली जाएगी। आप इसे वहाँ देख सकते हैं, लेकिन यह अब याद नहीं दिलाएगी और सक्रिय दवाओं में नहीं दिखेगी।';
+
+  @override
+  String get medsDiscontinueReasonLabel => 'कारण (वैकल्पिक)';
+
+  @override
+  String get medsDiscontinueReasonHint => 'जैसे: कोर्स पूरा हुआ, दवा बदली गई';
+
+  @override
   String get medsClearSearch => 'खोज साफ़ करें';
 
   @override

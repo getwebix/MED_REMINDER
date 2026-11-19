@@ -7,10 +7,12 @@ import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/services/access_guard.dart';
+import '../../core/app_error_text.dart';
 import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/dose_time.dart';
 import '../../core/medicine_type.dart';
+import '../../core/queued_write.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/medication.dart';
@@ -19,7 +21,6 @@ import '../../widgets/skeleton.dart';
 import '../../widgets/app_avatar.dart';
 import 'add_medication_screen.dart';
 import 'allergies_screen.dart';
-import 'edit_medication_screen.dart';
 import 'inventory_data.dart';
 import 'inventory_screen.dart';
 import 'inventory_source.dart';
@@ -359,20 +360,88 @@ class _MedsScreenState extends State<MedsScreen> {
     );
   }
 
-  Future<void> _editMedicine(_MedicinePresentation med) async {
+  Future<void> _discontinueMedicine(_MedicinePresentation med) async {
     final memberId = _profileId;
-    if (memberId == null) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) =>
-            EditMedicationScreen(profileId: memberId, medicationId: med.id),
+    if (memberId == null || memberId.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final reason = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.medsDiscontinueTitle(med.name)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.medsDiscontinueBody),
+              const SizedBox(height: 16),
+              TextField(
+                key: const Key('discontinue-reason'),
+                controller: reason,
+                maxLines: 2,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  labelText: l10n.medsDiscontinueReasonLabel,
+                  hintText: l10n.medsDiscontinueReasonHint,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('discontinue-cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('discontinue-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: Text(l10n.medsDiscontinue),
+          ),
+        ],
       ),
     );
-  }
+    // Not disposed here: the dialog is still animating out and would read it.
+    final text = reason.text.trim();
+    if (confirmed != true || !mounted) return;
 
-  Future<void> _discontinueMedicine(_MedicinePresentation med) async {
-    // Discontinue flow opens the detail screen where archive/edit is available.
-    await _openMedicine(med);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final outcome = await queuedWrite(
+        () => _source.archive(
+          profileId: memberId,
+          medicationId: med.id,
+          reason: text.isEmpty ? 'Discontinued by user' : text,
+        ),
+      );
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            outcome == SaveOutcome.queued
+                ? l10n.savedQueuedNotice
+                : l10n.medsMovedToArchived(med.name),
+          ),
+        ),
+      );
+    } on AppException catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(AppErrorText.of(l10n, e)),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.medsDiscontinueError),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 
   void _openInventory() {
@@ -557,11 +626,11 @@ class _MedsScreenState extends State<MedsScreen> {
                 child: _showArchived
                     ? _MedicineCard(
                         medicine: item,
-                        onTap: () => _editMedicine(item),
+                        onTap: () => _openMedicine(item),
                       )
                     : _SwipeMedicineCard(
                         medicine: item,
-                        onTap: () => _editMedicine(item),
+                        onTap: () => _openMedicine(item),
                         onDiscontinue: () => _discontinueMedicine(item),
                       ),
               ),

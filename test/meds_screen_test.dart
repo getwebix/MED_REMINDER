@@ -8,6 +8,7 @@ import 'package:med_remind_app/core/profile/profile_controller.dart';
 import 'package:med_remind_app/features/meds/inventory_data.dart';
 import 'package:med_remind_app/features/meds/inventory_source.dart';
 import 'package:med_remind_app/features/home/notifications_inbox_screen.dart';
+import 'package:med_remind_app/features/meds/medication_detail_screen.dart';
 import 'package:med_remind_app/features/meds/meds_list_filter.dart';
 import 'package:med_remind_app/features/meds/meds_screen.dart';
 import 'package:med_remind_app/features/meds/meds_source.dart';
@@ -57,6 +58,8 @@ class FakeMeds implements MedsSource {
   final Map<String, List<Medication>> archived;
   Object? activeError;
   Object? zoneError;
+  Object? archiveError;
+  final archived_ = <String>[];
   bool never = false;
   final watchedActive = <String>[];
   final watchedArchived = <String>[];
@@ -75,6 +78,16 @@ class FakeMeds implements MedsSource {
   Stream<List<Medication>> watchArchived(String profileId) async* {
     watchedArchived.add(profileId);
     yield archived[profileId] ?? const [];
+  }
+
+  @override
+  Future<void> archive({
+    required String profileId,
+    required String medicationId,
+    required String reason,
+  }) async {
+    if (archiveError != null) throw archiveError!;
+    archived_.add('$medicationId|$reason');
   }
 
   @override
@@ -889,6 +902,107 @@ void main() {
     });
   });
 
+  // ================================================================ discontinue
+  group('Discontinue and opening a medicine', () {
+    Medication med() => Medication(
+      id: '1',
+      profileId: 'p',
+      name: 'Metformin',
+      form: 'Tablet',
+      schedule: Schedule(
+        type: ScheduleType.daily,
+        times: const ['08:00'],
+        startDate: DateTime(2026, 1, 1),
+      ),
+      createdAt: _date,
+      createdBy: 'u',
+      updatedAt: _date,
+      updatedBy: 'u',
+    );
+
+    Future<FakeMeds> open(WidgetTester t, {Object? archiveError}) async {
+      final src = FakeMeds(
+        active: {
+          'p': [med()],
+        },
+      )..archiveError = archiveError;
+      await show(
+        t,
+        MedsScreen(source: src, inventorySource: FakeStock(), profileId: 'p'),
+      );
+      await t.pump(const Duration(milliseconds: 50));
+      return src;
+    }
+
+    Future<void> swipeAndTap(WidgetTester t) async {
+      await t.drag(
+        find.textContaining('Metformin').first,
+        const Offset(-150, 0),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Discontinue'));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('tapping a card opens its Detail', (t) async {
+      await open(t);
+      await t.tap(find.textContaining('Metformin').first);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.byType(MedicationDetailScreen), findsOneWidget);
+      // The Detail screen has no test seam yet and needs Firebase to draw.
+      t.takeException();
+    });
+
+    testWidgets('Discontinue asks first, naming the medicine', (t) async {
+      final src = await open(t);
+      await swipeAndTap(t);
+      expect(find.text('Discontinue Metformin?'), findsOneWidget);
+      expect(src.archived_, isEmpty);
+    });
+
+    testWidgets('Cancel archives nothing', (t) async {
+      final src = await open(t);
+      await swipeAndTap(t);
+      await t.tap(find.byKey(const Key('discontinue-cancel')));
+      await t.pumpAndSettle();
+      expect(src.archived_, isEmpty);
+      expect(find.text('Discontinue Metformin?'), findsNothing);
+    });
+
+    testWidgets('confirming archives it with the default reason', (t) async {
+      final src = await open(t);
+      await swipeAndTap(t);
+      await t.tap(find.byKey(const Key('discontinue-confirm')));
+      await t.pumpAndSettle();
+      expect(src.archived_, ['1|Discontinued by user']);
+      expect(find.text('Metformin moved to Archived'), findsOneWidget);
+    });
+
+    testWidgets('the typed reason is kept', (t) async {
+      final src = await open(t);
+      await swipeAndTap(t);
+      await t.enterText(
+        find.byKey(const Key('discontinue-reason')),
+        '  Course done ',
+      );
+      await t.tap(find.byKey(const Key('discontinue-confirm')));
+      await t.pumpAndSettle();
+      expect(src.archived_, ['1|Course done']);
+    });
+
+    testWidgets('a failure is told, not hidden', (t) async {
+      await open(t, archiveError: StateError('denied'));
+      await swipeAndTap(t);
+      await t.tap(find.byKey(const Key('discontinue-confirm')));
+      await t.pumpAndSettle();
+      expect(
+        find.text('Could not discontinue medication. Please try again.'),
+        findsOneWidget,
+      );
+    });
+  });
+
   // ================================================================ sizes
   group('looks fine on every size and language', () {
     FakeMeds src() => FakeMeds(
@@ -977,6 +1091,13 @@ class _LiveMeds implements MedsSource {
   @override
   Stream<List<Medication>> watchArchived(String profileId) =>
       Stream<List<Medication>>.value(const []);
+
+  @override
+  Future<void> archive({
+    required String profileId,
+    required String medicationId,
+    required String reason,
+  }) async {}
 
   @override
   Future<tz.Location> zoneOf(String profileId) async => machineZone();

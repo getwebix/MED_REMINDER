@@ -1,5 +1,9 @@
 {
   "@@locale": "hi",
+  "medsDiscontinueTitle": "{name} बंद करें?",
+  "medsDiscontinueBody": "यह संग्रहीत में चली जाएगी। आप इसे वहाँ देख सकते हैं, लेकिन यह अब याद नहीं दिलाएगी और सक्रिय दवाओं में नहीं दिखेगी।",
+  "medsDiscontinueReasonLabel": "कारण (वैकल्पिक)",
+  "medsDiscontinueReasonHint": "जैसे: कोर्स पूरा हुआ, दवा बदली गई",
   "medsClearSearch": "खोज साफ़ करें",
   "medsNextTomorrow": "अगली: कल, {time}",
   "medsNextOn": "अगली: {day}, {time}",

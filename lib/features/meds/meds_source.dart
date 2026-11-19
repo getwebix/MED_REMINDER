@@ -3,6 +3,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/dose_zone.dart';
 import '../../models/medication.dart';
+import '../../repositories/auth_repository.dart';
 import '../../repositories/medication_repository.dart';
 
 /// Where the Meds list gets the medications of a profile from. A seam so the
@@ -17,6 +18,13 @@ abstract class MedsSource {
   /// The time zone of [profileId]: doses are at wall-clock times of THIS zone,
   /// so "next dose" must be worked out in it (the phone's zone when unknown).
   Future<tz.Location> zoneOf(String profileId);
+
+  /// Discontinues a medicine: it is archived and its future doses are removed.
+  Future<void> archive({
+    required String profileId,
+    required String medicationId,
+    required String reason,
+  });
 }
 
 /// The real source: Firestore through [MedicationRepository].
@@ -33,6 +41,20 @@ class FirebaseMedsSource implements MedsSource {
   @override
   Stream<List<Medication>> watchArchived(String profileId) =>
       _repository.watchArchivedMedications(profileId);
+
+  @override
+  Future<void> archive({
+    required String profileId,
+    required String medicationId,
+    required String reason,
+  }) {
+    return _repository.archiveMedication(
+      profileId: profileId,
+      medicationId: medicationId,
+      reason: reason,
+      archivedBy: AuthRepository.instance.currentUid ?? 'unknown',
+    );
+  }
 
   @override
   Future<tz.Location> zoneOf(String profileId) async {

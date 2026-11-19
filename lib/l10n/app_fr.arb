@@ -1,5 +1,9 @@
 {
   "@@locale": "fr",
+  "medsDiscontinueTitle": "Arrêter {name} ?",
+  "medsDiscontinueBody": "Il passe dans Archivés. Vous pouvez toujours le voir, mais il ne vous rappellera plus et n'apparaîtra plus dans vos médicaments actifs.",
+  "medsDiscontinueReasonLabel": "Motif (facultatif)",
+  "medsDiscontinueReasonHint": "p. ex. traitement terminé, changement de médicament",
   "medsClearSearch": "Effacer la recherche",
   "medsNextTomorrow": "Prochaine : demain, {time}",
   "medsNextOn": "Prochaine : {day}, {time}",

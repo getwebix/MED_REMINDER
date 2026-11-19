@@ -10,6 +10,22 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String medsDiscontinueTitle(String name) {
+    return 'Arrêter $name ?';
+  }
+
+  @override
+  String get medsDiscontinueBody =>
+      'Il passe dans Archivés. Vous pouvez toujours le voir, mais il ne vous rappellera plus et n\'apparaîtra plus dans vos médicaments actifs.';
+
+  @override
+  String get medsDiscontinueReasonLabel => 'Motif (facultatif)';
+
+  @override
+  String get medsDiscontinueReasonHint =>
+      'p. ex. traitement terminé, changement de médicament';
+
+  @override
   String get medsClearSearch => 'Effacer la recherche';
 
   @override

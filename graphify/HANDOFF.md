@@ -656,3 +656,6 @@ Not yet checked on the emulator (low RAM at the time). Next: step 5 (48 dp targe
 
 ### Meds step 5 (done)
 Not checked on the emulator. Next: step 6 (card tap -> Detail instead of Edit; real discontinue flow - today Discontinue just opens Detail).
+
+### Meds step 6 (done)
+Not checked on the emulator. Open: Detail screen still has hard-coded English (incl. its own archive dialog) and no test seam; a medicine can be un-archived nowhere. Next: step 7 (final emulator pass).
