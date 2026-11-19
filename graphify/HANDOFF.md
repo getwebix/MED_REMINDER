@@ -630,4 +630,4 @@ The bell on Home did nothing. It now opens `NotificationsInboxScreen` with two c
 - **Looked at on the emulator:** phone (equal chips, full width) and a tablet-landscape size (1800x1100 at 240 dpi via `adb shell wm size / density`, then reset): centred 560 dp column, header full width.
 - **Found on the way (Home, NOT fixed):** on a short landscape screen the floating + button covers the "Taken" filter chip. Also Home keeps its 480 dp column on tablets (works, but small on a large screen).
 - Flutter 1241 pass, analyzer 0 errors.
-
+- **Wave 0 (screens clean-up, 2026-11-19):** removed the dead add-medicine screens and a dead repository (6 files, ~6,300 lines). `add_medication_scan_screen.dart` was not fully dead: it held `MedicationScanResult`, now in `lib/models/medication_scan_result.dart`. Real add-medicine path: `AddMedicationScreen` -> (`ScanLabelScreen` | search | manual) -> `AddMedicationManualScreen` -> `SchedulePickerScreen`. NOT removed: `settings/allergy_screen.dart` (live from Settings with a placeholder profile id; Wave 5). Next: Wave 1 (Auth).

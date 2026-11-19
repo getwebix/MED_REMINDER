@@ -174,7 +174,6 @@ them: the list changes and is not reproduced here.
 - `invites` (adding a caregiver) has no rules and no flow that works on Spark: a design decision, best done with a Blaze function (section 3.4).
 - `users/{uid}.legal` / `legalVersions` and extra fields on `medications` updates are still free-form (low risk).
 - The iOS parts (app-switcher cover, DeviceCheck / App Attest) are untested (no Mac).
-- The stray tracked file `lib/features/meds/meds_screen_restored.dart` (unused backup) is still in the repository.
 - `SettingsRepository.getSettings` was called with a profile id by the reminder scheduler (fixed in step 4). A similar mistake elsewhere shows up as a `permission-denied` on `users/<profileId>` in the log: look for it during the staging pass.
 
 ---------------------------------------------------------------------------

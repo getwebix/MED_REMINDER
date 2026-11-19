@@ -20,6 +20,6 @@ Status 2026-11-18, commit `727ebd7`. 127 Dart files under `lib/features/`. Every
 Reminders (`reminder_scheduler`, `reminder_action_queue`, `appointment_reminders`), push stub (`push_service`, local only), health sync, OCR / camera, FDA label, AI consent, account deletion + purge, preferences sync, Pro access, connectivity, session / access guards, app lock, app check setup, community services (feed, post, profile, reaction, safety, moderation), report service.
 
 ## Known weak spots
-- Dead files in `meds`: `meds_screen_restored.dart`, `add_manual_screen.dart`, `review_scan_screen.dart` (see modules-progress "Tech debt"). The dead Home files (`dashboard_screen.dart`, `dose_action_sheet.dart`) were deleted.
+- The dead `meds` files (`meds_screen_restored`, `add_manual_screen`, `review_scan_screen`, `schedule_screen`, `add_medication_scan_screen`) were deleted in Wave 0 (2026-11-19); `MedicationScanResult` now lives in `lib/models/medication_scan_result.dart`. The dead Home files (`dashboard_screen.dart`, `dose_action_sheet.dart`) were deleted.
 - `received_invites_screen` / `invite_member_screen` do not talk to Firestore yet (M11 blocked).
 - Some screens still import `cloud_firestore` directly (`calendar`, `meds`, `profile`); new code goes through repositories.

@@ -10,7 +10,7 @@ import '../../repositories/drug_repository.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import '../../widgets/app_avatar.dart';
 import 'add_medication_manual_screen.dart';
-import 'add_medication_scan_screen.dart';
+import '../../models/medication_scan_result.dart';
 import 'scan_label_screen.dart';
 import 'interaction_warning_data.dart';
 import 'interaction_warning_screen.dart';

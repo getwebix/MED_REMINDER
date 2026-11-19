@@ -11,7 +11,7 @@ import '../../core/services/camera_service.dart';
 import '../../core/services/ocr_service.dart';
 import '../../models/drug.dart';
 import '../../repositories/drug_repository.dart';
-import 'add_medication_scan_screen.dart' show MedicationScanResult;
+import '../../models/medication_scan_result.dart';
 
 class ScanLabelScreen extends StatefulWidget {
   const ScanLabelScreen({super.key});

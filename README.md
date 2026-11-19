@@ -484,9 +484,10 @@ lib/
 │   ├── meds/
 │   │   ├── meds_screen.dart
 │   │   ├── add_medication_screen.dart
-│   │   ├── add_manual_screen.dart
-│   │   ├── review_scan_screen.dart
-│   │   ├── schedule_screen.dart
+│   │   ├── add_medication_manual_screen.dart
+│   │   ├── add_medication_search_screen.dart
+│   │   ├── scan_label_screen.dart
+│   │   ├── schedule_picker_screen.dart
 │   │   ├── edit_medication_screen.dart
 │   │   ├── inventory_screen.dart
 │   │   ├── refill_alert_detail_screen.dart

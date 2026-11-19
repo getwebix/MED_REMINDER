@@ -9,7 +9,7 @@ import '../../models/medication.dart';
 import '../../models/schedule.dart';
 import '../../repositories/medication_repository.dart';
 import '../../repositories/auth_repository.dart';
-import 'add_medication_scan_screen.dart';
+import '../../models/medication_scan_result.dart';
 import 'scan_label_screen.dart';
 import 'add_medication_search_screen.dart';
 import 'schedule_picker_screen.dart';

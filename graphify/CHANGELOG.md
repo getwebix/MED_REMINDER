@@ -105,3 +105,4 @@
 - Home + button opens Add Medication for the shown profile (was the Meds list); +1 test.
 - Full project audit PDF (`docs/PROJECT_AUDIT_2026-11-18.pdf`); corrected the size of `meds_screen_restored.dart` (2,009 lines) in the docs.
 - Home bell opens a Notifications screen with two chips (App / Medicine), computed from live data (`NotificationFeed`); fixed Inventory repository filter (`status`, not legacy `active`) and the MISSED badge; +31 tests (Flutter 1208 pass).
+- Wave 0 (screens clean-up): deleted 6 dead files, about 6,300 lines (`meds_screen_restored`, `add_manual_screen`, `review_scan_screen`, `schedule_screen`, `add_medication_scan_screen`, `firebase_dose_repository`); moved `MedicationScanResult` to `lib/models/medication_scan_result.dart`. Flutter 1241 pass, analyzer 0 errors, debug build OK, Add Medication / Manual / Scan opened on the emulator.
