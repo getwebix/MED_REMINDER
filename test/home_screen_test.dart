@@ -15,6 +15,7 @@ import 'package:med_remind_app/features/home/home_screen.dart';
 import 'package:med_remind_app/features/home/notifications_inbox_screen.dart';
 import 'package:med_remind_app/features/meds/add_medication_screen.dart';
 import 'package:med_remind_app/features/meds/meds_screen.dart';
+import 'package:med_remind_app/core/medicine_type.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
 import 'package:med_remind_app/models/dose.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,6 +60,13 @@ class FakeSource extends HomeDoseSource {
   DateTime? askedStart;
   DateTime? askedEnd;
   int subscriptions = 0;
+
+  /// The kinds of medicine the card pictures come from.
+  final types = StreamController<Map<String, MedicineType>>.broadcast();
+
+  @override
+  Stream<Map<String, MedicineType>> watchMedicineTypes(String profileId) =>
+      types.stream;
 
   @override
   Future<tz.Location> zoneOf(String profileId) async {
@@ -189,6 +197,54 @@ Future<FakeSource> open(
 }
 
 void main() {
+  group('medicine pictures on the dose cards', () {
+    testWidgets('a known kind shows its photo', (t) async {
+      final src = await open(t);
+      src.types.add({'med': MedicineType.capsule});
+      await t.pump(const Duration(milliseconds: 100));
+      src.today.add([dose('d1', 'Metformin', 8)]);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('medicine-photo')), findsOneWidget);
+      final image = t.widget<Image>(
+        find.descendant(
+          of: find.byKey(const Key('medicine-photo')),
+          matching: find.byType(Image),
+        ),
+      );
+      expect(
+        (image.image as ResizeImage).imageProvider,
+        isA<AssetImage>().having(
+          (a) => a.assetName,
+          'asset',
+          MedicineType.capsule.imageAsset,
+        ),
+      );
+    });
+
+    testWidgets('unknown kind (not loaded yet): the plain icon, no crash', (
+      t,
+    ) async {
+      await open(t, doses: [dose('d1', 'Metformin', 8)]);
+      expect(find.byKey(const Key('medicine-photo')), findsNothing);
+      expect(find.byIcon(Icons.medication_outlined), findsWidgets);
+    });
+
+    testWidgets('each dose gets the photo of its own medicine', (t) async {
+      final src = await open(t);
+      src.types.add({
+        'med': MedicineType.tablet,
+        'med2': MedicineType.injection,
+      });
+      await t.pump(const Duration(milliseconds: 100));
+      src.today.add([
+        dose('d1', 'Metformin', 8),
+        dose('d2', 'Insulin', 9).copyWith(medicationId: 'med2'),
+      ]);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('medicine-photo')), findsNWidgets(2));
+    });
+  });
+
   setUp(() async {
     StreakHistoryRegistry.instance.clear();
     SharedPreferences.setMockInitialValues({});

@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/medicine_type.dart';
+import '../../widgets/medicine_photo.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/error_retry_view.dart';
 import '../../core/services/access_guard.dart';
@@ -76,6 +78,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   StreamSubscription<List<MemberProfile>>? _membersSubscription;
   StreamSubscription<List<dose_model.Dose>>? _dosesSubscription;
+  StreamSubscription<Map<String, MedicineType>>? _typesSubscription;
+
+  /// The kind of each medicine, for the picture on a dose card.
+  Map<String, MedicineType> _medicineTypes = const {};
 
   List<MemberProfile> _members = [];
   String? _selectedMemberId;
@@ -193,6 +199,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _lateTick?.cancel();
     _membersSubscription?.cancel();
     _dosesSubscription?.cancel();
+    _typesSubscription?.cancel();
     _dosesSlowTimer?.cancel();
     super.dispose();
   }
@@ -236,6 +243,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       return;
     }
     _streakTakenSeen = -1;
+    _subscribeMedicineTypes(memberId);
 
     setState(() {
       _dosesLoading = true;
@@ -256,6 +264,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     final generation = ++_subscribeGeneration;
     unawaited(_attachDoseStream(memberId, generation));
+  }
+
+  /// Listens to the kinds of medicine so the dose cards can show their
+  /// picture. If it fails the cards simply keep their plain icon.
+  void _subscribeMedicineTypes(String memberId) {
+    _typesSubscription?.cancel();
+    _medicineTypes = const {};
+    _typesSubscription = _dose
+        .watchMedicineTypes(memberId)
+        .listen(
+          (types) {
+            if (mounted) setState(() => _medicineTypes = types);
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            debugPrint('Home medicine types failed: $error');
+          },
+        );
   }
 
   /// Reads the profile's zone, cuts "today" there, listens to that day and
@@ -940,6 +965,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _DoseCard(
                     dose: dose,
+                    type: _medicineTypes[dose.medicationId],
                     onTaken: () => _markTaken(dose),
                     onSkip: (reason) => _skipDose(dose, reason: reason),
                     onSnooze: (minutes) => _snoozeDose(dose, minutes),
@@ -1603,6 +1629,7 @@ class _FilterChip extends StatelessWidget {
 class _DoseCard extends StatelessWidget {
   const _DoseCard({
     required this.dose,
+    required this.type,
     required this.onTaken,
     required this.onSkip,
     required this.onSnooze,
@@ -1610,6 +1637,9 @@ class _DoseCard extends StatelessWidget {
   });
 
   final dose_model.Dose dose;
+
+  /// The kind of medicine (null while unknown: a plain icon is shown).
+  final MedicineType? type;
   final VoidCallback onTaken;
   final void Function(String? reason) onSkip;
   final void Function(int minutes) onSnooze;
@@ -1671,29 +1701,32 @@ class _DoseCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.cardFill,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.textPrimary.withValues(alpha: 0.08),
-                        blurRadius: 4,
-                      ),
-                    ],
+                if (type != null)
+                  MedicinePhoto(type: type!, size: 46)
+                else
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.cardFill,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.textPrimary.withValues(alpha: 0.08),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      isTaken ? Icons.check_rounded : Icons.medication_outlined,
+                      size: 24,
+                      color: isTaken
+                          ? AppColors.success
+                          : isPending
+                          ? AppColors.formAccent
+                          : AppColors.fieldHint,
+                    ),
                   ),
-                  child: Icon(
-                    isTaken ? Icons.check_rounded : Icons.medication_outlined,
-                    size: 24,
-                    color: isTaken
-                        ? AppColors.success
-                        : isPending
-                        ? AppColors.formAccent
-                        : AppColors.fieldHint,
-                  ),
-                ),
                 const SizedBox(width: 11),
                 Expanded(
                   child: Column(

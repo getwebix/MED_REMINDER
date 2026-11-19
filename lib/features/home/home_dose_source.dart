@@ -4,7 +4,9 @@ import '../../core/dose_zone.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../core/medicine_type.dart';
 import '../../models/dose.dart';
+import '../../repositories/medication_repository.dart';
 import '../../repositories/dose_repository.dart';
 
 /// What the Home screen needs from the dose store. The default talks to
@@ -16,6 +18,12 @@ abstract class HomeDoseSource {
 
   /// The time zone doses of this profile are generated in.
   Future<tz.Location> zoneOf(String profileId);
+
+  /// What kind of medicine each medication is (tablet, capsule, ...), by
+  /// medication id, live. Used for the picture on a dose card. The default
+  /// knows none (the card then shows its plain icon).
+  Stream<Map<String, MedicineType>> watchMedicineTypes(String profileId) =>
+      const Stream.empty();
 
   /// Doses whose time is in [startUtc, endUtc).
   Stream<List<Dose>> watchDoses(
@@ -52,6 +60,15 @@ class _FirestoreHomeDoseSource extends HomeDoseSource {
   const _FirestoreHomeDoseSource();
 
   DoseRepository get _repo => DoseRepository.instance;
+
+  @override
+  Stream<Map<String, MedicineType>> watchMedicineTypes(String profileId) {
+    return MedicationRepository.instance
+        .watchAllMedications(profileId)
+        .map(
+          (meds) => {for (final m in meds) m.id: medicineTypeFromForm(m.form)},
+        );
+  }
 
   @override
   Future<tz.Location> zoneOf(String profileId) async {

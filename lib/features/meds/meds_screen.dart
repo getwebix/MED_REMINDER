@@ -17,6 +17,7 @@ import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/medication.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/medicine_photo.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/app_avatar.dart';
 import 'add_medication_screen.dart';
@@ -918,10 +919,6 @@ class _MedicinePresentation {
   final DateTime asOf;
   final bool isArchived;
 
-  IconData get typeIcon => medicineTypeIcon(type);
-
-  String get typeImageAsset => type.imageAsset;
-
   bool get isLowStock => info.isLowStock;
 
   bool get isCourse => info.isCourse;
@@ -1351,12 +1348,7 @@ class _MedicineCardContent extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _MedicinePhoto(
-            assetPath: medicine.typeImageAsset,
-            zoom: medicine.type.photoZoom,
-            fallbackIcon: medicine.typeIcon,
-            highlight: isLow,
-          ),
+          MedicinePhoto(type: medicine.type, highlight: isLow),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
@@ -1483,76 +1475,6 @@ class _MedicineCardContent extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ============================================================
-// MEDICINE PHOTO
-//
-// The round picture on a card: the photo of the medicine's kind (tablet,
-// capsule, ...). If the photo cannot be loaded the kind's icon is shown.
-// A low-stock medicine gets a thin warning ring.
-// ============================================================
-
-class _MedicinePhoto extends StatelessWidget {
-  const _MedicinePhoto({
-    required this.assetPath,
-    required this.zoom,
-    required this.fallbackIcon,
-    required this.highlight,
-  });
-
-  final String assetPath;
-  final double zoom;
-  final IconData fallbackIcon;
-  final bool highlight;
-
-  static const double _size = 50;
-
-  @override
-  Widget build(BuildContext context) {
-    final ringColor = highlight ? AppColors.lowBadgeText : Colors.transparent;
-
-    return ExcludeSemantics(
-      child: Container(
-        key: const Key('medicine-photo'),
-        width: _size,
-        height: _size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: AppColors.cardFill,
-          border: Border.all(color: ringColor, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.textPrimary.withValues(alpha: 0.08),
-              blurRadius: 5,
-            ),
-          ],
-        ),
-        child: ClipOval(
-          child: Transform.scale(
-            scale: zoom,
-            child: Image.asset(
-              assetPath,
-              width: _size,
-              height: _size,
-              fit: BoxFit.cover,
-              // Decode small: the picture is shown at 50 dp.
-              cacheWidth: (_size * 3).round(),
-              errorBuilder: (context, error, stackTrace) => Center(
-                child: Icon(
-                  fallbackIcon,
-                  color: highlight
-                      ? AppColors.lowBadgeText
-                      : AppColors.formAccent,
-                  size: 25,
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

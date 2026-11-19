@@ -148,3 +148,9 @@
 
 ## Meds tool tiles: bigger Inventory and Allergies pictures
 - Inventory and Allergies pictures drawn at 54 dp (others 44 dp); every picture sits in a 54 dp slot so labels still line up. Meds tests pass (72), checked on the emulator.
+
+## Home: medicine photos on dose cards
+- Home dose cards show the same round tablet/capsule/liquid/injection photo as the Meds list (shared `MedicinePhoto` widget in `lib/widgets/medicine_photo.dart`; Meds now uses it too).
+- `HomeDoseSource.watchMedicineTypes` (medication id -> kind, live; default empty so fakes need no change). Until it answers, or if it fails, the card keeps its plain icon.
+- Cost: one extra live read of the profile's medications on Home.
+- 3 new Home tests; full suite 1,549 pass; checked on the emulator.
