@@ -1,5 +1,10 @@
 {
   "@@locale": "ar",
+  "medsNextTomorrow": "التالية: غداً، {time}",
+  "medsNextOn": "التالية: {day}، {time}",
+  "inventoryCountNotSet": "لم يتم تحديد الكمية",
+  "inventoryCountNotSetHelp": "أدخل كم لديك لمعرفة مخزونك.",
+  "inventorySetCount": "تحديد",
   "medsNoMatches": "لا توجد أدوية تطابق بحثك.",
   "medsNoProfile": "لم يتم العثور على ملف شخصي. يرجى تسجيل الدخول مرة أخرى.",
   "addMedStockTitle": "المخزون",

@@ -10,6 +10,26 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String medsNextTomorrow(String time) {
+    return 'Prochaine : demain, $time';
+  }
+
+  @override
+  String medsNextOn(String day, String time) {
+    return 'Prochaine : $day, $time';
+  }
+
+  @override
+  String get inventoryCountNotSet => 'Stock non renseigné';
+
+  @override
+  String get inventoryCountNotSetHelp =>
+      'Indiquez combien vous en avez pour voir votre stock.';
+
+  @override
+  String get inventorySetCount => 'Renseigner';
+
+  @override
   String get medsNoMatches =>
       'Aucun médicament ne correspond à votre recherche.';
 

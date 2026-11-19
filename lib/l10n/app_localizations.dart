@@ -104,6 +104,36 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @medsNextTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: Tomorrow, {time}'**
+  String medsNextTomorrow(String time);
+
+  /// No description provided for @medsNextOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {day}, {time}'**
+  String medsNextOn(String day, String time);
+
+  /// No description provided for @inventoryCountNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Count not set'**
+  String get inventoryCountNotSet;
+
+  /// No description provided for @inventoryCountNotSetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many you have to see your supply.'**
+  String get inventoryCountNotSetHelp;
+
+  /// No description provided for @inventorySetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Set count'**
+  String get inventorySetCount;
+
   /// No description provided for @medsNoMatches.
   ///
   /// In en, this message translates to:

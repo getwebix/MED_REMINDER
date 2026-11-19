@@ -10,6 +10,26 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String medsNextTomorrow(String time) {
+    return 'अगली: कल, $time';
+  }
+
+  @override
+  String medsNextOn(String day, String time) {
+    return 'अगली: $day, $time';
+  }
+
+  @override
+  String get inventoryCountNotSet => 'मात्रा सेट नहीं है';
+
+  @override
+  String get inventoryCountNotSetHelp =>
+      'अपनी आपूर्ति देखने के लिए बताएँ कितनी हैं।';
+
+  @override
+  String get inventorySetCount => 'सेट करें';
+
+  @override
   String get medsNoMatches => 'आपकी खोज से कोई दवा मेल नहीं खाती।';
 
   @override

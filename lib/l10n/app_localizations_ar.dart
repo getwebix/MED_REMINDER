@@ -10,6 +10,25 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String medsNextTomorrow(String time) {
+    return 'التالية: غداً، $time';
+  }
+
+  @override
+  String medsNextOn(String day, String time) {
+    return 'التالية: $day، $time';
+  }
+
+  @override
+  String get inventoryCountNotSet => 'لم يتم تحديد الكمية';
+
+  @override
+  String get inventoryCountNotSetHelp => 'أدخل كم لديك لمعرفة مخزونك.';
+
+  @override
+  String get inventorySetCount => 'تحديد';
+
+  @override
   String get medsNoMatches => 'لا توجد أدوية تطابق بحثك.';
 
   @override

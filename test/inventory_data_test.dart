@@ -54,6 +54,7 @@ record.InventoryItem stock({
   int? perDay,
   String? unit,
   int threshold = 7,
+  bool known = true,
 }) {
   return record.InventoryItem(
     id: id,
@@ -67,6 +68,7 @@ record.InventoryItem stock({
     unitsPerDay: perDay,
     unitLabel: unit,
     lowStockThresholdDays: threshold,
+    countKnown: known,
   );
 }
 
@@ -233,6 +235,41 @@ void main() {
       ];
       expect(InventoryData.lowStockCount(items), 2);
       expect(InventoryData.okCount(items), 1);
+    });
+  });
+
+  group('a count that was never set', () {
+    InventoryItem unknown({int? perDay = 2}) => InventoryItem.fromRecord(
+      stock(remaining: 0, perDay: perDay, known: false),
+    );
+
+    test('is carried from the record', () {
+      expect(unknown().countKnown, isFalse);
+      expect(InventoryItem.fromRecord(stock()).countKnown, isTrue);
+    });
+
+    test('is neither low nor counted as low in the summary', () {
+      final u = unknown();
+      expect(u.isLowStock, isFalse);
+      expect(InventoryData.lowStockCount([u]), 0);
+    });
+
+    test('has no days of supply and an empty bar', () {
+      final u = unknown();
+      expect(u.hasSupplyEstimate, isFalse);
+      expect(u.supplyProgress, 0);
+    });
+
+    test('says so instead of "0 tablets"', () async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(unknown().supplyLabelFor(l10n), 'Count not set');
+    });
+
+    test('a counted 0 is still low (not the same thing)', () {
+      expect(
+        InventoryItem.fromRecord(stock(remaining: 0, perDay: 2)).isLowStock,
+        isTrue,
+      );
     });
   });
 

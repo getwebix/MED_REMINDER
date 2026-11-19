@@ -10,6 +10,26 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String medsNextTomorrow(String time) {
+    return 'Próxima: mañana, $time';
+  }
+
+  @override
+  String medsNextOn(String day, String time) {
+    return 'Próxima: $day, $time';
+  }
+
+  @override
+  String get inventoryCountNotSet => 'Cantidad sin definir';
+
+  @override
+  String get inventoryCountNotSetHelp =>
+      'Indica cuántas tienes para ver tus existencias.';
+
+  @override
+  String get inventorySetCount => 'Definir';
+
+  @override
   String get medsNoMatches => 'Ningún medicamento coincide con tu búsqueda.';
 
   @override

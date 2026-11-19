@@ -31,7 +31,12 @@ class InventoryItem {
     this.lowStockThresholdDays = 7,
     this.lastAdjustedAt,
     this.adjustmentSource,
+    this.countKnown = true,
   });
+
+  /// Whether a count was ever recorded for this medication. False means "the
+  /// person was never asked / never told", which is NOT the same as 0.
+  final bool countKnown;
 
   /// Same as medicationId (inventory is part of med doc).
   final String id;
@@ -98,6 +103,7 @@ class InventoryItem {
     bool clearLastAdjustedAt = false,
     String? adjustmentSource,
     bool clearAdjustmentSource = false,
+    bool? countKnown,
   }) {
     return InventoryItem(
       id: id ?? this.id,
@@ -118,6 +124,7 @@ class InventoryItem {
       adjustmentSource: clearAdjustmentSource
           ? null
           : adjustmentSource ?? this.adjustmentSource,
+      countKnown: countKnown ?? this.countKnown,
     );
   }
 }

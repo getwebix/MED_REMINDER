@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/services/access_guard.dart';
 import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/dose_time.dart';
 import '../../core/medicine_type.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
@@ -15,7 +18,10 @@ import '../../widgets/app_avatar.dart';
 import 'add_medication_screen.dart';
 import 'allergies_screen.dart';
 import 'edit_medication_screen.dart';
+import 'inventory_data.dart';
 import 'inventory_screen.dart';
+import 'inventory_source.dart';
+import 'med_card_info.dart';
 import 'medication_detail_screen.dart';
 import 'meds_list_filter.dart';
 import 'meds_source.dart';
@@ -44,10 +50,22 @@ abstract final class MedsToolAssets {
 }
 
 class MedsScreen extends StatefulWidget {
-  const MedsScreen({super.key, this.source, this.profileId});
+  const MedsScreen({
+    super.key,
+    this.source,
+    this.inventorySource,
+    this.profileId,
+    this.clock,
+  });
 
   /// Where the medications come from (Firestore unless a test gives another).
   final MedsSource? source;
+
+  /// Where the stock (days of supply, low stock) comes from.
+  final InventorySource? inventorySource;
+
+  /// The current time (tests give a fixed one; null = the real clock).
+  final DateTime Function()? clock;
 
   /// The profile to show. Null = the selected profile (follows a change of
   /// profile); a value fixes the screen to that profile.
@@ -61,6 +79,8 @@ class _MedsScreenState extends State<MedsScreen> {
   final _searchController = TextEditingController();
 
   late final MedsSource _source = widget.source ?? FirebaseMedsSource();
+  late final InventorySource _inventorySource =
+      widget.inventorySource ?? FirebaseInventorySource();
 
   /// The profile the lists below belong to.
   String? _profileId;
@@ -74,6 +94,22 @@ class _MedsScreenState extends State<MedsScreen> {
 
   StreamSubscription<List<Medication>>? _activeSubscription;
   StreamSubscription<List<Medication>>? _archivedSubscription;
+  StreamSubscription<List<InventoryItem>>? _stockSubscription;
+
+  /// The stock of each medicine (by id) and the profile's time zone: what
+  /// "days left" and "next dose" are worked out from.
+  Map<String, InventoryItem> _stock = const {};
+  tz.Location? _zone;
+
+  /// What each ACTIVE card shows, worked out once per change (not per frame).
+  Map<String, MedCardInfo> _infos = const {};
+
+  /// The time those were worked out for (the cards say "today" / "tomorrow"
+  /// relative to it).
+  DateTime _asOf = DateTime.now();
+
+  /// "Next dose" moves on with the clock: refreshed every minute.
+  Timer? _clock;
 
   bool _showArchived = false;
 
@@ -87,13 +123,18 @@ class _MedsScreenState extends State<MedsScreen> {
       ProfileController.instance.addListener(_handleProfileChanged);
     }
     _subscribe();
+    _clock = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(_recompute);
+    });
   }
 
   @override
   void dispose() {
+    _clock?.cancel();
     ProfileController.instance.removeListener(_handleProfileChanged);
     _activeSubscription?.cancel();
     _archivedSubscription?.cancel();
+    _stockSubscription?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -116,6 +157,7 @@ class _MedsScreenState extends State<MedsScreen> {
   void _subscribe() {
     _activeSubscription?.cancel();
     _archivedSubscription?.cancel();
+    _stockSubscription?.cancel();
 
     final profileId = _currentProfileId;
     _profileId = profileId;
@@ -126,6 +168,8 @@ class _MedsScreenState extends State<MedsScreen> {
       setState(() {
         _activeMedications = [];
         _archivedMedications = [];
+        _stock = const {};
+        _infos = const {};
         _medicationsLoading = false;
         _loadError = const AppException(
           type: AppExceptionType.unknown,
@@ -138,9 +182,31 @@ class _MedsScreenState extends State<MedsScreen> {
     setState(() {
       _activeMedications = [];
       _archivedMedications = [];
+      _stock = const {};
+      _zone = null;
+      _infos = const {};
       _medicationsLoading = true;
       _loadError = null;
     });
+
+    // The profile's zone (for "next dose") and its stock (for days left and
+    // low stock). Both are extras: if either fails the cards simply leave
+    // that line out.
+    _source.zoneOf(profileId).then((zone) {
+      if (!mounted || _profileId != profileId) return;
+      setState(() {
+        _zone = zone;
+        _recompute();
+      });
+    }, onError: (Object _) {});
+
+    _stockSubscription = _inventorySource.watch(profileId).listen((items) {
+      if (!mounted) return;
+      setState(() {
+        _stock = {for (final i in items) i.medicationId: i};
+        _recompute();
+      });
+    }, onError: (Object _, StackTrace _) {});
 
     _activeSubscription = _source
         .watchActive(profileId)
@@ -151,6 +217,7 @@ class _MedsScreenState extends State<MedsScreen> {
               _activeMedications = medications;
               _medicationsLoading = false;
               _loadError = null;
+              _recompute();
             });
           },
           onError: (Object error, StackTrace stackTrace) {
@@ -183,6 +250,24 @@ class _MedsScreenState extends State<MedsScreen> {
   // PRESENTATION MAPPING
   // ============================================================
 
+  /// Works out what each active card shows (next dose, days left, course).
+  void _recompute() {
+    final zone = _zone;
+    final now = (widget.clock ?? DateTime.now)();
+    _asOf = now;
+    _infos = {
+      for (final m in _activeMedications)
+        m.id: zone == null
+            ? MedCardInfo(stock: _stock[m.id])
+            : MedCardInfo.build(
+                medication: m,
+                stock: _stock[m.id],
+                zone: zone,
+                now: now,
+              ),
+    };
+  }
+
   _MedicinePresentation _toPresentation(Medication medication) {
     return _MedicinePresentation(
       id: medication.id,
@@ -190,14 +275,12 @@ class _MedsScreenState extends State<MedsScreen> {
       dose: medication.strength ?? '',
       type: medicineTypeFromForm(medication.form),
       frequency: medication.schedule.description,
-      nextDose: '—',
-      isLowStock: medication.hasLowStockFlag,
-      hasInteraction: medication.hasInteractionFlag,
-      isCourse: false,
-      supplyDaysLeft: 0,
-      courseDay: 0,
-      courseTotalDays: 0,
-      imagePath: null,
+      // Archived medicines are not taken any more: no next dose, no supply.
+      asOf: _asOf,
+      info: _showArchived
+          ? const MedCardInfo()
+          : (_infos[medication.id] ??
+                MedCardInfo(stock: _stock[medication.id])),
       isArchived: _showArchived,
     );
   }
@@ -216,8 +299,9 @@ class _MedsScreenState extends State<MedsScreen> {
     ).map(_toPresentation).toList();
   }
 
+  /// How many active medicines are known to be running low (from the stock).
   int get _lowStockCount =>
-      _activeMedications.where((m) => m.hasLowStockFlag).length;
+      _activeMedications.where((m) => _infos[m.id]?.isLowStock ?? false).length;
 
   // ============================================================
   // ACTIONS
@@ -727,14 +811,8 @@ class _MedicinePresentation {
     required this.dose,
     required this.type,
     required this.frequency,
-    required this.nextDose,
-    required this.isLowStock,
-    required this.hasInteraction,
-    required this.isCourse,
-    required this.supplyDaysLeft,
-    required this.courseDay,
-    required this.courseTotalDays,
-    required this.imagePath,
+    required this.info,
+    required this.asOf,
     required this.isArchived,
   });
 
@@ -743,37 +821,28 @@ class _MedicinePresentation {
   final String dose;
   final MedicineType type;
   final String frequency;
-  final String nextDose;
-  final bool isLowStock;
-  final bool hasInteraction;
-  final bool isCourse;
-  final int supplyDaysLeft;
-  final int courseDay;
-  final int courseTotalDays;
-  final String? imagePath;
+
+  /// Next dose, supply and course of this medicine (each may be unknown).
+  final MedCardInfo info;
+
+  /// The time [info] was worked out for.
+  final DateTime asOf;
   final bool isArchived;
 
   IconData get typeIcon => medicineTypeIcon(type);
 
   String get typeImageAsset => type.imageAsset;
 
-  double get progressValue {
-    if (isCourse && courseTotalDays > 0) {
-      return (courseDay / courseTotalDays).clamp(0.0, 1.0);
-    }
-    return 0.0;
-  }
+  bool get isLowStock => info.isLowStock;
 
-  String get endsOnLabel => '';
+  bool get isCourse => info.isCourse;
 
-  String supplyLabel(AppLocalizations l10n) {
-    if (supplyDaysLeft > 0) {
-      return '$supplyDaysLeft days left';
-    }
-    return '';
-  }
+  /// The bar under the card: how far through a course, else how much of the
+  /// package is left; null when neither is known.
+  double? get barValue =>
+      info.isCourse ? info.courseProgress : info.supplyProgress;
 
-  bool get hasSupplyInfo => isCourse || supplyDaysLeft > 0;
+  bool get hasBar => info.isCourse || info.hasSupplyInfo;
 }
 
 // ============================================================
@@ -1103,13 +1172,53 @@ class _MedicineCardContent extends StatelessWidget {
 
   final _MedicinePresentation medicine;
 
+  /// "Next: 8:30 AM", "Next: Tomorrow, 8:30 AM", "Next: Mon, 8:30 AM"; null
+  /// when there is no next dose.
+  static String? _nextDoseText(
+    BuildContext context,
+    MedCardInfo info,
+    DateTime asOf,
+  ) {
+    final at = info.nextDoseAt;
+    final offset = info.localDayOffset(asOf);
+    if (at == null || offset == null) return null;
+
+    final l10n = AppLocalizations.of(context);
+    final time = formatDoseTime(context, at);
+
+    if (offset <= 0) return l10n.medsNext(time);
+    if (offset == 1) return l10n.medsNextTomorrow(time);
+
+    final day = DateFormat.E(Localizations.localeOf(context).toString())
+        .format(at.toLocal());
+    return l10n.medsNextOn(day, time);
+  }
+
+  /// Under the bar: "Day 4 of 10" for a course, else the days of supply left
+  /// (or the count when only the count is known).
+  static String _barLabel(AppLocalizations l10n, MedCardInfo info) {
+    if (info.isCourse) {
+      return l10n.medsDayOf(info.courseDay!, info.courseTotalDays!);
+    }
+    final days = info.daysLeft;
+    if (days != null) return l10n.medsDaysLeft(days);
+    return info.stock!.supplyLabelFor(l10n);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isLow =
-        medicine.isLowStock ||
-        (medicine.isCourse && medicine.supplyDaysLeft <= 5);
+    final isLow = medicine.isLowStock;
     final isCourse = medicine.isCourse;
     final l10n = AppLocalizations.of(context);
+    final info = medicine.info;
+    final nextText = _nextDoseText(context, info, medicine.asOf);
+    final endsText = isCourse && info.courseEndDate != null
+        ? l10n.medsEnds(
+            DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                .format(info.courseEndDate!),
+          )
+        : null;
+    final line = isCourse ? endsText : nextText;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 15, 14, 14),
@@ -1176,37 +1285,39 @@ class _MedicineCardContent extends StatelessWidget {
                     fontSize: 10,
                   ),
                 ),
-                const SizedBox(height: 5),
-                Row(
-                  children: [
-                    Icon(
-                      isCourse
-                          ? Icons.error_outline_rounded
-                          : Icons.access_time_rounded,
-                      size: 12,
-                      color: isCourse
-                          ? AppColors.lowBadgeText
-                          : AppColors.formSubtitle,
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
+                // Only what is known: no "Next: —" for a medicine that has no
+                // next dose (as-needed, finished, archived).
+                if (line != null) ...[
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      Icon(
                         isCourse
-                            ? l10n.medsEnds(medicine.endsOnLabel)
-                            : l10n.medsNext(medicine.nextDose),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: isCourse
-                              ? AppColors.lowBadgeText
-                              : AppColors.formSubtitle,
-                          fontSize: 10,
+                            ? Icons.error_outline_rounded
+                            : Icons.access_time_rounded,
+                        size: 12,
+                        color: isCourse
+                            ? AppColors.lowBadgeText
+                            : AppColors.formSubtitle,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          line,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isCourse
+                                ? AppColors.lowBadgeText
+                                : AppColors.formSubtitle,
+                            fontSize: 10,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                if (medicine.hasSupplyInfo) ...[
+                    ],
+                  ),
+                ],
+                if (medicine.hasBar) ...[
                   const SizedBox(height: 9),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1218,7 +1329,7 @@ class _MedicineCardContent extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(20),
                               child: LinearProgressIndicator(
-                                value: medicine.progressValue,
+                                value: medicine.barValue,
                                 minHeight: 6,
                                 backgroundColor: AppColors.progressTrackLight,
                                 valueColor: AlwaysStoppedAnimation<Color>(
@@ -1230,7 +1341,7 @@ class _MedicineCardContent extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              medicine.supplyLabel(l10n),
+                              _barLabel(l10n, info),
                               style: TextStyle(
                                 color: isLow
                                     ? AppColors.lowBadgeText

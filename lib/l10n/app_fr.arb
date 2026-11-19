@@ -1,5 +1,10 @@
 {
   "@@locale": "fr",
+  "medsNextTomorrow": "Prochaine : demain, {time}",
+  "medsNextOn": "Prochaine : {day}, {time}",
+  "inventoryCountNotSet": "Stock non renseigné",
+  "inventoryCountNotSetHelp": "Indiquez combien vous en avez pour voir votre stock.",
+  "inventorySetCount": "Renseigner",
   "medsNoMatches": "Aucun médicament ne correspond à votre recherche.",
   "medsNoProfile": "Aucun profil trouvé. Veuillez vous reconnecter.",
   "addMedStockTitle": "En stock",

@@ -1,3 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../core/dose_zone.dart';
 import '../../models/medication.dart';
 import '../../repositories/medication_repository.dart';
 
@@ -9,6 +13,10 @@ abstract class MedsSource {
 
   /// The archived (discontinued) medications of [profileId], live.
   Stream<List<Medication>> watchArchived(String profileId);
+
+  /// The time zone of [profileId]: doses are at wall-clock times of THIS zone,
+  /// so "next dose" must be worked out in it (the phone's zone when unknown).
+  Future<tz.Location> zoneOf(String profileId);
 }
 
 /// The real source: Firestore through [MedicationRepository].
@@ -25,4 +33,20 @@ class FirebaseMedsSource implements MedsSource {
   @override
   Stream<List<Medication>> watchArchived(String profileId) =>
       _repository.watchArchivedMedications(profileId);
+
+  @override
+  Future<tz.Location> zoneOf(String profileId) async {
+    String? name;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('profiles')
+          .doc(profileId)
+          .get()
+          .timeout(const Duration(seconds: 4));
+      name = doc.data()?['timezone'] as String?;
+    } catch (_) {
+      name = null; // unknown: the phone's zone
+    }
+    return DoseZone.forProfile(name);
+  }
 }

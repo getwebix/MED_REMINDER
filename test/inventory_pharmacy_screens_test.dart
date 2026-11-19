@@ -25,6 +25,7 @@ InventoryItem item(
   int package = 60,
   double perDay = 2,
   String unit = 'tablet',
+  bool known = true,
 }) {
   return InventoryItem(
     id: id,
@@ -36,6 +37,7 @@ InventoryItem item(
     packageQuantity: package,
     unitsPerDay: perDay,
     unitLabel: unit,
+    countKnown: known,
   );
 }
 
@@ -256,6 +258,34 @@ void main() {
       expect(find.textContaining('raw developer'), findsNothing);
       expect(find.textContaining('count updated'), findsNothing);
       expect(find.textContaining('Aspirin'), findsOneWidget);
+    });
+
+    testWidgets('a never-set count says so, with no LOW / OK claim', (t) async {
+      final src = FakeInventory([
+        item('a', 'Aspirin', remaining: 0, known: false),
+      ]);
+      await show(t, screen(src));
+      expect(find.text('Count not set'), findsOneWidget);
+      expect(find.byKey(const Key('inventory-set-count')), findsOneWidget);
+      expect(find.text('LOW'), findsNothing);
+      // The only 'OK' is the filter chip, not a status on the card.
+      expect(find.text('OK'), findsOneWidget);
+      expect(find.textContaining('0 tablets'), findsNothing);
+      expect(find.textContaining('1 LOW STOCK'), findsNothing);
+    });
+
+    testWidgets('Set count opens the count sheet and saves', (t) async {
+      final src = FakeInventory([
+        item('a', 'Aspirin', remaining: 0, known: false),
+      ]);
+      await show(t, screen(src));
+      await t.tap(find.byKey(const Key('inventory-set-count')));
+      await t.pumpAndSettle();
+      await t.tap(find.textContaining('After refill'));
+      await t.pump();
+      await t.tap(find.text('Save Count'));
+      await t.pumpAndSettle();
+      expect(src.saved.single['newQuantity'], 60);
     });
 
     testWidgets('there is no "auto-sync pending" promise any more', (t) async {

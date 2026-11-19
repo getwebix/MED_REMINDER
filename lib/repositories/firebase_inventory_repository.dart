@@ -81,6 +81,7 @@ class FirebaseInventoryRepository implements InventoryRepository {
           (data['lowStockThresholdDays'] as num?)?.toInt() ?? 7,
       lastAdjustedAt: (data['lastAdjustedAt'] as Timestamp?)?.toDate(),
       adjustmentSource: data['adjustmentSource'] as String?,
+      countKnown: data['quantityOnHand'] != null,
     );
   }
 

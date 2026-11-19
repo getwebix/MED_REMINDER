@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/app_exception.dart';
+import 'package:med_remind_app/core/medicine_type.dart';
 import 'package:med_remind_app/core/profile/profile_controller.dart';
+import 'package:med_remind_app/features/meds/inventory_data.dart';
+import 'package:med_remind_app/features/meds/inventory_source.dart';
 import 'package:med_remind_app/features/meds/meds_list_filter.dart';
 import 'package:med_remind_app/features/meds/meds_screen.dart';
 import 'package:med_remind_app/features/meds/meds_source.dart';
@@ -11,6 +14,8 @@ import 'package:med_remind_app/l10n/app_localizations.dart';
 import 'package:med_remind_app/models/medication.dart';
 import 'package:med_remind_app/models/schedule.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 final _date = DateTime(2026, 11, 19);
 
@@ -50,6 +55,7 @@ class FakeMeds implements MedsSource {
   final Map<String, List<Medication>> active;
   final Map<String, List<Medication>> archived;
   Object? activeError;
+  Object? zoneError;
   bool never = false;
   final watchedActive = <String>[];
   final watchedArchived = <String>[];
@@ -69,6 +75,72 @@ class FakeMeds implements MedsSource {
     watchedArchived.add(profileId);
     yield archived[profileId] ?? const [];
   }
+
+  @override
+  Future<tz.Location> zoneOf(String profileId) async {
+    if (zoneError != null) throw zoneError!;
+    return machineZone();
+  }
+}
+
+/// A zone with the same offset as the machine running the test, so wall-clock
+/// 08:00 of the profile is 08:00 on the "phone" whatever zone that is.
+tz.Location machineZone() {
+  final offset = DateTime(2026, 11, 19, 8).timeZoneOffset;
+  return tz.Location('machine', [-8640000000000000], [0], [
+    tz.TimeZone(offset, isDst: false, abbreviation: 'M'),
+  ]);
+}
+
+class FakeStock implements InventorySource {
+  FakeStock([this.items = const []]);
+  List<InventoryItem> items;
+  Object? error;
+
+  @override
+  Stream<List<InventoryItem>> watch(String profileId) async* {
+    if (error != null) throw error!;
+    yield items;
+  }
+
+  @override
+  Future<void> setCount({
+    required String profileId,
+    required InventoryItem item,
+    required int newQuantity,
+    String reason = 'manual_adjustment',
+  }) async {}
+}
+
+InventoryItem stockOf(
+  String id, {
+  int remaining = 20,
+  double perDay = 2,
+  bool known = true,
+}) {
+  return InventoryItem(
+    id: id,
+    medicationId: id,
+    medicineName: 'x',
+    strength: '',
+    medicineType: MedicineType.tablet,
+    remainingQuantity: remaining,
+    packageQuantity: 60,
+    unitsPerDay: perDay,
+    unitLabel: 'tablet',
+    countKnown: known,
+  );
+}
+
+/// The text of every Text that contains [part], with every kind of space
+/// (the time formatter may use a narrow no-break space) turned into a plain one.
+List<String> textsWith(WidgetTester t, String part) {
+  return t
+      .widgetList<Text>(find.byType(Text))
+      .map((w) => (w.data ?? w.textSpan?.toPlainText() ?? ''))
+      .map((x) => x.replaceAll(RegExp(r'\s'), ' '))
+      .where((x) => x.contains(part))
+      .toList();
 }
 
 Future<void> show(
@@ -100,6 +172,8 @@ Future<void> show(
 }
 
 void main() {
+  setUpAll(tz_data.initializeTimeZones);
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
@@ -158,8 +232,11 @@ void main() {
 
   // ================================================================ screen
   group('Meds screen', () {
-    MedsScreen screen(FakeMeds src, {String profileId = 'p'}) =>
-        MedsScreen(source: src, profileId: profileId);
+    MedsScreen screen(FakeMeds src, {String profileId = 'p'}) => MedsScreen(
+      inventorySource: FakeStock(),
+      source: src,
+      profileId: profileId,
+    );
 
     testWidgets('shows the medications of the profile, with counts', (t) async {
       final src = FakeMeds(
@@ -324,7 +401,10 @@ void main() {
     ) async {
       final controller = StreamController<List<Medication>>();
       final src = _LiveMeds(controller.stream);
-      await show(t, MedsScreen(source: src, profileId: 'p'));
+      await show(
+        t,
+        MedsScreen(inventorySource: FakeStock(), source: src, profileId: 'p'),
+      );
       controller.add([med('1', 'Metformin')]);
       await t.pump();
       await t.pump(const Duration(milliseconds: 10));
@@ -353,7 +433,7 @@ void main() {
           'p2': [med('2', 'Aspirin')],
         },
       );
-      await show(t, MedsScreen(source: src));
+      await show(t, MedsScreen(inventorySource: FakeStock(), source: src));
       expect(src.watchedActive, ['p1']);
       expect(find.textContaining('Metformin'), findsOneWidget);
 
@@ -385,7 +465,7 @@ void main() {
           'p1': [med('1', 'Metformin')],
         },
       );
-      await show(t, MedsScreen(source: src));
+      await show(t, MedsScreen(inventorySource: FakeStock(), source: src));
       expect(src.watchedActive, ['p1']);
 
       await ProfileController.instance.syncFromBackend(
@@ -407,13 +487,204 @@ void main() {
           'fixed': [med('1', 'Metformin')],
         },
       );
-      await show(t, MedsScreen(source: src, profileId: 'fixed'));
+      await show(
+        t,
+        MedsScreen(
+          inventorySource: FakeStock(),
+          source: src,
+          profileId: 'fixed',
+        ),
+      );
       await ProfileController.instance.syncFromBackend(
         memberId: 'p9',
         displayName: 'Other',
       );
       await t.pump();
       expect(src.watchedActive, ['fixed']);
+    });
+  });
+
+  // ================================================================ card
+  group('Card shows only what is known', () {
+    // 2026-11-19 is a Thursday. Times are the phone's local time, and the
+    // fake profile zone has the same offset as the phone.
+    DateTime at(int h, [int m = 0]) => DateTime(2026, 11, 19, h, m);
+
+    Medication dailyAt8({
+      String id = '1',
+      ScheduleType type = ScheduleType.daily,
+      List<int> weekdays = const [],
+      DateTime? end,
+      DateTime? start,
+    }) {
+      return Medication(
+        id: id,
+        profileId: 'p',
+        name: 'Metformin',
+        form: 'Tablet',
+        schedule: Schedule(
+          type: type,
+          times: const ['08:00'],
+          weekdays: weekdays,
+          startDate: start ?? DateTime(2026, 1, 1),
+          endDate: end,
+        ),
+        createdAt: _date,
+        createdBy: 'u',
+        updatedAt: _date,
+        updatedBy: 'u',
+      );
+    }
+
+    Future<void> open(
+      WidgetTester t,
+      List<Medication> meds, {
+      DateTime? now,
+      FakeStock? stock,
+      FakeMeds? source,
+      DateTime Function()? clock,
+    }) async {
+      final src = source ?? FakeMeds(active: {'p': meds});
+      await show(
+        t,
+        MedsScreen(
+          source: src,
+          inventorySource: stock ?? FakeStock(),
+          profileId: 'p',
+          clock: clock ?? () => now ?? at(6),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 50));
+    }
+
+    testWidgets('next dose later today', (t) async {
+      await open(t, [dailyAt8()], now: at(6));
+      expect(textsWith(t, 'Next:'), ['Next: 8:00 AM']);
+      expect(textsWith(t, '—'), isEmpty);
+    });
+
+    testWidgets('after the last dose of the day: tomorrow', (t) async {
+      await open(t, [dailyAt8()], now: at(9));
+      expect(textsWith(t, 'Next:'), ['Next: Tomorrow, 8:00 AM']);
+    });
+
+    testWidgets('a later day shows the weekday', (t) async {
+      await open(t, [
+        dailyAt8(type: ScheduleType.weekdays, weekdays: [1]),
+      ], now: at(9));
+      expect(textsWith(t, 'Next:'), ['Next: Mon, 8:00 AM']);
+    });
+
+    testWidgets('the next dose moves on by itself as time passes', (t) async {
+      var now = at(7, 59);
+      await open(t, [dailyAt8()], clock: () => now);
+      expect(textsWith(t, 'Next:'), ['Next: 8:00 AM']);
+
+      now = at(8, 30);
+      await t.pump(const Duration(minutes: 1));
+      expect(textsWith(t, 'Next:'), ['Next: Tomorrow, 8:00 AM']);
+    });
+
+    testWidgets('as-needed: no next-dose line at all', (t) async {
+      await open(t, [dailyAt8(type: ScheduleType.prn)]);
+      expect(find.textContaining('Next:'), findsNothing);
+    });
+
+    testWidgets('a medicine that has finished: no next dose', (t) async {
+      await open(t, [dailyAt8(end: DateTime(2026, 11, 1))]);
+      expect(find.textContaining('Next:'), findsNothing);
+    });
+
+    testWidgets('archived medicines show no next dose', (t) async {
+      final src = FakeMeds(
+        active: {
+          'p': [dailyAt8()],
+        },
+        archived: {
+          'p': [dailyAt8(id: '9')],
+        },
+      );
+      await open(t, const [], source: src);
+      await t.tap(find.text('Archived (1)'));
+      await t.pump();
+      expect(find.textContaining('Next:'), findsNothing);
+    });
+
+    testWidgets('days of supply left, from the stock', (t) async {
+      await open(t, [
+        dailyAt8(),
+      ], stock: FakeStock([stockOf('1', remaining: 40)]));
+      expect(find.text('20 days left'), findsOneWidget);
+      expect(find.text('LOW STOCK'), findsNothing);
+    });
+
+    testWidgets('low stock comes from the real stock', (t) async {
+      await open(t, [
+        dailyAt8(),
+      ], stock: FakeStock([stockOf('1', remaining: 6)]));
+      expect(find.text('LOW STOCK'), findsOneWidget);
+      expect(find.text('3 days left'), findsOneWidget);
+    });
+
+    testWidgets('the Inventory tile counts the low ones', (t) async {
+      await open(
+        t,
+        [dailyAt8(id: '1'), dailyAt8(id: '2')],
+        stock: FakeStock([
+          stockOf('1', remaining: 6),
+          stockOf('2', remaining: 100),
+        ]),
+      );
+      expect(find.text('1 LOW'), findsOneWidget);
+    });
+
+    testWidgets('a count that was never set: no supply line, no low badge', (
+      t,
+    ) async {
+      await open(t, [
+        dailyAt8(),
+      ], stock: FakeStock([stockOf('1', remaining: 0, known: false)]));
+      expect(find.text('LOW STOCK'), findsNothing);
+      expect(find.textContaining('days left'), findsNothing);
+      expect(find.textContaining('LOW'), findsNothing);
+    });
+
+    testWidgets('no stock at all: no supply line, no low badge', (t) async {
+      await open(t, [dailyAt8()]);
+      expect(find.textContaining('days left'), findsNothing);
+      expect(find.text('LOW STOCK'), findsNothing);
+    });
+
+    testWidgets('a course shows its day and its end', (t) async {
+      // 10-day course Nov 16 .. Nov 25; Nov 19 is day 4.
+      await open(t, [
+        dailyAt8(start: DateTime(2026, 11, 16), end: DateTime(2026, 11, 25)),
+      ]);
+      expect(find.text('Day 4 of 10'), findsOneWidget);
+      expect(find.text('ACTIVE'), findsOneWidget);
+      expect(find.textContaining('Ends Nov 25, 2026'), findsOneWidget);
+    });
+
+    testWidgets('if the zone cannot be read the cards still list, no next', (
+      t,
+    ) async {
+      final src = FakeMeds(
+        active: {
+          'p': [dailyAt8()],
+        },
+      )..zoneError = StateError('offline');
+      await open(t, const [], source: src);
+      expect(find.textContaining('Metformin'), findsOneWidget);
+      expect(find.textContaining('Next:'), findsNothing);
+    });
+
+    testWidgets('if the stock cannot be read the cards still list', (t) async {
+      await open(t, [
+        dailyAt8(),
+      ], stock: FakeStock()..error = StateError('denied'));
+      expect(find.textContaining('Metformin'), findsOneWidget);
+      expect(find.textContaining('days left'), findsNothing);
+      expect(t.takeException(), isNull);
     });
   });
 
@@ -446,7 +717,11 @@ void main() {
       testWidgets('no overflow at ${size.width}x${size.height}', (t) async {
         await show(
           t,
-          MedsScreen(source: src(), profileId: 'p'),
+          MedsScreen(
+            inventorySource: FakeStock(),
+            source: src(),
+            profileId: 'p',
+          ),
           w: size.width,
           h: size.height,
         );
@@ -458,7 +733,11 @@ void main() {
       testWidgets('text x$scale on a small phone', (t) async {
         await show(
           t,
-          MedsScreen(source: src(), profileId: 'p'),
+          MedsScreen(
+            inventorySource: FakeStock(),
+            source: src(),
+            profileId: 'p',
+          ),
           w: 320,
           h: 568,
           textScale: scale,
@@ -471,7 +750,11 @@ void main() {
       testWidgets('$code: no overflow', (t) async {
         await show(
           t,
-          MedsScreen(source: src(), profileId: 'p'),
+          MedsScreen(
+            inventorySource: FakeStock(),
+            source: src(),
+            profileId: 'p',
+          ),
           w: 320,
           h: 568,
           locale: Locale(code),
@@ -493,4 +776,7 @@ class _LiveMeds implements MedsSource {
   @override
   Stream<List<Medication>> watchArchived(String profileId) =>
       Stream<List<Medication>>.value(const []);
+
+  @override
+  Future<tz.Location> zoneOf(String profileId) async => machineZone();
 }

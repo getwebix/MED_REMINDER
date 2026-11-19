@@ -1,5 +1,10 @@
 {
   "@@locale": "hi",
+  "medsNextTomorrow": "अगली: कल, {time}",
+  "medsNextOn": "अगली: {day}, {time}",
+  "inventoryCountNotSet": "मात्रा सेट नहीं है",
+  "inventoryCountNotSetHelp": "अपनी आपूर्ति देखने के लिए बताएँ कितनी हैं।",
+  "inventorySetCount": "सेट करें",
   "medsNoMatches": "आपकी खोज से कोई दवा मेल नहीं खाती।",
   "medsNoProfile": "कोई प्रोफ़ाइल नहीं मिली। कृपया फिर से साइन इन करें।",
   "addMedStockTitle": "स्टॉक में",

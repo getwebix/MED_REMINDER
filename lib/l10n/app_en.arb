@@ -1,5 +1,12 @@
 {
   "@@locale": "en",
+  "medsNextTomorrow": "Next: Tomorrow, {time}",
+  "medsNextOn": "Next: {day}, {time}",
+  "@medsNextTomorrow": {"placeholders": {"time": {"type": "String"}}},
+  "@medsNextOn": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "inventoryCountNotSet": "Count not set",
+  "inventoryCountNotSetHelp": "Enter how many you have to see your supply.",
+  "inventorySetCount": "Set count",
   "medsNoMatches": "No medicines match your search.",
   "medsNoProfile": "No profile found. Please sign in again.",
   "addMedStockTitle": "In stock",

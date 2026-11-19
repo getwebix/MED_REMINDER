@@ -60,6 +60,7 @@ class InventoryItem {
     required this.unitLabel,
     this.lowStockThresholdDays = 7,
     this.lastAdjustedAt,
+    this.countKnown = true,
   });
 
   /// Builds the view from the repository's [stock] record.
@@ -97,6 +98,7 @@ class InventoryItem {
       unitLabel: unit,
       lowStockThresholdDays: stock.lowStockThresholdDays,
       lastAdjustedAt: stock.lastAdjustedAt,
+      countKnown: stock.countKnown,
     );
   }
 
@@ -122,6 +124,10 @@ class InventoryItem {
 
   final DateTime? lastAdjustedAt;
 
+  /// False when no count was ever recorded: the screens say "not set" instead
+  /// of showing 0 and a made-up LOW.
+  final bool countKnown;
+
   // ============================================================
   // COMPUTED VALUES
   // ============================================================
@@ -135,7 +141,7 @@ class InventoryItem {
   }
 
   /// Whether "days left" can be worked out (units per day is known).
-  bool get hasSupplyEstimate => unitsPerDay > 0;
+  bool get hasSupplyEstimate => countKnown && unitsPerDay > 0;
 
   int get estimatedDaysRemaining {
     if (!hasSupplyEstimate) {
@@ -148,6 +154,9 @@ class InventoryItem {
   /// Low when the supply will run out within the alert window; when the daily
   /// use is not known, only an empty stock counts as low.
   InventoryStatus get status {
+    // Nothing was ever counted: neither low nor fine.
+    if (!countKnown) return InventoryStatus.ok;
+
     final low = hasSupplyEstimate
         ? estimatedDaysRemaining <= lowStockThresholdDays
         : remainingQuantity <= 0;
@@ -160,7 +169,7 @@ class InventoryItem {
   }
 
   double get supplyProgress {
-    if (packageQuantity <= 0) {
+    if (!countKnown || packageQuantity <= 0) {
       return 0;
     }
 
@@ -170,6 +179,8 @@ class InventoryItem {
   /// "{qty} {unit} · ~{days} days", or just "{qty} {unit}" when the days
   /// cannot be worked out.
   String supplyLabelFor(AppLocalizations l10n) {
+    if (!countKnown) return l10n.inventoryCountNotSet;
+
     final unit = inventoryUnitLabel(l10n, remainingQuantity, unitLabel);
 
     if (!hasSupplyEstimate) {

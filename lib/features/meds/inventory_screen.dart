@@ -622,27 +622,28 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
                 const SizedBox(width: 8),
 
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: low
-                        ? AppColors.inventoryLowBackground
-                        : AppColors.inventoryOkBackground,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    low ? l10n.inventoryStatusLow : l10n.inventoryStatusOk,
-                    style: TextStyle(
-                      color: statusColor,
-                      fontSize: 11,
-                      height: 1,
-                      fontWeight: FontWeight.w700,
+                if (item.countKnown)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: low
+                          ? AppColors.inventoryLowBackground
+                          : AppColors.inventoryOkBackground,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      low ? l10n.inventoryStatusLow : l10n.inventoryStatusOk,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 11,
+                        height: 1,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
 
@@ -660,9 +661,60 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
             const SizedBox(height: 10),
 
-            if (low) _lowStockActions(item) else _okStockActions(item),
+            if (!item.countKnown)
+              _countNotSetActions(item)
+            else if (low)
+              _lowStockActions(item)
+            else
+              _okStockActions(item),
           ],
         ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // COUNT NOT SET
+  // ============================================================
+
+  Widget _countNotSetActions(InventoryItem item) {
+    final l10n = AppLocalizations.of(context);
+    return SizedBox(
+      height: 40,
+      child: Row(
+        children: [
+          const Icon(
+            Icons.edit_note_rounded,
+            color: AppColors.formAccent,
+            size: 18,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              l10n.inventoryCountNotSetHelp,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.formAccent,
+                fontSize: 12,
+                height: 1.2,
+              ),
+            ),
+          ),
+          TextButton(
+            key: const Key('inventory-set-count'),
+            onPressed: () => _adjustCount(item),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 40)),
+            child: Text(
+              l10n.inventorySetCount,
+              style: const TextStyle(
+                color: AppColors.formAccent,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

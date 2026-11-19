@@ -1,5 +1,10 @@
 {
   "@@locale": "es",
+  "medsNextTomorrow": "Próxima: mañana, {time}",
+  "medsNextOn": "Próxima: {day}, {time}",
+  "inventoryCountNotSet": "Cantidad sin definir",
+  "inventoryCountNotSetHelp": "Indica cuántas tienes para ver tus existencias.",
+  "inventorySetCount": "Definir",
   "medsNoMatches": "Ningún medicamento coincide con tu búsqueda.",
   "medsNoProfile": "No se encontró ningún perfil. Inicia sesión de nuevo.",
   "addMedStockTitle": "Existencias",
