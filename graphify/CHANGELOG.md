@@ -145,3 +145,6 @@
 - The bottom-bar Reports tab no longer says "Reports - coming soon": it now shows the Build Report screen (`ReportPreviewScreen(embedded: true)`: no back arrow, no second bottom bar). Removed the placeholder tab from `main_shell.dart`.
 - Checked on the emulator: form, Generate, Report ready (Preview/Share PDF/CSV). 3 new tests; full suite 1,546 pass.
 - Known small thing: the ready card says "1 doses with an outcome" (plural wording, not fixed).
+
+## Meds tool tiles: bigger Inventory and Allergies pictures
+- Inventory and Allergies pictures drawn at 54 dp (others 44 dp); every picture sits in a 54 dp slot so labels still line up. Meds tests pass (72), checked on the emulator.

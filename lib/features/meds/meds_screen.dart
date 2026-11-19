@@ -562,6 +562,7 @@ class _MedsScreenState extends State<MedsScreen> {
               Expanded(
                 child: _ManageTile(
                   imageAsset: MedsToolAssets.inventory,
+                  pictureSize: 54,
                   fallbackIcon: Icons.inventory_2_outlined,
                   label: l10n.medsInventory,
                   badge: _lowStockCount > 0
@@ -574,6 +575,7 @@ class _MedsScreenState extends State<MedsScreen> {
               Expanded(
                 child: _ManageTile(
                   imageAsset: MedsToolAssets.allergies,
+                  pictureSize: 54,
                   fallbackIcon: Icons.shield_outlined,
                   label: l10n.medsAllergies,
                   onTap: _openAllergies,
@@ -1011,7 +1013,12 @@ class _ManageTile extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.badge,
+    this.pictureSize = _basePicture,
   });
+
+  /// How big the picture is drawn (some pictures have more empty margin and
+  /// need to be bigger to look the same size as the others).
+  final double pictureSize;
 
   /// The picture of the tool (Inventory, Allergies, Side Effects, Pharmacy).
   final String imageAsset;
@@ -1022,7 +1029,10 @@ class _ManageTile extends StatelessWidget {
   final VoidCallback onTap;
   final String? badge;
 
-  static const double _picture = 44;
+  static const double _basePicture = 44;
+
+  /// Every picture sits in a slot this high, so the labels line up.
+  static const double _slot = 54;
 
   @override
   Widget build(BuildContext context) {
@@ -1050,17 +1060,23 @@ class _ManageTile extends StatelessWidget {
               children: [
                 ExcludeSemantics(
                   child: SizedBox(
-                    width: _picture,
-                    height: _picture,
-                    child: Image.asset(
-                      imageAsset,
-                      fit: BoxFit.contain,
-                      // Decode small: it is shown at 44 dp.
-                      cacheWidth: (_picture * 3).round(),
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        fallbackIcon,
-                        size: 26,
-                        color: AppColors.formAccent,
+                    width: _slot,
+                    height: _slot,
+                    child: Center(
+                      child: SizedBox(
+                        width: pictureSize,
+                        height: pictureSize,
+                        child: Image.asset(
+                          imageAsset,
+                          fit: BoxFit.contain,
+                          // Decode small: it is shown at about 50 dp.
+                          cacheWidth: (pictureSize * 3).round(),
+                          errorBuilder: (context, error, stackTrace) => Icon(
+                            fallbackIcon,
+                            size: 26,
+                            color: AppColors.formAccent,
+                          ),
+                        ),
                       ),
                     ),
                   ),
