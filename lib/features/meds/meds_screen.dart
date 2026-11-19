@@ -32,6 +32,16 @@ import 'side_effects_screen.dart';
 /// and cards that can be swiped to discontinue.
 /// ============================================================
 
+/// The pictures of the four tools under the search box.
+abstract final class MedsToolAssets {
+  static const inventory = 'assets/images/inventory.png';
+  static const allergies = 'assets/images/allergys.png';
+  static const sideEffects = 'assets/images/side_effects.png';
+  static const pharmacy = 'assets/images/pharmacy.png';
+
+  static const all = [inventory, allergies, sideEffects, pharmacy];
+}
+
 class MedsScreen extends StatefulWidget {
   const MedsScreen({super.key});
 
@@ -400,7 +410,8 @@ class _MedsScreenState extends State<MedsScreen> {
             children: [
               Expanded(
                 child: _ManageTile(
-                  icon: Icons.inventory_2_outlined,
+                  imageAsset: MedsToolAssets.inventory,
+                  fallbackIcon: Icons.inventory_2_outlined,
                   label: l10n.medsInventory,
                   badge: _lowStockCount > 0
                       ? l10n.medsLowBadge(_lowStockCount)
@@ -411,7 +422,8 @@ class _MedsScreenState extends State<MedsScreen> {
               const SizedBox(width: 7),
               Expanded(
                 child: _ManageTile(
-                  icon: Icons.shield_outlined,
+                  imageAsset: MedsToolAssets.allergies,
+                  fallbackIcon: Icons.shield_outlined,
                   label: l10n.medsAllergies,
                   onTap: _openAllergies,
                 ),
@@ -419,7 +431,8 @@ class _MedsScreenState extends State<MedsScreen> {
               const SizedBox(width: 7),
               Expanded(
                 child: _ManageTile(
-                  icon: Icons.assignment_outlined,
+                  imageAsset: MedsToolAssets.sideEffects,
+                  fallbackIcon: Icons.assignment_outlined,
                   label: l10n.medsSideEffects,
                   onTap: _openSideEffects,
                 ),
@@ -427,7 +440,8 @@ class _MedsScreenState extends State<MedsScreen> {
               const SizedBox(width: 7),
               Expanded(
                 child: _ManageTile(
-                  icon: Icons.local_pharmacy_outlined,
+                  imageAsset: MedsToolAssets.pharmacy,
+                  fallbackIcon: Icons.local_pharmacy_outlined,
                   label: l10n.medsPharmacy,
                   onTap: _openPharmacy,
                 ),
@@ -851,16 +865,23 @@ class _TabButton extends StatelessWidget {
 
 class _ManageTile extends StatelessWidget {
   const _ManageTile({
-    required this.icon,
+    required this.imageAsset,
+    required this.fallbackIcon,
     required this.label,
     required this.onTap,
     this.badge,
   });
 
-  final IconData icon;
+  /// The picture of the tool (Inventory, Allergies, Side Effects, Pharmacy).
+  final String imageAsset;
+
+  /// Shown if the picture cannot be loaded.
+  final IconData fallbackIcon;
   final String label;
   final VoidCallback onTap;
   final String? badge;
+
+  static const double _picture = 44;
 
   @override
   Widget build(BuildContext context) {
@@ -871,7 +892,7 @@ class _ManageTile extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            height: 66,
+            height: 84,
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(9),
@@ -886,16 +907,24 @@ class _ManageTile extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 31,
-                  height: 31,
-                  decoration: BoxDecoration(
-                    color: AppColors.manageIconFill,
-                    borderRadius: BorderRadius.circular(7),
+                ExcludeSemantics(
+                  child: SizedBox(
+                    width: _picture,
+                    height: _picture,
+                    child: Image.asset(
+                      imageAsset,
+                      fit: BoxFit.contain,
+                      // Decode small: it is shown at 44 dp.
+                      cacheWidth: (_picture * 3).round(),
+                      errorBuilder: (context, error, stackTrace) => Icon(
+                        fallbackIcon,
+                        size: 26,
+                        color: AppColors.formAccent,
+                      ),
+                    ),
                   ),
-                  child: Icon(icon, size: 17, color: AppColors.formAccent),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: FittedBox(
