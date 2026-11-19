@@ -104,6 +104,42 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @addMedStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get addMedStockTitle;
+
+  /// No description provided for @addMedStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How many do you have now?'**
+  String get addMedStockLabel;
+
+  /// No description provided for @addMedStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., 30'**
+  String get addMedStockHint;
+
+  /// No description provided for @addMedStockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory uses this to show your real supply and warn you before it runs out. You can change it later in Inventory.'**
+  String get addMedStockHelp;
+
+  /// No description provided for @addMedStockTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number up to 100000.'**
+  String get addMedStockTooBig;
+
+  /// No description provided for @addMedStockSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication saved, but its stock count could not be saved. Set it in Inventory.'**
+  String get addMedStockSaveFailed;
+
   /// No description provided for @pharmacyEmpty.
   ///
   /// In en, this message translates to:

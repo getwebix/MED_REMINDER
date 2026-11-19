@@ -10,6 +10,26 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get addMedStockTitle => 'En stock';
+
+  @override
+  String get addMedStockLabel => 'Combien en avez-vous maintenant ?';
+
+  @override
+  String get addMedStockHint => 'ex. : 30';
+
+  @override
+  String get addMedStockHelp =>
+      'L\'inventaire s\'en sert pour afficher votre stock réel et vous prévenir avant la rupture. Vous pourrez le modifier plus tard dans Inventaire.';
+
+  @override
+  String get addMedStockTooBig => 'Saisissez un nombre jusqu\'à 100000.';
+
+  @override
+  String get addMedStockSaveFailed =>
+      'Médicament enregistré, mais son stock n\'a pas pu l\'être. Indiquez-le dans Inventaire.';
+
+  @override
   String get pharmacyEmpty =>
       'Aucune pharmacie enregistrée. Ajoutez la vôtre pour l\'appeler et voir les médicaments qu\'elle fournit.';
 

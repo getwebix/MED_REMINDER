@@ -1,5 +1,11 @@
 {
   "@@locale": "fr",
+  "addMedStockTitle": "En stock",
+  "addMedStockLabel": "Combien en avez-vous maintenant ?",
+  "addMedStockHint": "ex. : 30",
+  "addMedStockHelp": "L'inventaire s'en sert pour afficher votre stock réel et vous prévenir avant la rupture. Vous pourrez le modifier plus tard dans Inventaire.",
+  "addMedStockTooBig": "Saisissez un nombre jusqu'à 100000.",
+  "addMedStockSaveFailed": "Médicament enregistré, mais son stock n'a pas pu l'être. Indiquez-le dans Inventaire.",
   "pharmacyEmpty": "Aucune pharmacie enregistrée. Ajoutez la vôtre pour l'appeler et voir les médicaments qu'elle fournit.",
   "pharmacyAdd": "Ajouter une pharmacie",
   "pharmacySaved": "Informations de la pharmacie enregistrées",

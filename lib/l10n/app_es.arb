@@ -1,5 +1,11 @@
 {
   "@@locale": "es",
+  "addMedStockTitle": "Existencias",
+  "addMedStockLabel": "¿Cuántas tienes ahora?",
+  "addMedStockHint": "p. ej., 30",
+  "addMedStockHelp": "Inventario lo usa para mostrar tus existencias reales y avisarte antes de que se acaben. Puedes cambiarlo después en Inventario.",
+  "addMedStockTooBig": "Introduce un número de hasta 100000.",
+  "addMedStockSaveFailed": "Medicamento guardado, pero no se pudo guardar su cantidad. Defínela en Inventario.",
   "pharmacyEmpty": "Aún no hay farmacia guardada. Añade tu farmacia para llamarla y ver qué medicamentos suministra.",
   "pharmacyAdd": "Añadir farmacia",
   "pharmacySaved": "Datos de la farmacia guardados",

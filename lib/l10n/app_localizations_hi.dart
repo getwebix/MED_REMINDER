@@ -10,6 +10,26 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get addMedStockTitle => 'स्टॉक में';
+
+  @override
+  String get addMedStockLabel => 'अभी आपके पास कितनी हैं?';
+
+  @override
+  String get addMedStockHint => 'जैसे, 30';
+
+  @override
+  String get addMedStockHelp =>
+      'इन्वेंटरी इसका उपयोग आपकी असली मात्रा दिखाने और ख़त्म होने से पहले चेतावनी देने के लिए करती है। इसे बाद में इन्वेंटरी में बदल सकते हैं।';
+
+  @override
+  String get addMedStockTooBig => '100000 तक की संख्या दर्ज करें।';
+
+  @override
+  String get addMedStockSaveFailed =>
+      'दवा सहेज ली गई, पर उसकी मात्रा सहेजी नहीं जा सकी। इसे इन्वेंटरी में सेट करें।';
+
+  @override
   String get pharmacyEmpty =>
       'अभी कोई फार्मेसी सहेजी नहीं है। फार्मेसी जोड़ें ताकि कॉल कर सकें और देख सकें कि कौन सी दवाएँ वहाँ से मिलती हैं।';
 

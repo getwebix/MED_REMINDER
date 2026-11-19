@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../core/queued_write.dart';
@@ -8,6 +9,7 @@ import '../../models/drug.dart';
 import '../../models/medication.dart';
 import '../../models/schedule.dart';
 import '../../repositories/medication_repository.dart';
+import '../../repositories/firebase_inventory_repository.dart';
 import '../../repositories/auth_repository.dart';
 import '../../models/medication_scan_result.dart';
 import 'scan_label_screen.dart';
@@ -46,12 +48,21 @@ class AddMedicationManualScreen extends StatefulWidget {
     this.initialSchedule,
     this.onCreate,
     this.uidProvider,
+    this.onSetStock,
   });
 
   /// Test seams (null = the real schedule picker, repository and auth).
   final Schedule? initialSchedule;
   final Future<String> Function(Medication medication)? onCreate;
   final String? Function()? uidProvider;
+
+  /// Saves the first stock count of the new medicine (profile, medicine,
+  /// count). Null = the real inventory repository.
+  final Future<void> Function(String profileId, String medicationId, int count)?
+  onSetStock;
+
+  /// The largest count the stock rules accept.
+  static const int maxStock = 100000;
 
   @override
   State<AddMedicationManualScreen> createState() =>
@@ -65,6 +76,7 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
   final _doseAmountController = TextEditingController();
   final _doseUnitController = TextEditingController();
   final _instructionsController = TextEditingController();
+  final _stockController = TextEditingController();
 
   Schedule? _schedule;
   bool _isLoading = false;
@@ -113,6 +125,7 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
     _doseAmountController.dispose();
     _doseUnitController.dispose();
     _instructionsController.dispose();
+    _stockController.dispose();
     super.dispose();
   }
 
@@ -190,6 +203,14 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
       return;
     }
 
+    // In stock (optional): empty means "not told", 0 means "I have none".
+    final stockText = _stockController.text.trim();
+    final stock = stockText.isEmpty ? null : int.tryParse(stockText);
+    if (stock != null && stock > AddMedicationManualScreen.maxStock) {
+      _showError(AppLocalizations.of(context).addMedStockTooBig);
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -240,6 +261,7 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
       );
 
       String? medId;
+      var stockFailed = false;
       final outcome = await queuedWrite(() async {
         medId =
             await (widget.onCreate?.call(medication) ??
@@ -247,14 +269,32 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
                   profileId: widget.profileId,
                   medication: medication,
                 ));
+
+        // The rules do not take a stock count on create: the first count is
+        // its own write right after (reason "initial_setup"). If only this
+        // fails the medicine is still saved: say so, do not lose it.
+        if (stock != null && medId != null) {
+          try {
+            await (widget.onSetStock ?? _saveInitialStock)(
+              widget.profileId,
+              medId!,
+              stock,
+            );
+          } catch (_) {
+            stockFailed = true;
+          }
+        }
       });
 
       if (mounted) {
-        final notice = AppLocalizations.of(context).savedQueuedNotice;
+        final l10n = AppLocalizations.of(context);
+        final notice = l10n.savedQueuedNotice;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              outcome == SaveOutcome.queued
+              stockFailed
+                  ? l10n.addMedStockSaveFailed
+                  : outcome == SaveOutcome.queued
                   ? 'Medication saved.\n$notice'
                   : 'Medication saved successfully!',
             ),
@@ -271,6 +311,19 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  Future<void> _saveInitialStock(
+    String profileId,
+    String medicationId,
+    int count,
+  ) {
+    return FirebaseInventoryRepository.instance.adjustQuantity(
+      memberId: profileId,
+      medicationId: medicationId,
+      delta: count,
+      reason: 'initial_setup',
+    );
   }
 
   void _showError(String message) {
@@ -327,6 +380,8 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
             const SizedBox(height: 20),
             _buildDoseSection(),
             const SizedBox(height: 20),
+            _buildStockSection(),
+            const SizedBox(height: 20),
             _buildInstructionsSection(),
             const SizedBox(height: 20),
             _buildScheduleSection(),
@@ -352,12 +407,14 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
         children: [
           Icon(_source.icon, size: 16, color: AppColors.formAccent),
           const SizedBox(width: 8),
-          Text(
-            _source.label,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppColors.formAccent,
+          Expanded(
+            child: Text(
+              _source.label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.formAccent,
+              ),
             ),
           ),
         ],
@@ -470,6 +527,49 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
               ),
             ),
           ],
+        ),
+      ],
+    );
+  }
+
+  // ============================================================
+  // IN STOCK SECTION
+  // ============================================================
+
+  Widget _buildStockSection() {
+    final l10n = AppLocalizations.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.addMedStockTitle,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _buildTextField(
+          fieldKey: const Key('add-med-stock'),
+          controller: _stockController,
+          label: l10n.addMedStockLabel,
+          hint: l10n.addMedStockHint,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(6),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.addMedStockHelp,
+          style: const TextStyle(
+            fontSize: 12,
+            height: 1.35,
+            color: AppColors.textSecondary,
+          ),
         ),
       ],
     );
@@ -592,6 +692,8 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
     String? hint,
     int maxLines = 1,
     TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+    Key? fieldKey,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -606,9 +708,11 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
         ),
         const SizedBox(height: 6),
         TextField(
+          key: fieldKey,
           controller: controller,
           maxLines: maxLines,
           keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(color: AppColors.fieldHint),

@@ -10,6 +10,26 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get addMedStockTitle => 'Existencias';
+
+  @override
+  String get addMedStockLabel => '¿Cuántas tienes ahora?';
+
+  @override
+  String get addMedStockHint => 'p. ej., 30';
+
+  @override
+  String get addMedStockHelp =>
+      'Inventario lo usa para mostrar tus existencias reales y avisarte antes de que se acaben. Puedes cambiarlo después en Inventario.';
+
+  @override
+  String get addMedStockTooBig => 'Introduce un número de hasta 100000.';
+
+  @override
+  String get addMedStockSaveFailed =>
+      'Medicamento guardado, pero no se pudo guardar su cantidad. Defínela en Inventario.';
+
+  @override
   String get pharmacyEmpty =>
       'Aún no hay farmacia guardada. Añade tu farmacia para llamarla y ver qué medicamentos suministra.';
 

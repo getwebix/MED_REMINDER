@@ -10,6 +10,26 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get addMedStockTitle => 'المخزون';
+
+  @override
+  String get addMedStockLabel => 'كم لديك الآن؟';
+
+  @override
+  String get addMedStockHint => 'مثال: 30';
+
+  @override
+  String get addMedStockHelp =>
+      'يستخدم المخزون هذا الرقم لعرض كميتك الفعلية وتنبيهك قبل نفادها. يمكنك تغييره لاحقاً من المخزون.';
+
+  @override
+  String get addMedStockTooBig => 'أدخل رقماً حتى 100000.';
+
+  @override
+  String get addMedStockSaveFailed =>
+      'تم حفظ الدواء لكن تعذّر حفظ كميته. حدّدها من المخزون.';
+
+  @override
   String get pharmacyEmpty =>
       'لا توجد صيدلية محفوظة بعد. أضف صيدليتك للاتصال بها ومعرفة الأدوية التي توفرها.';
 

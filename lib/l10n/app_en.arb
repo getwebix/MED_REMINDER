@@ -1,5 +1,11 @@
 {
   "@@locale": "en",
+  "addMedStockTitle": "In stock",
+  "addMedStockLabel": "How many do you have now?",
+  "addMedStockHint": "e.g., 30",
+  "addMedStockHelp": "Inventory uses this to show your real supply and warn you before it runs out. You can change it later in Inventory.",
+  "addMedStockTooBig": "Enter a number up to 100000.",
+  "addMedStockSaveFailed": "Medication saved, but its stock count could not be saved. Set it in Inventory.",
   "pharmacyEmpty": "No pharmacy saved yet. Add your pharmacy to call it and see which medicines it supplies.",
   "pharmacyAdd": "Add Pharmacy",
   "pharmacySaved": "Pharmacy details saved",
