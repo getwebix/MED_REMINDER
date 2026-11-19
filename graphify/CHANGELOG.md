@@ -140,3 +140,8 @@
 ## Meds screen - step 7 (emulator pass) + rules fix
 - Checked on the Android emulator: header (one "+", bell with dot only when low), search, tool tiles, tabs, cards with localized schedule, bell -> Notifications (Medicine tab), swipe -> Discontinue dialog, confirm -> moved to Archived, counts and dot update.
 - Found and fixed: Firestore rules blocked ANY change of `status`/`archivedReason`, so Discontinue (here and in Detail) always failed with "no access". Added `validMedicationArchive()` in `firestore.rules`: an owner/editor may turn an active medicine into archived with a 1..200 char reason, changing nothing else.
+
+## Reports tab
+- The bottom-bar Reports tab no longer says "Reports - coming soon": it now shows the Build Report screen (`ReportPreviewScreen(embedded: true)`: no back arrow, no second bottom bar). Removed the placeholder tab from `main_shell.dart`.
+- Checked on the emulator: form, Generate, Report ready (Preview/Share PDF/CSV). 3 new tests; full suite 1,546 pass.
+- Known small thing: the ready card says "1 doses with an outcome" (plural wording, not fixed).

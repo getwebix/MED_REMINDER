@@ -1,8 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 
-import 'core/constants/app_colors.dart';
 import 'features/home/home_screen.dart';
 import 'features/meds/meds_screen.dart';
+import 'features/reports/report_preview_screen.dart';
 import 'features/calendar/calendar_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'widgets/app_bottom_navigation.dart';
@@ -46,7 +46,7 @@ class _MedRemindShellState extends State<MedRemindShell> {
     HomeScreen(),
     MedsScreen(),
     CalendarScreen(),
-    _PlaceholderTab(title: 'Reports', icon: Icons.bar_chart_rounded),
+    ReportPreviewScreen(embedded: true),
     SettingsScreen(),
   ];
 
@@ -73,40 +73,6 @@ class _MedRemindShellState extends State<MedRemindShell> {
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: _currentIndex,
         onTap: _onBottomNavigationTap,
-      ),
-    );
-  }
-}
-
-/// ============================================================
-/// PLACEHOLDER TAB
-///
-/// Reports aur Settings ki actual screens banne tak
-/// temporary placeholder.
-/// ============================================================
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({required this.title, required this.icon});
-
-  final String title;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 64, color: AppColors.fieldHint),
-          const SizedBox(height: 16),
-          Text(
-            '$title — coming soon',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -16,6 +16,7 @@ import 'package:med_remind_app/core/reports/report_sharer.dart';
 import 'package:med_remind_app/features/reports/report_pdf_viewer_screen.dart';
 import 'package:med_remind_app/features/reports/report_preview_screen.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
+import 'package:med_remind_app/widgets/app_bottom_navigation.dart';
 
 ReportBuilderController make({
   ReportRange? initialRange,
@@ -66,6 +67,7 @@ Future<void> pump(
   ReportBuilderController c, {
   ReportSharer? sharer,
   bool pro = true,
+  bool embedded = false,
 }) async {
   t.view.physicalSize = const Size(800, 2200);
   t.view.devicePixelRatio = 1;
@@ -84,6 +86,7 @@ Future<void> pump(
         controller: c,
         sharer: sharer,
         proCheck: () async => pro,
+        embedded: embedded,
       ),
     ),
   );
@@ -91,6 +94,30 @@ Future<void> pump(
 }
 
 void main() {
+  group('as the Reports tab (embedded)', () {
+    testWidgets('no back arrow and no second bottom bar', (t) async {
+      await pump(t, make(), embedded: true);
+      expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+      expect(find.byType(AppBottomNavigation), findsNothing);
+      expect(find.text('Generate Report'), findsWidgets);
+    });
+
+    testWidgets('it still generates a report', (t) async {
+      await pump(t, make(), embedded: true);
+      await t.tap(find.text('Generate Report').last);
+      await t.pump();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('report-percent')), findsOneWidget);
+    });
+
+    testWidgets('pushed (not embedded) it keeps both', (t) async {
+      await pump(t, make());
+      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsOneWidget);
+    });
+  });
+
   testWidgets('shows the form and generates a report', (t) async {
     final c = make();
     await pump(t, c);

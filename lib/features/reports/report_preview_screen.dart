@@ -39,7 +39,13 @@ class ReportPreviewScreen extends StatefulWidget {
     this.controller,
     this.sharer,
     this.proCheck,
+    this.embedded = false,
   });
+
+  /// True when this is the Reports tab of the main shell: the shell already
+  /// has the bottom bar and there is nothing to go back to, so neither the
+  /// bottom bar nor the back arrow is drawn.
+  final bool embedded;
 
   /// The range of the screen we came from (ignored when it is not valid).
   final ReportRange? initialRange;
@@ -298,10 +304,12 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
             ),
           ],
         ),
-        bottomNavigationBar: AppBottomNavigation(
-          currentIndex: 3,
-          onTap: _onBottomNavigationTap,
-        ),
+        bottomNavigationBar: widget.embedded
+            ? null
+            : AppBottomNavigation(
+                currentIndex: 3,
+                onTap: _onBottomNavigationTap,
+              ),
       ),
     );
   }
@@ -324,18 +332,21 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 16, 10),
+          padding: EdgeInsets.fromLTRB(widget.embedded ? 16 : 8, 6, 16, 10),
           child: Row(
             children: [
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.surface,
-                  size: 24,
+              if (!widget.embedded) ...[
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.surface,
+                    size: 24,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 2),
+                const SizedBox(width: 2),
+              ],
               Expanded(
                 child: Text(
                   _c.phase == ReportBuilderPhase.ready
