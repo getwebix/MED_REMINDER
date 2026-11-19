@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_error_text.dart';
 import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/email_format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../widgets/custom_button.dart';
@@ -29,11 +30,7 @@ class ResetPasswordScreen extends StatefulWidget {
 
   /// Whether [email] looks like an e-mail address (the same rule the form
   /// uses before it sends anything).
-  static bool isValidEmail(String email) {
-    final value = email.trim();
-    return value.isNotEmpty &&
-        RegExp(r'^[\w\.-]+@[\w\.-]+\.\w+$').hasMatch(value);
-  }
+  static bool isValidEmail(String email) => isValidEmailFormat(email);
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();

@@ -6,6 +6,7 @@ import '../../repositories/auth_repository.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
 import '../onboarding/post_auth_router.dart';
+import 'auth_widgets.dart';
 import 'login_failure.dart';
 import 'reset_password_screen.dart';
 import 'resend_verification_dialog.dart';
@@ -229,7 +230,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
                   if (_emailError)
-                    _FieldError(
+                    AuthFieldError(
                       key: const Key('login-email-error'),
                       text: l10n.loginEmailRequired,
                     ),
@@ -252,7 +253,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
                   if (_passwordError)
-                    _FieldError(
+                    AuthFieldError(
                       key: const Key('login-password-error'),
                       text: l10n.loginPasswordRequired,
                     ),
@@ -332,8 +333,7 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 /// The reason a sign-in failed, in plain words, under the form. For an
-/// unverified e-mail it also offers "Resend Email" (wraps with big text,
-/// unlike a SnackBar action).
+/// unverified e-mail it also offers "Resend Email".
 class _ErrorPanel extends StatelessWidget {
   const _ErrorPanel({required this.error, required this.onResend});
 
@@ -345,65 +345,12 @@ class _ErrorPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final canResend = LoginFailures.classify(error) == LoginFailure.notVerified;
 
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        key: const Key('login-error'),
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(
-          color: AppColors.error.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.error.withValues(alpha: 0.5)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              LoginFailures.message(l10n, error),
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 13.5,
-                height: 1.35,
-              ),
-            ),
-            if (canResend)
-              TextButton(
-                key: const Key('login-resend'),
-                onPressed: onResend,
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  padding: EdgeInsets.zero,
-                  alignment: AlignmentDirectional.centerStart,
-                ),
-                child: Text(
-                  l10n.loginResendAction,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FieldError extends StatelessWidget {
-  const _FieldError({super.key, required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(top: 6, start: 6),
-      child: Text(
-        text,
-        style: const TextStyle(color: AppColors.error, fontSize: 12.5),
-      ),
+    return AuthMessagePanel(
+      key: const Key('login-error'),
+      message: LoginFailures.message(l10n, error),
+      actionLabel: canResend ? l10n.loginResendAction : null,
+      actionKey: const Key('login-resend'),
+      onAction: canResend ? onResend : null,
     );
   }
 }

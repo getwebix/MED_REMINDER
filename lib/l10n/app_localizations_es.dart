@@ -10,6 +10,74 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get signupTitle => 'Crear cuenta';
+
+  @override
+  String get signupSubtitle => 'Empieza hoy tu camino hacia una mejor salud';
+
+  @override
+  String get signupNameLabel => 'Nombre completo';
+
+  @override
+  String get signupNameHint => 'María García';
+
+  @override
+  String get signupEmailLabel => 'Correo electrónico';
+
+  @override
+  String get signupEmailHint => 'maria@correo.com';
+
+  @override
+  String get signupPasswordLabel => 'Contraseña';
+
+  @override
+  String get signupPasswordHint => '8-64 caracteres';
+
+  @override
+  String get signupNameRequired => 'Introduce tu nombre.';
+
+  @override
+  String get signupPasswordRule => 'Usa de 8 a 64 caracteres.';
+
+  @override
+  String get signupStrengthWeak => 'Débil';
+
+  @override
+  String get signupStrengthGood => 'Buena';
+
+  @override
+  String get signupStrengthStrong => 'Fuerte';
+
+  @override
+  String get signupButton => 'Crear cuenta';
+
+  @override
+  String get signupCreating => 'Creando cuenta...';
+
+  @override
+  String get signupHaveAccount => '¿Ya tienes una cuenta?';
+
+  @override
+  String get signupLogIn => 'Iniciar sesión';
+
+  @override
+  String get signupCreated =>
+      'Cuenta creada. Revisa tu bandeja de entrada y verifica tu correo antes de iniciar sesión.';
+
+  @override
+  String get signupEmailInUse =>
+      'Ya existe una cuenta con este correo. Prueba a iniciar sesión.';
+
+  @override
+  String get signupWeakPassword =>
+      'Esta contraseña es demasiado débil. Elige una más segura.';
+
+  @override
+  String signupAgree(String terms, String privacy) {
+    return 'Acepto los $terms y la $privacy';
+  }
+
+  @override
   String get loginTitle => 'Te damos la bienvenida';
 
   @override

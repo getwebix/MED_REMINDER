@@ -104,6 +104,132 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @signupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get signupTitle;
+
+  /// No description provided for @signupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your health journey today'**
+  String get signupSubtitle;
+
+  /// No description provided for @signupNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get signupNameLabel;
+
+  /// No description provided for @signupNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sarah Johnson'**
+  String get signupNameHint;
+
+  /// No description provided for @signupEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get signupEmailLabel;
+
+  /// No description provided for @signupEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'sarah@email.com'**
+  String get signupEmailHint;
+
+  /// No description provided for @signupPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get signupPasswordLabel;
+
+  /// No description provided for @signupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'8-64 characters'**
+  String get signupPasswordHint;
+
+  /// No description provided for @signupNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get signupNameRequired;
+
+  /// No description provided for @signupPasswordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 8 to 64 characters.'**
+  String get signupPasswordRule;
+
+  /// No description provided for @signupStrengthWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get signupStrengthWeak;
+
+  /// No description provided for @signupStrengthGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get signupStrengthGood;
+
+  /// No description provided for @signupStrengthStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get signupStrengthStrong;
+
+  /// No description provided for @signupButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get signupButton;
+
+  /// No description provided for @signupCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating Account...'**
+  String get signupCreating;
+
+  /// No description provided for @signupHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get signupHaveAccount;
+
+  /// No description provided for @signupLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In'**
+  String get signupLogIn;
+
+  /// No description provided for @signupCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Check your inbox and verify your email before signing in.'**
+  String get signupCreated;
+
+  /// No description provided for @signupEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Try logging in.'**
+  String get signupEmailInUse;
+
+  /// No description provided for @signupWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too weak. Choose a stronger one.'**
+  String get signupWeakPassword;
+
+  /// No description provided for @signupAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the {terms} and the {privacy}'**
+  String signupAgree(String terms, String privacy);
+
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:

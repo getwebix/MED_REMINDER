@@ -10,6 +10,74 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get signupTitle => 'إنشاء حساب';
+
+  @override
+  String get signupSubtitle => 'ابدأ رحلتك الصحية اليوم';
+
+  @override
+  String get signupNameLabel => 'الاسم الكامل';
+
+  @override
+  String get signupNameHint => 'سارة أحمد';
+
+  @override
+  String get signupEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get signupEmailHint => 'sara@email.com';
+
+  @override
+  String get signupPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get signupPasswordHint => '8-64 حرفاً';
+
+  @override
+  String get signupNameRequired => 'أدخل اسمك.';
+
+  @override
+  String get signupPasswordRule => 'استخدم من 8 إلى 64 حرفاً.';
+
+  @override
+  String get signupStrengthWeak => 'ضعيفة';
+
+  @override
+  String get signupStrengthGood => 'جيدة';
+
+  @override
+  String get signupStrengthStrong => 'قوية';
+
+  @override
+  String get signupButton => 'إنشاء حساب';
+
+  @override
+  String get signupCreating => 'جارٍ إنشاء الحساب...';
+
+  @override
+  String get signupHaveAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get signupLogIn => 'تسجيل الدخول';
+
+  @override
+  String get signupCreated =>
+      'تم إنشاء الحساب. تحقق من صندوق الوارد وأكّد بريدك الإلكتروني قبل تسجيل الدخول.';
+
+  @override
+  String get signupEmailInUse =>
+      'يوجد حساب بهذا البريد بالفعل. جرّب تسجيل الدخول.';
+
+  @override
+  String get signupWeakPassword =>
+      'كلمة المرور هذه ضعيفة جداً. اختر كلمة مرور أقوى.';
+
+  @override
+  String signupAgree(String terms, String privacy) {
+    return 'أوافق على $terms و$privacy';
+  }
+
+  @override
   String get loginTitle => 'مرحباً بعودتك';
 
   @override

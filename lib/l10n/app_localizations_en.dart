@@ -10,6 +10,74 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get signupTitle => 'Create Account';
+
+  @override
+  String get signupSubtitle => 'Start your health journey today';
+
+  @override
+  String get signupNameLabel => 'Full Name';
+
+  @override
+  String get signupNameHint => 'Sarah Johnson';
+
+  @override
+  String get signupEmailLabel => 'Email Address';
+
+  @override
+  String get signupEmailHint => 'sarah@email.com';
+
+  @override
+  String get signupPasswordLabel => 'Password';
+
+  @override
+  String get signupPasswordHint => '8-64 characters';
+
+  @override
+  String get signupNameRequired => 'Enter your name.';
+
+  @override
+  String get signupPasswordRule => 'Use 8 to 64 characters.';
+
+  @override
+  String get signupStrengthWeak => 'Weak';
+
+  @override
+  String get signupStrengthGood => 'Good';
+
+  @override
+  String get signupStrengthStrong => 'Strong';
+
+  @override
+  String get signupButton => 'Create Account';
+
+  @override
+  String get signupCreating => 'Creating Account...';
+
+  @override
+  String get signupHaveAccount => 'Already have an account?';
+
+  @override
+  String get signupLogIn => 'Log In';
+
+  @override
+  String get signupCreated =>
+      'Account created. Check your inbox and verify your email before signing in.';
+
+  @override
+  String get signupEmailInUse =>
+      'An account with this email already exists. Try logging in.';
+
+  @override
+  String get signupWeakPassword =>
+      'This password is too weak. Choose a stronger one.';
+
+  @override
+  String signupAgree(String terms, String privacy) {
+    return 'I agree to the $terms and the $privacy';
+  }
+
+  @override
   String get loginTitle => 'Welcome Back';
 
   @override

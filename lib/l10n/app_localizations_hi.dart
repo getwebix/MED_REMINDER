@@ -10,6 +10,74 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get signupTitle => 'खाता बनाएँ';
+
+  @override
+  String get signupSubtitle => 'आज ही अपनी सेहत की यात्रा शुरू करें';
+
+  @override
+  String get signupNameLabel => 'पूरा नाम';
+
+  @override
+  String get signupNameHint => 'प्रिया शर्मा';
+
+  @override
+  String get signupEmailLabel => 'ईमेल पता';
+
+  @override
+  String get signupEmailHint => 'priya@email.com';
+
+  @override
+  String get signupPasswordLabel => 'पासवर्ड';
+
+  @override
+  String get signupPasswordHint => '8-64 अक्षर';
+
+  @override
+  String get signupNameRequired => 'अपना नाम दर्ज करें।';
+
+  @override
+  String get signupPasswordRule => '8 से 64 अक्षरों का उपयोग करें।';
+
+  @override
+  String get signupStrengthWeak => 'कमज़ोर';
+
+  @override
+  String get signupStrengthGood => 'अच्छा';
+
+  @override
+  String get signupStrengthStrong => 'मज़बूत';
+
+  @override
+  String get signupButton => 'खाता बनाएँ';
+
+  @override
+  String get signupCreating => 'खाता बनाया जा रहा है...';
+
+  @override
+  String get signupHaveAccount => 'पहले से खाता है?';
+
+  @override
+  String get signupLogIn => 'लॉग इन करें';
+
+  @override
+  String get signupCreated =>
+      'खाता बन गया। लॉग इन करने से पहले अपना इनबॉक्स देखें और ईमेल सत्यापित करें।';
+
+  @override
+  String get signupEmailInUse =>
+      'इस ईमेल से पहले से एक खाता है। लॉग इन करके देखें।';
+
+  @override
+  String get signupWeakPassword =>
+      'यह पासवर्ड बहुत कमज़ोर है। कोई मज़बूत पासवर्ड चुनें।';
+
+  @override
+  String signupAgree(String terms, String privacy) {
+    return 'मैं $terms और $privacy से सहमत हूँ';
+  }
+
+  @override
   String get loginTitle => 'वापसी पर स्वागत है';
 
   @override

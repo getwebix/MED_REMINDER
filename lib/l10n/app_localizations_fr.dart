@@ -10,6 +10,74 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get signupTitle => 'Créer un compte';
+
+  @override
+  String get signupSubtitle => 'Commencez dès aujourd\'hui votre suivi santé';
+
+  @override
+  String get signupNameLabel => 'Nom complet';
+
+  @override
+  String get signupNameHint => 'Marie Dupont';
+
+  @override
+  String get signupEmailLabel => 'Adresse e-mail';
+
+  @override
+  String get signupEmailHint => 'marie@email.com';
+
+  @override
+  String get signupPasswordLabel => 'Mot de passe';
+
+  @override
+  String get signupPasswordHint => '8 à 64 caractères';
+
+  @override
+  String get signupNameRequired => 'Saisissez votre nom.';
+
+  @override
+  String get signupPasswordRule => 'Utilisez de 8 à 64 caractères.';
+
+  @override
+  String get signupStrengthWeak => 'Faible';
+
+  @override
+  String get signupStrengthGood => 'Bien';
+
+  @override
+  String get signupStrengthStrong => 'Fort';
+
+  @override
+  String get signupButton => 'Créer un compte';
+
+  @override
+  String get signupCreating => 'Création du compte...';
+
+  @override
+  String get signupHaveAccount => 'Vous avez déjà un compte ?';
+
+  @override
+  String get signupLogIn => 'Se connecter';
+
+  @override
+  String get signupCreated =>
+      'Compte créé. Consultez votre boîte de réception et vérifiez votre e-mail avant de vous connecter.';
+
+  @override
+  String get signupEmailInUse =>
+      'Un compte existe déjà avec cet e-mail. Essayez de vous connecter.';
+
+  @override
+  String get signupWeakPassword =>
+      'Ce mot de passe est trop faible. Choisissez-en un plus fort.';
+
+  @override
+  String signupAgree(String terms, String privacy) {
+    return 'J\'accepte les $terms et la $privacy';
+  }
+
+  @override
   String get loginTitle => 'Bon retour';
 
   @override

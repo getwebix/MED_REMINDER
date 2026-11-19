@@ -1,27 +1,73 @@
-import '../../core/setup_flow.dart';
-
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
-import '../../config/remote_config_service.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/app_exception.dart';
-import '../../core/profile/profile_repository.dart';
+import '../../core/email_format.dart';
+import '../../core/password_policy.dart';
+import '../../core/setup_flow.dart';
+import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
-import '../../repositories/firebase_profile_repository.dart';
-import '../../main_shell.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/legal_doc_sheet.dart';
-import '../../widgets/social_icons.dart';
+import 'auth_widgets.dart';
 import 'login_screen.dart';
-import '../../core/profile/profile_controller.dart';
-import '../profile/health_profile_screen.dart';
+import 'signup_failure.dart';
 
+/// Creates the account; returns its uid.
+typedef SignUpAction = Future<String> Function({
+  required String email,
+  required String password,
+  required String name,
+});
+
+/// Runs right after the account exists (marks the first-time setup pending).
+typedef AccountCreatedHook = Future<void> Function(String uid);
+
+/// Opens a legal document (`terms` or `privacy`).
+typedef LegalDocOpener = void Function(BuildContext context, String id);
+
+Future<String> _signUpWithFirebase({
+  required String email,
+  required String password,
+  required String name,
+}) async {
+  // AuthRepository creates the account, sets the name, sends the verification
+  // e-mail and writes the user document and the "self" profile.
+  final user = await AuthRepository.instance.signUpWithEmailPassword(
+    email: email,
+    password: password,
+    displayName: name,
+  );
+  return user.uid;
+}
+
+void _openLegalDoc(BuildContext context, String id) =>
+    LegalDocSheet.show(context, id);
+
+/// "Create Account": name, e-mail, password and agreement to the terms.
+///
+/// Google and Apple sign-up are not offered yet, so there are no buttons for
+/// them. After the account is created the person is sent to Log In, because
+/// the e-mail must be verified first.
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  const SignupScreen({
+    super.key,
+    this.signUp = _signUpWithFirebase,
+    this.onAccountCreated = SetupFlow.markPending,
+    this.loginBuilder = _defaultLogin,
+    this.openLegalDoc = _openLegalDoc,
+  });
+
+  final SignUpAction signUp;
+  final AccountCreatedHook onAccountCreated;
+
+  /// The screen "Log In" opens (and the one shown after the account is made).
+  final WidgetBuilder loginBuilder;
+  final LegalDocOpener openLegalDoc;
+
+  static Widget _defaultLogin(BuildContext context) => const LoginScreen();
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
@@ -33,29 +79,32 @@ class _SignupScreenState extends State<SignupScreen> {
   final _passwordController = TextEditingController();
 
   bool _agreeToTerms = false;
-
   bool _nameError = false;
   bool _emailError = false;
   bool _passwordError = false;
-  bool _termsError = false;
+  bool _isLoading = false;
   bool _precacheDone = false;
 
-  bool _isLoading = false;
-  bool _googleLoading = false;
+  /// Why the last attempt failed; shown under the form until the person edits.
+  Object? _error;
+
+  late final TapGestureRecognizer _termsTap = TapGestureRecognizer()
+    ..onTap = () => widget.openLegalDoc(context, 'terms');
+  late final TapGestureRecognizer _privacyTap = TapGestureRecognizer()
+    ..onTap = () => widget.openLegalDoc(context, 'privacy');
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
     if (_precacheDone) return;
     _precacheDone = true;
 
-    for (final asset in [
+    for (final asset in const [
       'assets/images/signup_pill1.jpg',
-      'assets/images/pill.png',
+      'assets/images/signup_pill2.jpg',
       'assets/images/signup_pill3.jpg',
     ]) {
-      precacheImage(AssetImage(asset), context);
+      precacheImage(AssetImage(asset), context, onError: (_, _) {});
     }
   }
 
@@ -64,296 +113,140 @@ class _SignupScreenState extends State<SignupScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _termsTap.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
-  // ============================================================
-  // PASSWORD STRENGTH
-  // ============================================================
-  int get _passwordStrength {
-    final p = _passwordController.text;
-    if (p.isEmpty) return 0;
-    if (p.length < 6) return 1;
-
-    int score = 0;
-    if (p.length >= 8) score++;
-    if (RegExp(r'[A-Z]').hasMatch(p)) score++;
-    if (RegExp(r'[0-9]').hasMatch(p)) score++;
-    if (RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]]').hasMatch(p)) score++;
-
-    if (score <= 1) return 1;
-    if (score <= 3) return 2;
-    return 3;
-  }
-
-  String get _strengthLabel {
-    switch (_passwordStrength) {
-      case 1:
-        return 'Weak';
-      case 2:
-        return 'Good';
-      case 3:
-        return 'Strong';
-    }
-    return '';
-  }
-
-  Color get _strengthColor {
-    switch (_passwordStrength) {
-      case 1:
-        return AppColors.error;
-      case 2:
-        return AppColors.accentOrange;
-      case 3:
-        return AppColors.formAccent;
-    }
-    return AppColors.barEmpty;
-  }
-
-  // ============================================================
-  // CREATE ACCOUNT (M2 - Firebase Auth + Firestore)
-  // ============================================================
-
   Future<void> _createAccount() async {
-    setState(() {
-      _nameError = _nameController.text.trim().isEmpty;
-      _emailError = _emailController.text.trim().isEmpty;
-
-      final password = _passwordController.text;
-      _passwordError = password.length < 8 || password.length > 16;
-      _termsError = !_agreeToTerms;
-    });
-
-    if (_nameError || _emailError || _passwordError || _termsError) {
-      return;
-    }
-
-    setState(() => _isLoading = true);
+    if (_isLoading) return;
+    FocusScope.of(context).unfocus();
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
 
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
+    setState(() {
+      _error = null;
+      _nameError = name.isEmpty;
+      _emailError = !isValidEmailFormat(email);
+      _passwordError = !PasswordPolicy.isAcceptable(password);
+    });
+    if (_nameError || _emailError || _passwordError) return;
+
+    setState(() => _isLoading = true);
     try {
-      // Account, display name, verification email aur profile
-      // repository mein ek hi martaba create honge.
-      final created = await AuthRepository.instance.signUpWithEmailPassword(
+      final uid = await widget.signUp(
         email: email,
         password: password,
-        displayName: name,
+        name: name,
       );
       // The first-time setup runs at the first sign-in after verification.
-      await SetupFlow.markPending(created.uid);
-
+      await widget.onAccountCreated(uid);
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Account created. Check your inbox and verify your email before signing in.',
-          ),
-          duration: Duration(seconds: 5),
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.signupCreated),
+          duration: const Duration(seconds: 6),
         ),
       );
-
-      // Named route par depend na karo; LoginScreen ko direct open karo.
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: widget.loginBuilder),
         (route) => false,
       );
-    } on AppException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    } catch (e, stackTrace) {
-      debugPrint('Signup error: $e\n$stackTrace');
-
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Signup failed: $e')));
-      }
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
     } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  // ============================================================
-  // HELPER: Create users/{uid} document in Firestore
-  // ============================================================
-  Future<void> _createUserDocument({
-    required String uid,
-    required String email,
-    required String displayName,
-  }) async {
-    final timezone = DateTime.now().timeZoneName ?? 'UTC';
-
-    await FirebaseFirestore.instance.collection('users').doc(uid).set({
-      'email': email,
-      'displayName': displayName,
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-      'timezone': timezone,
-      'settings': {},
-      'legalVersions': {
-        'terms': RemoteConfigService.instance.termsVersion,
-        'privacy': RemoteConfigService.instance.privacyVersion,
-      },
-      'aiConsentAt': null,
-      'legal': {
-        'termsVersion': RemoteConfigService.instance.termsVersion,
-        'privacyVersion': RemoteConfigService.instance.privacyVersion,
-        'acceptedAt': FieldValue.serverTimestamp(),
-      },
-    });
+  void _openLogin() {
+    Navigator.of(context).push(MaterialPageRoute(builder: widget.loginBuilder));
   }
 
-  // ============================================================
-  // HELPER: Create "self" profile in profiles/{profileId}
-  // ============================================================
-  Future<String> _createSelfProfile({
-    required String uid,
-    required String displayName,
-  }) async {
-    final timezone = DateTime.now().timeZoneName ?? 'UTC';
-
-    final profileRef = await FirebaseFirestore.instance
-        .collection('profiles')
-        .add({
-          'ownerUid': uid,
-          'kind': 'self',
-          'name': displayName,
-          'timezone': timezone,
-          'roles': {uid: 'owner'},
-          'memberUids': [uid],
-          'healthUids': [uid],
-          'permissions': {},
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-
-    await FirebaseFirestore.instance.collection('users').doc(uid).set({
-      'selectedMemberId': profileRef.id,
-      'selectedDisplayName': displayName,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-
-    return profileRef.id;
-  }
-
-  // ============================================================
-  // GOOGLE SIGN-UP (NEW - Google provider)
-  // Loads ACTUAL profileId from Firestore users/{uid}.selectedMemberId
-  // instead of using user.uid (which was a bug)
-  // ============================================================
-  Future<void> _handleGoogleSignUp() async {
-    setState(() => _googleLoading = true);
-    try {
-      debugPrint(
-        'ðŸ” GOOGLE SIGN-UP: Calling AuthRepository.instance.signInWithGoogle()',
-      );
-      final result = await AuthRepository.instance.signInWithGoogle();
-      debugPrint(
-        'ðŸ” GOOGLE SIGN-UP: signInWithGoogle returned. isNewUser=${result.isNewUser}',
-      );
-      if (!mounted) {
-        debugPrint(
-          'ðŸ” GOOGLE SIGN-UP: Widget not mounted after signInWithGoogle â€” ABORTING',
-        );
-        return;
-      }
-
-      debugPrint(
-        'ðŸ” GOOGLE SIGN-UP: Querying Firestore for users/{uid} doc...',
-      );
-      final userDoc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(result.user.uid)
-          .get();
-
-      String? memberId;
-      String? memberDisplayName;
-
-      if (userDoc.exists) {
-        final data = userDoc.data()!;
-        memberId = data['selectedMemberId'] as String?;
-        memberDisplayName = data['selectedDisplayName'] as String?;
-        debugPrint('ðŸ” GOOGLE SIGN-UP: Firestore user doc found');
-      } else {
-        debugPrint(
-          'ðŸ” GOOGLE SIGN-UP: âŒ Firestore user doc NOT FOUND â€” using fallback',
-        );
-      }
-
-      memberId ??= result.user.uid;
-      memberDisplayName ??= result.user.displayName ?? 'Me';
-
-      await FirebaseProfileRepository.instance.saveSelectedProfile(
-        StoredProfile(memberId: memberId, displayName: memberDisplayName),
-      );
-
-      debugPrint(
-        'ðŸ” GOOGLE SIGN-UP: Calling ProfileController.instance.initialize()...',
-      );
-      await ProfileController.instance.initialize();
-
-      if (!mounted) {
-        debugPrint(
-          'ðŸ” GOOGLE SIGN-UP: Widget not mounted before navigation â€” ABORTING',
-        );
-        return;
-      }
-
-      if (result.isNewUser) {
-        final newUid = AuthRepository.instance.currentUid;
-        if (newUid != null) await SetupFlow.markPending(newUid);
-        debugPrint(
-          'ðŸ” GOOGLE SIGN-UP: Navigating to HealthProfileScreen (new user)',
-        );
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Google account connected! Welcome to MedRemind.'),
-          ),
-        );
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const HealthProfileScreen()),
-        );
-      } else {
-        debugPrint(
-          'ðŸ” GOOGLE SIGN-UP: Navigating to MedRemindShell (existing user)',
-        );
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account already exists. Logging you in...'),
-          ),
-        );
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const MedRemindShell()),
-        );
-      }
-    } on AppException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    } catch (e, stackTrace) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Google sign-up failed: $e')));
-      }
-    } finally {
-      if (mounted) setState(() => _googleLoading = false);
+  void _clearErrorsOnEdit({
+    bool name = false,
+    bool email = false,
+    bool password = false,
+  }) {
+    if ((name && _nameError) ||
+        (email && _emailError) ||
+        (password && _passwordError) ||
+        _error != null) {
+      setState(() {
+        if (name) _nameError = false;
+        if (email) _emailError = false;
+        if (password) _passwordError = false;
+        _error = null;
+      });
     }
+  }
+
+  /// "I agree to the {terms} and the {privacy}" with the two names as links,
+  /// in the word order of the current language.
+  List<InlineSpan> _agreeSpans(AppLocalizations l10n) {
+    const termsMark = '\u0001';
+    const privacyMark = '\u0002';
+    final template = l10n.signupAgree(termsMark, privacyMark);
+
+    const base = TextStyle(
+      fontSize: 13,
+      color: AppColors.textPrimary,
+      height: 1.4,
+    );
+    const link = TextStyle(
+      fontSize: 13,
+      height: 1.4,
+      color: AppColors.formAccent,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.underline,
+      decorationColor: AppColors.formAccent,
+    );
+
+    final spans = <InlineSpan>[];
+    var rest = template;
+    while (rest.isNotEmpty) {
+      final t = rest.indexOf(termsMark);
+      final p = rest.indexOf(privacyMark);
+      final next = [
+        t,
+        p,
+      ].where((i) => i >= 0).fold<int>(-1, (a, b) => a < 0 || b < a ? b : a);
+      if (next < 0) {
+        spans.add(TextSpan(text: rest, style: base));
+        break;
+      }
+      if (next > 0) {
+        spans.add(TextSpan(text: rest.substring(0, next), style: base));
+      }
+      final isTerms = next == t;
+      spans.add(
+        TextSpan(
+          text: isTerms ? l10n.aboutTerms : l10n.aboutPrivacy,
+          style: link,
+          recognizer: isTerms ? _termsTap : _privacyTap,
+        ),
+      );
+      rest = rest.substring(next + 1);
+    }
+    return spans;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final canGoBack = Navigator.of(context).canPop();
+
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: SingleChildScrollView(
@@ -362,353 +255,162 @@ class _SignupScreenState extends State<SignupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 15),
-
-                  // ================= BACK =================
-                  InkWell(
-                    onTap: _isLoading
-                        ? null
-                        : () => Navigator.of(context).maybePop(),
-                    borderRadius: BorderRadius.circular(30),
-                    child: const SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Icon(
-                          Icons.arrow_back_rounded,
-                          color: AppColors.textPrimary,
-                          size: 27,
-                        ),
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 8),
-
-                  // ================= LOGO + MEDREMIND =================
-                  Row(
-                    children: [
-                      Image.asset(
-                        'assets/images/med_reminder_logo.png',
-                        width: 30,
-                        height: 30,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: 30,
-                          height: 30,
-                          decoration: const BoxDecoration(
-                            color: AppColors.formAccent,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.medical_services_rounded,
-                            color: Colors.white,
-                            size: 17,
-                          ),
-                        ),
+                  if (canGoBack)
+                    IconButton(
+                      key: const Key('signup-back'),
+                      tooltip: l10n.resetBackTooltip,
+                      onPressed: _isLoading
+                          ? null
+                          : () => Navigator.of(context).maybePop(),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
                       ),
-                      const SizedBox(width: 12),
-                      const Text(
-                        'MedRemind',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.4,
-                        ),
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: AppColors.textPrimary,
+                        size: 27,
                       ),
-                    ],
-                  ),
+                    )
+                  else
+                    const SizedBox(height: 24),
+                  const SizedBox(height: 8),
+                  const _BrandRow(),
                   const SizedBox(height: 22),
-
-                  // ================= TITLE =================
-                  const Text(
-                    'Create Account',
-                    style: TextStyle(
+                  Text(
+                    l10n.signupTitle,
+                    style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 30,
-                      height: 1,
+                      height: 1.1,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -1,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Start your health journey today',
-                    style: TextStyle(
+                  Text(
+                    l10n.signupSubtitle,
+                    style: const TextStyle(
                       color: AppColors.formSubtitle,
                       fontSize: 14.5,
-                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // ================= PILLS =================
-                  Row(
-                    children: [
-                      _pillCircle('assets/images/signup_pill1.jpg'),
-                      Transform.translate(
-                        offset: const Offset(-7, 0),
-                        child: _pillCircle('assets/images/signup_pill2.jpg'),
-                      ),
-                      Transform.translate(
-                        offset: const Offset(-14, 0),
-                        child: _pillCircle('assets/images/signup_pill3.jpg'),
-                      ),
-                    ],
-                  ),
+                  const _PillRow(),
                   const SizedBox(height: 18),
-
-                  // ================= FULL NAME =================
                   CustomTextField(
                     controller: _nameController,
-                    label: 'Full Name',
-                    hint: 'Sarah Johnson',
+                    label: l10n.signupNameLabel,
+                    hint: l10n.signupNameHint,
                     icon: Icons.person_outline_rounded,
                     variant: FieldVariant.bordered,
                     textInputAction: TextInputAction.next,
                     hasError: _nameError,
-                    onChanged: (_) {
-                      if (_nameError) setState(() => _nameError = false);
-                    },
+                    onChanged: (_) => _clearErrorsOnEdit(name: true),
                   ),
+                  if (_nameError)
+                    AuthFieldError(
+                      key: const Key('signup-name-error'),
+                      text: l10n.signupNameRequired,
+                    ),
                   const SizedBox(height: 16),
-
-                  // ================= EMAIL =================
                   CustomTextField(
                     controller: _emailController,
-                    label: 'Email Address',
-                    hint: 'sarah@email.com',
+                    label: l10n.signupEmailLabel,
+                    hint: l10n.signupEmailHint,
                     icon: Icons.mail_outline_rounded,
                     variant: FieldVariant.bordered,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     hasError: _emailError,
-                    onChanged: (_) {
-                      if (_emailError) setState(() => _emailError = false);
-                    },
+                    onChanged: (_) => _clearErrorsOnEdit(email: true),
                   ),
+                  if (_emailError)
+                    AuthFieldError(
+                      key: const Key('signup-email-error'),
+                      text: l10n.resetEmailInvalid,
+                    ),
                   const SizedBox(height: 16),
-
-                  // ================= PASSWORD =================
                   CustomTextField(
                     controller: _passwordController,
-                    label: 'Password',
-                    hint: '8-16 characters',
+                    label: l10n.signupPasswordLabel,
+                    hint: l10n.signupPasswordHint,
                     icon: Icons.lock_outline_rounded,
                     variant: FieldVariant.bordered,
                     isPassword: true,
                     textInputAction: TextInputAction.done,
                     hasError: _passwordError,
-                    inputFormatters: [LengthLimitingTextInputFormatter(16)],
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(
+                        PasswordPolicy.maxLength,
+                      ),
+                    ],
+                    onSubmitted: (_) {
+                      if (_agreeToTerms) _createAccount();
+                    },
                     onChanged: (_) {
+                      // Rebuilds the strength bar too.
                       setState(() {
                         _passwordError = false;
+                        _error = null;
                       });
                     },
                   ),
+                  if (_passwordError)
+                    AuthFieldError(
+                      key: const Key('signup-password-error'),
+                      text: l10n.signupPasswordRule,
+                    ),
                   const SizedBox(height: 10),
-
-                  // ================= PASSWORD STRENGTH (live) =================
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _StrengthBar(
-                          color: _passwordStrength >= 1
-                              ? _strengthColor
-                              : AppColors.barEmpty,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: _StrengthBar(
-                          color: _passwordStrength >= 2
-                              ? _strengthColor
-                              : AppColors.barEmpty,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: _StrengthBar(
-                          color: _passwordStrength >= 3
-                              ? _strengthColor
-                              : AppColors.barEmpty,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      SizedBox(
-                        width: 44,
-                        child: Text(
-                          _strengthLabel,
-                          style: TextStyle(
-                            color: _strengthColor,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
+                  _StrengthMeter(
+                    strength: PasswordPolicy.strength(_passwordController.text),
                   ),
-                  const SizedBox(height: 26),
-
-                  // ================= DIVIDER =================
-                  const Row(
-                    children: [
-                      Expanded(
-                        child: Divider(color: AppColors.hairline, thickness: 1),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 13),
-                        child: Text(
-                          'or continue with',
-                          style: TextStyle(
-                            color: AppColors.mutedText,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Divider(color: AppColors.hairline, thickness: 1),
-                      ),
-                    ],
+                  const SizedBox(height: 22),
+                  _AgreeRow(
+                    value: _agreeToTerms,
+                    enabled: !_isLoading,
+                    spans: _agreeSpans(l10n),
+                    onChanged: (v) => setState(() => _agreeToTerms = v),
                   ),
-                  const SizedBox(height: 19),
-
-                  // ================= SOCIAL (Apple + Google) =================
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SocialButton(
-                          label: 'Apple',
-                          icon: const AppleLogo(size: 20),
-                          variant: SocialVariant.outlined,
-                          height: 50,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: SocialButton(
-                          label: 'Google',
-                          icon: _googleLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const GoogleLogo(size: 20),
-                          variant: SocialVariant.outlined,
-                          height: 50,
-                          onPressed: _googleLoading
-                              ? null
-                              : _handleGoogleSignUp,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-
-                  // ================= TERMS =================
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: Checkbox(
-                          value: _agreeToTerms,
-                          activeColor: AppColors.formAccent,
-                          checkColor: Colors.white,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          side: BorderSide(
-                            color: _termsError
-                                ? AppColors.error
-                                : AppColors.formIcon,
-                            width: 1.2,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          onChanged: _isLoading
-                              ? null
-                              : (value) {
-                                  setState(() {
-                                    _agreeToTerms = value ?? false;
-                                    _termsError = false;
-                                  });
-                                },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              'I agree to ',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: _termsError
-                                    ? AppColors.error
-                                    : AppColors.textPrimary,
-                              ),
-                            ),
-                            _linkText('Terms of Service', 'terms'),
-                            Text(
-                              ' and ',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: _termsError
-                                    ? AppColors.error
-                                    : AppColors.textPrimary,
-                              ),
-                            ),
-                            _linkText('Privacy Policy', 'privacy'),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 19),
-
-                  // ================= CREATE BUTTON =================
+                  const SizedBox(height: 16),
+                  if (_error != null) ...[
+                    AuthMessagePanel(
+                      key: const Key('signup-error'),
+                      message: SignupFailures.message(l10n, _error!),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   CustomButton.classic(
-                    label: _isLoading
-                        ? 'Creating Account...'
-                        : 'Create Account',
+                    label: _isLoading ? l10n.signupCreating : l10n.signupButton,
                     onPressed: (_agreeToTerms && !_isLoading)
                         ? _createAccount
                         : null,
                   ),
-                  const SizedBox(height: 20),
-
-                  // ================= LOGIN LINK =================
+                  const SizedBox(height: 16),
                   Center(
                     child: Wrap(
+                      alignment: WrapAlignment.center,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text(
-                          'Already have an account? ',
-                          style: TextStyle(
+                        Text(
+                          l10n.signupHaveAccount,
+                          style: const TextStyle(
                             color: AppColors.formSubtitle,
                             fontSize: 14,
                           ),
                         ),
-                        GestureDetector(
-                          onTap: _isLoading
-                              ? null
-                              : () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => const LoginScreen(),
-                                    ),
-                                  );
-                                },
-                          child: const Text(
-                            'Log In',
-                            style: TextStyle(
+                        TextButton(
+                          key: const Key('signup-login'),
+                          onPressed: _isLoading ? null : _openLogin,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          child: Text(
+                            l10n.signupLogIn,
+                            style: const TextStyle(
                               color: AppColors.formAccent,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -727,26 +429,77 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
     );
   }
+}
 
-  // ================= HELPERS =================
+class _BrandRow extends StatelessWidget {
+  const _BrandRow();
 
-  Widget _linkText(String text, String docId) {
-    return GestureDetector(
-      onTap: () => LegalDocSheet.show(context, docId),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: AppColors.formAccent,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          decoration: TextDecoration.underline,
-          decorationColor: AppColors.formAccent,
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Image.asset(
+          'assets/images/med_reminder_logo.png',
+          width: 30,
+          height: 30,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) => Container(
+            width: 30,
+            height: 30,
+            decoration: const BoxDecoration(
+              color: AppColors.formAccent,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.medical_services_rounded,
+              color: Colors.white,
+              size: 17,
+            ),
+          ),
         ),
+        const SizedBox(width: 12),
+        const Flexible(
+          child: Text(
+            'MedRemind',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+              letterSpacing: -0.4,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Three overlapping pill photos (decoration only).
+class _PillRow extends StatelessWidget {
+  const _PillRow();
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          _circle('assets/images/signup_pill1.jpg'),
+          Transform.translate(
+            offset: const Offset(-7, 0),
+            child: _circle('assets/images/signup_pill2.jpg'),
+          ),
+          Transform.translate(
+            offset: const Offset(-14, 0),
+            child: _circle('assets/images/signup_pill3.jpg'),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _pillCircle(String asset) {
+  Widget _circle(String asset) {
     return Container(
       width: 48,
       height: 48,
@@ -782,21 +535,108 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 }
 
-/// Strength bar segment with smooth color transition
-class _StrengthBar extends StatelessWidget {
-  const _StrengthBar({required this.color});
+/// The live three-step bar under the password field, with its word.
+class _StrengthMeter extends StatelessWidget {
+  const _StrengthMeter({required this.strength});
 
-  final Color color;
+  final PasswordStrength strength;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      height: 4,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
-      ),
+    final l10n = AppLocalizations.of(context);
+    final level = strength.index; // none 0, weak 1, good 2, strong 3
+
+    final color = switch (strength) {
+      PasswordStrength.none => AppColors.barEmpty,
+      PasswordStrength.weak => AppColors.error,
+      PasswordStrength.good => AppColors.accentOrange,
+      PasswordStrength.strong => AppColors.formAccent,
+    };
+    final label = switch (strength) {
+      PasswordStrength.none => '',
+      PasswordStrength.weak => l10n.signupStrengthWeak,
+      PasswordStrength.good => l10n.signupStrengthGood,
+      PasswordStrength.strong => l10n.signupStrengthStrong,
+    };
+
+    return Row(
+      key: const Key('signup-strength'),
+      children: [
+        for (var i = 1; i <= 3; i++) ...[
+          Expanded(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              height: 4,
+              decoration: BoxDecoration(
+                color: level >= i ? color : AppColors.barEmpty,
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
+        const SizedBox(width: 10),
+        // Room for the longest word; shrinks instead of overflowing.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 52, maxWidth: 110),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The agreement checkbox and its sentence (the two documents are links).
+class _AgreeRow extends StatelessWidget {
+  const _AgreeRow({
+    required this.value,
+    required this.enabled,
+    required this.spans,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final bool enabled;
+  final List<InlineSpan> spans;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 48 dp touch area around the small box.
+        SizedBox(
+          width: 48,
+          height: 48,
+          child: Checkbox(
+            key: const Key('signup-agree'),
+            value: value,
+            activeColor: AppColors.formAccent,
+            checkColor: Colors.white,
+            side: const BorderSide(color: AppColors.formIcon, width: 1.2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4),
+            ),
+            onChanged: enabled ? (v) => onChanged(v ?? false) : null,
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 13),
+            child: Text.rich(TextSpan(children: spans)),
+          ),
+        ),
+      ],
     );
   }
 }
