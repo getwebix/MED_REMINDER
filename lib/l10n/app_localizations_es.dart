@@ -10,6 +10,41 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get resetTitle => 'Restablecer contraseña';
+
+  @override
+  String get resetSubtitle =>
+      'Introduce tu correo electrónico y te enviaremos un enlace seguro para restablecerla.';
+
+  @override
+  String get resetEmailLabel => 'Correo electrónico';
+
+  @override
+  String get resetEmailHint => 'tu@correo.com';
+
+  @override
+  String get resetEmailInvalid => 'Introduce un correo electrónico válido.';
+
+  @override
+  String get resetSendButton => 'Enviar enlace';
+
+  @override
+  String get resetSending => 'Enviando...';
+
+  @override
+  String get resetSentTitle => '¡Enlace enviado!';
+
+  @override
+  String get resetSentBody =>
+      'Si existe una cuenta con este correo, revisa tu bandeja de entrada (y spam).';
+
+  @override
+  String get resetBackToLogin => 'Volver a iniciar sesión';
+
+  @override
+  String get resetBackTooltip => 'Atrás';
+
+  @override
   String get homeStatusMissed => 'OMITIDA';
 
   @override

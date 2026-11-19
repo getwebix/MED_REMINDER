@@ -58,38 +58,45 @@ class CustomButton extends StatelessWidget {
         ? 0.0
         : (isPill ? 5.0 : (elevation ?? 4));
 
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: ElevatedButton(
-        onPressed: isEnabled ? onPressed : null,
-        style: ElevatedButton.styleFrom(
-          elevation: effectiveElevation,
-          shadowColor: (isPill ? AppColors.primaryDark : AppColors.formAccent)
-              .withValues(alpha: isPill ? 0.25 : 0.20),
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.primaryLight,
-          disabledForegroundColor: AppColors.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(effectiveRadius),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: effectiveFontSize,
-                fontWeight: isPill ? FontWeight.w600 : FontWeight.w700,
-              ),
+    // [height] is the MINIMUM: a long label or a big system font grows the
+    // button (the text wraps) instead of overflowing.
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: isEnabled ? onPressed : null,
+          style: ElevatedButton.styleFrom(
+            elevation: effectiveElevation,
+            shadowColor: (isPill ? AppColors.primaryDark : AppColors.formAccent)
+                .withValues(alpha: isPill ? 0.25 : 0.20),
+            backgroundColor: color,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: AppColors.primaryLight,
+            disabledForegroundColor: AppColors.primary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(effectiveRadius),
             ),
-            if (trailingIcon != null) ...[
-              const SizedBox(width: 8),
-              Icon(trailingIcon, size: 20),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: effectiveFontSize,
+                    fontWeight: isPill ? FontWeight.w600 : FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 8),
+                Icon(trailingIcon, size: 20),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

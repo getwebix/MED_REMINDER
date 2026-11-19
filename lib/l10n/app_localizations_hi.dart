@@ -10,6 +10,41 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get resetTitle => 'पासवर्ड रीसेट करें';
+
+  @override
+  String get resetSubtitle =>
+      'अपना ईमेल पता दर्ज करें, हम आपको रीसेट करने का सुरक्षित लिंक भेजेंगे।';
+
+  @override
+  String get resetEmailLabel => 'ईमेल पता';
+
+  @override
+  String get resetEmailHint => 'your@email.com';
+
+  @override
+  String get resetEmailInvalid => 'एक मान्य ईमेल पता दर्ज करें।';
+
+  @override
+  String get resetSendButton => 'रीसेट लिंक भेजें';
+
+  @override
+  String get resetSending => 'भेजा जा रहा है...';
+
+  @override
+  String get resetSentTitle => 'रीसेट लिंक भेज दिया गया!';
+
+  @override
+  String get resetSentBody =>
+      'यदि इस ईमेल का कोई खाता है, तो अपना इनबॉक्स (और स्पैम) देखें।';
+
+  @override
+  String get resetBackToLogin => 'लॉग इन पर वापस जाएँ';
+
+  @override
+  String get resetBackTooltip => 'वापस';
+
+  @override
   String get homeStatusMissed => 'छूटी';
 
   @override

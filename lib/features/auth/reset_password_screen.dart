@@ -2,14 +2,38 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_error_text.dart';
 import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
 
+/// Sends the password-reset e-mail. A seam so the screen can be tested without
+/// Firebase; the default calls Firebase Auth through [AuthRepository].
+typedef PasswordResetSender = Future<void> Function(String email);
+
+Future<void> _sendWithFirebase(String email) =>
+    AuthRepository.instance.sendPasswordResetEmail(email: email);
+
+/// "Forgot password": asks for the e-mail and sends Firebase's reset link.
+///
+/// Spark plan, no custom action-code domain yet: Firebase's default e-mail
+/// opens a browser page where the password is changed, then the user comes
+/// back to the app.
 class ResetPasswordScreen extends StatefulWidget {
-  const ResetPasswordScreen({super.key});
+  const ResetPasswordScreen({super.key, this.sendReset = _sendWithFirebase});
+
+  final PasswordResetSender sendReset;
+
+  /// Whether [email] looks like an e-mail address (the same rule the form
+  /// uses before it sends anything).
+  static bool isValidEmail(String email) {
+    final value = email.trim();
+    return value.isNotEmpty &&
+        RegExp(r'^[\w\.-]+@[\w\.-]+\.\w+$').hasMatch(value);
+  }
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
@@ -20,8 +44,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   bool _emailError = false;
   bool _linkSent = false;
-
-  // M2: Loading state during async reset email send
   bool _isLoading = false;
 
   @override
@@ -30,238 +52,78 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     super.dispose();
   }
 
-  // ============================================================
-  // SEND RESET LINK (M2 — Firebase Auth)
-  // ============================================================
-  /// M2 Plan: "Forgot Password calls sendPasswordResetEmail with
-  /// ActionCodeSettings pointing at your Firebase Hosting domain or
-  /// your own domain with App Links / Universal Links."
-  ///
-  /// For M2 (Spark plan, no Firebase Hosting yet), we skip
-  /// ActionCodeSettings — Firebase will send the default email
-  /// with a browser-based reset link. User clicks link in email,
-  /// resets password in browser, then comes back to app.
-  /// ActionCodeSettings integration deferred to a later phase.
   Future<void> _sendResetLink() async {
+    if (_isLoading) return;
     FocusScope.of(context).unfocus();
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
 
     final email = _emailController.text.trim();
-
-    final emailRegex = RegExp(r'^[\w\.-]+@[\w\.-]+\.\w+$');
-
-    final isValid = email.isNotEmpty && emailRegex.hasMatch(email);
-
-    setState(() {
-      _emailError = !isValid;
-    });
-
+    final isValid = ResetPasswordScreen.isValidEmail(email);
+    setState(() => _emailError = !isValid);
     if (!isValid) return;
 
-    // ─────────────────────────────────────────────────────────
-    // Start loading
-    // ─────────────────────────────────────────────────────────
     setState(() => _isLoading = true);
-
     try {
-      // ───────────────────────────────────────────────────────
-      // Send password reset email via Firebase Auth
-      // ───────────────────────────────────────────────────────
-      await AuthRepository.instance.sendPasswordResetEmail(email: email);
-
-      // ───────────────────────────────────────────────────────
-      // Success — show success banner
-      // ───────────────────────────────────────────────────────
-      if (mounted) {
-        setState(() => _linkSent = true);
-      }
-    } on AppException catch (e) {
-      // Firebase errors mapped to user-friendly messages
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
+      await widget.sendReset(email);
+      if (mounted) setState(() => _linkSent = true);
     } catch (e) {
-      // Unknown errors
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to send reset email: $e')),
+      // An unknown e-mail looks the same as a known one: the screen must not
+      // tell a stranger which addresses have an account.
+      if (e is AppException && e.code == 'user-not-found') {
+        if (mounted) setState(() => _linkSent = true);
+      } else if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(AppErrorText.of(l10n, e))),
         );
       }
     } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  // ============================================================
-  // BUILD
-  // ============================================================
+  void _back() => Navigator.of(context).pop();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.surface,
-
-      // ========================================================
-      // APP BAR
-      // ========================================================
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        surfaceTintColor: AppColors.surface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false,
-        toolbarHeight: 60,
-        titleSpacing: 20,
-
-        title: Row(
-          children: [
-            Image.asset(
-              'assets/images/med_reminder_logo.png',
-              width: 28,
-              height: 28,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  width: 28,
-                  height: 28,
-                  decoration: const BoxDecoration(
-                    color: AppColors.formAccent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.medical_services_rounded,
-                    size: 16,
-                    color: Colors.white,
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(width: 10),
-
-            const Text(
-              'MedRemind',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-
-      // ========================================================
-      // BODY
-      // ========================================================
+      appBar: const _BrandAppBar(),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
-
-        onTap: () {
-          FocusScope.of(context).unfocus();
-        },
-
+        onTap: () => FocusScope.of(context).unfocus(),
         child: SafeArea(
           top: false,
-
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final double width = constraints.maxWidth;
-              final double height = constraints.maxHeight;
-
-              final double shortestSide = math.min(width, height);
-
-              final bool tablet = shortestSide >= 600;
-
-              final bool largeTablet = shortestSide >= 800;
-
-              final bool compactPhone = !tablet && height < 650;
-
-              // ================================================
-              // CONTENT WIDTH
-              // ================================================
-
-              final double contentWidth;
-
-              if (largeTablet) {
-                contentWidth = 520;
-              } else if (tablet) {
-                contentWidth = 500;
-              } else {
-                contentWidth = width;
-              }
-
-              // ================================================
-              // RESPONSIVE SIZES
-              // ================================================
-
-              final double imageSize = largeTablet
-                  ? 120
-                  : tablet
-                  ? 110
-                  : compactPhone
-                  ? 105
-                  : 130;
-
-              final double titleSize = largeTablet
-                  ? 29
-                  : tablet
-                  ? 27
-                  : compactPhone
-                  ? 25
-                  : 29;
-
-              final double subtitleSize = tablet
-                  ? 14
-                  : compactPhone
-                  ? 13
-                  : 14;
-
-              final double horizontalPadding = tablet ? 24 : 20;
-
-              final double topGap = tablet
-                  ? 18
-                  : compactPhone
-                  ? 8
-                  : 25;
+              final size = _ResetSizes.of(constraints);
 
               return SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-
                 padding: EdgeInsets.only(
-                  left: horizontalPadding,
-                  right: horizontalPadding,
+                  left: size.horizontalPadding,
+                  right: size.horizontalPadding,
                   bottom: 30,
                 ),
-
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: contentWidth),
-
+                    constraints: BoxConstraints(maxWidth: size.contentWidth),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-
                       children: [
-                        // ======================================
-                        // BACK ARROW
-                        // ======================================
-
                         Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: IconButton(
-                            onPressed: _isLoading
-                                ? null
-                                : () {
-                                    Navigator.of(context).pop();
-                                  },
+                            key: const Key('reset-back'),
+                            tooltip: l10n.resetBackTooltip,
+                            onPressed: _isLoading ? null : _back,
                             padding: EdgeInsets.zero,
-                            alignment: Alignment.centerLeft,
                             constraints: const BoxConstraints(
-                              minWidth: 40,
-                              minHeight: 40,
+                              minWidth: 48,
+                              minHeight: 48,
                             ),
                             icon: const Icon(
                               Icons.arrow_back_rounded,
@@ -270,129 +132,40 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             ),
                           ),
                         ),
-
-                        SizedBox(height: topGap),
-
-                        // ======================================
-                        // FORGET IMAGE
-                        // ======================================
-                        Center(
-                          child: Container(
-                            width: imageSize,
-                            height: imageSize,
-
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-
-                              border: Border.all(
-                                color: AppColors.formAccent,
-                                width: 2,
-                              ),
-                            ),
-
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(18),
-
-                              child: Image.asset(
-                                'assets/images/forget.png',
-
-                                width: imageSize,
-                                height: imageSize,
-
-                                fit: BoxFit.cover,
-
-                                cacheWidth: (imageSize * 2).round(),
-
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    color: AppColors.pillPlaceholder,
-
-                                    alignment: Alignment.center,
-
-                                    child: Icon(
-                                      Icons.lock_reset_rounded,
-
-                                      color: AppColors.formAccent,
-
-                                      size: tablet ? 46 : 48,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(height: tablet ? 20 : 22),
-
-                        // ======================================
-                        // TITLE
-                        // ======================================
+                        SizedBox(height: size.topGap),
+                        Center(child: _ForgetImage(size: size)),
+                        SizedBox(height: size.tablet ? 20 : 22),
                         Text(
-                          'Reset Password',
+                          l10n.resetTitle,
                           textAlign: TextAlign.center,
-
                           style: TextStyle(
                             color: AppColors.textPrimary,
-
-                            fontSize: titleSize,
-
+                            fontSize: size.titleSize,
                             fontWeight: FontWeight.w700,
-
                             letterSpacing: -0.8,
                           ),
                         ),
-
-                        SizedBox(height: tablet ? 9 : 10),
-
-                        // ======================================
-                        // SUBTITLE
-                        // ======================================
+                        SizedBox(height: size.tablet ? 9 : 10),
                         Text(
-                          "Enter your email address and we'll send\n"
-                          "you a secure reset link.",
-
+                          l10n.resetSubtitle,
                           textAlign: TextAlign.center,
-
                           style: TextStyle(
                             color: AppColors.formSubtitle,
-
-                            fontSize: subtitleSize,
-
+                            fontSize: size.subtitleSize,
                             height: 1.55,
-
-                            fontWeight: FontWeight.w400,
                           ),
                         ),
-
-                        SizedBox(
-                          height: tablet
-                              ? 28
-                              : compactPhone
-                              ? 22
-                              : 30,
-                        ),
-
-                        // ======================================
-                        // EMAIL FIELD
-                        // ======================================
+                        SizedBox(height: size.sectionGap),
                         CustomTextField(
                           controller: _emailController,
-
-                          label: 'Email Address',
-
-                          hint: 'your@email.com',
-
+                          label: l10n.resetEmailLabel,
+                          hint: l10n.resetEmailHint,
                           icon: Icons.mail_outline_rounded,
-
                           variant: FieldVariant.bordered,
-
                           keyboardType: TextInputType.emailAddress,
-
                           textInputAction: TextInputAction.done,
-
                           hasError: _emailError,
-
+                          onSubmitted: (_) => _sendResetLink(),
                           onChanged: (_) {
                             if (_emailError || _linkSent) {
                               setState(() {
@@ -402,150 +175,50 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             }
                           },
                         ),
-
-                        const SizedBox(height: 18),
-
-                        // ======================================
-                        // SEND RESET BUTTON
-                        // ======================================
-                        // M2: Show loading state when _isLoading
-                        CustomButton.classic(
-                          label: _isLoading ? 'Sending...' : 'Send Reset Link',
-
-                          onPressed: _isLoading ? null : _sendResetLink,
-
-                          radius: 12,
-
-                          elevation: 2,
-
-                          fontSize: 15,
-                        ),
-
-                        // ======================================
-                        // SUCCESS BANNER
-                        // ======================================
-                        if (_linkSent) ...[
-                          const SizedBox(height: 15),
-
-                          Container(
-                            width: double.infinity,
-                            height: 64,
-
-                            decoration: BoxDecoration(
-                              color: AppColors.successBackground,
-
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 4,
-                                  height: 64,
-
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.formAccent,
-
-                                    borderRadius: BorderRadius.only(
-                                      topLeft: Radius.circular(10),
-
-                                      bottomLeft: Radius.circular(10),
-                                    ),
-                                  ),
-                                ),
-
-                                const SizedBox(width: 15),
-
-                                Container(
-                                  width: 32,
-                                  height: 32,
-
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.formAccent,
-
-                                    shape: BoxShape.circle,
-                                  ),
-
-                                  child: const Icon(
-                                    Icons.check_rounded,
-
-                                    color: Colors.white,
-
-                                    size: 18,
-                                  ),
-                                ),
-
-                                const SizedBox(width: 12),
-
-                                const Expanded(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-
-                                    children: [
-                                      Text(
-                                        'Reset link sent!',
-
-                                        style: TextStyle(
-                                          color: AppColors.formAccent,
-
-                                          fontSize: 13,
-
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-
-                                      SizedBox(height: 2),
-
-                                      Text(
-                                        'Check your inbox.',
-
-                                        style: TextStyle(
-                                          color: AppColors.textPrimary,
-
-                                          fontSize: 12.5,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                        if (_emailError)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6, left: 4),
+                            child: Text(
+                              l10n.resetEmailInvalid,
+                              key: const Key('reset-email-error'),
+                              style: const TextStyle(
+                                color: AppColors.error,
+                                fontSize: 12.5,
+                              ),
                             ),
                           ),
+                        const SizedBox(height: 18),
+                        CustomButton.classic(
+                          label: _isLoading
+                              ? l10n.resetSending
+                              : l10n.resetSendButton,
+                          onPressed: _isLoading ? null : _sendResetLink,
+                          radius: 12,
+                          elevation: 2,
+                          fontSize: 15,
+                        ),
+                        if (_linkSent) ...[
+                          const SizedBox(height: 15),
+                          const _SentBanner(),
                         ],
-
-                        // ======================================
-                        // BACK TO LOGIN
-                        // ======================================
-                        SizedBox(height: tablet ? 15 : 22),
-
+                        SizedBox(height: size.tablet ? 15 : 22),
                         Center(
                           child: TextButton(
-                            onPressed: _isLoading
-                                ? null
-                                : () {
-                                    Navigator.of(context).pop();
-                                  },
-
+                            key: const Key('reset-back-to-login'),
+                            onPressed: _isLoading ? null : _back,
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.formAccent,
-
+                              minimumSize: const Size(48, 48),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 10,
                               ),
                             ),
-
-                            child: const Text(
-                              'Back to Log In',
-
-                              style: TextStyle(
+                            child: Text(
+                              l10n.resetBackToLogin,
+                              style: const TextStyle(
                                 color: AppColors.formAccent,
-
                                 fontSize: 13.5,
-
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -558,6 +231,234 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               );
             },
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sizes that depend on the screen: phone, compact phone, tablet.
+class _ResetSizes {
+  const _ResetSizes({
+    required this.tablet,
+    required this.contentWidth,
+    required this.imageSize,
+    required this.titleSize,
+    required this.subtitleSize,
+    required this.horizontalPadding,
+    required this.topGap,
+    required this.sectionGap,
+  });
+
+  final bool tablet;
+  final double contentWidth;
+  final double imageSize;
+  final double titleSize;
+  final double subtitleSize;
+  final double horizontalPadding;
+  final double topGap;
+  final double sectionGap;
+
+  factory _ResetSizes.of(BoxConstraints c) {
+    final shortest = math.min(c.maxWidth, c.maxHeight);
+    final tablet = shortest >= 600;
+    final largeTablet = shortest >= 800;
+    final compactPhone = !tablet && c.maxHeight < 650;
+
+    return _ResetSizes(
+      tablet: tablet,
+      contentWidth: largeTablet
+          ? 520
+          : tablet
+          ? 500
+          : c.maxWidth,
+      imageSize: largeTablet
+          ? 120
+          : tablet
+          ? 110
+          : compactPhone
+          ? 105
+          : 130,
+      titleSize: largeTablet
+          ? 29
+          : tablet
+          ? 27
+          : compactPhone
+          ? 25
+          : 29,
+      subtitleSize: tablet
+          ? 14
+          : compactPhone
+          ? 13
+          : 14,
+      horizontalPadding: tablet ? 24 : 20,
+      topGap: tablet
+          ? 18
+          : compactPhone
+          ? 8
+          : 25,
+      sectionGap: tablet
+          ? 28
+          : compactPhone
+          ? 22
+          : 30,
+    );
+  }
+}
+
+class _BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _BrandAppBar();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(60);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: AppColors.surface,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      automaticallyImplyLeading: false,
+      toolbarHeight: 60,
+      titleSpacing: 20,
+      title: Row(
+        children: [
+          Image.asset(
+            'assets/images/med_reminder_logo.png',
+            width: 28,
+            height: 28,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) => Container(
+              width: 28,
+              height: 28,
+              decoration: const BoxDecoration(
+                color: AppColors.formAccent,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.medical_services_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Text(
+            'MedRemind',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ForgetImage extends StatelessWidget {
+  const _ForgetImage({required this.size});
+
+  final _ResetSizes size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size.imageSize,
+        height: size.imageSize,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.formAccent, width: 2),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Image.asset(
+            'assets/images/forget.png',
+            width: size.imageSize,
+            height: size.imageSize,
+            fit: BoxFit.cover,
+            cacheWidth: (size.imageSize * 2).round(),
+            errorBuilder: (context, error, stackTrace) => Container(
+              color: AppColors.pillPlaceholder,
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.lock_reset_rounded,
+                color: AppColors.formAccent,
+                size: size.tablet ? 46 : 48,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Reset link sent": grows with the text (large fonts, long translations)
+/// instead of a fixed height.
+class _SentBanner extends StatelessWidget {
+  const _SentBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const Key('reset-sent-banner'),
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 64),
+        decoration: BoxDecoration(
+          color: AppColors.successBackground,
+          borderRadius: BorderRadius.circular(10),
+          border: const BorderDirectional(
+            start: BorderSide(color: AppColors.formAccent, width: 4),
+          ),
+        ),
+        padding: const EdgeInsetsDirectional.fromSTEB(15, 10, 12, 10),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: const BoxDecoration(
+                color: AppColors.formAccent,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.check_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.resetSentTitle,
+                    style: const TextStyle(
+                      color: AppColors.formAccent,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.resetSentBody,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

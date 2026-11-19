@@ -10,6 +10,41 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get resetTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String get resetSubtitle =>
+      'Saisissez votre adresse e-mail et nous vous enverrons un lien sécurisé de réinitialisation.';
+
+  @override
+  String get resetEmailLabel => 'Adresse e-mail';
+
+  @override
+  String get resetEmailHint => 'votre@email.com';
+
+  @override
+  String get resetEmailInvalid => 'Saisissez une adresse e-mail valide.';
+
+  @override
+  String get resetSendButton => 'Envoyer le lien';
+
+  @override
+  String get resetSending => 'Envoi...';
+
+  @override
+  String get resetSentTitle => 'Lien envoyé !';
+
+  @override
+  String get resetSentBody =>
+      'Si un compte existe pour cet e-mail, vérifiez votre boîte de réception (et les spams).';
+
+  @override
+  String get resetBackToLogin => 'Retour à la connexion';
+
+  @override
+  String get resetBackTooltip => 'Retour';
+
+  @override
   String get homeStatusMissed => 'MANQUÉE';
 
   @override

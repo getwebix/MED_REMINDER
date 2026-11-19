@@ -10,6 +10,41 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get resetTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get resetSubtitle =>
+      'أدخل بريدك الإلكتروني وسنرسل لك رابطاً آمناً لإعادة التعيين.';
+
+  @override
+  String get resetEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get resetEmailHint => 'your@email.com';
+
+  @override
+  String get resetEmailInvalid => 'أدخل بريداً إلكترونياً صالحاً.';
+
+  @override
+  String get resetSendButton => 'إرسال رابط إعادة التعيين';
+
+  @override
+  String get resetSending => 'جارٍ الإرسال...';
+
+  @override
+  String get resetSentTitle => 'تم إرسال الرابط!';
+
+  @override
+  String get resetSentBody =>
+      'إذا كان هناك حساب بهذا البريد، فتحقق من صندوق الوارد (والرسائل غير المرغوبة).';
+
+  @override
+  String get resetBackToLogin => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get resetBackTooltip => 'رجوع';
+
+  @override
   String get homeStatusMissed => 'فائتة';
 
   @override

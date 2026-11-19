@@ -104,6 +104,72 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetTitle;
+
+  /// No description provided for @resetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address and we\'ll send you a secure reset link.'**
+  String get resetSubtitle;
+
+  /// No description provided for @resetEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get resetEmailLabel;
+
+  /// No description provided for @resetEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'your@email.com'**
+  String get resetEmailHint;
+
+  /// No description provided for @resetEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get resetEmailInvalid;
+
+  /// No description provided for @resetSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Link'**
+  String get resetSendButton;
+
+  /// No description provided for @resetSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get resetSending;
+
+  /// No description provided for @resetSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link sent!'**
+  String get resetSentTitle;
+
+  /// No description provided for @resetSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, check your inbox (and spam folder).'**
+  String get resetSentBody;
+
+  /// No description provided for @resetBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Log In'**
+  String get resetBackToLogin;
+
+  /// No description provided for @resetBackTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get resetBackTooltip;
+
   /// No description provided for @homeStatusMissed.
   ///
   /// In en, this message translates to:

@@ -10,6 +10,41 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get resetTitle => 'Reset Password';
+
+  @override
+  String get resetSubtitle =>
+      'Enter your email address and we\'ll send you a secure reset link.';
+
+  @override
+  String get resetEmailLabel => 'Email Address';
+
+  @override
+  String get resetEmailHint => 'your@email.com';
+
+  @override
+  String get resetEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get resetSendButton => 'Send Reset Link';
+
+  @override
+  String get resetSending => 'Sending...';
+
+  @override
+  String get resetSentTitle => 'Reset link sent!';
+
+  @override
+  String get resetSentBody =>
+      'If an account exists for this email, check your inbox (and spam folder).';
+
+  @override
+  String get resetBackToLogin => 'Back to Log In';
+
+  @override
+  String get resetBackTooltip => 'Back';
+
+  @override
   String get homeStatusMissed => 'MISSED';
 
   @override
