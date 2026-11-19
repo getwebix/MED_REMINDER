@@ -124,3 +124,9 @@
 - Removed the duplicate header "+" (the floating "+" stays) and the search "tune" icon that did nothing.
 - Tooltips: add button, bell, clear-search (new key `medsClearSearch`, 5 languages).
 - Tests: 11 new in `test/meds_screen_test.dart`; full suite 1,532 pass.
+
+## Meds screen - step 5 (touch targets, Arabic swipe)
+- Swipe-to-discontinue now follows the reading direction: swipe left in LTR, right in Arabic; the red action sits at the end of the card.
+- Screen readers get a "Discontinue" custom action on each card (no swipe needed).
+- Header bell touch area is now 48 dp. Tabs (44 dp) and tiles (84 dp) were already fine.
+- Tests: 5 new swipe/semantics tests in `test/meds_screen_test.dart`.

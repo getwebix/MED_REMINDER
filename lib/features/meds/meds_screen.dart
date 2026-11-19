@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -604,7 +606,7 @@ class _MedsScreenState extends State<MedsScreen> {
                       onTap: _openNotifications,
                       radius: 24,
                       child: Padding(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(12),
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
@@ -1064,30 +1066,36 @@ class _SwipeMedicineCard extends StatefulWidget {
 
 class _SwipeMedicineCardState extends State<_SwipeMedicineCard> {
   static const double _actionWidth = 100;
-  double _dragOffset = 0;
+
+  /// How far the card is slid open, 0..[_actionWidth], whatever the reading
+  /// direction. Which way that is on screen depends on it: left in LTR, right
+  /// in Arabic (the Discontinue action sits at the end of the card).
+  double _open = 0;
+
+  bool get _rtl => Directionality.of(context) == ui.TextDirection.rtl;
+
+  /// The card's sideways shift on screen.
+  double get _dragOffset => _rtl ? _open : -_open;
 
   void _handleDragUpdate(DragUpdateDetails details) {
     setState(() {
-      _dragOffset += details.delta.dx;
-      _dragOffset = _dragOffset.clamp(-_actionWidth, 0.0);
+      final opening = _rtl ? details.delta.dx : -details.delta.dx;
+      _open = (_open + opening).clamp(0.0, _actionWidth);
     });
   }
 
   void _handleDragEnd(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
+    final v = details.primaryVelocity ?? 0;
+    final opening = _rtl ? v : -v;
     setState(() {
-      if (velocity < -300 || _dragOffset < -(_actionWidth / 2)) {
-        _dragOffset = -_actionWidth;
-      } else {
-        _dragOffset = 0;
-      }
+      _open = (opening > 300 || _open > _actionWidth / 2) ? _actionWidth : 0;
     });
   }
 
   void _closeAction() {
-    if (_dragOffset == 0) return;
+    if (_open == 0) return;
     setState(() {
-      _dragOffset = 0;
+      _open = 0;
     });
   }
 
@@ -1105,7 +1113,7 @@ class _SwipeMedicineCardState extends State<_SwipeMedicineCard> {
         children: [
           Positioned.fill(
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: SizedBox(
                 width: _actionWidth,
                 child: Material(
@@ -1140,18 +1148,24 @@ class _SwipeMedicineCardState extends State<_SwipeMedicineCard> {
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
             transform: Matrix4.translationValues(_dragOffset, 0, 0),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragUpdate: _handleDragUpdate,
-              onHorizontalDragEnd: _handleDragEnd,
-              onTap: () {
-                if (_dragOffset != 0) {
-                  _closeAction();
-                  return;
-                }
-                widget.onTap();
+            child: Semantics(
+              customSemanticsActions: {
+                CustomSemanticsAction(label: l10n.medsDiscontinue):
+                    _handleDiscontinueTap,
               },
-              child: _MedicineCardContent(medicine: widget.medicine),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragUpdate: _handleDragUpdate,
+                onHorizontalDragEnd: _handleDragEnd,
+                onTap: () {
+                  if (_open != 0) {
+                    _closeAction();
+                    return;
+                  }
+                  widget.onTap();
+                },
+                child: _MedicineCardContent(medicine: widget.medicine),
+              ),
             ),
           ),
         ],

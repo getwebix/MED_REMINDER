@@ -653,3 +653,6 @@ The bell on Home did nothing. It now opens `NotificationsInboxScreen` with two c
 
 ### Meds step 4 (done)
 Not yet checked on the emulator (low RAM at the time). Next: step 5 (48 dp targets, Arabic swipe direction), step 6 (card tap -> Detail, discontinue flow).
+
+### Meds step 5 (done)
+Not checked on the emulator. Next: step 6 (card tap -> Detail instead of Edit; real discontinue flow - today Discontinue just opens Detail).

@@ -803,6 +803,92 @@ void main() {
     });
   });
 
+  // ================================================================ swipe
+  group('Swipe to discontinue follows the reading direction', () {
+    Medication med() => Medication(
+      id: '1',
+      profileId: 'p',
+      name: 'Metformin',
+      form: 'Tablet',
+      schedule: Schedule(
+        type: ScheduleType.daily,
+        times: const ['08:00'],
+        startDate: DateTime(2026, 1, 1),
+      ),
+      createdAt: _date,
+      createdBy: 'u',
+      updatedAt: _date,
+      updatedBy: 'u',
+    );
+
+    Future<double> shiftAfterDrag(
+      WidgetTester t,
+      Locale locale,
+      double dx,
+    ) async {
+      await show(
+        t,
+        MedsScreen(
+          source: FakeMeds(
+            active: {
+              'p': [med()],
+            },
+          ),
+          inventorySource: FakeStock(),
+          profileId: 'p',
+        ),
+        locale: locale,
+      );
+      await t.pump(const Duration(milliseconds: 50));
+      final before = t.getTopLeft(find.textContaining('Metformin').first).dx;
+      await t.drag(find.textContaining('Metformin').first, Offset(dx, 0));
+      await t.pumpAndSettle();
+      return t.getTopLeft(find.textContaining('Metformin').first).dx - before;
+    }
+
+    testWidgets('English: swipe left opens it', (t) async {
+      expect(await shiftAfterDrag(t, const Locale('en'), -150), lessThan(-50));
+    });
+
+    testWidgets('English: swipe right does nothing', (t) async {
+      expect(await shiftAfterDrag(t, const Locale('en'), 150), 0);
+    });
+
+    testWidgets('Arabic: swipe right opens it', (t) async {
+      expect(await shiftAfterDrag(t, const Locale('ar'), 150), greaterThan(50));
+    });
+
+    testWidgets('Arabic: swipe left does nothing', (t) async {
+      expect(await shiftAfterDrag(t, const Locale('ar'), -150), 0);
+    });
+
+    testWidgets('screen readers get a Discontinue action', (t) async {
+      final h = t.ensureSemantics();
+      await show(
+        t,
+        MedsScreen(
+          source: FakeMeds(
+            active: {
+              'p': [med()],
+            },
+          ),
+          inventorySource: FakeStock(),
+          profileId: 'p',
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 50));
+      final actions = <String>[];
+      for (final e in find.byType(Semantics).evaluate()) {
+        final w = e.widget as Semantics;
+        for (final k in (w.properties.customSemanticsActions ?? {}).keys) {
+          actions.add(k.label ?? '');
+        }
+      }
+      expect(actions, contains('Discontinue'));
+      h.dispose();
+    });
+  });
+
   // ================================================================ sizes
   group('looks fine on every size and language', () {
     FakeMeds src() => FakeMeds(
