@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/services/access_guard.dart';
 import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/medicine_type.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/medication.dart';
@@ -23,71 +24,13 @@ import 'pharmacy_info_screen.dart';
 import 'side_effects_screen.dart';
 
 /// ============================================================
-/// MEDS — saari medications
+/// MEDS: the person's medications.
 ///
-/// ARCHITECTURE (M7):
-/// UI → MedicationRepository (Firestore) → Firestore
-///
-/// UI design: original dark-header layout preserved
-/// (header, search, manage tiles, active/archived tabs,
-///  swipe-to-discontinue cards with progress bars).
-///
-/// Data: Firestore real-time streams.
-/// Profile ID: fetched from users/{uid}.selectedMemberId.
-///
-/// NOTE:
-/// Manage tiles (Inventory / Allergies / Side Effects / Pharmacy)
-/// abhi "coming soon" dikhate hain — unke dedicated screens
-/// M5 migration ke baad re-wire karne hain.
+/// Reads Firestore live through [MedicationRepository] (active and archived
+/// lists) for the selected profile. Header, search, four manage tiles
+/// (Inventory / Allergies / Side Effects / Pharmacy), Active / Archived tabs,
+/// and cards that can be swiped to discontinue.
 /// ============================================================
-
-enum MedicineType { tablet, capsule, liquid, drops, injection }
-
-String medicineTypeLabel(AppLocalizations l10n, MedicineType type) {
-  switch (type) {
-    case MedicineType.capsule:
-      return 'Capsule';
-    case MedicineType.liquid:
-      return 'Liquid';
-    case MedicineType.drops:
-      return 'Drops';
-    case MedicineType.injection:
-      return 'Injection';
-    case MedicineType.tablet:
-      return 'Tablet';
-  }
-}
-
-IconData medicineTypeIcon(MedicineType type) {
-  switch (type) {
-    case MedicineType.capsule:
-      return Icons.medication_outlined;
-    case MedicineType.liquid:
-      return Icons.water_drop_outlined;
-    case MedicineType.drops:
-      return Icons.water_drop_outlined;
-    case MedicineType.injection:
-      return Icons.vaccines_outlined;
-    case MedicineType.tablet:
-      return Icons.medication_rounded;
-  }
-}
-
-MedicineType medicineTypeFromForm(String? form) {
-  switch (form?.trim().toLowerCase()) {
-    case 'capsule':
-      return MedicineType.capsule;
-    case 'liquid':
-      return MedicineType.liquid;
-    case 'drops':
-      return MedicineType.drops;
-    case 'injection':
-      return MedicineType.injection;
-    case 'tablet':
-    default:
-      return MedicineType.tablet;
-  }
-}
 
 class MedsScreen extends StatefulWidget {
   const MedsScreen({super.key});
@@ -779,9 +722,7 @@ class _MedsScreenState extends State<MedsScreen> {
 // ============================================================
 // MEDICINE PRESENTATION
 //
-// Firestore Medication model ko UI-friendly presentation mein
-// map karta hai. Original Medicine class (meds_data.dart) ki
-// jagah ye self-contained class use hoti hai.
+// Turns a Firestore [Medication] into what one card shows.
 // ============================================================
 
 class _MedicinePresentation {

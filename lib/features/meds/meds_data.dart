@@ -1,55 +1,19 @@
-import 'package:flutter/material.dart';
-
+import '../../core/medicine_type.dart';
 import '../../l10n/app_localizations.dart';
 
 /// ============================================================
-/// MEDS DATA — backend-ready
-/// Backend: Firebase se medicines collection — UI zero change!
+/// MEDS DEMO DATA
+///
+/// NOT real user data. This sample list (Metformin, Amlodipine, ...) is still
+/// read by `InventoryData` (Inventory / Pharmacy screens), which have not been
+/// moved to the real inventory repository yet. The Meds list itself reads
+/// Firestore through `MedicationRepository`. Delete this file together with
+/// `InventoryData` when those screens use real data.
 /// ============================================================
 
-/// Medicine type
-enum MedicineType { tablet, capsule, liquid, drops, injection }
-
-/// Medicine type ka localized form label.
-String medicineTypeLabel(AppLocalizations l10n, MedicineType type) {
-  return switch (type) {
-    MedicineType.tablet => l10n.doseFormTablet,
-    MedicineType.liquid => l10n.doseFormLiquid,
-    MedicineType.capsule => l10n.medsFormCapsule,
-    MedicineType.drops => l10n.medsFormDrops,
-    MedicineType.injection => l10n.medsFormInjection,
-  };
-}
-
-/// Frequency text ("2x daily") ko localized label banao.
-/// Parse na ho to original text hi return (fallback).
-String localizedFrequency(AppLocalizations l10n, String frequency) {
-  final match = RegExp(r'(\d+)').firstMatch(frequency);
-  final count = int.tryParse(match?.group(1) ?? '');
-  if (count == null || count < 1) return frequency;
-  return l10n.medsFrequencyDaily(count);
-}
-
-/// Dose form id ("Tablet", "Capsule", ...) ka localized label.
-/// Unknown id → wahi id wapas (safe fallback).
-String medFormLabel(AppLocalizations l10n, String formId) {
-  switch (formId) {
-    case 'Tablet':
-      return l10n.doseFormTablet;
-    case 'Capsule':
-      return l10n.medsFormCapsule;
-    case 'Drops':
-      return l10n.medsFormDrops;
-    case 'Liquid':
-      return l10n.doseFormLiquid;
-    case 'Injection':
-      return l10n.medsFormInjection;
-    case 'Extended Release':
-      return l10n.medFormExtendedRelease;
-    default:
-      return formId;
-  }
-}
+// `MedicineType` lives in one place for the whole app; it is re-exported so
+// the files that import this one keep working.
+export '../../core/medicine_type.dart';
 
 /// Ek medicine ki poori info
 class Medicine {
@@ -88,10 +52,6 @@ class Medicine {
   /// Course dawai hai? (Amoxicillin type — kisi din khatam hoti hai)
   bool get isCourse => courseDay != null && courseTotalDays != null;
 
-  /// Course ka end date label — "Sep 22"
-  /// Backend: courseTotalDays se calculate hoga
-  String get endsOnLabel => 'Sep 22'; // TODO Backend: date math
-
   /// Display label — "Day 4 of 10" ya "5 days left" (localized).
   String supplyLabel(AppLocalizations l10n) {
     if (isCourse) return l10n.medsDayOf(courseDay!, courseTotalDays!);
@@ -111,61 +71,6 @@ class Medicine {
   static int lowStockCount(List<Medicine> meds) => meds
       .where((m) => m.isLowStock || (m.isCourse && m.supplyDaysLeft <= 5))
       .length;
-
-  // ================= LABELS =================
-
-  String get typeLabel {
-    switch (type) {
-      case MedicineType.tablet:
-        return 'Tablet';
-      case MedicineType.capsule:
-        return 'Capsule';
-      case MedicineType.liquid:
-        return 'Liquid';
-      case MedicineType.drops:
-        return 'Drops';
-      case MedicineType.injection:
-        return 'Injection';
-    }
-  }
-
-  // ================= IMAGE ASSET =================
-
-  /// Medicine form ki image.
-  /// Image available na ho to UI typeIcon fallback use karegi.
-  String? get typeImageAsset {
-    switch (type) {
-      case MedicineType.tablet:
-        return 'assets/images/tablet.jpg';
-
-      case MedicineType.capsule:
-        return 'assets/images/capsule.jpg';
-
-      case MedicineType.liquid:
-        return 'assets/images/liquid.jpg';
-
-      case MedicineType.injection:
-        return 'assets/images/injection.jpg';
-
-      case MedicineType.drops:
-        return null;
-    }
-  }
-
-  IconData get typeIcon {
-    switch (type) {
-      case MedicineType.tablet:
-        return Icons.medication_outlined;
-      case MedicineType.capsule:
-        return Icons.medication_outlined;
-      case MedicineType.liquid:
-        return Icons.medication_liquid_outlined;
-      case MedicineType.drops:
-        return Icons.opacity_outlined;
-      case MedicineType.injection:
-        return Icons.vaccines_outlined;
-    }
-  }
 }
 
 /// ============================================================
@@ -210,23 +115,4 @@ class MedsData {
       courseTotalDays: 10,
     ),
   ];
-
-  /// Backend: archived medicines
-  static List<Medicine> archived() => [];
-
-  /// Search filter — naam ya dose se
-  static List<Medicine> search(List<Medicine> meds, String query) {
-    if (query.isEmpty) return meds;
-    return meds
-        .where(
-          (m) =>
-              m.name.toLowerCase().contains(query.toLowerCase()) ||
-              m.dose.toLowerCase().contains(query.toLowerCase()),
-        )
-        .toList();
-  }
-
-  /// Backend: user ki allergies collection se count
-  /// Abhi: Health Profile setup se aana chahiye — dummy 1 (Penicillin)
-  static int allergiesCount() => 1;
 }
