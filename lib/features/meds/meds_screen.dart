@@ -29,6 +29,9 @@ import 'med_card_info.dart';
 import 'medication_detail_screen.dart';
 import 'meds_list_filter.dart';
 import 'meds_source.dart';
+import '../../core/notification_seen.dart';
+import '../home/notification_loader.dart';
+import '../home/notification_sources.dart';
 import 'schedule_label.dart';
 import '../../core/notification_feed.dart';
 import '../home/notifications_inbox_screen.dart';
@@ -63,6 +66,7 @@ class MedsScreen extends StatefulWidget {
     this.inventorySource,
     this.profileId,
     this.clock,
+    this.unseenNotifications,
   });
 
   /// Where the medications come from (Firestore unless a test gives another).
@@ -70,6 +74,10 @@ class MedsScreen extends StatefulWidget {
 
   /// Where the stock (days of supply, low stock) comes from.
   final InventorySource? inventorySource;
+
+  /// How many notifications of a profile are new (not looked at yet). Null =
+  /// the real feed. The red dot on the bell shows only when this is above 0.
+  final Future<int> Function(String profileId)? unseenNotifications;
 
   /// The current time (tests give a fixed one; null = the real clock).
   final DateTime Function()? clock;
@@ -133,11 +141,50 @@ class _MedsScreenState extends State<MedsScreen> {
     _clock = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(_recompute);
     });
+    // New notifications come from time passing too (a missed dose), so the
+    // dot is checked now, after the Notifications screen closes and every few
+    // minutes - a handful of small reads, not a live listener.
+    _unseenTimer = Timer.periodic(
+      const Duration(minutes: 10),
+      (_) => _refreshUnseen(),
+    );
+  }
+
+  Timer? _unseenTimer;
+
+  /// Notifications the person has not looked at yet (drives the red dot).
+  int _unseen = 0;
+  int _unseenGeneration = 0;
+
+  Future<int> _countUnseen(String profileId) async {
+    final custom = widget.unseenNotifications;
+    if (custom != null) return custom(profileId);
+    final load = await loadFeed(
+      NotificationSources.firestore(),
+      profileId,
+      DateTime.now(),
+    );
+    return const NotificationSeen().unseenCount(profileId, load.items);
+  }
+
+  Future<void> _refreshUnseen() async {
+    final id = _profileId;
+    if (id == null || id.isEmpty) return;
+    final generation = ++_unseenGeneration;
+    int count;
+    try {
+      count = await _countUnseen(id);
+    } catch (_) {
+      return; // keep what the dot shows now
+    }
+    if (!mounted || generation != _unseenGeneration || id != _profileId) return;
+    if (count != _unseen) setState(() => _unseen = count);
   }
 
   @override
   void dispose() {
     _clock?.cancel();
+    _unseenTimer?.cancel();
     ProfileController.instance.removeListener(_handleProfileChanged);
     _activeSubscription?.cancel();
     _archivedSubscription?.cancel();
@@ -168,6 +215,8 @@ class _MedsScreenState extends State<MedsScreen> {
 
     final profileId = _currentProfileId;
     _profileId = profileId;
+    _unseen = 0;
+    unawaited(_refreshUnseen());
 
     if (profileId == null || profileId.isEmpty) {
       // Signed in people always have a profile; without one there is nothing
@@ -317,10 +366,10 @@ class _MedsScreenState extends State<MedsScreen> {
   // ACTIONS
   // ============================================================
 
-  void _openNotifications() {
+  Future<void> _openNotifications() async {
     final id = _profileId;
     if (id == null || id.isEmpty) return;
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => NotificationsInboxScreen(
           profileId: id,
@@ -330,6 +379,8 @@ class _MedsScreenState extends State<MedsScreen> {
         ),
       ),
     );
+    // Back from the list: what was just looked at is no longer new.
+    if (mounted) unawaited(_refreshUnseen());
   }
 
   void _addMedicine() {
@@ -687,7 +738,7 @@ class _MedsScreenState extends State<MedsScreen> {
                               color: AppColors.surface,
                               size: 24,
                             ),
-                            if (_lowStockCount > 0)
+                            if (_unseen > 0)
                               Positioned(
                                 top: 1,
                                 right: 1,

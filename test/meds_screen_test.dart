@@ -731,6 +731,7 @@ void main() {
       List<Medication> meds, {
       FakeStock? stock,
       Locale? locale,
+      Future<int> Function(String)? unseen,
     }) async {
       await show(
         t,
@@ -739,6 +740,7 @@ void main() {
           inventorySource: stock ?? FakeStock(),
           profileId: 'p',
           clock: () => DateTime(2026, 11, 19, 6),
+          unseenNotifications: unseen ?? (_) async => 0,
         ),
         locale: locale,
       );
@@ -779,9 +781,45 @@ void main() {
       expect(find.byKey(const Key('meds-bell-dot')), findsNothing);
     });
 
-    testWidgets('red dot when a medicine is low on stock', (t) async {
-      await open(t, [med()], stock: FakeStock([stockOf('1', remaining: 6)]));
+    testWidgets('red dot when there is a new notification', (t) async {
+      await open(t, [med()], unseen: (_) async => 2);
+      await t.pump();
       expect(find.byKey(const Key('meds-bell-dot')), findsOneWidget);
+    });
+
+    testWidgets('low stock alone does not light the dot (already seen)', (
+      t,
+    ) async {
+      await open(
+        t,
+        [med()],
+        stock: FakeStock([stockOf('1', remaining: 6)]),
+        unseen: (_) async => 0,
+      );
+      await t.pump();
+      expect(find.byKey(const Key('meds-bell-dot')), findsNothing);
+    });
+
+    testWidgets('a failed check keeps the dot off, no crash', (t) async {
+      await open(t, [med()], unseen: (_) async => throw StateError('offline'));
+      await t.pump();
+      expect(find.byKey(const Key('meds-bell-dot')), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('the dot goes away after the list was opened', (t) async {
+      var unseen = 3;
+      await open(t, [med()], unseen: (_) async => unseen);
+      await t.pump();
+      expect(find.byKey(const Key('meds-bell-dot')), findsOneWidget);
+      await t.tap(find.byKey(const Key('meds-bell')));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      unseen = 0; // what the list does when it is looked at
+      t.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('meds-bell-dot')), findsNothing);
     });
 
     testWidgets('the bell opens Notifications', (t) async {

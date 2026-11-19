@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/doctors/appointment_models.dart';
 import 'package:med_remind_app/core/inventory/inventory_repository.dart';
 import 'package:med_remind_app/core/notification_feed.dart';
+import 'package:med_remind_app/core/notification_seen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:med_remind_app/core/vitals/symptom_entry.dart';
 import 'package:med_remind_app/features/home/notification_sources.dart';
 import 'package:med_remind_app/features/home/notifications_inbox_screen.dart';
@@ -115,6 +117,15 @@ Future<void> open(
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('opening the list marks what is on it as seen', (t) async {
+    await open(t, FakeSources(doses: [missed('m_1', 'Metformin')]));
+    await t.pump(const Duration(milliseconds: 100));
+    final seen = await const NotificationSeen().load('p');
+    expect(seen, contains('missed_m_1'));
+  });
+
   testWidgets('opens on the App chip and lists app notifications', (t) async {
     await open(t, FakeSources(doses: [missed('m_1', 'Metformin')]));
     expect(find.text('Notifications'), findsOneWidget);

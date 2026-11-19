@@ -154,3 +154,11 @@
 - `HomeDoseSource.watchMedicineTypes` (medication id -> kind, live; default empty so fakes need no change). Until it answers, or if it fails, the card keeps its plain icon.
 - Cost: one extra live read of the profile's medications on Home.
 - 3 new Home tests; full suite 1,549 pass; checked on the emulator.
+
+## Meds bell: red dot only for NEW notifications
+- New `NotificationSeen` (SharedPreferences, per profile): which notification ids were looked at. The Notifications screen marks everything on its list as seen when it loads.
+- Meds bell dot = at least one notification not yet seen. Checked when Meds opens / profile changes, when the list is closed, and every 10 min (4 small reads each; no live listener). A failed check keeps the dot as it was.
+- A seen id that disappears from the list (stock refilled) is forgotten, so if it comes back it is new again.
+- Shared `loadFeed` (lib/features/home/notification_loader.dart) is now used by both the list and the dot.
+- Home's bell dot is NOT changed (still "a dose was missed today").
+- Tests: 9 seen-store, 1 inbox, 4 Meds dot; full suite 1,562 pass; checked on the emulator (dot -> open -> gone).

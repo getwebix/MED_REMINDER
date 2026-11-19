@@ -2,19 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/doctors/appointment_validator.dart';
-import '../../core/doctors/appointment_models.dart';
 import '../../core/dose_time.dart';
-import '../../core/inventory/inventory_repository.dart';
 import '../../core/notification_feed.dart';
 import '../../core/services/appointment_reminders.dart';
-import '../../core/vitals/symptom_entry.dart';
-import '../../models/dose.dart';
 import '../../l10n/app_localizations.dart';
 import '../meds/appointment_screen.dart';
 import '../meds/inventory_screen.dart';
 import '../meds/side_effects_screen.dart';
 import '../settings/reminder_readiness_card.dart';
+import 'notification_loader.dart';
 import 'notification_sources.dart';
+import '../../core/notification_seen.dart';
 
 /// The screen behind the bell on Home. Two chips:
 ///  * **App**: missed doses, doses someone else logged, reminders that may not
@@ -29,7 +27,11 @@ class NotificationsInboxScreen extends StatefulWidget {
     required this.profileId,
     this.sources,
     this.initial = FeedCategory.app,
+    this.seen = const NotificationSeen(),
   });
+
+  /// Remembers which notifications were looked at (a test can replace it).
+  final NotificationSeen seen;
 
   final String profileId;
 
@@ -45,6 +47,7 @@ class NotificationsInboxScreen extends StatefulWidget {
 
 class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
   late FeedCategory _category = widget.initial;
+  NotificationSeen get _seen => widget.seen;
   late final NotificationSources _sources =
       widget.sources ?? NotificationSources.firestore();
 
@@ -60,61 +63,15 @@ class _NotificationsInboxScreenState extends State<NotificationsInboxScreen> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final now = DateTime.now();
-    var failed = 0;
-
-    // A closure, so a source that throws before it returns a Future (for
-    // example Firebase not ready) is caught too.
-    Future<T> guard<T>(Future<T> Function() f, T fallback) async {
-      try {
-        return await f();
-      } catch (_) {
-        failed++;
-        return fallback;
-      }
-    }
-
-    final id = widget.profileId;
-    final dosesF = guard<List<Dose>>(() => _sources.todayDoses(id), const []);
-    final stockF = guard<List<InventoryItem>>(
-      () => _sources.inventory(id),
-      const [],
-    );
-    final symptomsF = guard<List<SymptomEntry>>(
-      () => _sources.symptoms(id, now.subtract(NotificationFeed.symptomWindow)),
-      const [],
-    );
-    final apptsF = guard<List<Appointment>>(
-      () => _sources.appointments(id, now),
-      const [],
-    );
-    final riskF = guard<bool>(() => _sources.remindersAtRisk(), false);
-    await Future.wait<Object>([dosesF, stockF, symptomsF, apptsF, riskF]);
+    final load = await loadFeed(_sources, widget.profileId, DateTime.now());
     if (!mounted) return;
-
-    final doses = await dosesF;
-    final stock = await stockF;
-    final symptoms = await symptomsF;
-    final appts = await apptsF;
-    final risk = await riskF;
-    final names = <String, String>{
-      for (final i in stock) i.medicationId: i.medicineName,
-    };
-
     setState(() {
-      _items = NotificationFeed.build(
-        now: now,
-        myUid: _sources.myUid,
-        todayDoses: doses,
-        inventory: stock,
-        symptoms: symptoms,
-        appointments: appts,
-        remindersAtRisk: risk,
-        medicineNames: names,
-      );
-      _failed = failed;
+      _items = load.items;
+      _failed = load.failed;
       _loading = false;
     });
+    // The person is looking at these now: the red dot goes away.
+    await _seen.markAllSeen(widget.profileId, load.items);
   }
 
   // ------------------------------------------------------------ taps
