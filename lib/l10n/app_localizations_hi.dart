@@ -10,6 +10,93 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get adherenceTitle => 'अनुपालन विवरण';
+
+  @override
+  String get adherenceExport => 'निर्यात';
+
+  @override
+  String get adherenceRange7 => '7 दिन';
+
+  @override
+  String get adherenceRange30 => '30 दिन';
+
+  @override
+  String get adherenceRange90 => '90 दिन';
+
+  @override
+  String get adherenceRangeCustom => 'कस्टम';
+
+  @override
+  String get adherenceOverall => 'कुल अनुपालन';
+
+  @override
+  String get adherenceLast7 => 'पिछले 7 दिन';
+
+  @override
+  String get adherenceLast30 => 'पिछले 30 दिन';
+
+  @override
+  String get adherenceLast90 => 'पिछले 90 दिन';
+
+  @override
+  String adherenceCustomRange(String from, String to) {
+    return '$from - $to';
+  }
+
+  @override
+  String get adherenceAllMedications => 'सभी दवाएँ';
+
+  @override
+  String adherenceVsPrevious(String change) {
+    return 'पिछली अवधि की तुलना में $change';
+  }
+
+  @override
+  String adherenceGoal(int percent) {
+    return 'लक्ष्य $percent%';
+  }
+
+  @override
+  String get adherenceTaken => 'ली गई';
+
+  @override
+  String get adherenceMissed => 'छूटी';
+
+  @override
+  String get adherenceSkipped => 'छोड़ी गई';
+
+  @override
+  String get adherencePerMedication => 'प्रति दवा';
+
+  @override
+  String get adherenceNoData => 'अनुपालन का कोई डेटा नहीं';
+
+  @override
+  String get adherenceFilterTooltip => 'दवा फ़िल्टर करें';
+
+  @override
+  String get adherenceAllMeds => 'सभी';
+
+  @override
+  String get adherenceExportView => 'इस दृश्य को रिपोर्ट में निर्यात करें';
+
+  @override
+  String adherenceTakenCount(int count) {
+    return '$count ली गई';
+  }
+
+  @override
+  String adherenceMissedCount(int count) {
+    return '$count छूटी';
+  }
+
+  @override
+  String adherenceSkippedCount(int count) {
+    return '$count छोड़ी गई';
+  }
+
+  @override
   String get missedReasonTitle => 'छूटी खुराक';
 
   @override

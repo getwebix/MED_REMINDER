@@ -10,6 +10,93 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get adherenceTitle => 'تفاصيل الالتزام';
+
+  @override
+  String get adherenceExport => 'تصدير';
+
+  @override
+  String get adherenceRange7 => '7 أيام';
+
+  @override
+  String get adherenceRange30 => '30 يومًا';
+
+  @override
+  String get adherenceRange90 => '90 يومًا';
+
+  @override
+  String get adherenceRangeCustom => 'مخصص';
+
+  @override
+  String get adherenceOverall => 'الالتزام العام';
+
+  @override
+  String get adherenceLast7 => 'آخر 7 أيام';
+
+  @override
+  String get adherenceLast30 => 'آخر 30 يومًا';
+
+  @override
+  String get adherenceLast90 => 'آخر 90 يومًا';
+
+  @override
+  String adherenceCustomRange(String from, String to) {
+    return '$from - $to';
+  }
+
+  @override
+  String get adherenceAllMedications => 'كل الأدوية';
+
+  @override
+  String adherenceVsPrevious(String change) {
+    return '$change مقارنة بالفترة السابقة';
+  }
+
+  @override
+  String adherenceGoal(int percent) {
+    return 'الهدف $percent%';
+  }
+
+  @override
+  String get adherenceTaken => 'تم أخذها';
+
+  @override
+  String get adherenceMissed => 'فائتة';
+
+  @override
+  String get adherenceSkipped => 'متخطاة';
+
+  @override
+  String get adherencePerMedication => 'لكل دواء';
+
+  @override
+  String get adherenceNoData => 'لا توجد بيانات التزام';
+
+  @override
+  String get adherenceFilterTooltip => 'تصفية الدواء';
+
+  @override
+  String get adherenceAllMeds => 'الكل';
+
+  @override
+  String get adherenceExportView => 'تصدير هذا العرض إلى التقارير';
+
+  @override
+  String adherenceTakenCount(int count) {
+    return '$count تم أخذها';
+  }
+
+  @override
+  String adherenceMissedCount(int count) {
+    return '$count فائتة';
+  }
+
+  @override
+  String adherenceSkippedCount(int count) {
+    return '$count متخطاة';
+  }
+
+  @override
   String get missedReasonTitle => 'جرعة فائتة';
 
   @override

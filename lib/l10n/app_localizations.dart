@@ -104,6 +104,156 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @adherenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence Detail'**
+  String get adherenceTitle;
+
+  /// No description provided for @adherenceExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get adherenceExport;
+
+  /// No description provided for @adherenceRange7.
+  ///
+  /// In en, this message translates to:
+  /// **'7 Days'**
+  String get adherenceRange7;
+
+  /// No description provided for @adherenceRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 Days'**
+  String get adherenceRange30;
+
+  /// No description provided for @adherenceRange90.
+  ///
+  /// In en, this message translates to:
+  /// **'90 Days'**
+  String get adherenceRange90;
+
+  /// No description provided for @adherenceRangeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get adherenceRangeCustom;
+
+  /// No description provided for @adherenceOverall.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall Adherence'**
+  String get adherenceOverall;
+
+  /// No description provided for @adherenceLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get adherenceLast7;
+
+  /// No description provided for @adherenceLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get adherenceLast30;
+
+  /// No description provided for @adherenceLast90.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
+  String get adherenceLast90;
+
+  /// No description provided for @adherenceCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} - {to}'**
+  String adherenceCustomRange(String from, String to);
+
+  /// No description provided for @adherenceAllMedications.
+  ///
+  /// In en, this message translates to:
+  /// **'All Medications'**
+  String get adherenceAllMedications;
+
+  /// No description provided for @adherenceVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} vs previous period'**
+  String adherenceVsPrevious(String change);
+
+  /// No description provided for @adherenceGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'GOAL {percent}%'**
+  String adherenceGoal(int percent);
+
+  /// No description provided for @adherenceTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get adherenceTaken;
+
+  /// No description provided for @adherenceMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get adherenceMissed;
+
+  /// No description provided for @adherenceSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get adherenceSkipped;
+
+  /// No description provided for @adherencePerMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Per Medication'**
+  String get adherencePerMedication;
+
+  /// No description provided for @adherenceNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No adherence data'**
+  String get adherenceNoData;
+
+  /// No description provided for @adherenceFilterTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter medication'**
+  String get adherenceFilterTooltip;
+
+  /// No description provided for @adherenceAllMeds.
+  ///
+  /// In en, this message translates to:
+  /// **'All Meds'**
+  String get adherenceAllMeds;
+
+  /// No description provided for @adherenceExportView.
+  ///
+  /// In en, this message translates to:
+  /// **'Export This View to Reports'**
+  String get adherenceExportView;
+
+  /// No description provided for @adherenceTakenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} taken'**
+  String adherenceTakenCount(int count);
+
+  /// No description provided for @adherenceMissedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} missed'**
+  String adherenceMissedCount(int count);
+
+  /// No description provided for @adherenceSkippedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String adherenceSkippedCount(int count);
+
   /// No description provided for @missedReasonTitle.
   ///
   /// In en, this message translates to:

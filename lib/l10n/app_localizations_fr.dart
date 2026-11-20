@@ -10,6 +10,93 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get adherenceTitle => 'Détail de l\'observance';
+
+  @override
+  String get adherenceExport => 'Exporter';
+
+  @override
+  String get adherenceRange7 => '7 jours';
+
+  @override
+  String get adherenceRange30 => '30 jours';
+
+  @override
+  String get adherenceRange90 => '90 jours';
+
+  @override
+  String get adherenceRangeCustom => 'Personnalisé';
+
+  @override
+  String get adherenceOverall => 'Observance globale';
+
+  @override
+  String get adherenceLast7 => '7 derniers jours';
+
+  @override
+  String get adherenceLast30 => '30 derniers jours';
+
+  @override
+  String get adherenceLast90 => '90 derniers jours';
+
+  @override
+  String adherenceCustomRange(String from, String to) {
+    return '$from - $to';
+  }
+
+  @override
+  String get adherenceAllMedications => 'Tous les médicaments';
+
+  @override
+  String adherenceVsPrevious(String change) {
+    return '$change par rapport à la période précédente';
+  }
+
+  @override
+  String adherenceGoal(int percent) {
+    return 'OBJECTIF $percent %';
+  }
+
+  @override
+  String get adherenceTaken => 'Prises';
+
+  @override
+  String get adherenceMissed => 'Manquées';
+
+  @override
+  String get adherenceSkipped => 'Ignorées';
+
+  @override
+  String get adherencePerMedication => 'Par médicament';
+
+  @override
+  String get adherenceNoData => 'Aucune donnée d\'observance';
+
+  @override
+  String get adherenceFilterTooltip => 'Filtrer le médicament';
+
+  @override
+  String get adherenceAllMeds => 'Tous';
+
+  @override
+  String get adherenceExportView => 'Exporter cette vue vers les rapports';
+
+  @override
+  String adherenceTakenCount(int count) {
+    return '$count prises';
+  }
+
+  @override
+  String adherenceMissedCount(int count) {
+    return '$count manquées';
+  }
+
+  @override
+  String adherenceSkippedCount(int count) {
+    return '$count ignorées';
+  }
+
+  @override
   String get missedReasonTitle => 'Dose manquée';
 
   @override

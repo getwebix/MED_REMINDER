@@ -110,12 +110,15 @@ class ReportDataSource {
       medCount = strengths.length;
 
       adherence = AdherenceCalculator.summarize([
+        // "As needed" doses have no schedule to keep: like the screens, the
+        // report leaves them out of adherence.
         for (final d in doses)
-          DoseReportMapper.fromDose(
-            d,
-            now: generatedAt,
-            strength: strengths[d.medicationId],
-          ),
+          if (!d.isPrn)
+            DoseReportMapper.fromDose(
+              d,
+              now: generatedAt,
+              strength: strengths[d.medicationId],
+            ),
       ], range);
     }
 

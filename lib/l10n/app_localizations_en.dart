@@ -10,6 +10,93 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get adherenceTitle => 'Adherence Detail';
+
+  @override
+  String get adherenceExport => 'Export';
+
+  @override
+  String get adherenceRange7 => '7 Days';
+
+  @override
+  String get adherenceRange30 => '30 Days';
+
+  @override
+  String get adherenceRange90 => '90 Days';
+
+  @override
+  String get adherenceRangeCustom => 'Custom';
+
+  @override
+  String get adherenceOverall => 'Overall Adherence';
+
+  @override
+  String get adherenceLast7 => 'Last 7 days';
+
+  @override
+  String get adherenceLast30 => 'Last 30 days';
+
+  @override
+  String get adherenceLast90 => 'Last 90 days';
+
+  @override
+  String adherenceCustomRange(String from, String to) {
+    return '$from - $to';
+  }
+
+  @override
+  String get adherenceAllMedications => 'All Medications';
+
+  @override
+  String adherenceVsPrevious(String change) {
+    return '$change vs previous period';
+  }
+
+  @override
+  String adherenceGoal(int percent) {
+    return 'GOAL $percent%';
+  }
+
+  @override
+  String get adherenceTaken => 'Taken';
+
+  @override
+  String get adherenceMissed => 'Missed';
+
+  @override
+  String get adherenceSkipped => 'Skipped';
+
+  @override
+  String get adherencePerMedication => 'Per Medication';
+
+  @override
+  String get adherenceNoData => 'No adherence data';
+
+  @override
+  String get adherenceFilterTooltip => 'Filter medication';
+
+  @override
+  String get adherenceAllMeds => 'All Meds';
+
+  @override
+  String get adherenceExportView => 'Export This View to Reports';
+
+  @override
+  String adherenceTakenCount(int count) {
+    return '$count taken';
+  }
+
+  @override
+  String adherenceMissedCount(int count) {
+    return '$count missed';
+  }
+
+  @override
+  String adherenceSkippedCount(int count) {
+    return '$count skipped';
+  }
+
+  @override
   String get missedReasonTitle => 'Missed Dose';
 
   @override

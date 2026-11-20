@@ -8,7 +8,7 @@ import 'package:med_remind_app/core/vitals/symptom_entry.dart';
 import 'package:med_remind_app/core/vitals/vital_models.dart';
 import 'package:med_remind_app/core/vitals/vital_summary.dart';
 import 'package:med_remind_app/core/vitals/vital_types.dart';
-import 'package:med_remind_app/features/calendar/adherence_data.dart' as screen;
+import 'package:med_remind_app/features/calendar/adherence_figures.dart';
 import 'package:med_remind_app/models/dose.dart';
 
 final now = DateTime(2026, 11, 14, 12, 0);
@@ -191,17 +191,13 @@ void main() {
       );
       final t = data.adherence!.total;
 
-      // what the screen would count: resolved doses only
-      final theirs = screen.AdherenceSummary(
-        taken: 2,
-        missed: 2,
-        skipped: 1,
-        previousPeriodPercent: 0,
-      );
+      // What the Adherence Detail screen counts for the same doses.
+      final theirs = AdherenceFigures.build(doses: doses, now: now).total;
       expect(t.taken, theirs.taken);
       expect(t.missed, theirs.missed);
       expect(t.skipped, theirs.skipped);
-      expect(t.percent, theirs.adherencePercent);
+      expect(t.percent, theirs.percent);
+      expect(t, theirs);
       expect(t.pending, 2);
     });
 

@@ -10,6 +10,93 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get adherenceTitle => 'Detalle de adherencia';
+
+  @override
+  String get adherenceExport => 'Exportar';
+
+  @override
+  String get adherenceRange7 => '7 días';
+
+  @override
+  String get adherenceRange30 => '30 días';
+
+  @override
+  String get adherenceRange90 => '90 días';
+
+  @override
+  String get adherenceRangeCustom => 'Personalizado';
+
+  @override
+  String get adherenceOverall => 'Adherencia general';
+
+  @override
+  String get adherenceLast7 => 'Últimos 7 días';
+
+  @override
+  String get adherenceLast30 => 'Últimos 30 días';
+
+  @override
+  String get adherenceLast90 => 'Últimos 90 días';
+
+  @override
+  String adherenceCustomRange(String from, String to) {
+    return '$from - $to';
+  }
+
+  @override
+  String get adherenceAllMedications => 'Todos los medicamentos';
+
+  @override
+  String adherenceVsPrevious(String change) {
+    return '$change frente al periodo anterior';
+  }
+
+  @override
+  String adherenceGoal(int percent) {
+    return 'META $percent%';
+  }
+
+  @override
+  String get adherenceTaken => 'Tomadas';
+
+  @override
+  String get adherenceMissed => 'Omitidas';
+
+  @override
+  String get adherenceSkipped => 'Saltadas';
+
+  @override
+  String get adherencePerMedication => 'Por medicamento';
+
+  @override
+  String get adherenceNoData => 'Sin datos de adherencia';
+
+  @override
+  String get adherenceFilterTooltip => 'Filtrar medicamento';
+
+  @override
+  String get adherenceAllMeds => 'Todos';
+
+  @override
+  String get adherenceExportView => 'Exportar esta vista a Informes';
+
+  @override
+  String adherenceTakenCount(int count) {
+    return '$count tomadas';
+  }
+
+  @override
+  String adherenceMissedCount(int count) {
+    return '$count omitidas';
+  }
+
+  @override
+  String adherenceSkippedCount(int count) {
+    return '$count saltadas';
+  }
+
+  @override
   String get missedReasonTitle => 'Dosis omitida';
 
   @override

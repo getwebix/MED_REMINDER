@@ -3,6 +3,7 @@ import '../../core/reports/report_range.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/app_exception.dart';
@@ -14,9 +15,13 @@ import '../../widgets/skeleton.dart';
 import '../../main_shell.dart';
 import '../../models/dose.dart';
 import '../../widgets/app_bottom_navigation.dart';
-import '../../core/medicine_type.dart';
 import '../reports/report_preview_screen.dart';
+import '../../l10n/app_localizations.dart';
+import '../../core/medicine_type.dart';
+import '../../widgets/medicine_photo.dart';
+import '../../core/reports/report_models.dart';
 import 'adherence_data.dart';
+import 'adherence_figures.dart';
 import 'calendar_range.dart';
 import 'calendar_source.dart';
 
@@ -33,7 +38,11 @@ class AdherenceDetailScreen extends StatefulWidget {
     this.initialEndDate,
     this.source,
     this.profileId,
+    this.clock,
   });
+
+  /// The current time (tests give a fixed one; null = the real clock).
+  final DateTime Function()? clock;
 
   /// Where the doses come from (null = Firestore).
   final CalendarSource? source;
@@ -52,7 +61,8 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
   DateTimeRangeValue? _customRange;
 
-  String? _selectedMedication;
+  /// The medicine the figures are narrowed to (null = all).
+  String? _medicationId;
 
   late DateTime _endDate;
 
@@ -71,6 +81,10 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
   /// The doses of the chosen range (read again when the range changes).
   List<Dose> _periodDoses = const [];
+
+  /// The doses of the period just before, to compare with (null when they
+  /// could not be read: the comparison is then left out).
+  List<Dose>? _previousDoses;
 
   // ============================================================
   // INIT
@@ -139,9 +153,29 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
       final range = CalendarRange.days(zone, _startDate, _effectiveEndDate);
       final doses = await _source.getDoses(id, range.startUtc, range.endUtc);
 
+      // The period before, as long as this one. Only a comparison: if it
+      // cannot be read the figures still show, without it.
+      List<Dose>? previous;
+      try {
+        final before = AdherenceData.previousPeriod(
+          _startDate,
+          _effectiveEndDate,
+        );
+        final r = CalendarRange.days(zone, before.start, before.end);
+        previous = await _source.getDoses(id, r.startUtc, r.endUtc);
+      } catch (_) {
+        previous = null;
+      }
+
       if (!mounted) return;
       setState(() {
         _periodDoses = doses;
+        _previousDoses = previous;
+        // A medicine that is not in this period any more cannot stay chosen.
+        if (_medicationId != null &&
+            !doses.any((d) => d.medicationId == _medicationId)) {
+          _medicationId = null;
+        }
         _loading = false;
       });
     } catch (e) {
@@ -155,7 +189,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   }
 
   // ============================================================
-  // COMPUTED DATA
+  // FIGURES
   // ============================================================
 
   DateTime get _startDate {
@@ -174,84 +208,13 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
     return _endDate;
   }
 
-  /// The resolved doses of the range as records. Pending, upcoming and
-  /// snoozed doses are left out: they have no outcome yet.
-  List<AdherenceRecord> get _allRecords {
-    return _periodDoses
-        .where(_isResolvedDose)
-        .map(_doseToAdherenceRecord)
-        .toList();
-  }
+  AdherenceFigures get _figures => AdherenceFigures.build(
+    doses: _periodDoses,
+    previous: _previousDoses,
+    now: widget.clock?.call() ?? DateTime.now(),
+    medicationId: _medicationId,
+  );
 
-  /// A dose counts only when it has an outcome: taken, skipped, missed, or
-  /// pending but overdue (which is missed).
-  bool _isResolvedDose(Dose dose) {
-    switch (dose.status) {
-      case DoseStatus.taken:
-      case DoseStatus.skipped:
-      case DoseStatus.missed:
-        return true;
-      case DoseStatus.snoozed:
-        return false;
-      case DoseStatus.pending:
-        return dose.isOverdue;
-    }
-  }
-
-  List<AdherenceRecord> get _filteredRecords {
-    if (_selectedMedication == null) {
-      return _allRecords;
-    }
-
-    return _allRecords.where((record) {
-      return record.displayName == _selectedMedication;
-    }).toList();
-  }
-
-  AdherenceSummary get _summary {
-    return AdherenceData.overallSummary(_filteredRecords);
-  }
-
-  List<MedicationAdherenceSummary> get _allMedicationSummaries {
-    return AdherenceData.medicationSummaries(_allRecords);
-  }
-
-  List<MedicationAdherenceSummary> get _visibleMedicationSummaries {
-    return AdherenceData.medicationSummaries(_filteredRecords);
-  }
-
-  // ============================================================
-  // DOSE → ADHERENCE RECORD
-  // ============================================================
-
-  AdherenceRecord _doseToAdherenceRecord(Dose dose) {
-    // Only resolved doses reach here (see _isResolvedDose): an overdue
-    // pending dose counts as missed.
-    final AdherenceDoseStatus status;
-    switch (dose.status) {
-      case DoseStatus.taken:
-        status = AdherenceDoseStatus.taken;
-        break;
-      case DoseStatus.skipped:
-        status = AdherenceDoseStatus.skipped;
-        break;
-      case DoseStatus.missed:
-      case DoseStatus.pending: // only overdue ones reach here
-      case DoseStatus.snoozed: // shouldn't reach here, safe fallback
-        status = AdherenceDoseStatus.missed;
-        break;
-    }
-
-    return AdherenceRecord(
-      id: dose.id,
-      medicineName: dose.medName,
-      strength: '',
-      frequencyLabel: dose.doseLabel ?? '',
-      medicineType: MedicineType.tablet,
-      status: status,
-      date: CalendarRange.dayOf(_zone ?? tz.UTC, dose.scheduledAt),
-    );
-  }
   // ============================================================
   // RANGE
   // ============================================================
@@ -327,8 +290,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   // ============================================================
 
   void _onBottomNavigationTap(int index) {
-    // Adherence Detail Calendar feature ka child screen hai.
-    // Shared bottom navigation exact selected tab open karegi.
+    // A child of the Calendar tab: the bottom bar opens the chosen tab.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MedRemindShell(initialIndex: index)),
       (route) => false,
@@ -418,26 +380,22 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
             children: [
               Row(
                 children: [
-                  InkWell(
-                    onTap: () {
-                      Navigator.of(context).pop();
-                    },
-                    borderRadius: BorderRadius.circular(22),
-                    child: const Padding(
-                      padding: EdgeInsets.all(4),
-                      child: Icon(
-                        Icons.arrow_back_rounded,
-                        color: AppColors.surface,
-                        size: 24,
-                      ),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.surface,
+                      size: 24,
                     ),
                   ),
 
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
 
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Adherence Detail',
+                      AppLocalizations.of(context).adherenceTitle,
                       style: TextStyle(
                         color: AppColors.surface,
                         fontSize: 19,
@@ -460,12 +418,19 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                         borderRadius: BorderRadius.circular(9),
                       ),
                     ),
-                    child: const Text(
-                      'Export →',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          AppLocalizations.of(context).adherenceExport,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.arrow_forward_rounded, size: 16),
+                      ],
                     ),
                   ),
                 ],
@@ -477,7 +442,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                 children: [
                   Expanded(
                     child: _rangeButton(
-                      label: '7 Days',
+                      label: AppLocalizations.of(context).adherenceRange7,
                       range: AdherenceRange.sevenDays,
                     ),
                   ),
@@ -486,7 +451,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
                   Expanded(
                     child: _rangeButton(
-                      label: '30 Days',
+                      label: AppLocalizations.of(context).adherenceRange30,
                       range: AdherenceRange.thirtyDays,
                     ),
                   ),
@@ -495,7 +460,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
                   Expanded(
                     child: _rangeButton(
-                      label: '90 Days',
+                      label: AppLocalizations.of(context).adherenceRange90,
                       range: AdherenceRange.ninetyDays,
                     ),
                   ),
@@ -504,7 +469,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
                   Expanded(
                     child: _rangeButton(
-                      label: 'Custom',
+                      label: AppLocalizations.of(context).adherenceRangeCustom,
                       range: AdherenceRange.custom,
                       icon: Icons.calendar_month_outlined,
                     ),
@@ -561,7 +526,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                   color: selected
                       ? AppColors.formAccent
                       : AppColors.headerSubtext,
-                  fontSize: 11,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -577,9 +542,10 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   // ============================================================
 
   Widget _buildOverallCard() {
-    final summary = _summary;
-
-    final difference = summary.differenceFromPrevious;
+    final l10n = AppLocalizations.of(context);
+    final figures = _figures;
+    final total = figures.total;
+    final change = figures.change;
 
     return Container(
       width: double.infinity,
@@ -605,8 +571,8 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Overall Adherence',
+                    Text(
+                      l10n.adherenceOverall,
                       style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 15,
@@ -630,7 +596,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                       text: TextSpan(
                         children: [
                           TextSpan(
-                            text: '${summary.adherencePercent}',
+                            text: '${total.percent}',
                             style: const TextStyle(
                               color: AppColors.formAccent,
                               fontSize: 36,
@@ -653,22 +619,26 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
                     const SizedBox(height: 7),
 
-                    Text(
-                      '${difference >= 0 ? '+' : ''}'
-                      '$difference% vs prior period',
-                      style: TextStyle(
-                        color: difference >= 0
-                            ? AppColors.success
-                            : AppColors.error,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                    // Only when the period before had doses to compare with.
+                    if (change != null)
+                      Text(
+                        key: const Key('adherence-change'),
+                        l10n.adherenceVsPrevious(
+                          '${change > 0 ? '+' : ''}$change%',
+                        ),
+                        style: TextStyle(
+                          color: change >= 0
+                              ? AppColors.success
+                              : AppColors.error,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
 
-              _buildGoalRing(summary),
+              _buildGoalRing(total),
             ],
           ),
 
@@ -678,8 +648,8 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
             children: [
               Expanded(
                 child: _summaryBox(
-                  value: summary.taken,
-                  label: 'Taken',
+                  value: total.taken,
+                  label: l10n.adherenceTaken,
                   icon: Icons.check_rounded,
                   color: AppColors.calendarTaken,
                   background: AppColors.adherenceTakenBackground,
@@ -690,8 +660,8 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
               Expanded(
                 child: _summaryBox(
-                  value: summary.missed,
-                  label: 'Missed',
+                  value: total.missed,
+                  label: l10n.adherenceMissed,
                   icon: Icons.close_rounded,
                   color: AppColors.calendarMissed,
                   background: AppColors.adherenceMissedBackground,
@@ -702,8 +672,8 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
               Expanded(
                 child: _summaryBox(
-                  value: summary.skipped,
-                  label: 'Skipped',
+                  value: total.skipped,
+                  label: l10n.adherenceSkipped,
                   icon: Icons.skip_next_rounded,
                   color: AppColors.adherenceSkipped,
                   background: AppColors.adherenceSkippedBackground,
@@ -717,31 +687,45 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   }
 
   String get _rangeSubtitle {
-    if (_selectedMedication != null) {
-      return '$_rangeLabel · $_selectedMedication';
-    }
+    final l10n = AppLocalizations.of(context);
+    final medicine = _medicationId == null
+        ? l10n.adherenceAllMedications
+        : _medicationName(_medicationId!);
+    return '$_rangeLabel · $medicine';
+  }
 
-    return '$_rangeLabel · All Medications';
+  String _medicationName(String id) {
+    for (final m in _figures.medications) {
+      if (m.medicationId == id) return m.name;
+    }
+    return '';
   }
 
   String get _rangeLabel {
+    final l10n = AppLocalizations.of(context);
     switch (_selectedRange) {
       case AdherenceRange.sevenDays:
-        return 'Last 7 days';
+        return l10n.adherenceLast7;
 
       case AdherenceRange.thirtyDays:
-        return 'Last 30 days';
+        return l10n.adherenceLast30;
 
       case AdherenceRange.ninetyDays:
-        return 'Last 90 days';
+        return l10n.adherenceLast90;
 
       case AdherenceRange.custom:
-        return 'Custom range';
+        final format = DateFormat.yMMMd(
+          Localizations.localeOf(context).toString(),
+        );
+        return l10n.adherenceCustomRange(
+          format.format(_startDate),
+          format.format(_effectiveEndDate),
+        );
     }
   }
 
-  Widget _buildGoalRing(AdherenceSummary summary) {
-    final goal = AdherenceData.adherenceGoalPercent();
+  Widget _buildGoalRing(AdherenceCounts total) {
+    const goal = AdherenceData.goalPercent;
 
     return SizedBox(
       width: 82,
@@ -753,7 +737,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
             width: 76,
             height: 76,
             child: CircularProgressIndicator(
-              value: summary.adherenceProgress,
+              value: total.progress,
               strokeWidth: 7,
               backgroundColor: AppColors.progressTrack,
               valueColor: const AlwaysStoppedAnimation<Color>(
@@ -767,7 +751,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${summary.adherencePercent}%',
+                '${total.percent}%',
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 16,
@@ -778,10 +762,10 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
               const SizedBox(height: 2),
 
               Text(
-                'GOAL $goal%',
+                AppLocalizations.of(context).adherenceGoal(goal),
                 style: const TextStyle(
                   color: AppColors.formSubtitle,
-                  fontSize: 9,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -800,13 +784,15 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
     required Color background,
   }) {
     return Container(
-      height: 88,
+      constraints: const BoxConstraints(minHeight: 88),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withValues(alpha: 0.12)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
@@ -832,7 +818,9 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
           Text(
             label,
-            style: const TextStyle(color: AppColors.formSubtitle, fontSize: 11),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.formSubtitle, fontSize: 12),
           ),
         ],
       ),
@@ -844,7 +832,11 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   // ============================================================
 
   Widget _buildMedicationCard() {
-    final meds = _visibleMedicationSummaries;
+    final l10n = AppLocalizations.of(context);
+    final all = _figures.medications;
+    final meds = _medicationId == null
+        ? all
+        : all.where((m) => m.medicationId == _medicationId).toList();
 
     return Container(
       width: double.infinity,
@@ -864,9 +856,9 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Per Medication',
+                  l10n.adherencePerMedication,
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14,
@@ -882,11 +874,14 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
           const SizedBox(height: 16),
 
           if (meds.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 22),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 22),
               child: Text(
-                'No adherence data',
-                style: TextStyle(color: AppColors.fieldHint, fontSize: 13),
+                l10n.adherenceNoData,
+                style: const TextStyle(
+                  color: AppColors.fieldHint,
+                  fontSize: 13,
+                ),
               ),
             )
           else
@@ -902,93 +897,89 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   }
 
   Widget _buildMedicationFilter() {
-    final meds = _allMedicationSummaries;
+    final l10n = AppLocalizations.of(context);
+    final meds = _figures.medications;
+    final label = _medicationId == null
+        ? l10n.adherenceAllMeds
+        : _medicationName(_medicationId!);
 
     return PopupMenuButton<String?>(
-      tooltip: 'Filter medication',
+      key: const Key('adherence-filter'),
+      tooltip: l10n.adherenceFilterTooltip,
       color: AppColors.surface,
-      onSelected: (value) {
-        setState(() {
-          _selectedMedication = value;
-        });
-      },
+      onSelected: (value) => setState(() => _medicationId = value),
       itemBuilder: (context) {
         return [
-          const PopupMenuItem<String?>(
+          PopupMenuItem<String?>(
             value: null,
             child: Text(
-              'All Meds',
-              style: TextStyle(color: AppColors.textPrimary, fontSize: 13),
+              l10n.adherenceAllMeds,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 14,
+              ),
             ),
           ),
 
           ...meds.map(
             (med) => PopupMenuItem<String?>(
-              value: med.displayName,
+              value: med.medicationId,
               child: Text(
-                med.displayName,
+                med.name,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 13,
+                  fontSize: 14,
                 ),
               ),
             ),
           ),
         ];
       },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _selectedMedication ?? 'All Meds',
-            style: const TextStyle(
-              color: AppColors.formSubtitle,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44, maxWidth: 170),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.formSubtitle,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
-          ),
 
-          const SizedBox(width: 4),
+            const SizedBox(width: 4),
 
-          const Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: AppColors.formSubtitle,
-            size: 17,
-          ),
-        ],
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.formSubtitle,
+              size: 18,
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _medicationRow(MedicationAdherenceSummary med) {
-    final color = _adherenceColor(med.adherencePercent);
+  Widget _medicationRow(MedicationFigures med) {
+    final l10n = AppLocalizations.of(context);
+    final counts = med.counts;
+    final color = _adherenceColor(counts.percent);
+    final breakdown = [
+      l10n.adherenceTakenCount(counts.taken),
+      if (counts.missed > 0) l10n.adherenceMissedCount(counts.missed),
+      if (counts.skipped > 0) l10n.adherenceSkippedCount(counts.skipped),
+    ].join(' · ');
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(
-            color: AppColors.cardFill,
-            shape: BoxShape.circle,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: med.medicineImageAsset != null
-              ? Image.asset(
-                  med.medicineImageAsset!,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Icon(
-                      _medicineTypeIcon(med.type),
-                      color: color,
-                      size: 22,
-                    );
-                  },
-                )
-              : Icon(_medicineTypeIcon(med.type), color: color, size: 22),
-        ),
+        MedicinePhoto(type: MedicineType.tablet, size: 44),
 
         const SizedBox(width: 11),
 
@@ -1000,12 +991,12 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      med.displayName,
+                      med.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1014,10 +1005,10 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                   const SizedBox(width: 8),
 
                   Text(
-                    '${med.adherencePercent}%',
+                    '${counts.percent}%',
                     style: TextStyle(
                       color: color,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1029,7 +1020,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: LinearProgressIndicator(
-                  value: med.progress,
+                  value: counts.progress,
                   minHeight: 6,
                   backgroundColor: AppColors.progressTrackLight,
                   valueColor: AlwaysStoppedAnimation<Color>(color),
@@ -1042,23 +1033,25 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      med.breakdownLabel,
+                      breakdown,
                       style: const TextStyle(
                         color: AppColors.formSubtitle,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                   ),
 
-                  const SizedBox(width: 6),
+                  if (med.doseLabel.isNotEmpty) ...[
+                    const SizedBox(width: 6),
 
-                  Text(
-                    med.frequencyLabel,
-                    style: const TextStyle(
-                      color: AppColors.formSubtitle,
-                      fontSize: 11,
+                    Text(
+                      med.doseLabel,
+                      style: const TextStyle(
+                        color: AppColors.formSubtitle,
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ],
@@ -1080,31 +1073,11 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
     return AppColors.calendarMissed;
   }
 
-  IconData _medicineTypeIcon(MedicineType type) {
-    switch (type) {
-      case MedicineType.tablet:
-        return Icons.medication_outlined;
-
-      case MedicineType.capsule:
-        return Icons.medication_outlined;
-
-      case MedicineType.liquid:
-        return Icons.medication_liquid_outlined;
-
-      case MedicineType.drops:
-        return Icons.opacity_outlined;
-
-      case MedicineType.injection:
-        return Icons.vaccines_outlined;
-    }
-  }
-
   // ============================================================
   // EXPORT
   // ============================================================
 
-  /// Reference design ke mutabiq:
-  /// Green + Red + Blue three-bar chart icon.
+  /// The three-bar chart icon (green, red, blue).
   Widget _buildExportBarsIcon() {
     return SizedBox(
       width: 25,
@@ -1151,7 +1124,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   Widget _buildExportButton() {
     return SizedBox(
       width: double.infinity,
-      height: 50,
+      height: 52,
       child: OutlinedButton(
         onPressed: _exportToReports,
         style: OutlinedButton.styleFrom(
@@ -1168,10 +1141,13 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
             const SizedBox(width: 9),
 
-            const Expanded(
+            Expanded(
               child: Text(
-                'Export This View to Reports',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                AppLocalizations.of(context).adherenceExportView,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
 

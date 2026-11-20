@@ -4,7 +4,8 @@ import 'package:med_remind_app/core/reports/report_models.dart';
 import 'package:med_remind_app/core/reports/report_options.dart';
 import 'package:med_remind_app/core/reports/report_range.dart';
 import 'package:med_remind_app/core/vitals/symptom_entry.dart';
-import 'package:med_remind_app/features/calendar/adherence_data.dart' as screen;
+import 'package:med_remind_app/features/calendar/adherence_figures.dart';
+import 'package:med_remind_app/models/dose.dart' as app;
 
 final now = DateTime(2026, 11, 14, 10, 0);
 
@@ -30,6 +31,29 @@ const taken = ReportDoseStatus.taken;
 const missed = ReportDoseStatus.missed;
 const skipped = ReportDoseStatus.skipped;
 const pending = ReportDoseStatus.pending;
+
+/// What the Adherence Detail screen shows for this many doses of each kind.
+int screenPercent(int taken, int missed, int skipped) {
+  final at = DateTime.utc(2026, 11, 10, 8);
+  app.Dose d(String id, app.DoseStatus status) => app.Dose(
+    id: id,
+    profileId: 'p',
+    medicationId: 'm',
+    medName: 'M',
+    scheduledAt: at,
+    missDeadline: at,
+    status: status,
+    createdAt: at,
+  );
+  return AdherenceFigures.build(
+    doses: [
+      for (var i = 0; i < taken; i++) d('t$i', app.DoseStatus.taken),
+      for (var i = 0; i < missed; i++) d('m$i', app.DoseStatus.missed),
+      for (var i = 0; i < skipped; i++) d('s$i', app.DoseStatus.skipped),
+    ],
+    now: at,
+  ).total.percent;
+}
 
 void main() {
   group('ReportRange', () {
@@ -210,13 +234,7 @@ void main() {
         for (var m = 0; m <= 6; m++) {
           for (var s = 0; s <= 4; s++) {
             final mine = AdherenceCounts(taken: t, missed: m, skipped: s);
-            final theirs = screen.AdherenceSummary(
-              taken: t,
-              missed: m,
-              skipped: s,
-              previousPeriodPercent: 0,
-            );
-            expect(mine.percent, theirs.adherencePercent, reason: '$t/$m/$s');
+            expect(mine.percent, screenPercent(t, m, s), reason: '$t/$m/$s');
           }
         }
       }
@@ -449,13 +467,10 @@ void main() {
           ),
       ];
       final s = AdherenceCalculator.summarize(doses, range);
-      final theirs = screen.AdherenceSummary(
-        taken: s.total.taken,
-        missed: s.total.missed,
-        skipped: s.total.skipped,
-        previousPeriodPercent: 0,
+      expect(
+        s.total.percent,
+        screenPercent(s.total.taken, s.total.missed, s.total.skipped),
       );
-      expect(s.total.percent, theirs.adherencePercent);
     });
   });
 

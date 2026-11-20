@@ -271,3 +271,17 @@ Still open (steps 2-6): bell, English text, reason modal, dummy code in adherenc
 - Removed "Running low on <medicine>? Tap to set up a refill reminder": it was not tappable and there is no such reminder.
 - Removed the TODO / Roman Urdu comments.
 - Tests: 36 for the dialog, 7 for the Calendar flow; full suite 1,795 pass. Not on the emulator (it was not running).
+
+## Calendar - step 5 (Adherence Detail)
+Found:
+- The "vs prior period" line compared with a CONSTANT 82% ("dummy baseline"): every person was told they were, say, "-14% vs prior period" whatever their history. It was made up.
+- The screen had its own adherence classes (records, summaries) and a block of generated dummy history, next to `AdherenceCounts` / `DoseReportMapper` that the report uses: the same rules written twice.
+- Medicines were grouped by name text; as-needed (PRN) doses counted in the Detail and in the report but not in the Calendar.
+Done:
+- `AdherenceFigures` (adherence_figures.dart) builds every number from the doses with the SAME code as the report (`DoseReportMapper.statusOf` + `AdherenceCounts`): only doses with an outcome count (overdue pending = missed), percent = taken / (taken + missed + skipped). Medicines are told apart by id. PRN doses are left out here and in the report (`report_data_source.dart`), as in the Calendar.
+- The comparison is REAL: the screen also reads the period just before (as long as the chosen one; `AdherenceData.previousPeriod`) and shows "+17% vs previous period". If that period had no doses with an outcome, or could not be read, the line is simply not shown.
+- `adherence_data.dart` is now only the range enum, the range maths and the goal (80 % is the app's default target, a named constant). All the dummy history and the duplicate classes are deleted.
+- The medicine filter works by medicine id and resets if the medicine is not in the new period.
+- All text in 5 languages (25 new keys), range names and the custom range via intl; the dose counts are localized; text sizes raised (9-11 sp to 11-14 sp); back button 48 dp with a tooltip; the medicine picture is the shared `MedicinePhoto`.
+- Overflow fix found by the tests at 320 px (the Taken/Missed/Skipped boxes had a fixed height).
+- Tests: 19 for the figures, 20 new for the screen (comparison, filter, 5 languages x 3 sizes); the two report tests that used the old screen classes as their reference now use `AdherenceFigures` (same numbers); full suite 1,834 pass; not on the emulator.

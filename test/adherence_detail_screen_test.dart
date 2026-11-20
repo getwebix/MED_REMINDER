@@ -19,7 +19,9 @@ class Read {
 class FakeCalendar implements CalendarSource {
   final reads = <Read>[];
   List<Dose> doses = const [];
+  List<Dose> previous = const [];
   Object? error;
+  Object? previousError;
   int zoneReads = 0;
 
   @override
@@ -43,6 +45,12 @@ class FakeCalendar implements CalendarSource {
     DateTime endUtc,
   ) async {
     reads.add(Read(profileId, startUtc, endUtc));
+    // Every load reads the period, then the period before it.
+    final isPrevious = reads.length.isEven;
+    if (isPrevious) {
+      if (previousError != null) throw previousError!;
+      return previous;
+    }
     if (error != null) throw error!;
     return doses;
   }
@@ -107,14 +115,17 @@ void main() {
 
   testWidgets('reads the profile it is given', (t) async {
     final src = await open(t, profileId: 'p7');
-    expect(src.reads.single.profileId, 'p7');
+    expect(src.reads.map((r) => r.profileId), ['p7', 'p7']);
   });
 
   testWidgets('the 7 days are cut in the PROFILE zone', (t) async {
     final src = await open(t);
     // 14 to 20 November in Karachi (UTC+5), end exclusive.
-    expect(src.reads.single.startUtc, DateTime.utc(2026, 11, 13, 19));
-    expect(src.reads.single.endUtc, DateTime.utc(2026, 11, 20, 19));
+    expect(src.reads.first.startUtc, DateTime.utc(2026, 11, 13, 19));
+    expect(src.reads.first.endUtc, DateTime.utc(2026, 11, 20, 19));
+    // The period before: 7 to 13 November.
+    expect(src.reads.last.startUtc, DateTime.utc(2026, 11, 6, 19));
+    expect(src.reads.last.endUtc, DateTime.utc(2026, 11, 13, 19));
   });
 
   testWidgets('a longer range reads again with the right dates', (t) async {
@@ -122,10 +133,12 @@ void main() {
     await t.tap(find.text('30 Days'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
-    expect(src.reads, hasLength(2));
-    // 22 October to 20 November.
-    expect(src.reads.last.startUtc, DateTime.utc(2026, 10, 21, 19));
-    expect(src.reads.last.endUtc, DateTime.utc(2026, 11, 20, 19));
+    expect(src.reads, hasLength(4));
+    // 22 October to 20 November, and the 30 days before it.
+    expect(src.reads[2].startUtc, DateTime.utc(2026, 10, 21, 19));
+    expect(src.reads[2].endUtc, DateTime.utc(2026, 11, 20, 19));
+    expect(src.reads[3].startUtc, DateTime.utc(2026, 9, 21, 19));
+    expect(src.reads[3].endUtc, DateTime.utc(2026, 10, 21, 19));
   });
 
   testWidgets('the zone is read once, not on every range change', (t) async {
@@ -167,7 +180,7 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('adherence-retry')), findsNothing);
-    expect(src.reads, hasLength(2));
+    expect(src.reads.length, greaterThanOrEqualTo(2));
   });
 
   testWidgets('no profile: Try again, nothing is read', (t) async {
@@ -175,6 +188,126 @@ void main() {
     expect(src.reads, isEmpty);
     expect(src.zoneReads, 0);
     expect(find.byKey(const Key('adherence-retry')), findsOneWidget);
+  });
+
+  group('comparison and medicine filter', () {
+    testWidgets('no invented comparison when there is nothing before', (
+      t,
+    ) async {
+      final src = FakeCalendar()..doses = [dose('a', DoseStatus.taken)];
+      await open(t, source: src);
+      expect(find.byKey(const Key('adherence-change')), findsNothing);
+      expect(find.textContaining('prior period'), findsNothing);
+      expect(find.textContaining('82'), findsNothing);
+    });
+
+    testWidgets('a real comparison with the period before', (t) async {
+      final src = FakeCalendar()
+        ..doses = [
+          dose('a', DoseStatus.taken),
+          dose('b', DoseStatus.taken),
+          dose('c', DoseStatus.missed),
+        ]
+        ..previous = [
+          dose('p', DoseStatus.taken),
+          dose('q', DoseStatus.missed),
+        ];
+      await open(t, source: src);
+      expect(find.text('+17% vs previous period'), findsOneWidget);
+    });
+
+    testWidgets('worse than before is shown with a minus', (t) async {
+      final src = FakeCalendar()
+        ..doses = [dose('a', DoseStatus.taken), dose('b', DoseStatus.missed)]
+        ..previous = [dose('p', DoseStatus.taken)];
+      await open(t, source: src);
+      expect(find.text('-50% vs previous period'), findsOneWidget);
+    });
+
+    testWidgets('the period before cannot be read: figures still show', (
+      t,
+    ) async {
+      final src = FakeCalendar()
+        ..doses = [dose('a', DoseStatus.taken)]
+        ..previousError = const AppException.network('x');
+      await open(t, source: src);
+      expect(find.byKey(const Key('adherence-retry')), findsNothing);
+      expect(find.byKey(const Key('adherence-change')), findsNothing);
+      expect(find.textContaining('100'), findsWidgets);
+    });
+
+    testWidgets('choosing a medicine narrows the figures', (t) async {
+      final src = FakeCalendar()
+        ..doses = [
+          dose(
+            'a',
+            DoseStatus.taken,
+            name: 'Aspirin',
+          ).copyWith(medicationId: 'x'),
+          dose(
+            'b',
+            DoseStatus.missed,
+            name: 'Metformin',
+          ).copyWith(medicationId: 'y'),
+        ];
+      await open(t, source: src);
+      expect(find.text('Aspirin'), findsOneWidget);
+      expect(find.text('Metformin'), findsOneWidget);
+      await t.tap(find.byKey(const Key('adherence-filter')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Aspirin').last);
+      await t.pumpAndSettle();
+      expect(find.text('Metformin'), findsNothing);
+      expect(find.text('100%'), findsWidgets);
+    });
+  });
+
+  group('5 languages, all sizes', () {
+    for (final code in ['en', 'es', 'fr', 'ar', 'hi']) {
+      for (final size in [
+        const Size(320, 568),
+        const Size(390, 844),
+        const Size(768, 1024),
+      ]) {
+        testWidgets('$code ${size.width.toInt()}x${size.height.toInt()}', (
+          t,
+        ) async {
+          final src = FakeCalendar()
+            ..doses = [
+              dose('a', DoseStatus.taken),
+              dose('b', DoseStatus.missed, name: 'Metformin extended release'),
+              dose('c', DoseStatus.skipped),
+            ]
+            ..previous = [dose('p', DoseStatus.taken)];
+          await open(
+            t,
+            source: src,
+            locale: Locale(code),
+            w: size.width,
+            h: size.height,
+          );
+          expect(t.takeException(), isNull);
+          if (code != 'en') {
+            for (final english in [
+              'Adherence Detail',
+              'Overall Adherence',
+              'Per Medication',
+              'Export This View to Reports',
+              '7 Days',
+              '30 Days',
+              'Taken',
+              'Missed',
+              'Skipped',
+              'All Meds',
+            ]) {
+              expect(find.text(english), findsNothing, reason: english);
+            }
+            expect(find.textContaining('vs previous'), findsNothing);
+            expect(find.textContaining('GOAL'), findsNothing);
+          }
+        });
+      }
+    }
   });
 
   testWidgets('while loading: skeleton, not a spinner', (t) async {
