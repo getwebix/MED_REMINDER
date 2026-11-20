@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/services/access_guard.dart';
@@ -87,45 +88,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Object? _profileError;
   Object? _monthError;
 
-  static const List<String> _weekDays = [
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun',
-  ];
+  // ================= LANGUAGE AND WEEK =================
 
-  static const List<String> _monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
+  String get _locale => Localizations.localeOf(context).toString();
 
-  static const List<String> _shortMonthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  /// The first day of the week of the language: 0 Sunday ... 6 Saturday.
+  int get _firstDayIndex =>
+      MaterialLocalizations.of(context).firstDayOfWeekIndex;
+
+  /// How many days [date] is after the first day of its week (0 to 6).
+  int _offsetInWeek(DateTime date) =>
+      ((date.weekday % 7) - _firstDayIndex + 7) % 7;
+
+  DateTime _startOfWeek(DateTime date) =>
+      DateTime(date.year, date.month, date.day - _offsetInWeek(date));
+
+  /// The seven short weekday names, starting at the first day of the week.
+  List<String> get _weekdayNames {
+    final format = DateFormat.E(_locale);
+    // 1 January 2023 was a Sunday.
+    return [
+      for (var i = 0; i < 7; i++)
+        format.format(DateTime(2023, 1, 1 + (_firstDayIndex + i) % 7)),
+    ];
+  }
 
   // ================= INIT =================
 
@@ -306,12 +292,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
-  String _formatTime(DateTime dt) {
-    final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-    final minute = dt.minute.toString().padLeft(2, '0');
-    final amPm = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$hour:$minute $amPm';
-  }
+  String _formatTime(DateTime dt) => DateFormat.jm(_locale).format(dt);
 
   // ================= ADHERENCE (real computation) =================
 
@@ -546,7 +527,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
       );
 
       if (!mounted) return;
-      final saved = 'Reason saved: ${result.reasonText}';
+      final saved = AppLocalizations.of(context)
+          .calendarReasonSaved(result.reasonText);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -625,24 +607,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Icon(
+              children: [
+                const Icon(
                   Icons.person_outline,
                   size: 64,
                   color: AppColors.fieldHint,
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
-                  'No profile found',
+                  AppLocalizations.of(context).calendarNoProfileTitle,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
-                  'Please login or select a profile to view your calendar.',
+                  AppLocalizations.of(context).calendarNoProfileBody,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
@@ -706,9 +688,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Calendar',
+                      AppLocalizations.of(context).calendarTitle,
                       style: TextStyle(
                         color: AppColors.surface,
                         fontSize: 20,
@@ -746,7 +728,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   children: [
                     Expanded(
                       child: _viewButton(
-                        title: 'Month',
+                        title: AppLocalizations.of(context).calendarMonth,
                         selected: _monthView,
                         onTap: _showMonthView,
                       ),
@@ -754,7 +736,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                     Expanded(
                       child: _viewButton(
-                        title: 'Week',
+                        title: AppLocalizations.of(context).calendarWeek,
                         selected: !_monthView,
                         onTap: _showWeekView,
                       ),
@@ -771,6 +753,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   _circleButton(
                     Icons.chevron_left_rounded,
                     onTap: _previousPeriod,
+                    tooltip: AppLocalizations.of(context)
+                        .calendarPreviousTooltip,
                   ),
 
                   const SizedBox(width: 10),
@@ -778,8 +762,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Expanded(
                     child: Text(
                       _monthView
-                          ? '${_monthNames[_visibleMonth.month - 1]} '
-                                '${_visibleMonth.year}'
+                          ? DateFormat.yMMMM(_locale).format(_visibleMonth)
                           : _weekHeaderText(),
                       style: const TextStyle(
                         color: AppColors.surface,
@@ -792,6 +775,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   _circleButton(
                     Icons.chevron_right_rounded,
                     onTap: _nextPeriod,
+                    tooltip: AppLocalizations.of(context).calendarNextTooltip,
                   ),
 
                   const SizedBox(width: 14),
@@ -808,8 +792,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         color: AppColors.calendarHeaderButton,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text(
-                        'Today',
+                      child: Text(
+                        AppLocalizations.of(context).calendarToday,
                         style: TextStyle(
                           color: AppColors.surface,
                           fontSize: 11,
@@ -829,31 +813,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // ================= WEEK HEADER TEXT =================
 
   String _weekHeaderText() {
-    final start = DateTime(
-      _selectedDate.year,
-      _selectedDate.month,
-      _selectedDate.day - (_selectedDate.weekday - 1),
-    );
-
+    final start = _startOfWeek(_selectedDate);
     final end = DateTime(start.year, start.month, start.day + 6);
+    final short = DateFormat.MMMd(_locale);
+    final full = DateFormat.yMMMd(_locale);
 
-    if (start.month == end.month && start.year == end.year) {
-      return '${_shortMonthNames[start.month - 1]} '
-          '${start.day} - ${end.day}, '
-          '${start.year}';
-    }
-
-    if (start.year == end.year) {
-      return '${_shortMonthNames[start.month - 1]} '
-          '${start.day} - '
-          '${_shortMonthNames[end.month - 1]} '
-          '${end.day}, ${start.year}';
-    }
-
-    return '${_shortMonthNames[start.month - 1]} '
-        '${start.day}, ${start.year} - '
-        '${_shortMonthNames[end.month - 1]} '
-        '${end.day}, ${end.year}';
+    final text = start.year == end.year
+        ? '${short.format(start)} - ${full.format(end)}'
+        : '${full.format(start)} - ${full.format(end)}';
+    return text;
   }
 
   // ================= VIEW BUTTON =================
@@ -886,17 +854,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   // ================= PERIOD BUTTON =================
 
-  Widget _circleButton(IconData icon, {required VoidCallback onTap}) {
-    return Material(
-      color: AppColors.calendarCircleButton,
-      shape: const CircleBorder(),
-      child: InkWell(
+  Widget _circleButton(
+    IconData icon, {
+    required VoidCallback onTap,
+    required String tooltip,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkResponse(
         onTap: onTap,
-        customBorder: const CircleBorder(),
+        radius: 24,
         child: SizedBox(
-          width: 30,
-          height: 30,
-          child: Icon(icon, size: 18, color: AppColors.surface),
+          width: 44,
+          height: 44,
+          child: Center(
+            child: Container(
+              width: 30,
+              height: 30,
+              decoration: const BoxDecoration(
+                color: AppColors.calendarCircleButton,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 18, color: AppColors.surface),
+            ),
+          ),
         ),
       ),
     );
@@ -925,13 +906,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
           // ================= WEEKDAY LABELS =================
 
           Row(
-            children: _weekDays.map((day) {
+            children: _weekdayNames.map((day) {
               return Expanded(
                 child: Center(
                   child: Text(
                     day,
                     style: const TextStyle(
-                      fontSize: 9,
+                      fontSize: 11,
                       color: AppColors.calendarWeekdayText,
                     ),
                   ),
@@ -947,15 +928,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 14),
 
           // ================= LEGEND =================
-          const Wrap(
+          Wrap(
             spacing: 12,
             runSpacing: 5,
             alignment: WrapAlignment.center,
             children: [
-              _Legend(color: AppColors.calendarTaken, text: 'Taken'),
-              _Legend(color: AppColors.calendarPartial, text: 'Partial'),
-              _Legend(color: AppColors.calendarMissed, text: 'Missed'),
-              _Legend(color: AppColors.calendarToday, text: 'Today'),
+              _Legend(
+                color: AppColors.calendarTaken,
+                text: AppLocalizations.of(context).calendarLegendTaken,
+              ),
+              _Legend(
+                color: AppColors.calendarPartial,
+                text: AppLocalizations.of(context).calendarLegendPartial,
+              ),
+              _Legend(
+                color: AppColors.calendarMissed,
+                text: AppLocalizations.of(context).calendarLegendMissed,
+              ),
+              _Legend(
+                color: AppColors.calendarToday,
+                text: AppLocalizations.of(context).calendarToday,
+              ),
             ],
           ),
         ],
@@ -970,7 +963,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _buildMonthGrid() {
     final firstDay = DateTime(_visibleMonth.year, _visibleMonth.month, 1);
 
-    final leadingEmptyCells = firstDay.weekday - 1;
+    final leadingEmptyCells = _offsetInWeek(firstDay);
 
     final daysInMonth = _daysInVisibleMonth;
 
@@ -1009,11 +1002,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // ============================================================
 
   Widget _buildWeekGrid() {
-    final startOfWeek = DateTime(
-      _selectedDate.year,
-      _selectedDate.month,
-      _selectedDate.day - (_selectedDate.weekday - 1),
-    );
+    final startOfWeek = _startOfWeek(_selectedDate);
 
     return Row(
       children: List.generate(7, (index) {
@@ -1117,9 +1106,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _buildSelectedDateCard() {
     final today = _isSameDate(_selectedDate, _today);
 
-    final dateText =
-        '${_shortMonthNames[_selectedDate.month - 1]} '
-        '${_selectedDate.day}';
+    final l10n = AppLocalizations.of(context);
+    final dateText = today
+        ? l10n.calendarTodayDate(DateFormat.MMMd(_locale).format(_selectedDate))
+        : DateFormat.yMMMd(_locale).format(_selectedDate);
 
     final doses = _selectedDateDoses;
 
@@ -1155,9 +1145,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
               Expanded(
                 child: Text(
-                  today
-                      ? 'Today · $dateText'
-                      : '$dateText · ${_selectedDate.year}',
+                  dateText,
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12,
@@ -1173,10 +1161,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  '${doses.length} doses',
+                  l10n.calendarDoseCount(doses.length),
                   style: const TextStyle(
                     color: AppColors.formAccent,
-                    fontSize: 9,
+                    fontSize: 11,
                   ),
                 ),
               ),
@@ -1193,9 +1181,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
           // ================= ADHERENCE DETAIL =================
           TextButton(
             onPressed: _openAdherenceDetail,
-            child: const Text(
-              'View Full Adherence Report  →',
-              style: TextStyle(color: AppColors.formAccent, fontSize: 11),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    l10n.calendarViewReport,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.formAccent,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 14,
+                  color: AppColors.formAccent,
+                ),
+              ],
             ),
           ),
         ],
@@ -1210,9 +1215,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 22),
       alignment: Alignment.center,
-      child: const Text(
-        'No doses scheduled for this day',
-        style: TextStyle(color: AppColors.fieldHint, fontSize: 10),
+      child: Text(
+        AppLocalizations.of(context).calendarNoDoses,
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: AppColors.fieldHint, fontSize: 12),
       ),
     );
   }
@@ -1223,6 +1229,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // Missed dose tap → Missed Dose Reason modal → Firestore persist.
   // Taken/Pending/Upcoming dose → no reason modal.
   // ============================================================
+
+  String _statusText(DoseHistoryStatus status) {
+    final l10n = AppLocalizations.of(context);
+    final text = switch (status) {
+      DoseHistoryStatus.taken => l10n.calendarStatusTaken,
+      DoseHistoryStatus.missed => l10n.calendarStatusMissed,
+      DoseHistoryStatus.pending => l10n.calendarStatusPending,
+      DoseHistoryStatus.upcoming => l10n.calendarStatusUpcoming,
+    };
+    return text.toUpperCase();
+  }
 
   Widget _doseTile(DoseHistoryItem dose) {
     final statusColor = _statusColor(dose.status);
@@ -1300,7 +1317,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     dose.subtitle,
                     style: const TextStyle(
                       color: AppColors.formSubtitle,
-                      fontSize: 8,
+                      fontSize: 11,
                     ),
                   ),
 
@@ -1309,11 +1326,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                     Text(
                       dose.missedReason != null
-                          ? 'Tap to update missed-dose reason'
-                          : 'Tap to add missed-dose reason',
+                          ? AppLocalizations.of(context).calendarTapUpdateReason
+                          : AppLocalizations.of(context).calendarTapAddReason,
                       style: const TextStyle(
                         color: AppColors.calendarMissed,
-                        fontSize: 7.5,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -1329,7 +1346,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               dose.time,
               style: const TextStyle(
                 color: AppColors.formSubtitle,
-                fontSize: 9,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1344,10 +1361,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                dose.statusLabel,
+                _statusText(dose.status),
                 style: TextStyle(
                   color: statusColor,
-                  fontSize: 7,
+                  fontSize: 9.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1424,7 +1441,7 @@ class _Legend extends StatelessWidget {
         Text(
           text,
           style: const TextStyle(
-            fontSize: 8,
+            fontSize: 11,
             color: AppColors.calendarLegendText,
           ),
         ),

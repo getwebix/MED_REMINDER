@@ -1,12 +1,5 @@
 import '../../core/medicine_type.dart';
 
-/// ============================================================
-/// CALENDAR DATA — dose history
-///
-/// Abhi local/dummy data.
-/// Future mein Firestore dose-history collection se replace hogi.
-/// ============================================================
-
 enum DoseHistoryStatus { taken, missed, pending, upcoming }
 
 enum DayAdherenceStatus { taken, partial, missed, none }
@@ -34,7 +27,7 @@ class DoseHistoryItem {
   final DoseHistoryStatus status;
   final MedicineType medicineType;
 
-  /// Missed dose ka saved reason.
+  /// The saved reason of a missed dose.
   final String? missedReason;
 
   String get displayName {
@@ -45,23 +38,7 @@ class DoseHistoryItem {
     return '$medicineName $strength';
   }
 
-  String get statusLabel {
-    switch (status) {
-      case DoseHistoryStatus.taken:
-        return 'TAKEN';
-
-      case DoseHistoryStatus.missed:
-        return 'MISSED';
-
-      case DoseHistoryStatus.pending:
-        return 'PENDING';
-
-      case DoseHistoryStatus.upcoming:
-        return 'UPCOMING';
-    }
-  }
-
-  /// Same medication images jo Meds suite use karti hai.
+  /// The picture of the kind of medicine (the same ones the Meds list uses).
   String? get medicineImageAsset {
     switch (medicineType) {
       case MedicineType.tablet:

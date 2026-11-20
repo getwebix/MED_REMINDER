@@ -10,6 +10,84 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get calendarTitle => 'التقويم';
+
+  @override
+  String get calendarMonth => 'شهر';
+
+  @override
+  String get calendarWeek => 'أسبوع';
+
+  @override
+  String get calendarToday => 'اليوم';
+
+  @override
+  String get calendarLegendTaken => 'تم أخذها';
+
+  @override
+  String get calendarLegendPartial => 'جزئي';
+
+  @override
+  String get calendarLegendMissed => 'فائتة';
+
+  @override
+  String calendarTodayDate(String date) {
+    return 'اليوم · $date';
+  }
+
+  @override
+  String calendarDoseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جرعات',
+      one: 'جرعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarViewReport => 'عرض تقرير الالتزام الكامل';
+
+  @override
+  String get calendarNoDoses => 'لا توجد جرعات مجدولة لهذا اليوم';
+
+  @override
+  String get calendarNoProfileTitle => 'لم يتم العثور على ملف';
+
+  @override
+  String get calendarNoProfileBody => 'سجّل الدخول أو اختر ملفًا لعرض التقويم.';
+
+  @override
+  String calendarReasonSaved(String reason) {
+    return 'تم حفظ السبب: $reason';
+  }
+
+  @override
+  String get calendarTapAddReason => 'اضغط لإضافة سبب الجرعة الفائتة';
+
+  @override
+  String get calendarTapUpdateReason => 'اضغط لتعديل سبب الجرعة الفائتة';
+
+  @override
+  String get calendarStatusTaken => 'تم أخذها';
+
+  @override
+  String get calendarStatusMissed => 'فائتة';
+
+  @override
+  String get calendarStatusPending => 'قيد الانتظار';
+
+  @override
+  String get calendarStatusUpcoming => 'قادمة';
+
+  @override
+  String get calendarPreviousTooltip => 'السابق';
+
+  @override
+  String get calendarNextTooltip => 'التالي';
+
+  @override
   String get addSymptomTitle => 'إضافة عرض';
 
   @override

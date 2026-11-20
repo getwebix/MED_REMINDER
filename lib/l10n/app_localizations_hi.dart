@@ -10,6 +10,87 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get calendarTitle => 'कैलेंडर';
+
+  @override
+  String get calendarMonth => 'महीना';
+
+  @override
+  String get calendarWeek => 'सप्ताह';
+
+  @override
+  String get calendarToday => 'आज';
+
+  @override
+  String get calendarLegendTaken => 'ली गई';
+
+  @override
+  String get calendarLegendPartial => 'आंशिक';
+
+  @override
+  String get calendarLegendMissed => 'छूटी';
+
+  @override
+  String calendarTodayDate(String date) {
+    return 'आज · $date';
+  }
+
+  @override
+  String calendarDoseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खुराकें',
+      one: '1 खुराक',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarViewReport => 'पूरी अनुपालन रिपोर्ट देखें';
+
+  @override
+  String get calendarNoDoses => 'इस दिन के लिए कोई खुराक निर्धारित नहीं है';
+
+  @override
+  String get calendarNoProfileTitle => 'कोई प्रोफ़ाइल नहीं मिली';
+
+  @override
+  String get calendarNoProfileBody =>
+      'अपना कैलेंडर देखने के लिए लॉग इन करें या प्रोफ़ाइल चुनें।';
+
+  @override
+  String calendarReasonSaved(String reason) {
+    return 'कारण सहेजा गया: $reason';
+  }
+
+  @override
+  String get calendarTapAddReason =>
+      'छूटी खुराक का कारण जोड़ने के लिए टैप करें';
+
+  @override
+  String get calendarTapUpdateReason =>
+      'छूटी खुराक का कारण बदलने के लिए टैप करें';
+
+  @override
+  String get calendarStatusTaken => 'ली गई';
+
+  @override
+  String get calendarStatusMissed => 'छूटी';
+
+  @override
+  String get calendarStatusPending => 'बाकी';
+
+  @override
+  String get calendarStatusUpcoming => 'आगामी';
+
+  @override
+  String get calendarPreviousTooltip => 'पिछला';
+
+  @override
+  String get calendarNextTooltip => 'अगला';
+
+  @override
   String get addSymptomTitle => 'लक्षण जोड़ें';
 
   @override

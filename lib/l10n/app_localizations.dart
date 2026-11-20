@@ -104,6 +104,138 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get calendarMonth;
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get calendarWeek;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calendarToday;
+
+  /// No description provided for @calendarLegendTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get calendarLegendTaken;
+
+  /// No description provided for @calendarLegendPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get calendarLegendPartial;
+
+  /// No description provided for @calendarLegendMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get calendarLegendMissed;
+
+  /// No description provided for @calendarTodayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {date}'**
+  String calendarTodayDate(String date);
+
+  /// No description provided for @calendarDoseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dose} other{{count} doses}}'**
+  String calendarDoseCount(int count);
+
+  /// No description provided for @calendarViewReport.
+  ///
+  /// In en, this message translates to:
+  /// **'View Full Adherence Report'**
+  String get calendarViewReport;
+
+  /// No description provided for @calendarNoDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses scheduled for this day'**
+  String get calendarNoDoses;
+
+  /// No description provided for @calendarNoProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile found'**
+  String get calendarNoProfileTitle;
+
+  /// No description provided for @calendarNoProfileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in or select a profile to view your calendar.'**
+  String get calendarNoProfileBody;
+
+  /// No description provided for @calendarReasonSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason saved: {reason}'**
+  String calendarReasonSaved(String reason);
+
+  /// No description provided for @calendarTapAddReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add missed-dose reason'**
+  String get calendarTapAddReason;
+
+  /// No description provided for @calendarTapUpdateReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to update missed-dose reason'**
+  String get calendarTapUpdateReason;
+
+  /// No description provided for @calendarStatusTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get calendarStatusTaken;
+
+  /// No description provided for @calendarStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get calendarStatusMissed;
+
+  /// No description provided for @calendarStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get calendarStatusPending;
+
+  /// No description provided for @calendarStatusUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get calendarStatusUpcoming;
+
+  /// No description provided for @calendarPreviousTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get calendarPreviousTooltip;
+
+  /// No description provided for @calendarNextTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get calendarNextTooltip;
+
   /// No description provided for @addSymptomTitle.
   ///
   /// In en, this message translates to:

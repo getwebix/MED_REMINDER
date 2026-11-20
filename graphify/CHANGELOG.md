@@ -250,3 +250,13 @@ Still open (steps 2-6): bell, English text, reason modal, dummy code in adherenc
 - The Meds screen now uses the same widget (its own copy of the logic is gone; keys `meds-bell` / `meds-bell-dot` kept).
 - Tests: 10 for the bell, 4 for Calendar; full suite 1,728 pass. NOT checked on the emulator this time (the AVD had been killed by low memory).
 - Not changed: Home's bell still shows its dot for "a dose was missed today".
+
+## Calendar - step 3 (5 languages)
+- All text of the Calendar screen is localized (22 new keys, en/es/fr/ar/hi): title, Month/Week, Today, legend, day card ("Today · <date>", plural "1 dose / n doses"), "View Full Adherence Report", empty day, no-profile message, reason hints, saved-reason message, status labels, previous/next tooltips.
+- Months, weekdays and dates come from `intl` for the language (header, week range, day card, dose time as `jm`): the English tables and the English 12-hour formatter are gone.
+- The week now starts on the language's first day (`MaterialLocalizations.firstDayOfWeekIndex`): Sunday in English and Hindi, Monday in Spanish and French, Saturday in Arabic. It was always Monday. Month grid, week grid and week header follow it.
+- The "View full report" arrow is an icon (it mirrors in Arabic); month arrows have a 44 dp touch area and tooltips.
+- Text sizes of 7 to 9 sp (weekday names, legend, status, time, hints) raised to 9.5 to 12 sp so they are readable in every language.
+- Status label removed from `DoseHistoryItem` (it was English).
+- Tests: 28 new (language and week start, plural, status, hints, no English left in es/fr/ar/hi, 5 languages x 3 sizes with a week-view switch); full suite passes. NOT checked on the emulator (it was not running).
+- Still English: Adherence Detail (step 5) and the missed-dose reason modal (step 4).

@@ -10,6 +10,87 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get calendarTitle => 'Calendario';
+
+  @override
+  String get calendarMonth => 'Mes';
+
+  @override
+  String get calendarWeek => 'Semana';
+
+  @override
+  String get calendarToday => 'Hoy';
+
+  @override
+  String get calendarLegendTaken => 'Tomada';
+
+  @override
+  String get calendarLegendPartial => 'Parcial';
+
+  @override
+  String get calendarLegendMissed => 'Omitida';
+
+  @override
+  String calendarTodayDate(String date) {
+    return 'Hoy · $date';
+  }
+
+  @override
+  String calendarDoseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosis',
+      one: '1 dosis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarViewReport => 'Ver informe completo de adherencia';
+
+  @override
+  String get calendarNoDoses => 'No hay dosis programadas para este día';
+
+  @override
+  String get calendarNoProfileTitle => 'No se encontró ningún perfil';
+
+  @override
+  String get calendarNoProfileBody =>
+      'Inicia sesión o elige un perfil para ver tu calendario.';
+
+  @override
+  String calendarReasonSaved(String reason) {
+    return 'Motivo guardado: $reason';
+  }
+
+  @override
+  String get calendarTapAddReason =>
+      'Toca para añadir el motivo de la dosis omitida';
+
+  @override
+  String get calendarTapUpdateReason =>
+      'Toca para cambiar el motivo de la dosis omitida';
+
+  @override
+  String get calendarStatusTaken => 'Tomada';
+
+  @override
+  String get calendarStatusMissed => 'Omitida';
+
+  @override
+  String get calendarStatusPending => 'Pendiente';
+
+  @override
+  String get calendarStatusUpcoming => 'Próxima';
+
+  @override
+  String get calendarPreviousTooltip => 'Anterior';
+
+  @override
+  String get calendarNextTooltip => 'Siguiente';
+
+  @override
   String get addSymptomTitle => 'Añadir síntoma';
 
   @override

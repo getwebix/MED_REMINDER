@@ -10,6 +10,87 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get calendarTitle => 'Calendrier';
+
+  @override
+  String get calendarMonth => 'Mois';
+
+  @override
+  String get calendarWeek => 'Semaine';
+
+  @override
+  String get calendarToday => 'Aujourd\'hui';
+
+  @override
+  String get calendarLegendTaken => 'Prise';
+
+  @override
+  String get calendarLegendPartial => 'Partielle';
+
+  @override
+  String get calendarLegendMissed => 'Manquée';
+
+  @override
+  String calendarTodayDate(String date) {
+    return 'Aujourd\'hui · $date';
+  }
+
+  @override
+  String calendarDoseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses',
+      one: '1 dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarViewReport => 'Voir le rapport d\'observance complet';
+
+  @override
+  String get calendarNoDoses => 'Aucune dose prévue ce jour-là';
+
+  @override
+  String get calendarNoProfileTitle => 'Aucun profil trouvé';
+
+  @override
+  String get calendarNoProfileBody =>
+      'Connectez-vous ou choisissez un profil pour voir votre calendrier.';
+
+  @override
+  String calendarReasonSaved(String reason) {
+    return 'Motif enregistré : $reason';
+  }
+
+  @override
+  String get calendarTapAddReason =>
+      'Touchez pour ajouter le motif de la dose manquée';
+
+  @override
+  String get calendarTapUpdateReason =>
+      'Touchez pour modifier le motif de la dose manquée';
+
+  @override
+  String get calendarStatusTaken => 'Prise';
+
+  @override
+  String get calendarStatusMissed => 'Manquée';
+
+  @override
+  String get calendarStatusPending => 'En attente';
+
+  @override
+  String get calendarStatusUpcoming => 'À venir';
+
+  @override
+  String get calendarPreviousTooltip => 'Précédent';
+
+  @override
+  String get calendarNextTooltip => 'Suivant';
+
+  @override
   String get addSymptomTitle => 'Ajouter un symptôme';
 
   @override

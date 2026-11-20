@@ -10,6 +10,85 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarMonth => 'Month';
+
+  @override
+  String get calendarWeek => 'Week';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarLegendTaken => 'Taken';
+
+  @override
+  String get calendarLegendPartial => 'Partial';
+
+  @override
+  String get calendarLegendMissed => 'Missed';
+
+  @override
+  String calendarTodayDate(String date) {
+    return 'Today · $date';
+  }
+
+  @override
+  String calendarDoseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses',
+      one: '1 dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarViewReport => 'View Full Adherence Report';
+
+  @override
+  String get calendarNoDoses => 'No doses scheduled for this day';
+
+  @override
+  String get calendarNoProfileTitle => 'No profile found';
+
+  @override
+  String get calendarNoProfileBody =>
+      'Please log in or select a profile to view your calendar.';
+
+  @override
+  String calendarReasonSaved(String reason) {
+    return 'Reason saved: $reason';
+  }
+
+  @override
+  String get calendarTapAddReason => 'Tap to add missed-dose reason';
+
+  @override
+  String get calendarTapUpdateReason => 'Tap to update missed-dose reason';
+
+  @override
+  String get calendarStatusTaken => 'Taken';
+
+  @override
+  String get calendarStatusMissed => 'Missed';
+
+  @override
+  String get calendarStatusPending => 'Pending';
+
+  @override
+  String get calendarStatusUpcoming => 'Upcoming';
+
+  @override
+  String get calendarPreviousTooltip => 'Previous';
+
+  @override
+  String get calendarNextTooltip => 'Next';
+
+  @override
   String get addSymptomTitle => 'Add Symptom';
 
   @override

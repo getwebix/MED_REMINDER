@@ -219,6 +219,141 @@ void main() {
     });
   });
 
+  group('language and week', () {
+    testWidgets('English: Sunday first, month and wording', (t) async {
+      await open(t);
+      expect(find.text('Sun'), findsOneWidget);
+      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('Month'), findsOneWidget);
+      expect(find.text('0 doses'), findsOneWidget);
+      expect(find.text('Today · Nov 20'), findsOneWidget);
+    });
+
+    testWidgets('1 November 2026 is a Sunday: first cell in English', (
+      t,
+    ) async {
+      await open(t);
+      // Sunday first: 1 and 2 are in different rows (2 starts the next row
+      // after the Saturday); 1 and 7 are in the same row.
+      expect(
+        t.getTopLeft(find.text('1').first).dy,
+        t.getTopLeft(find.text('7').first).dy,
+      );
+    });
+
+    testWidgets('Spanish: Monday first, so 1 November ends the first row', (
+      t,
+    ) async {
+      await open(t, locale: const Locale('es'));
+      expect(
+        t.getTopLeft(find.text('1').first).dy,
+        lessThan(t.getTopLeft(find.text('2').first).dy),
+      );
+      expect(find.text('noviembre de 2026'), findsOneWidget);
+    });
+
+    testWidgets('1 dose is singular, and the status is in the language', (
+      t,
+    ) async {
+      final src = await open(t);
+      src.last.controller.add([
+        dose('d1', 'Metformin', DateTime.utc(2026, 11, 19, 20)),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(find.text('1 dose'), findsOneWidget);
+      expect(find.text('TAKEN'), findsOneWidget);
+    });
+
+    testWidgets('a missed dose says how to give the reason', (t) async {
+      final src = await open(t);
+      src.last.controller.add([
+        dose(
+          'd1',
+          'Metformin',
+          DateTime.utc(2026, 11, 19, 20),
+          status: DoseStatus.missed,
+        ),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(find.text('MISSED'), findsOneWidget);
+      expect(find.text('Tap to add missed-dose reason'), findsOneWidget);
+    });
+
+    for (final code in ['es', 'fr', 'ar', 'hi']) {
+      testWidgets('$code: no English left', (t) async {
+        final src = await open(t, locale: Locale(code));
+        src.last.controller.add([
+          dose(
+            'd1',
+            'Metformin',
+            DateTime.utc(2026, 11, 19, 20),
+            status: DoseStatus.missed,
+          ),
+        ]);
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 50));
+        for (final english in [
+          'Calendar',
+          'Month',
+          'Week',
+          'Today',
+          'Taken',
+          'Partial',
+          'Missed',
+          'MISSED',
+          if (code != 'fr') '1 dose',
+          'doses',
+          'View Full Adherence Report',
+          'Tap to add missed-dose reason',
+          'Sun',
+          'Mon',
+        ]) {
+          expect(find.text(english), findsNothing, reason: english);
+        }
+        expect(find.textContaining('Today'), findsNothing);
+      });
+    }
+
+    for (final code in ['en', 'es', 'fr', 'ar', 'hi']) {
+      for (final size in [
+        const Size(320, 568),
+        const Size(390, 844),
+        const Size(768, 1024),
+      ]) {
+        testWidgets(
+          '$code ${size.width.toInt()}x${size.height.toInt()}: no overflow',
+          (t) async {
+            final src = await open(
+              t,
+              locale: Locale(code),
+              w: size.width,
+              h: size.height,
+            );
+            src.last.controller.add([
+              dose(
+                'd1',
+                'Metformin extended release',
+                DateTime.utc(2026, 11, 19, 20),
+                status: DoseStatus.missed,
+              ),
+              dose('d2', 'Aspirin', DateTime.utc(2026, 11, 19, 22)),
+            ]);
+            await t.pump();
+            await t.pump(const Duration(milliseconds: 50));
+            expect(t.takeException(), isNull);
+            final l10n = await AppLocalizations.delegate.load(Locale(code));
+            await t.tap(find.text(l10n.calendarWeek));
+            await t.pump();
+            await t.pump(const Duration(milliseconds: 50));
+            expect(t.takeException(), isNull);
+          },
+        );
+      }
+    }
+  });
+
   group('the bell', () {
     testWidgets('no red dot when nothing is new', (t) async {
       await open(t);
