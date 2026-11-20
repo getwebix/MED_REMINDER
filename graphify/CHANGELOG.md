@@ -227,3 +227,19 @@ Found and fixed on the real screens:
 - Allergies: the count row sat tight under the header (more top padding).
 Tooling: new optional `--dart-define=EMULATOR_HOST=...` in main.dart for PCs where the Android emulator cannot reach 10.0.2.2.
 Notes for next time: (1) an Auth-emulator user created by REST has no `users/{uid}` document and the app then fails writing it ("permission-denied"): sign up through the app instead. (2) The AVD lost its default route once; `adb reboot` fixed it.
+
+## Calendar - step 1 (right profile, profile-zone days, source seam)
+Found:
+- Calendar and Adherence Detail each read `users/{uid}` and `profiles` straight from Firestore to find "the" profile (and wrote `selectedMemberId` back, "self-heal"), instead of using the selected profile like Home and Meds. A profile switch was not followed. The logic was copied in both screens.
+- Days were cut in the PHONE's time zone, while doses are generated and Home cuts its day in the PROFILE's zone: a dose just after midnight in the profile's zone could sit on the wrong day, and "today" could be wrong.
+- Week/range maths used `DateTime.add/subtract(Duration(days: n))`, which can land on the wrong day across a clock change.
+- Adherence Detail showed raw text such as "Failed to load: <exception>".
+Done:
+- `CalendarSource` seam (calendar_source.dart; Firebase impl reuses `HomeDoseSource.zoneOf`) and `CalendarRange` (calendar_range.dart: `dayOf`, `today`, `days` in a zone).
+- Calendar and Adherence Detail use ONE profile (given, else selected; Calendar follows a change of profile; a new name for the same profile does not re-read). No self-heal writes any more.
+- Month and range queries, "today", the selected day, the per-day colours and the adherence day are all in the profile's zone. Time shown on a dose is still the phone's local time, like Home.
+- Calendar arithmetic uses `DateTime(y, m, d +/- n)`.
+- Adherence Detail: skeleton while loading, `ErrorRetryView` on failure, the zone is read once.
+- Rough comments removed from the touched code.
+- Tests: 10 range, 13 Calendar screen, 9 Adherence Detail; full suite 1,714 pass. Not on the emulator yet.
+Still open (steps 2-6): bell, English text, reason modal, dummy code in adherence_data, long files, medicine photos.

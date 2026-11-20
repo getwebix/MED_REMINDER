@@ -1,76 +1,78 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/services/access_guard.dart';
 import '../../core/app_error_text.dart';
 import '../../core/app_exception.dart';
+import '../../core/profile/profile_controller.dart';
 import '../../core/queued_write.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/error_retry_view.dart';
 import '../../widgets/skeleton.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/dose.dart';
-import '../../repositories/auth_repository.dart';
-import '../../repositories/dose_repository.dart';
 import '../../core/medicine_type.dart';
 import 'adherence_detail_screen.dart';
 import 'calendar_data.dart';
+import 'calendar_range.dart';
+import 'calendar_source.dart';
 import 'missed_dose_reason_modal.dart';
 import '../../widgets/app_avatar.dart';
 
-/// ============================================================
-/// CALENDAR — DOSE HISTORY  (M7 — Firestore-backed)
+/// The calendar of one profile: a month or week of coloured days (taken,
+/// partly taken, missed), the doses of the chosen day, the reason for a missed
+/// dose, and a way into Adherence Detail.
 ///
-/// Features:
-/// • Month / Week view
-/// • Previous / Next period
-/// • Today shortcut
-/// • Taken / Partial / Missed color-coded days (real Firestore doses)
-/// • Selected-day dose preview
-/// • Missed-dose reason modal → persisted to Firestore
-/// • Adherence Detail navigation
-///
-/// Backend:
-/// • Single `Stream<List<Dose>>` per visible month (no per-cell queries)/// • DoseRepository.watchDosesForDateRange()
-/// • Adherence computed locally from the streamed doses
-///
-/// TODO (you): Wire `_resolveProfileId()` to your auth/session service
-/// (the same source HomeScreen uses). Currently returns empty string.
-/// ============================================================
+/// The data comes from [CalendarSource] (Firestore unless a test gives
+/// another) for ONE profile: [profileId], or the profile selected in the app.
+/// Days are cut in that profile's time zone, like Home does.
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key});
+  const CalendarScreen({super.key, this.source, this.profileId, this.clock});
+
+  /// Where the doses come from (null = Firestore).
+  final CalendarSource? source;
+
+  /// The profile to show (null = the selected profile, followed when it
+  /// changes).
+  final String? profileId;
+
+  /// The current time (tests give a fixed one; null = the real clock).
+  final DateTime Function()? clock;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
+  late final CalendarSource _source = widget.source ?? FirebaseCalendarSource();
+
+  DateTime _now() => (widget.clock ?? DateTime.now)();
+
   bool _monthView = true;
 
   late DateTime _visibleMonth;
   late DateTime _selectedDate;
 
-  // ================= FIRESTORE STREAM STATE =================
+  /// The person has moved to another day or month: "today" of the profile's
+  /// zone must not pull them back.
+  bool _moved = false;
 
-  /// All doses for the currently visible month (real-time).
+  /// All doses of the visible month (live).
   List<Dose> _monthDoses = const [];
 
-  /// Active stream subscription — cancelled/re-created on month change.
   StreamSubscription<List<Dose>>? _monthDosesSub;
 
-  // ================= PROFILE ID (Firestore) =================
+  String? _profileId;
 
-  /// Real Firestore profile ID (NOT the local SQLite memberId).
-  /// Fetched from users/{uid}.selectedMemberId with fallback.
-  String? _firestoreProfileId;
+  /// The profile's time zone: days start and end there.
+  tz.Location? _zone;
 
-  /// True while profile ID is being fetched from Firestore.
   bool _profileLoading = true;
 
-  /// Profile id could not be read (whole screen) / month doses could not be
-  /// read (a bar above the calendar).
+  /// The profile or its zone could not be read (whole screen) / the month's
+  /// doses could not be read (a bar above the calendar).
   Object? _profileError;
   Object? _monthError;
 
@@ -120,94 +122,76 @@ class _CalendarScreenState extends State<CalendarScreen> {
   void initState() {
     super.initState();
 
-    final now = DateTime.now();
-
+    final now = _now();
     _selectedDate = DateTime(now.year, now.month, now.day);
-
     _visibleMonth = DateTime(now.year, now.month);
 
-    // Fetch real Firestore profile ID first, then subscribe to doses.
-    _fetchFirestoreProfileId();
+    if (widget.profileId == null) {
+      ProfileController.instance.addListener(_handleProfileChanged);
+    }
+    _load();
   }
 
   @override
   void dispose() {
+    ProfileController.instance.removeListener(_handleProfileChanged);
     _monthDosesSub?.cancel();
     super.dispose();
   }
 
-  // ================= PROFILE ID (Firestore) =================
+  String? get _currentProfileId =>
+      widget.profileId ?? ProfileController.instance.memberId;
 
-  /// Fetch the real Firestore profile ID from users/{uid}.selectedMemberId.
-  /// Fallback: query profiles collection where ownerUid == uid + kind == 'self'.
-  /// Self-heals: writes the found ID back to users/{uid}.selectedMemberId.
-  ///
-  /// This is the SAME pattern MedsScreen uses — profile IDs match
-  /// Firestore security rules' isOwner() check.
-  Future<void> _fetchFirestoreProfileId() async {
-    if (_profileError != null && mounted) {
+  /// The controller also notifies for a new name or picture: only a different
+  /// profile needs everything read again.
+  void _handleProfileChanged() {
+    if (_currentProfileId != _profileId) _load();
+  }
+
+  // ================= PROFILE + ZONE =================
+
+  Future<void> _load() async {
+    _monthDosesSub?.cancel();
+    final id = _currentProfileId;
+
+    if (id == null || id.isEmpty) {
       setState(() {
+        _profileId = null;
+        _zone = null;
+        _profileLoading = false;
         _profileError = null;
-        _profileLoading = true;
+        _monthError = null;
+        _monthDoses = const [];
       });
+      return;
     }
+
+    setState(() {
+      _profileId = id;
+      _profileLoading = true;
+      _profileError = null;
+      _monthError = null;
+      _monthDoses = const [];
+    });
+
     try {
-      final uid = AuthRepository.instance.currentUid;
-      if (uid == null) {
-        if (mounted) setState(() => _profileLoading = false);
-        return;
-      }
+      final zone = await _source.zoneOf(id);
+      if (!mounted || id != _profileId) return;
 
-      final userDoc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .get();
-
-      if (userDoc.exists) {
-        final data = userDoc.data()!;
-        final profileId = data['selectedMemberId'] as String?;
-        if (profileId != null && profileId.isNotEmpty) {
-          if (!mounted) return;
-          setState(() {
-            _firestoreProfileId = profileId;
-            _profileLoading = false;
-          });
-          _subscribeMonthDoses();
-          return;
+      setState(() {
+        _zone = zone;
+        if (!_moved) {
+          // "Today" is the profile's today.
+          final today = CalendarRange.today(zone, now: _now());
+          _selectedDate = today;
+          _visibleMonth = DateTime(today.year, today.month);
         }
-      }
-
-      // Fallback: query profiles where ownerUid == uid + kind == 'self'.
-      final querySnap = await FirebaseFirestore.instance
-          .collection('profiles')
-          .where('ownerUid', isEqualTo: uid)
-          .where('kind', isEqualTo: 'self')
-          .limit(1)
-          .get();
-
-      if (querySnap.docs.isNotEmpty) {
-        final fallbackId = querySnap.docs.first.id;
-
-        // Self-heal: write back to users/{uid}.selectedMemberId.
-        await FirebaseFirestore.instance.collection('users').doc(uid).set({
-          'selectedMemberId': fallbackId,
-        }, SetOptions(merge: true));
-
-        if (!mounted) return;
-        setState(() {
-          _firestoreProfileId = fallbackId;
-          _profileLoading = false;
-        });
-        _subscribeMonthDoses();
-        return;
-      }
-
-      // No profile found at all.
-      if (!mounted) return;
-      setState(() => _profileLoading = false);
+        _profileLoading = false;
+      });
+      _subscribeMonthDoses();
     } catch (e) {
-      debugPrint('CalendarScreen: failed to fetch profile ID — $e');
-      if (!mounted) return;
+      AccessGuard.reportIfDenied(e);
+      if (!mounted || id != _profileId) return;
       setState(() {
         _profileLoading = false;
         _profileError = e;
@@ -215,29 +199,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
-  /// Returns the real Firestore profile ID (or empty string if not loaded).
-  String _resolveProfileId() {
-    return _firestoreProfileId ?? '';
-  }
-
-  // ================= FIRESTORE STREAM =================
+  // ================= DOSE STREAM =================
 
   void _subscribeMonthDoses() {
     _monthDosesSub?.cancel();
 
-    final profileId = _resolveProfileId();
-    if (profileId.isEmpty) {
-      // No profile yet — keep empty list, don't subscribe.
+    final id = _profileId;
+    final zone = _zone;
+    if (id == null || id.isEmpty || zone == null) {
       setState(() => _monthDoses = const []);
       return;
     }
 
-    // Fetch the whole visible month in one query.
-    final from = DateTime(_visibleMonth.year, _visibleMonth.month, 1);
-    final to = DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0);
+    // The whole visible month in one query, cut in the profile's zone.
+    final range = CalendarRange.days(
+      zone,
+      DateTime(_visibleMonth.year, _visibleMonth.month, 1),
+      DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0),
+    );
 
-    _monthDosesSub = DoseRepository.instance
-        .watchDosesForDateRange(profileId, from, to)
+    _monthDosesSub = _source
+        .watchDoses(id, range.startUtc, range.endUtc)
         .listen(
           (doses) {
             if (!mounted) return;
@@ -246,9 +228,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
               _monthError = null;
             });
           },
-          onError: (error) {
+          onError: (Object error, StackTrace stackTrace) {
             if (!mounted) return;
-            debugPrint('Calendar stream error: $error');
             AccessGuard.reportIfDenied(error);
             // Keep the last doses on screen and say that they are not fresh.
             setState(() => _monthError = error);
@@ -256,12 +237,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
         );
   }
 
+  /// The day of [dose] in the profile's zone.
+  DateTime _dayOf(Dose dose) =>
+      CalendarRange.dayOf(_zone ?? tz.UTC, dose.scheduledAt);
+
+  /// Today in the profile's zone.
+  DateTime get _today => CalendarRange.today(_zone ?? tz.UTC, now: _now());
+
   // ================= DATA (computed from _monthDoses) =================
 
   /// Doses for the currently selected date (mapped to UI model).
   List<DoseHistoryItem> get _selectedDateDoses {
     final dayDoses = _monthDoses
-        .where((d) => _isSameDate(d.scheduledAt.toLocal(), _selectedDate))
+        .where((d) => _isSameDate(_dayOf(d), _selectedDate))
         .toList();
     return dayDoses.map(_doseToHistoryItem).toList();
   }
@@ -295,7 +283,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       case DoseStatus.snoozed:
         return DoseHistoryStatus.pending;
       case DoseStatus.pending:
-        final now = DateTime.now();
+        final now = _now();
         final scheduledLocal = dose.scheduledAt.toLocal();
         if (scheduledLocal.isAfter(now)) {
           return DoseHistoryStatus.upcoming;
@@ -318,7 +306,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   DayAdherenceStatus _computeAdherence(DateTime date) {
     final dayDoses = _monthDoses
-        .where((d) => _isSameDate(d.scheduledAt.toLocal(), date))
+        .where((d) => _isSameDate(_dayOf(d), date))
         .where((d) => !d.isPrn) // PRN never counts
         .toList();
 
@@ -361,6 +349,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // ================= NAVIGATION =================
 
   void _previousPeriod() {
+    _moved = true;
     if (_monthView) {
       final previousMonth = DateTime(
         _visibleMonth.year,
@@ -383,7 +372,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
       return;
     }
 
-    final selected = _selectedDate.subtract(const Duration(days: 7));
+    final selected = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day - 7,
+    );
 
     setState(() {
       _selectedDate = selected;
@@ -395,6 +388,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _nextPeriod() {
+    _moved = true;
     if (_monthView) {
       final nextMonth = DateTime(_visibleMonth.year, _visibleMonth.month + 1);
 
@@ -414,7 +408,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
       return;
     }
 
-    final selected = _selectedDate.add(const Duration(days: 7));
+    final selected = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day + 7,
+    );
 
     setState(() {
       _selectedDate = selected;
@@ -426,9 +424,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _goToToday() {
-    final now = DateTime.now();
-
-    final today = DateTime(now.year, now.month, now.day);
+    final today = _today;
+    _moved = false;
 
     setState(() {
       _selectedDate = today;
@@ -440,6 +437,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _selectDate(DateTime date) {
+    _moved = true;
     setState(() {
       _selectedDate = date;
 
@@ -497,27 +495,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
 
     if (!mounted || result == null) {
-      // User ne:
-      // • X press kiya
-      // • outside tap kiya
-      // • Skip for Now kiya
-      //
-      // Koi reason save nahi hoga.
+      // Closed, dismissed or "Skip for now": nothing is saved.
       return;
     }
 
     // ================= PERSIST TO FIRESTORE =================
-    //
-    // Map modal result.type → Firestore MissedDoseReason enum.
-    // Modal may have more granular types than Firestore's 4-value enum,
-    // so we collapse them: forgot → forgot, side effect → sideEffect,
-    // out of stock / ran out → ranOut, everything else → other.
+    // The modal's reason type becomes the stored reason code.
     final reasonCode = _mapReasonType(result.type);
 
-    // Combine reasonText + note into a single reasonText field.
-    //
-    // result.reasonText is non-nullable String.
-    // result.note is nullable String?.
+    // The reason text and the note are stored as one text.
     final reasonText = result.reasonText;
     final note = result.note;
 
@@ -527,23 +513,23 @@ class _CalendarScreenState extends State<CalendarScreen> {
     ];
     final combinedText = parts.isEmpty ? null : parts.join(' — ');
 
-    final profileId = _resolveProfileId();
+    final profileId = _profileId ?? '';
     if (profileId.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('No profile — reason not saved')),
+          SnackBar(content: Text(AppLocalizations.of(context).medsNoProfile)),
         );
       return;
     }
 
     try {
       final outcome = await queuedWrite(
-        () => DoseRepository.instance.updateMissedReason(
+        () => _source.saveMissedReason(
           profileId: profileId,
           doseId: dose.id,
-          reasonCode: reasonCode,
+          reason: reasonCode,
           reasonText: combinedText,
         ),
       );
@@ -594,7 +580,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Show loading state while profile ID is being fetched.
     if (_profileLoading) {
       return Scaffold(
         backgroundColor: AppColors.background,
@@ -614,14 +599,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
           child: ErrorRetryView(
             error: AppException.fromAny(_profileError!),
             retryKey: const Key('calendar-retry'),
-            onRetry: _fetchFirestoreProfileId,
+            onRetry: _load,
           ),
         ),
       );
     }
 
-    // No profile found — user needs to login / select profile.
-    if (_firestoreProfileId == null) {
+    // No profile selected.
+    if (_profileId == null) {
       return Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
@@ -856,11 +841,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // ================= WEEK HEADER TEXT =================
 
   String _weekHeaderText() {
-    final start = _selectedDate.subtract(
-      Duration(days: _selectedDate.weekday - 1),
+    final start = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day - (_selectedDate.weekday - 1),
     );
 
-    final end = start.add(const Duration(days: 6));
+    final end = DateTime(start.year, start.month, start.day + 6);
 
     if (start.month == end.month && start.year == end.year) {
       return '${_shortMonthNames[start.month - 1]} '
@@ -1033,13 +1020,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // ============================================================
 
   Widget _buildWeekGrid() {
-    final startOfWeek = _selectedDate.subtract(
-      Duration(days: _selectedDate.weekday - 1),
+    final startOfWeek = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day - (_selectedDate.weekday - 1),
     );
 
     return Row(
       children: List.generate(7, (index) {
-        final date = startOfWeek.add(Duration(days: index));
+        final date = DateTime(
+          startOfWeek.year,
+          startOfWeek.month,
+          startOfWeek.day + index,
+        );
 
         return Expanded(
           child: Padding(
@@ -1061,7 +1054,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _dateCell(DateTime date) {
     final selected = _isSameDate(date, _selectedDate);
 
-    final today = _isSameDate(date, DateTime.now());
+    final today = _isSameDate(date, _today);
 
     final adherence = _computeAdherence(date);
 
@@ -1133,7 +1126,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // ============================================================
 
   Widget _buildSelectedDateCard() {
-    final today = _isSameDate(_selectedDate, DateTime.now());
+    final today = _isSameDate(_selectedDate, _today);
 
     final dateText =
         '${_shortMonthNames[_selectedDate.month - 1]} '

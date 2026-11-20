@@ -226,13 +226,13 @@ class AdherenceData {
   }) {
     switch (range) {
       case AdherenceRange.sevenDays:
-        return endDate.subtract(const Duration(days: 6));
+        return DateTime(endDate.year, endDate.month, endDate.day - 6);
 
       case AdherenceRange.thirtyDays:
-        return endDate.subtract(const Duration(days: 29));
+        return DateTime(endDate.year, endDate.month, endDate.day - 29);
 
       case AdherenceRange.ninetyDays:
-        return endDate.subtract(const Duration(days: 89));
+        return DateTime(endDate.year, endDate.month, endDate.day - 89);
 
       case AdherenceRange.custom:
         return customRange?.start ?? endDate;

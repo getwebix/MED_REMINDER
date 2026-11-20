@@ -2,45 +2,44 @@ import '../../core/reports/report_range.dart';
 
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:timezone/timezone.dart' as tz;
 
+import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/profile/profile_controller.dart';
+import '../../core/services/access_guard.dart';
+import '../../widgets/error_retry_view.dart';
+import '../../widgets/skeleton.dart';
 import '../../main_shell.dart';
 import '../../models/dose.dart';
-import '../../repositories/auth_repository.dart';
-import '../../repositories/dose_repository.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import '../../core/medicine_type.dart';
 import '../reports/report_preview_screen.dart';
 import 'adherence_data.dart';
+import 'calendar_range.dart';
+import 'calendar_source.dart';
 
-/// ============================================================
-/// ADHERENCE DETAIL  (M7 — Firestore-backed)
+/// Adherence Detail: how well one profile took its doses over a range (7, 30,
+/// 90 days or a custom one), overall and per medicine, with a medicine filter
+/// and a way into the Report Builder.
 ///
-/// Deeper adherence view for:
-/// • selected date range (7 / 30 / 90 / Custom)
-/// • specific medication filter
-///
-/// Features:
-/// • Overall percentage + goal ring
-/// • Taken / Missed / Skipped breakdown
-/// • Per medication adherence bars
-/// • Medication filter
-/// • Date range filter (incl. custom range picker)
-/// • Reports export navigation hook
-///
-/// Backend (M7):
-/// • Firestore doses via DoseRepository.getDosesForDateRange()
-/// • Profile ID from users/{uid}.selectedMemberId (same as Calendar)
-/// • Dose → AdherenceRecord mapping (see _doseToAdherenceRecord)
-/// • All downstream UI computation (overallSummary,
-///   medicationSummaries) still uses AdherenceData utilities —
-///   they operate on `List<AdherenceRecord>`, so swapping the
-///   source of records is enough.
-/// ============================================================
+/// Only resolved doses count (taken, skipped, missed, or overdue). The data
+/// comes from [CalendarSource] for ONE profile: [profileId], or the profile
+/// selected in the app. Days are cut in that profile's time zone.
 class AdherenceDetailScreen extends StatefulWidget {
-  const AdherenceDetailScreen({super.key, this.initialEndDate});
+  const AdherenceDetailScreen({
+    super.key,
+    this.initialEndDate,
+    this.source,
+    this.profileId,
+  });
+
+  /// Where the doses come from (null = Firestore).
+  final CalendarSource? source;
+
+  /// The profile to show (null = the selected profile).
+  final String? profileId;
 
   final DateTime? initialEndDate;
 
@@ -57,19 +56,20 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
   late DateTime _endDate;
 
-  // ================= FIRESTORE STATE (M7) =================
+  late final CalendarSource _source = widget.source ?? FirebaseCalendarSource();
 
-  /// Real Firestore profile ID (same source as CalendarScreen).
   String? _profileId;
 
-  /// True while profile ID + doses are being fetched.
+  /// The profile's time zone: days start and end there.
+  tz.Location? _zone;
+
+  /// True while the profile, its zone and the doses are being read.
   bool _loading = true;
 
-  /// Error message if fetch failed (null = OK).
-  String? _error;
+  /// Why the doses could not be read (null = fine).
+  Object? _error;
 
-  /// All Firestore doses within the currently selected range.
-  /// Fetched once per range change, then mapped to AdherenceRecord.
+  /// The doses of the chosen range (read again when the range changes).
   List<Dose> _periodDoses = const [];
 
   // ============================================================
@@ -84,90 +84,51 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
 
     _endDate = DateTime(source.year, source.month, source.day);
 
-    // M7: fetch profile ID, then doses for the default 7-day range.
-    _fetchProfileAndDoses();
+    _loadAll();
   }
 
   // ============================================================
-  // FIRESTORE — PROFILE ID + DOSES
+  // PROFILE, ZONE AND DOSES
   // ============================================================
 
-  /// Same pattern as CalendarScreen:
-  /// users/{uid}.selectedMemberId → fallback query → self-heal.
-  Future<void> _fetchProfileAndDoses() async {
+  Future<void> _loadAll() async {
+    final id = widget.profileId ?? ProfileController.instance.memberId;
+    if (id == null || id.isEmpty) {
+      setState(() {
+        _error = const AppException(
+          type: AppExceptionType.unknown,
+          message: 'No profile selected',
+        );
+        _loading = false;
+      });
+      return;
+    }
+
     setState(() {
+      _profileId = id;
       _loading = true;
       _error = null;
     });
 
     try {
-      // If profile already resolved (e.g. range change), skip fetch.
-      if (_profileId == null || _profileId!.isEmpty) {
-        final uid = AuthRepository.instance.currentUid;
-        if (uid == null) {
-          setState(() {
-            _error = 'Not logged in';
-            _loading = false;
-          });
-          return;
-        }
-
-        final userDoc = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(uid)
-            .get();
-
-        String? profileId;
-
-        if (userDoc.exists) {
-          final data = userDoc.data()!;
-          profileId = data['selectedMemberId'] as String?;
-        }
-
-        // Fallback: query profiles where ownerUid == uid + kind == 'self'.
-        if (profileId == null || profileId.isEmpty) {
-          final querySnap = await FirebaseFirestore.instance
-              .collection('profiles')
-              .where('ownerUid', isEqualTo: uid)
-              .where('kind', isEqualTo: 'self')
-              .limit(1)
-              .get();
-
-          if (querySnap.docs.isNotEmpty) {
-            profileId = querySnap.docs.first.id;
-
-            // Self-heal.
-            await FirebaseFirestore.instance.collection('users').doc(uid).set({
-              'selectedMemberId': profileId,
-            }, SetOptions(merge: true));
-          }
-        }
-
-        if (profileId == null || profileId.isEmpty) {
-          setState(() {
-            _error = 'No profile found';
-            _loading = false;
-          });
-          return;
-        }
-
-        _profileId = profileId;
-      }
-
+      _zone ??= await _source.zoneOf(id);
+      if (!mounted) return;
       await _loadDoses();
     } catch (e) {
+      AccessGuard.reportIfDenied(e);
       if (!mounted) return;
       setState(() {
-        _error = 'Failed to load: $e';
+        _error = e;
         _loading = false;
       });
     }
   }
 
-  /// Fetch Firestore doses for the currently selected range.
-  /// Called on init and on every range change.
+  /// Reads the doses of the chosen range (also on every change of range).
   Future<void> _loadDoses() async {
-    if (_profileId == null || _profileId!.isEmpty) return;
+    final id = _profileId;
+    final zone = _zone;
+    if (id == null || id.isEmpty || zone == null) return;
 
     setState(() {
       _loading = true;
@@ -175,25 +136,19 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
     });
 
     try {
-      final from = _startDate;
-      final to = _effectiveEndDate;
-
-      final doses = await DoseRepository.instance.getDosesForDateRange(
-        _profileId!,
-        from,
-        to,
-      );
+      final range = CalendarRange.days(zone, _startDate, _effectiveEndDate);
+      final doses = await _source.getDoses(id, range.startUtc, range.endUtc);
 
       if (!mounted) return;
-
       setState(() {
         _periodDoses = doses;
         _loading = false;
       });
     } catch (e) {
+      AccessGuard.reportIfDenied(e);
       if (!mounted) return;
       setState(() {
-        _error = 'Failed to load doses: $e';
+        _error = e;
         _loading = false;
       });
     }
@@ -219,10 +174,8 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
     return _endDate;
   }
 
-  /// M7: Now backed by Firestore doses (mapped to AdherenceRecord).
-  /// Only RESOLVED doses are included (taken/missed/skipped + overdue).
-  /// Pending/upcoming/snoozed doses are excluded — they have no
-  /// adherence data yet.
+  /// The resolved doses of the range as records. Pending, upcoming and
+  /// snoozed doses are left out: they have no outcome yet.
   List<AdherenceRecord> get _allRecords {
     return _periodDoses
         .where(_isResolvedDose)
@@ -230,8 +183,8 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
         .toList();
   }
 
-  /// A dose counts toward adherence only if it's resolved:
-  /// taken, skipped, missed, OR pending-but-overdue (→ missed).
+  /// A dose counts only when it has an outcome: taken, skipped, missed, or
+  /// pending but overdue (which is missed).
   bool _isResolvedDose(Dose dose) {
     switch (dose.status) {
       case DoseStatus.taken:
@@ -241,7 +194,6 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
       case DoseStatus.snoozed:
         return false;
       case DoseStatus.pending:
-        // Pending + overdue = effectively missed → counts.
         return dose.isOverdue;
     }
   }
@@ -269,26 +221,12 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   }
 
   // ============================================================
-  // DOSE → ADHERENCE RECORD MAPPING (Firestore → UI model)
+  // DOSE → ADHERENCE RECORD
   // ============================================================
-  //
-  // ⚠️ VERIFY against your AdherenceRecord model in adherence_data.dart.
-  // The mapping below assumes AdherenceRecord's constructor matches
-  // the fields used downstream (displayName, status, date, type,
-  // medicineImageAsset, frequency info). If the constructor signature
-  // differs, fix ONLY this method — UI computation stays the same.
-  //
-  // TODO: Confirm AdherenceRecord's exact constructor params and
-  // adjust below. Share adherence_data.dart if unsure.
+
   AdherenceRecord _doseToAdherenceRecord(Dose dose) {
-    // === STATUS MAPPING ===
-    // AdherenceDoseStatus has only: taken, missed, skipped.
-    // (No pending/upcoming — those doses are filtered out
-    //  by _isResolvedDose before reaching here.)
-    //
-    // pending+overdue → missed (only pending doses that reach
-    //   here are overdue ones, per _isResolvedDose filter).
-    // snoozed → shouldn't reach here (filtered out), fallback: missed.
+    // Only resolved doses reach here (see _isResolvedDose): an overdue
+    // pending dose counts as missed.
     final AdherenceDoseStatus status;
     switch (dose.status) {
       case DoseStatus.taken:
@@ -304,7 +242,6 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
         break;
     }
 
-    // === BUILD RECORD ===
     return AdherenceRecord(
       id: dose.id,
       medicineName: dose.medName,
@@ -312,7 +249,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
       frequencyLabel: dose.doseLabel ?? '',
       medicineType: MedicineType.tablet,
       status: status,
-      date: dose.scheduledAt.toLocal(),
+      date: CalendarRange.dayOf(_zone ?? tz.UTC, dose.scheduledAt),
     );
   }
   // ============================================================
@@ -326,13 +263,16 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
         _customRange = null;
       });
 
-      // M7: reload Firestore doses for the new range.
       _loadDoses();
 
       return;
     }
 
-    final initialStart = _endDate.subtract(const Duration(days: 6));
+    final initialStart = DateTime(
+      _endDate.year,
+      _endDate.month,
+      _endDate.day - 6,
+    );
 
     final picked = await showDateRangePicker(
       context: context,
@@ -364,7 +304,6 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
       _endDate = picked.end;
     });
 
-    // M7: reload Firestore doses for the custom range.
     _loadDoses();
   }
 
@@ -373,11 +312,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   // ============================================================
 
   void _exportToReports() {
-    // TODO Backend:
-    // Selected adherence range + medication filter
-    // Reports export/save flow mein persist karni hai.
-    // Abhi export CONFIG screen khulti hai
-    // (options select → generate → PDF preview).
+    // Opens the Report Builder with the range chosen here.
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ReportPreviewScreen(
@@ -425,46 +360,21 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
     );
   }
 
-  /// M7: Body content swaps based on loading/error/ready state.
-  /// Header always shows (so range buttons stay accessible).
+  /// Loading, error or the figures (the header always shows, so the range
+  /// buttons stay reachable).
   Widget _buildBodyContent() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: SkeletonList(count: 3),
+      );
     }
 
     if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 56,
-                color: AppColors.calendarMissed,
-              ),
-
-              const SizedBox(height: 12),
-
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              ElevatedButton(
-                onPressed: _fetchProfileAndDoses,
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
+      return ErrorRetryView(
+        error: _error,
+        retryKey: const Key('adherence-retry'),
+        onRetry: _loadAll,
       );
     }
 
