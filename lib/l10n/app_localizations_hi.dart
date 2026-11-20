@@ -10,6 +10,154 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get addSymptomTitle => 'लक्षण जोड़ें';
+
+  @override
+  String get addSymptomNameLabel => 'लक्षण का नाम';
+
+  @override
+  String get addSymptomNameHint => 'जैसे सिरदर्द, मतली, चक्कर';
+
+  @override
+  String get symptomChipNausea => 'मतली';
+
+  @override
+  String get symptomChipHeadache => 'सिरदर्द';
+
+  @override
+  String get symptomChipDizziness => 'चक्कर';
+
+  @override
+  String get symptomChipFatigue => 'थकान';
+
+  @override
+  String get symptomChipStomach => 'पेट की गड़बड़ी';
+
+  @override
+  String get addSymptomSeverityLabel => 'गंभीरता का स्तर';
+
+  @override
+  String addSymptomLevel(int level) {
+    return 'स्तर $level / 5';
+  }
+
+  @override
+  String get addSymptomSev1 => 'बहुत हल्का';
+
+  @override
+  String get addSymptomSev2 => 'हल्का';
+
+  @override
+  String get addSymptomSev3 => 'मध्यम';
+
+  @override
+  String get addSymptomSev4 => 'काफ़ी';
+
+  @override
+  String get addSymptomSev5 => 'गंभीर';
+
+  @override
+  String get addSymptomMedicationLabel => 'जुड़ी हुई दवा';
+
+  @override
+  String get addSymptomMedicationHelp =>
+      'चुनें कि यह लक्षण किस दवा से जुड़ा है';
+
+  @override
+  String get addSymptomNotesLabel => 'नोट (वैकल्पिक)';
+
+  @override
+  String get addSymptomNotesHint =>
+      'इस लक्षण के बारे में कोई और जानकारी (जैसे शुरुआत, खाने के साथ)...';
+
+  @override
+  String get addSymptomSave => 'लक्षण सहेजें';
+
+  @override
+  String get addAllergyThisAllergen => 'इस चीज़';
+
+  @override
+  String get addAllergyTitle => 'एलर्जी जोड़ें';
+
+  @override
+  String get addAllergyCritical => 'गंभीर सुरक्षा रिकॉर्ड';
+
+  @override
+  String get addAllergyRequired => 'आवश्यक';
+
+  @override
+  String get addAllergySearchHint => 'दवा, वर्ग या घटक खोजें...';
+
+  @override
+  String addAllergySubBrandGeneric(String generic) {
+    return 'ब्रांड • जेनेरिक: $generic';
+  }
+
+  @override
+  String get addAllergySubIngredient => 'सक्रिय घटक';
+
+  @override
+  String addAllergySubIngredientClass(String className) {
+    return 'सक्रिय घटक • $className';
+  }
+
+  @override
+  String get addAllergySubMedication => 'दवा';
+
+  @override
+  String get addAllergySubClass => 'दवा वर्ग';
+
+  @override
+  String get addAllergyPrimaryMatch => 'सबसे उपयुक्त';
+
+  @override
+  String get addAllergyReactionLabel => 'प्रतिक्रिया का विवरण';
+
+  @override
+  String get addAllergyOptional => 'वैकल्पिक';
+
+  @override
+  String get addAllergyReactionHint =>
+      'लक्षण, पहले की घटनाएँ या शुरुआत का समय बताएँ...';
+
+  @override
+  String get addAllergySeverityLabel => 'गंभीरता का स्तर';
+
+  @override
+  String get addAllergyTypeLabel => 'एलर्जी का प्रकार';
+
+  @override
+  String get allergyCategoryMedication => 'दवा';
+
+  @override
+  String get allergyCategoryFood => 'खाना';
+
+  @override
+  String get allergyCategoryEnvironmental => 'वातावरण';
+
+  @override
+  String get allergyCategoryOther => 'अन्य';
+
+  @override
+  String get addAllergyGuardTitle => 'एलर्जी जाँच';
+
+  @override
+  String addAllergyGuardBody(String allergen) {
+    return 'दवा खोलने पर उसे $allergen से मिलाकर जाँचा जाता है।';
+  }
+
+  @override
+  String get addAllergySave => 'एलर्जी सहेजें';
+
+  @override
+  String get addAllergyCancel => 'रद्द करें';
+
+  @override
+  String addAllergySaved(String name) {
+    return '$name आपकी एलर्जी सूची में सहेजी गई';
+  }
+
+  @override
   String get sideEffectsTitle => 'साइड इफ़ेक्ट';
 
   @override

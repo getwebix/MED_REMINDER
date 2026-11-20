@@ -417,41 +417,106 @@ void main() {
   });
 
   group('Add Allergy', () {
-    testWidgets('saves for the given profile through the source', (t) async {
+    Future<FakeAllergies> openAdd(
+      WidgetTester t, {
+      Locale? locale,
+      double w = 390,
+      double h = 844,
+    }) async {
       final src = FakeAllergies();
-      await show(t, AddAllergyScreen(source: src, profileId: 'p9'));
+      await show(
+        t,
+        AddAllergyScreen(source: src, profileId: 'p9'),
+        locale: locale,
+        w: w,
+        h: h,
+      );
+      return src;
+    }
+
+    Future<void> saveIt(WidgetTester t) async {
+      await t.ensureVisible(find.text('Save allergy'));
+      await t.tap(find.text('Save allergy'));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('saves for the given profile through the source', (t) async {
+      final src = await openAdd(t);
       await t.enterText(find.byType(TextField).first, 'Latex');
       await t.pump();
-      await t.ensureVisible(find.text('Save Allergy to Health Profile'));
-      await t.tap(find.text('Save Allergy to Health Profile'));
-      await t.pumpAndSettle();
+      await saveIt(t);
       expect(src.saved, hasLength(1));
       expect(src.saved.single['profile'], 'p9');
       expect(src.saved.single['id'], isNull);
       expect(src.saved.single['name'], 'Latex');
+      expect(src.saved.single['severity'], AllergySeverity.high);
+      expect(src.saved.single['category'], AllergyCategory.medication);
+    });
+
+    testWidgets('the chosen type and severity are what is saved', (t) async {
+      final src = await openAdd(t);
+      await t.enterText(find.byType(TextField).first, 'Peanuts');
+      await t.ensureVisible(find.byKey(const Key('allergy-type-food')));
+      await t.tap(find.byKey(const Key('allergy-type-food')));
+      await t.pump();
+      await t.tap(find.text('Mild'));
+      await t.pump();
+      await saveIt(t);
+      expect(src.saved.single['category'], AllergyCategory.food);
+      expect(src.saved.single['severity'], AllergySeverity.mild);
     });
 
     testWidgets('an empty name saves nothing', (t) async {
-      final src = FakeAllergies();
-      await show(t, AddAllergyScreen(source: src, profileId: 'p9'));
-      await t.ensureVisible(find.text('Save Allergy to Health Profile'));
-      await t.tap(find.text('Save Allergy to Health Profile'));
-      await t.pumpAndSettle();
+      final src = await openAdd(t);
+      await saveIt(t);
       expect(src.saved, isEmpty);
     });
 
-    testWidgets('a failed save is told and nothing is left half done', (
-      t,
-    ) async {
-      final src = FakeAllergies()
-        ..saveError = const AppException.network('offline');
-      await show(t, AddAllergyScreen(source: src, profileId: 'p9'));
+    testWidgets('a name longer than 100 characters is cut', (t) async {
+      final src = await openAdd(t);
+      await t.enterText(find.byType(TextField).first, 'a' * 150);
+      await t.pump();
+      await saveIt(t);
+      expect((src.saved.single['name'] as String).length, 100);
+    });
+
+    testWidgets('a failed save is told and the screen stays', (t) async {
+      final src = await openAdd(t);
+      src.saveError = const AppException.network('offline');
       await t.enterText(find.byType(TextField).first, 'Latex');
       await t.pump();
-      await t.ensureVisible(find.text('Save Allergy to Health Profile'));
-      await t.tap(find.text('Save Allergy to Health Profile'));
-      await t.pumpAndSettle();
+      await saveIt(t);
       expect(find.byType(AddAllergyScreen), findsOneWidget);
     });
+
+    testWidgets('no false promises and no filler', (t) async {
+      await openAdd(t);
+      expect(find.textContaining('HIPAA'), findsNothing);
+      expect(find.textContaining('Automated'), findsNothing);
+      expect(find.textContaining('scans'), findsNothing);
+      expect(find.text('Step 1 of 1'), findsNothing);
+      expect(find.textContaining('when you open it'), findsOneWidget);
+    });
+
+    for (final code in ['en', 'es', 'fr', 'ar', 'hi']) {
+      for (final size in [
+        const Size(320, 568),
+        const Size(390, 844),
+        const Size(768, 1024),
+      ]) {
+        testWidgets('$code ${size.width.toInt()}x${size.height.toInt()}: '
+            'no overflow', (t) async {
+          await openAdd(t, locale: Locale(code), w: size.width, h: size.height);
+          expect(t.takeException(), isNull);
+          if (code != 'en') {
+            expect(find.text('Save allergy'), findsNothing);
+            expect(find.text('Cancel'), findsNothing);
+            expect(find.textContaining('Optional'), findsNothing);
+            expect(find.textContaining('SEVERITY'), findsNothing);
+            expect(find.text('Food'), findsNothing);
+          }
+        });
+      }
+    }
   });
 }

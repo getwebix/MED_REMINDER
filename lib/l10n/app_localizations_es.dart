@@ -10,6 +10,154 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get addSymptomTitle => 'Añadir síntoma';
+
+  @override
+  String get addSymptomNameLabel => 'Nombre del síntoma';
+
+  @override
+  String get addSymptomNameHint => 'p. ej., dolor de cabeza, náuseas, mareo';
+
+  @override
+  String get symptomChipNausea => 'Náuseas';
+
+  @override
+  String get symptomChipHeadache => 'Dolor de cabeza';
+
+  @override
+  String get symptomChipDizziness => 'Mareo';
+
+  @override
+  String get symptomChipFatigue => 'Fatiga';
+
+  @override
+  String get symptomChipStomach => 'Malestar estomacal';
+
+  @override
+  String get addSymptomSeverityLabel => 'Nivel de gravedad';
+
+  @override
+  String addSymptomLevel(int level) {
+    return 'Nivel $level de 5';
+  }
+
+  @override
+  String get addSymptomSev1 => 'Muy leve';
+
+  @override
+  String get addSymptomSev2 => 'Leve';
+
+  @override
+  String get addSymptomSev3 => 'Moderado';
+
+  @override
+  String get addSymptomSev4 => 'Importante';
+
+  @override
+  String get addSymptomSev5 => 'Grave';
+
+  @override
+  String get addSymptomMedicationLabel => 'Medicamento vinculado';
+
+  @override
+  String get addSymptomMedicationHelp =>
+      'Elige con qué medicamento se relaciona este síntoma';
+
+  @override
+  String get addSymptomNotesLabel => 'Notas (opcional)';
+
+  @override
+  String get addSymptomNotesHint =>
+      'Cualquier detalle adicional sobre este síntoma (p. ej., inicio, con comida)...';
+
+  @override
+  String get addSymptomSave => 'Guardar síntoma';
+
+  @override
+  String get addAllergyThisAllergen => 'este alérgeno';
+
+  @override
+  String get addAllergyTitle => 'Añadir alergia';
+
+  @override
+  String get addAllergyCritical => 'Registro de seguridad crítico';
+
+  @override
+  String get addAllergyRequired => 'Obligatorio';
+
+  @override
+  String get addAllergySearchHint => 'Busca fármaco, clase o ingrediente...';
+
+  @override
+  String addAllergySubBrandGeneric(String generic) {
+    return 'Marca • Genérico: $generic';
+  }
+
+  @override
+  String get addAllergySubIngredient => 'Principio activo';
+
+  @override
+  String addAllergySubIngredientClass(String className) {
+    return 'Principio activo • $className';
+  }
+
+  @override
+  String get addAllergySubMedication => 'Medicamento';
+
+  @override
+  String get addAllergySubClass => 'Clase de fármaco';
+
+  @override
+  String get addAllergyPrimaryMatch => 'Mejor coincidencia';
+
+  @override
+  String get addAllergyReactionLabel => 'Detalles de la reacción';
+
+  @override
+  String get addAllergyOptional => 'Opcional';
+
+  @override
+  String get addAllergyReactionHint =>
+      'Describe síntomas, episodios anteriores o cuándo empezó...';
+
+  @override
+  String get addAllergySeverityLabel => 'Nivel de gravedad';
+
+  @override
+  String get addAllergyTypeLabel => 'Tipo de alérgeno';
+
+  @override
+  String get allergyCategoryMedication => 'Medicamento';
+
+  @override
+  String get allergyCategoryFood => 'Alimento';
+
+  @override
+  String get allergyCategoryEnvironmental => 'Entorno';
+
+  @override
+  String get allergyCategoryOther => 'Otro';
+
+  @override
+  String get addAllergyGuardTitle => 'Control de alergias';
+
+  @override
+  String addAllergyGuardBody(String allergen) {
+    return 'Un medicamento se comprueba con $allergen al abrirlo.';
+  }
+
+  @override
+  String get addAllergySave => 'Guardar alergia';
+
+  @override
+  String get addAllergyCancel => 'Cancelar';
+
+  @override
+  String addAllergySaved(String name) {
+    return '$name guardada en tu lista de alergias';
+  }
+
+  @override
   String get sideEffectsTitle => 'Efectos secundarios';
 
   @override

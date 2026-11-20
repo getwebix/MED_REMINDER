@@ -104,6 +104,276 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @addSymptomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Symptom'**
+  String get addSymptomTitle;
+
+  /// No description provided for @addSymptomNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Symptom Name'**
+  String get addSymptomNameLabel;
+
+  /// No description provided for @addSymptomNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Headache, Nausea, Dizziness'**
+  String get addSymptomNameHint;
+
+  /// No description provided for @symptomChipNausea.
+  ///
+  /// In en, this message translates to:
+  /// **'Nausea'**
+  String get symptomChipNausea;
+
+  /// No description provided for @symptomChipHeadache.
+  ///
+  /// In en, this message translates to:
+  /// **'Headache'**
+  String get symptomChipHeadache;
+
+  /// No description provided for @symptomChipDizziness.
+  ///
+  /// In en, this message translates to:
+  /// **'Dizziness'**
+  String get symptomChipDizziness;
+
+  /// No description provided for @symptomChipFatigue.
+  ///
+  /// In en, this message translates to:
+  /// **'Fatigue'**
+  String get symptomChipFatigue;
+
+  /// No description provided for @symptomChipStomach.
+  ///
+  /// In en, this message translates to:
+  /// **'Stomach upset'**
+  String get symptomChipStomach;
+
+  /// No description provided for @addSymptomSeverityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity Level'**
+  String get addSymptomSeverityLabel;
+
+  /// No description provided for @addSymptomLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level} of 5'**
+  String addSymptomLevel(int level);
+
+  /// No description provided for @addSymptomSev1.
+  ///
+  /// In en, this message translates to:
+  /// **'Very mild'**
+  String get addSymptomSev1;
+
+  /// No description provided for @addSymptomSev2.
+  ///
+  /// In en, this message translates to:
+  /// **'Mild'**
+  String get addSymptomSev2;
+
+  /// No description provided for @addSymptomSev3.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get addSymptomSev3;
+
+  /// No description provided for @addSymptomSev4.
+  ///
+  /// In en, this message translates to:
+  /// **'Significant'**
+  String get addSymptomSev4;
+
+  /// No description provided for @addSymptomSev5.
+  ///
+  /// In en, this message translates to:
+  /// **'Severe'**
+  String get addSymptomSev5;
+
+  /// No description provided for @addSymptomMedicationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked Medication'**
+  String get addSymptomMedicationLabel;
+
+  /// No description provided for @addSymptomMedicationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Select which medication this symptom is linked to'**
+  String get addSymptomMedicationHelp;
+
+  /// No description provided for @addSymptomNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (Optional)'**
+  String get addSymptomNotesLabel;
+
+  /// No description provided for @addSymptomNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any additional details about this symptom (e.g. onset, with food)...'**
+  String get addSymptomNotesHint;
+
+  /// No description provided for @addSymptomSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Symptom'**
+  String get addSymptomSave;
+
+  /// No description provided for @addAllergyThisAllergen.
+  ///
+  /// In en, this message translates to:
+  /// **'this allergen'**
+  String get addAllergyThisAllergen;
+
+  /// No description provided for @addAllergyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Allergy'**
+  String get addAllergyTitle;
+
+  /// No description provided for @addAllergyCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical safety record'**
+  String get addAllergyCritical;
+
+  /// No description provided for @addAllergyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get addAllergyRequired;
+
+  /// No description provided for @addAllergySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search drug, class, or ingredient...'**
+  String get addAllergySearchHint;
+
+  /// No description provided for @addAllergySubBrandGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand • Generic: {generic}'**
+  String addAllergySubBrandGeneric(String generic);
+
+  /// No description provided for @addAllergySubIngredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Active ingredient'**
+  String get addAllergySubIngredient;
+
+  /// No description provided for @addAllergySubIngredientClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Active ingredient • {className}'**
+  String addAllergySubIngredientClass(String className);
+
+  /// No description provided for @addAllergySubMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get addAllergySubMedication;
+
+  /// No description provided for @addAllergySubClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Drug class'**
+  String get addAllergySubClass;
+
+  /// No description provided for @addAllergyPrimaryMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary match'**
+  String get addAllergyPrimaryMatch;
+
+  /// No description provided for @addAllergyReactionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction details'**
+  String get addAllergyReactionLabel;
+
+  /// No description provided for @addAllergyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get addAllergyOptional;
+
+  /// No description provided for @addAllergyReactionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe symptoms, past occurrences, or onset time...'**
+  String get addAllergyReactionHint;
+
+  /// No description provided for @addAllergySeverityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity level'**
+  String get addAllergySeverityLabel;
+
+  /// No description provided for @addAllergyTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of allergen'**
+  String get addAllergyTypeLabel;
+
+  /// No description provided for @allergyCategoryMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get allergyCategoryMedication;
+
+  /// No description provided for @allergyCategoryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get allergyCategoryFood;
+
+  /// No description provided for @allergyCategoryEnvironmental.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get allergyCategoryEnvironmental;
+
+  /// No description provided for @allergyCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get allergyCategoryOther;
+
+  /// No description provided for @addAllergyGuardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergy check'**
+  String get addAllergyGuardTitle;
+
+  /// No description provided for @addAllergyGuardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A medicine is checked against {allergen} when you open it.'**
+  String addAllergyGuardBody(String allergen);
+
+  /// No description provided for @addAllergySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save allergy'**
+  String get addAllergySave;
+
+  /// No description provided for @addAllergyCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get addAllergyCancel;
+
+  /// No description provided for @addAllergySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved to your allergy list'**
+  String addAllergySaved(String name);
+
   /// No description provided for @sideEffectsTitle.
   ///
   /// In en, this message translates to:

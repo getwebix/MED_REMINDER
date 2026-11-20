@@ -203,3 +203,17 @@ Still open (steps 2-4): English text in the screens (5 languages), Add Allergy a
 - Loading is a skeleton; add button has a 48 dp touch area and tooltip; overflow fixed in the card rows (found by the new tests).
 - Tests: 29 new (`side_effects_screen_test.dart`: profile, states, cards, details, export, 5 languages x 3 sizes); full suite 1,638 pass. NOT checked on the emulator (Firebase emulators not running).
 - Open (step 4): Add Symptom screen (text, validation, profile), "(entry) edit/delete".
+
+## Allergies and Side Effects - step 4 (the two forms)
+Add Allergy:
+- All text in 5 languages (25 new keys). New "Type of allergen" chips (Medicine / Food / Environment / Other): before, every allergy was saved as "medication" whatever it was. Picking a drug suggestion sets Medicine.
+- Name capped at 100 characters (the rules' limit).
+- Removed claims that were not true: "Drug class - flags all related medications" (the check is an exact name match, only when a medicine's detail opens), and "Automated Interaction Guard ... screens future prescription additions, scans, and scheduled dosages". The banner now says a medicine is checked against the allergen when you open it. Removed the filler "Step 1 of 1".
+Add Symptom:
+- `AddSymptomSource` seam (add_symptom_source.dart) for ONE profile (given, else selected).
+- Starts EMPTY (it used to be pre-filled with "Nausea", easy to save by mistake). Name length limited by the validator's limit.
+- Text in 5 languages (20 new keys): title, labels, hints, suggestion chips, "Level n of 5", the five severity names, Save. The time label is localized and read at build time (was an English string frozen at open).
+- Removed the fake "CAREGIVER LOG" pulsing tag, and the "Synced" word on the success toast (a queued offline save is not synced).
+- Overflow fix in the severity header (found by the new tests).
+Tests: 21 new Add Allergy tests (type, severity, length, claims, 5 languages x 3 sizes) and 26 Add Symptom tests; full suite 1,682 pass. NOT checked on the emulator (Firebase emulators not running).
+Not done: splitting the two long form files (add_allergy ~1,150 lines, add_symptom ~1,380) into smaller widgets; Settings still has a second allergy screen.

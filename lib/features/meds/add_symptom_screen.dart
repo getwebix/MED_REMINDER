@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/app_exception.dart';
@@ -12,57 +13,37 @@ import '../../core/vitals/symptom_validator.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../models/medication.dart';
-import '../../repositories/medication_repository.dart';
-import '../../repositories/firebase_symptom_repository.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
+import 'add_symptom_source.dart';
 
-/// ============================================================
-/// ADD SYMPTOM — caregiver log entry form
+/// Add Symptom: a form to record a side effect of the selected profile: the
+/// symptom (typed or from a suggestion), how strong it was (1 to 5), the
+/// medicine it may be linked to, and an optional note (250 characters).
 ///
-/// PURPOSE:
-/// Naya symptom/side-effect record banana:
-/// • Symptom name (search field + suggestion chips)
-/// • Severity level (1..5 discrete slider)
-/// • Linked medication (modal sheet se selection)
-/// • Optional notes (250 char limit)
-///
-/// NAVIGATION:
-/// Side Effects → + → Add Symptom
-/// Save → toast → pop(true) → Side Effects list refresh
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-/// Naye colors (symptomMild, toastBackground etc.)
-/// AppColors mein add kar ke use hue hain.
-///
-/// BOTTOM BAR:
-/// Shared AppBottomNavigation (baaki detail screens jaisi).
-///
-/// TODO Backend:
-/// Firestore side_effects/{id} create:
-/// { memberId, medicationId, medicationName, symptom,
-///   severity, note, recordedAt: serverTimestamp() }
-/// ============================================================
+/// Saving goes through [AddSymptomSource] (Firestore unless a test gives
+/// another) for ONE profile: [profileId], or the profile selected in the app.
 class AddSymptomScreen extends StatefulWidget {
-  const AddSymptomScreen({super.key});
+  const AddSymptomScreen({super.key, this.source, this.profileId});
+
+  /// Where the medicines come from and the symptom goes to (null = Firestore).
+  final AddSymptomSource? source;
+
+  /// The profile it is saved for (null = the selected profile).
+  final String? profileId;
 
   @override
   State<AddSymptomScreen> createState() => _AddSymptomScreenState();
 }
 
-class _AddSymptomScreenState extends State<AddSymptomScreen>
-    with SingleTickerProviderStateMixin {
-  // Suggestion chips — design mock ki fixed list.
-  static const List<String> _suggestions = [
-    'Nausea',
-    'Headache',
-    'Dizziness',
-    'Fatigue',
-    'Stomach upset',
-  ];
+class _AddSymptomScreenState extends State<AddSymptomScreen> {
+  late final AddSymptomSource _source =
+      widget.source ?? FirebaseAddSymptomSource();
 
-  // Severity 1..5 ke design fill positions (non-linear per mock).
+  String? get _profileId =>
+      widget.profileId ?? ProfileController.instance.memberId;
+
+  /// Where the slider's five steps sit along the track.
   static const Map<int, double> _severityFill = {
     1: 0.10,
     2: 0.35,
@@ -74,8 +55,8 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
   late final TextEditingController _symptomController;
   late final TextEditingController _notesController;
 
-  // Design initial state: input "Nausea", chip active.
-  String _selectedChip = 'Nausea';
+  /// The suggestion chip that matches the text, if any.
+  String _selectedChip = '';
   int _severity = 3;
   int _notesLength = 0;
 
@@ -89,25 +70,14 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
   bool _toastVisible = false;
   Timer? _toastTimer;
 
-  late final String _todayLabel;
-
-  // "Caregiver Log" dot ka pulse animation (design: animate-pulse).
-  late final AnimationController _pulseController;
-
   @override
   void initState() {
     super.initState();
 
-    _symptomController = TextEditingController(text: _selectedChip);
+    _symptomController = TextEditingController();
     _notesController = TextEditingController();
 
     _loadMedications();
-    _todayLabel = _buildTodayLabel();
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
   }
 
   @override
@@ -116,7 +86,6 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
 
     _symptomController.dispose();
     _notesController.dispose();
-    _pulseController.dispose();
 
     super.dispose();
   }
@@ -125,20 +94,18 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
   // SEVERITY HELPERS
   // ============================================================
 
-  String get _severityName {
+  String _severityName(AppLocalizations l10n) {
     switch (_severity) {
       case 1:
-        return 'Very Mild';
+        return l10n.addSymptomSev1;
       case 2:
-        return 'Mild';
-      case 3:
-        return 'Moderate';
+        return l10n.addSymptomSev2;
       case 4:
-        return 'Significant';
+        return l10n.addSymptomSev4;
       case 5:
-        return 'Severe';
+        return l10n.addSymptomSev5;
       default:
-        return 'Moderate';
+        return l10n.addSymptomSev3;
     }
   }
 
@@ -159,10 +126,10 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
     }
   }
 
-  /// Slider thumb/fill position — design percents (10%..100%).
+  /// Slider thumb/fill position (10% to 100%).
   double get _severityFillPercent => _severityFill[_severity] ?? 0.60;
 
-  /// Drag/tap position se nearest severity step pick karta hai.
+  /// Picks the nearest of the five steps for a drag or tap position.
   void _handleSliderTouch(double dx, double width) {
     if (width <= 0) return;
 
@@ -207,14 +174,11 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
   }
 
   Future<void> _loadMedications() async {
-    final memberId = ProfileController.instance.memberId;
+    final memberId = _profileId;
     if (memberId == null || memberId.isEmpty) return;
 
     try {
-      // Same source as the Meds screen (M5 `status == active`).
-      final meds = await MedicationRepository.instance
-          .watchActiveMedications(memberId)
-          .first;
+      final meds = List.of(await _source.activeMedications(memberId));
       meds.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       if (!mounted) return;
       setState(() => _medications = meds);
@@ -257,7 +221,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
       return;
     }
 
-    final memberId = ProfileController.instance.memberId;
+    final memberId = _profileId;
     if (memberId == null || memberId.isEmpty) {
       _showMessage(l10n.vitalsErrNoProfile);
       return;
@@ -266,7 +230,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
     setState(() => _saving = true);
     try {
       final outcome = await queuedWrite(
-        () => FirebaseSymptomRepository.instance.add(
+        () => _source.add(
           memberId,
           SymptomEntry(
             symptom: symptom,
@@ -305,28 +269,11 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
 
     setState(() => _toastVisible = true);
 
-    // Design: toast 2.5s baad hide hota hai.
     _toastTimer = Timer(const Duration(milliseconds: 2500), () {
       if (!mounted) return;
 
       Navigator.of(context).pop(true);
     });
-  }
-
-  // ============================================================
-  // DATE/TIME LABEL — design: "Today, 2:45 PM"
-  // ============================================================
-
-  String _buildTodayLabel() {
-    final now = DateTime.now();
-
-    final hour = now.hour;
-    final minute = now.minute.toString().padLeft(2, '0');
-    final period = hour >= 12 ? 'PM' : 'AM';
-
-    final twelveHour = hour == 0 ? 12 : (hour > 12 ? hour - 12 : hour);
-
-    return 'Today, $twelveHour:$minute $period';
   }
 
   // ============================================================
@@ -402,9 +349,9 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
 
               const SizedBox(width: 4),
 
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Add Symptom',
+                  AppLocalizations.of(context).addSymptomTitle,
                   style: TextStyle(
                     color: AppColors.surface,
                     fontSize: 20,
@@ -462,62 +409,29 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
   }
 
   // ============================================================
-  // CONTEXT ROW — pulsing dot + caregiver log + time
+  // CONTEXT ROW: when it is recorded
   // ============================================================
 
   Widget _buildContextRow() {
-    return Row(
-      children: [
-        AnimatedBuilder(
-          animation: _pulseController,
-          builder: (context, child) {
-            return Opacity(
-              opacity: Tween<double>(
-                begin: 1,
-                end: 0.35,
-              ).transform(_pulseController.value),
-              child: child,
-            );
-          },
-          child: Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: AppColors.textTeal,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
 
-        const SizedBox(width: 7),
-
-        const Expanded(
-          child: Text(
-            'CAREGIVER LOG  ',
-            style: TextStyle(
-              color: AppColors.textTeal,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-            ),
-          ),
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: Text(
+        l10n.sideEffectsToday(DateFormat.jm(locale).format(DateTime.now())),
+        style: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3,
         ),
-
-        Text(
-          _todayLabel,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
   // ============================================================
-  // SECTION LABEL — design: uppercase label-sm
+  // SECTION LABEL
   // ============================================================
 
   Widget _sectionLabel(String text) {
@@ -533,14 +447,22 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
   }
 
   // ============================================================
-  // SECTION 1 — SYMPTOM NAME (input + suggestion chips)
+  // SECTION 1: SYMPTOM NAME (input + suggestion chips)
   // ============================================================
+
+  List<String> _suggestions(AppLocalizations l10n) => [
+    l10n.symptomChipNausea,
+    l10n.symptomChipHeadache,
+    l10n.symptomChipDizziness,
+    l10n.symptomChipFatigue,
+    l10n.symptomChipStomach,
+  ];
 
   Widget _buildSymptomSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionLabel('Symptom Name'),
+        _sectionLabel(AppLocalizations.of(context).addSymptomNameLabel),
 
         const SizedBox(height: 8),
 
@@ -552,7 +474,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final suggestion in _suggestions)
+            for (final suggestion in _suggestions(AppLocalizations.of(context)))
               _buildSuggestionChip(suggestion),
           ],
         ),
@@ -569,13 +491,15 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
       ),
       child: TextField(
         controller: _symptomController,
+        maxLength: SymptomValidator.maxNameLength,
         style: const TextStyle(
           color: AppColors.textPrimary,
           fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
         decoration: InputDecoration(
-          hintText: 'e.g. Headache, Nausea, Dizziness',
+          counterText: '',
+          hintText: AppLocalizations.of(context).addSymptomNameHint,
           hintStyle: const TextStyle(
             color: AppColors.fieldHint,
             fontSize: 15,
@@ -665,9 +589,13 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
       children: [
         Row(
           children: [
-            _sectionLabel('Severity Level'),
+            Expanded(
+              child: _sectionLabel(
+                AppLocalizations.of(context).addSymptomSeverityLabel,
+              ),
+            ),
 
-            const Spacer(),
+            const SizedBox(width: 8),
 
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
@@ -676,7 +604,8 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                'Level $_severity of 5',
+                AppLocalizations.of(context).addSymptomLevel(_severity),
+                maxLines: 1,
                 style: const TextStyle(
                   color: AppColors.textTeal,
                   fontSize: 11,
@@ -703,16 +632,15 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
       ),
       child: Column(
         children: [
-          // Extremes markers — Mild left, Severe right.
           Row(
             children: [
               Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
-                  _SeverityDot(color: AppColors.symptomMildDot),
-                  SizedBox(width: 6),
+                children: [
+                  const _SeverityDot(color: AppColors.symptomMildDot),
+                  const SizedBox(width: 6),
                   Text(
-                    'Mild',
+                    AppLocalizations.of(context).sideEffectSeverityMild,
                     style: TextStyle(
                       color: AppColors.symptomMild,
                       fontSize: 11,
@@ -726,17 +654,17 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
 
               Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                   Text(
-                    'Severe',
+                    AppLocalizations.of(context).sideEffectSeveritySevere,
                     style: TextStyle(
                       color: AppColors.symptomSevere,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  SizedBox(width: 6),
-                  _SeverityDot(color: AppColors.symptomSevere),
+                  const SizedBox(width: 6),
+                  const _SeverityDot(color: AppColors.symptomSevere),
                 ],
               ),
             ],
@@ -880,8 +808,8 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
                 );
               },
               child: Text(
-                _severityName,
-                key: ValueKey(_severityName),
+                _severityName(AppLocalizations.of(context)),
+                key: ValueKey(_severityName(AppLocalizations.of(context))),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 17,
@@ -903,7 +831,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionLabel('Linked Medication'),
+        _sectionLabel(AppLocalizations.of(context).addSymptomMedicationLabel),
 
         const SizedBox(height: 8),
 
@@ -912,17 +840,17 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
         const SizedBox(height: 8),
 
         Row(
-          children: const [
-            Icon(
+          children: [
+            const Icon(
               Icons.info_outline_rounded,
               size: 14,
               color: AppColors.textTeal,
             ),
-            SizedBox(width: 6),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Select which medication this symptom is linked to',
-                style: TextStyle(color: AppColors.textTeal, fontSize: 13),
+                AppLocalizations.of(context).addSymptomMedicationHelp,
+                style: const TextStyle(color: AppColors.textTeal, fontSize: 13),
               ),
             ),
           ],
@@ -1034,7 +962,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
   }
 
   // ============================================================
-  // MEDICATION PICKER — modal sheet (MedsData se)
+  // MEDICATION PICKER (modal sheet)
   // ============================================================
 
   void _openMedicationPicker() {
@@ -1161,7 +1089,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionLabel('Notes (Optional)'),
+        _sectionLabel(AppLocalizations.of(context).addSymptomNotesLabel),
 
         const SizedBox(height: 8),
 
@@ -1181,12 +1109,13 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
               fontSize: 14,
               height: 1.5,
             ),
-            decoration: const InputDecoration(
-              hintText:
-                  'Any additional details about this symptom '
-                  '(e.g. onset, with food)...',
-              hintStyle: TextStyle(color: AppColors.fieldHint, fontSize: 14),
-              contentPadding: EdgeInsets.all(16),
+            decoration: InputDecoration(
+              hintText: AppLocalizations.of(context).addSymptomNotesHint,
+              hintStyle: const TextStyle(
+                color: AppColors.fieldHint,
+                fontSize: 14,
+              ),
+              contentPadding: const EdgeInsets.all(16),
               border: InputBorder.none,
               counterText: '',
               isDense: true,
@@ -1232,19 +1161,22 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Icon(
+              children: [
+                const Icon(
                   Icons.check_circle_rounded,
                   size: 20,
                   color: AppColors.surface,
                 ),
-                SizedBox(width: 8),
-                Text(
-                  'Save Symptom',
-                  style: TextStyle(
-                    color: AppColors.surface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    AppLocalizations.of(context).addSymptomSave,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.surface,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -1259,11 +1191,11 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
             onTap: () {
               Navigator.of(context).maybePop();
             },
-            child: const Padding(
-              padding: EdgeInsets.all(8),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
               child: Text(
-                'Cancel',
-                style: TextStyle(
+                AppLocalizations.of(context).cancel,
+                style: const TextStyle(
                   color: AppColors.textTeal,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -1278,7 +1210,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
   }
 
   // ============================================================
-  // TOAST — save feedback (design: fixed bottom, 2.5s)
+  // TOAST: save feedback at the bottom, 2.5 seconds
   // ============================================================
 
   Widget _buildToast() {
@@ -1324,17 +1256,6 @@ class _AddSymptomScreenState extends State<AddSymptomScreen>
                       ),
                     ),
                   ),
-
-                  const SizedBox(width: 8),
-
-                  const Text(
-                    'Synced',
-                    style: TextStyle(
-                      color: AppColors.toastSynced,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -1365,7 +1286,7 @@ class _SeverityDot extends StatelessWidget {
   }
 }
 
-/// Slider track ka chhota inactive step dot.
+/// A small step dot on the slider track.
 class _StepDot extends StatelessWidget {
   const _StepDot();
 

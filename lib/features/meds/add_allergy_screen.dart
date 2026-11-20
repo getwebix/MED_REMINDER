@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/app_error_text.dart';
 import '../../core/queued_write.dart';
@@ -11,6 +12,7 @@ import '../../widgets/app_bottom_navigation.dart';
 import '../../core/profile/profile_controller.dart';
 import 'allergies_data.dart';
 import 'allergies_source.dart';
+import 'allergy_labels.dart';
 
 import 'dart:async';
 
@@ -43,6 +45,8 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
   // High is selected until the person chooses another.
   AllergySeverity _severity = AllergySeverity.high;
+
+  AllergyCategory _category = AllergyCategory.medication;
 
   int _notesLength = 0;
 
@@ -93,13 +97,14 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
   void _selectSuggestion(String name) {
     setState(() {
+      _category = AllergyCategory.medication;
       _nameController.text = name;
       _nameController.selection = TextSelection.collapsed(offset: name.length);
     });
   }
 
   // ============================================================
-  // M4: LOAD SUGGESTIONS FROM DRUG REPOSITORY
+  // SUGGESTIONS FROM THE DRUG LIST
   // ============================================================
   /// Searches both drug names AND drug classes (e.g., "Penicillins").
   /// Debounced — 300ms wait after user stops typing.
@@ -121,7 +126,9 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
     // Debounce — wait 300ms after user stops typing
     _suggestionDebounce = Timer(const Duration(milliseconds: 300), () async {
-      if (mounted) setState(() => _isLoadingSuggestions = true);
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      setState(() => _isLoadingSuggestions = true);
 
       try {
         final results = <_AllergySuggestion>[];
@@ -140,19 +147,21 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
             final generic = drug.synonyms.isNotEmpty
                 ? drug.synonyms.first
                 : drug.name;
-            subtitle = 'Brand • Generic: $generic';
+            subtitle = l10n.addAllergySubBrandGeneric(generic);
           } else if (isIngredientLevel) {
             // Active ingredient → show first class
             subtitle = drug.classIds.isNotEmpty
-                ? 'Active ingredient • ${drug.classIds.first}'
-                : 'Active ingredient';
+                ? l10n.addAllergySubIngredientClass(drug.classIds.first)
+                : l10n.addAllergySubIngredient;
           } else {
             // Specific drug (SCD) → show strength + dose form
             final parts = <String>[
               if (drug.hasStrength) drug.strength!,
               if (drug.hasDoseForm) drug.doseForm!,
             ];
-            subtitle = parts.isNotEmpty ? parts.join(' • ') : 'Medication';
+            subtitle = parts.isNotEmpty
+                ? parts.join(' • ')
+                : l10n.addAllergySubMedication;
           }
 
           results.add(
@@ -185,7 +194,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
           results.add(
             _AllergySuggestion(
               name: className,
-              subtitle: 'Drug class — flags all related medications',
+              subtitle: l10n.addAllergySubClass,
               related: false,
             ),
           );
@@ -236,7 +245,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
     final name = _nameController.text.trim();
 
     if (name.isEmpty) {
-      _showMessage('Please enter an allergen name.');
+      _showMessage(AppLocalizations.of(context).allergySheetNameRequired);
       return;
     }
 
@@ -254,7 +263,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
         () => source.save(
           profileId: profileId,
           name: name,
-          category: AllergyCategory.medication,
+          category: _category,
           severity: _severity,
           symptoms: _notesController.text.trim(),
         ),
@@ -264,7 +273,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
         _showMessage(
           outcome == SaveOutcome.queued
               ? AppLocalizations.of(context).savedQueuedNotice
-              : '$name saved to your allergy list',
+              : AppLocalizations.of(context).addAllergySaved(name),
         );
         Navigator.of(context).pop(true);
       }
@@ -333,9 +342,9 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
               const SizedBox(width: 4),
 
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Add Allergy',
+                  AppLocalizations.of(context).addAllergyTitle,
                   style: TextStyle(
                     color: AppColors.surface,
                     fontSize: 20,
@@ -382,6 +391,10 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
           const SizedBox(height: 16),
 
+          _buildTypeSection(),
+
+          const SizedBox(height: 16),
+
           _buildGuardBanner(),
 
           const SizedBox(height: 20),
@@ -420,9 +433,10 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
                 const SizedBox(width: 6),
 
-                const Flexible(
+                Flexible(
                   child: Text(
-                    'CRITICAL SAFETY RECORD',
+                    AppLocalizations.of(context).addAllergyCritical
+                        .toUpperCase(),
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.permissionsHeader,
@@ -434,17 +448,6 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
                 ),
               ],
             ),
-          ),
-        ),
-
-        const SizedBox(width: 8),
-
-        const Text(
-          'Step 1 of 1',
-          style: TextStyle(
-            color: AppColors.permissionsSecondary,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -461,9 +464,10 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'ALLERGEN NAME',
+                AppLocalizations.of(context).allergySheetNameLabel
+                    .toUpperCase(),
                 style: TextStyle(
                   color: AppColors.permissionsHeader,
                   fontSize: 11,
@@ -474,7 +478,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
             ),
 
             Text(
-              'Required *',
+              '${AppLocalizations.of(context).addAllergyRequired} *',
               style: const TextStyle(
                 color: AppColors.permissionsErrorIcon,
                 fontSize: 11,
@@ -513,26 +517,30 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
         controller: _nameController,
         onChanged: (value) {
           setState(() {});
-          _loadSuggestions(value); // M4: Fetch from DrugRepository
+          _loadSuggestions(value);
         },
         style: const TextStyle(
           color: AppColors.reportPrimary,
           fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
-        decoration: const InputDecoration(
-          hintText: 'Search drug, class, or ingredient...',
-          hintStyle: TextStyle(
+        inputFormatters: [LengthLimitingTextInputFormatter(100)],
+        decoration: InputDecoration(
+          hintText: AppLocalizations.of(context).addAllergySearchHint,
+          hintStyle: const TextStyle(
             color: AppColors.fieldHint,
             fontSize: 15,
             fontWeight: FontWeight.w500,
           ),
-          suffixIcon: Icon(
+          suffixIcon: const Icon(
             Icons.search_rounded,
             size: 22,
             color: AppColors.permissionsSecondary,
           ),
-          contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 16,
+          ),
           border: InputBorder.none,
           isDense: true,
         ),
@@ -541,7 +549,6 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
   }
 
   List<Widget> _buildSuggestionTiles() {
-    // M4: Show loading indicator while fetching from DrugRepository
     if (_isLoadingSuggestions) {
       return [
         const Padding(
@@ -652,8 +659,8 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
                             color: AppColors.permissionsBadgeBackground,
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: const Text(
-                            'Primary Match',
+                          child: Text(
+                            AppLocalizations.of(context).addAllergyPrimaryMatch,
                             style: TextStyle(
                               color: AppColors.reportTargetText,
                               fontSize: 10,
@@ -717,9 +724,10 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'REACTION DETAILS',
+                AppLocalizations.of(context).addAllergyReactionLabel
+                    .toUpperCase(),
                 style: TextStyle(
                   color: AppColors.permissionsHeader,
                   fontSize: 11,
@@ -729,8 +737,8 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
               ),
             ),
 
-            const Text(
-              'Optional observation',
+            Text(
+              AppLocalizations.of(context).addAllergyOptional,
               style: TextStyle(
                 color: AppColors.permissionsSecondary,
                 fontSize: 11,
@@ -771,10 +779,9 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
                   fontSize: 14,
                   height: 1.5,
                 ),
-                decoration: const InputDecoration(
-                  hintText:
-                      'Describe symptoms, past occurrences, or onset time...',
-                  hintStyle: TextStyle(
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context).addAllergyReactionHint,
+                  hintStyle: const TextStyle(
                     color: AppColors.fieldHint,
                     fontSize: 14,
                   ),
@@ -810,8 +817,8 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'SEVERITY LEVEL',
+        Text(
+          AppLocalizations.of(context).addAllergySeverityLabel.toUpperCase(),
           style: TextStyle(
             color: AppColors.permissionsHeader,
             fontSize: 11,
@@ -824,17 +831,75 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
         Row(
           children: [
-            Expanded(child: _buildSeverityChip(AllergySeverity.high, 'High')),
+            for (final severity in const [
+              AllergySeverity.high,
+              AllergySeverity.moderate,
+              AllergySeverity.mild,
+            ]) ...[
+              if (severity != AllergySeverity.high) const SizedBox(width: 8),
+              Expanded(
+                child: _buildSeverityChip(
+                  severity,
+                  AllergyLabels.severity(
+                    AppLocalizations.of(context),
+                    severity,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
 
-            const SizedBox(width: 8),
+  // ============================================================
+  // SECTION 4 - TYPE OF ALLERGEN
+  // ============================================================
 
-            Expanded(
-              child: _buildSeverityChip(AllergySeverity.moderate, 'Moderate'),
-            ),
+  Widget _buildTypeSection() {
+    final l10n = AppLocalizations.of(context);
+    final labels = {
+      AllergyCategory.medication: l10n.allergyCategoryMedication,
+      AllergyCategory.food: l10n.allergyCategoryFood,
+      AllergyCategory.environmental: l10n.allergyCategoryEnvironmental,
+      AllergyCategory.other: l10n.allergyCategoryOther,
+    };
 
-            const SizedBox(width: 8),
-
-            Expanded(child: _buildSeverityChip(AllergySeverity.mild, 'Mild')),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.addAllergyTypeLabel.toUpperCase(),
+          style: const TextStyle(
+            color: AppColors.permissionsHeader,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final category in AllergyCategory.values)
+              ChoiceChip(
+                key: Key('allergy-type-${category.name}'),
+                label: Text(labels[category]!),
+                selected: _category == category,
+                onSelected: (_) => setState(() => _category = category),
+                selectedColor: AppColors.formAccent,
+                backgroundColor: AppColors.surface,
+                labelStyle: TextStyle(
+                  color: _category == category
+                      ? AppColors.surface
+                      : AppColors.permissionsSecondary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+                showCheckmark: false,
+              ),
           ],
         ),
       ],
@@ -918,12 +983,15 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
   }
 
   // ============================================================
-  // GUARD BANNER — automated interaction guard
+  // GUARD BANNER
   // ============================================================
 
   Widget _buildGuardBanner() {
     final typedName = _nameController.text.trim();
-    final allergen = typedName.isEmpty ? 'this allergen' : typedName;
+    final l10n = AppLocalizations.of(context);
+    final allergen = typedName.isEmpty
+        ? l10n.addAllergyThisAllergen
+        : typedName;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -964,8 +1032,8 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Automated Interaction Guard',
+                Text(
+                  l10n.addAllergyGuardTitle,
                   style: TextStyle(
                     color: AppColors.reportPrimary,
                     fontSize: 13,
@@ -976,8 +1044,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
                 const SizedBox(height: 3),
 
                 Text(
-                  'MedRemind screens future prescription additions, scans, '
-                  'and scheduled dosages against $allergen.',
+                  l10n.addAllergyGuardBody(allergen),
                   style: const TextStyle(
                     color: AppColors.permissionsSecondary,
                     fontSize: 12,
@@ -1015,7 +1082,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
                 ),
               ],
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
@@ -1026,7 +1093,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
                 SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    'Save Allergy to Health Profile',
+                    AppLocalizations.of(context).addAllergySave,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.surface,
@@ -1047,10 +1114,10 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
             onTap: () {
               Navigator.of(context).maybePop();
             },
-            child: const Padding(
-              padding: EdgeInsets.all(8),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
               child: Text(
-                'Cancel & Return',
+                AppLocalizations.of(context).addAllergyCancel,
                 style: TextStyle(
                   color: AppColors.permissionsSecondary,
                   fontSize: 13,

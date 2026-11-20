@@ -10,6 +10,153 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get addSymptomTitle => 'إضافة عرض';
+
+  @override
+  String get addSymptomNameLabel => 'اسم العرض';
+
+  @override
+  String get addSymptomNameHint => 'مثال: صداع، غثيان، دوخة';
+
+  @override
+  String get symptomChipNausea => 'غثيان';
+
+  @override
+  String get symptomChipHeadache => 'صداع';
+
+  @override
+  String get symptomChipDizziness => 'دوخة';
+
+  @override
+  String get symptomChipFatigue => 'إرهاق';
+
+  @override
+  String get symptomChipStomach => 'اضطراب في المعدة';
+
+  @override
+  String get addSymptomSeverityLabel => 'مستوى الشدة';
+
+  @override
+  String addSymptomLevel(int level) {
+    return 'المستوى $level من 5';
+  }
+
+  @override
+  String get addSymptomSev1 => 'خفيف جدًا';
+
+  @override
+  String get addSymptomSev2 => 'خفيف';
+
+  @override
+  String get addSymptomSev3 => 'متوسط';
+
+  @override
+  String get addSymptomSev4 => 'ملحوظ';
+
+  @override
+  String get addSymptomSev5 => 'شديد';
+
+  @override
+  String get addSymptomMedicationLabel => 'الدواء المرتبط';
+
+  @override
+  String get addSymptomMedicationHelp => 'اختر الدواء المرتبط بهذا العرض';
+
+  @override
+  String get addSymptomNotesLabel => 'ملاحظات (اختياري)';
+
+  @override
+  String get addSymptomNotesHint =>
+      'أي تفاصيل إضافية عن هذا العرض (مثل بدايته، مع الطعام)...';
+
+  @override
+  String get addSymptomSave => 'حفظ العرض';
+
+  @override
+  String get addAllergyThisAllergen => 'هذه المادة';
+
+  @override
+  String get addAllergyTitle => 'إضافة حساسية';
+
+  @override
+  String get addAllergyCritical => 'سجل سلامة حرج';
+
+  @override
+  String get addAllergyRequired => 'مطلوب';
+
+  @override
+  String get addAllergySearchHint => 'ابحث عن دواء أو فئة أو مكوّن...';
+
+  @override
+  String addAllergySubBrandGeneric(String generic) {
+    return 'علامة تجارية • الاسم العلمي: $generic';
+  }
+
+  @override
+  String get addAllergySubIngredient => 'مادة فعالة';
+
+  @override
+  String addAllergySubIngredientClass(String className) {
+    return 'مادة فعالة • $className';
+  }
+
+  @override
+  String get addAllergySubMedication => 'دواء';
+
+  @override
+  String get addAllergySubClass => 'فئة دوائية';
+
+  @override
+  String get addAllergyPrimaryMatch => 'أفضل تطابق';
+
+  @override
+  String get addAllergyReactionLabel => 'تفاصيل التفاعل';
+
+  @override
+  String get addAllergyOptional => 'اختياري';
+
+  @override
+  String get addAllergyReactionHint =>
+      'صف الأعراض أو الحالات السابقة أو وقت البداية...';
+
+  @override
+  String get addAllergySeverityLabel => 'مستوى الشدة';
+
+  @override
+  String get addAllergyTypeLabel => 'نوع المادة المسببة للحساسية';
+
+  @override
+  String get allergyCategoryMedication => 'دواء';
+
+  @override
+  String get allergyCategoryFood => 'طعام';
+
+  @override
+  String get allergyCategoryEnvironmental => 'بيئة';
+
+  @override
+  String get allergyCategoryOther => 'أخرى';
+
+  @override
+  String get addAllergyGuardTitle => 'فحص الحساسية';
+
+  @override
+  String addAllergyGuardBody(String allergen) {
+    return 'تتم مقارنة الدواء بـ $allergen عند فتحه.';
+  }
+
+  @override
+  String get addAllergySave => 'حفظ الحساسية';
+
+  @override
+  String get addAllergyCancel => 'إلغاء';
+
+  @override
+  String addAllergySaved(String name) {
+    return 'تم حفظ $name في قائمة الحساسية';
+  }
+
+  @override
   String get sideEffectsTitle => 'الآثار الجانبية';
 
   @override
