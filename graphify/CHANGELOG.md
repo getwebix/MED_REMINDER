@@ -217,3 +217,13 @@ Add Symptom:
 - Overflow fix in the severity header (found by the new tests).
 Tests: 21 new Add Allergy tests (type, severity, length, claims, 5 languages x 3 sizes) and 26 Add Symptom tests; full suite 1,682 pass. NOT checked on the emulator (Firebase emulators not running).
 Not done: splitting the two long form files (add_allergy ~1,150 lines, add_symptom ~1,380) into smaller widgets; Settings still has a second allergy screen.
+
+## Emulator pass: Allergies, Side Effects, Add forms (real screens)
+Checked on the Android emulator with a fresh test account (tester1@example.com / Test1234!, signed up through the app): empty Allergies, Add Allergy (Food, Mild), the card with the food icon, Edit (severity + symptoms saved), Remove (confirmation, then gone), empty Side Effects, Add Symptom (starts empty, chip, slider, note), the entry in the list after a restart, the details sheet, and Export opening the Report Builder with only "Side effects" ticked and generating a report.
+Found and fixed on the real screens:
+- Side Effects: a short list floated in the middle of the screen (a `Center` instead of top alignment).
+- Side Effects details sheet shrank to its content width (now full width).
+- Side Effects card: the date was not flush right.
+- Allergies: the count row sat tight under the header (more top padding).
+Tooling: new optional `--dart-define=EMULATOR_HOST=...` in main.dart for PCs where the Android emulator cannot reach 10.0.2.2.
+Notes for next time: (1) an Auth-emulator user created by REST has no `users/{uid}` document and the app then fails writing it ("permission-denied"): sign up through the app instead. (2) The AVD lost its default route once; `adb reboot` fixed it.

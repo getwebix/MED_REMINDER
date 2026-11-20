@@ -128,7 +128,12 @@ Future<void> main() async {
   //   - Cloud Storage bucket not provisioned (Spark plan limitation)
   //   - Will add later when implementing image uploads
   if (AppConfig.useEmulator) {
-    final String emulatorHost = Platform.isAndroid ? '10.0.2.2' : '127.0.0.1';
+    // --dart-define=EMULATOR_HOST=127.0.0.1 (with `adb reverse` for the
+    // ports) is for a PC whose firewall blocks the 10.0.2.2 route.
+    const hostOverride = String.fromEnvironment('EMULATOR_HOST');
+    final String emulatorHost = hostOverride.isNotEmpty
+        ? hostOverride
+        : (Platform.isAndroid ? '10.0.2.2' : '127.0.0.1');
     debugPrint('🔥 Using Firebase Emulators at $emulatorHost');
 
     // Firestore emulator (port 8080)

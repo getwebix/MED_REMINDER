@@ -136,7 +136,8 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
         children: [
           _buildHeader(),
           Expanded(
-            child: Center(
+            child: Align(
+              alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: _buildContent(),
@@ -365,7 +366,8 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
 
                 const SizedBox(width: 8),
 
-                Flexible(
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 130),
                   child: Text(
                     _formatEntryDate(entry.recordedAt),
                     textAlign: TextAlign.end,
@@ -727,48 +729,51 @@ class _EntryDetails extends StatelessWidget {
     }
 
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        child: Column(
-          key: const Key('side-effect-details'),
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              entry.symptom,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
+      child: SizedBox(
+        width: double.infinity,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
+            key: const Key('side-effect-details'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                entry.symptom,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              SideEffectLabels.severity(l10n, entry),
-              style: TextStyle(
-                color: entry.level == SideEffectSeverityLevel.severe
-                    ? AppColors.symptomSevere
-                    : AppColors.formAccent,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+              const SizedBox(height: 6),
+              Text(
+                SideEffectLabels.severity(l10n, entry),
+                style: TextStyle(
+                  color: entry.level == SideEffectSeverityLevel.severe
+                      ? AppColors.symptomSevere
+                      : AppColors.formAccent,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            row(
-              l10n.sideEffectsDetailMedicine,
-              entry.medicationLabel.isEmpty
-                  ? l10n.symptomNoMedication
-                  : entry.medicationLabel,
-            ),
-            row(
-              l10n.sideEffectsDetailWhen,
-              '${DateFormat.yMMMEd(locale).format(when)}, '
-              '${DateFormat.jm(locale).format(when)}',
-            ),
-            row(
-              l10n.sideEffectsDetailNote,
-              note.isEmpty ? l10n.sideEffectsDetailNoNote : note,
-            ),
-          ],
+              row(
+                l10n.sideEffectsDetailMedicine,
+                entry.medicationLabel.isEmpty
+                    ? l10n.symptomNoMedication
+                    : entry.medicationLabel,
+              ),
+              row(
+                l10n.sideEffectsDetailWhen,
+                '${DateFormat.yMMMEd(locale).format(when)}, '
+                '${DateFormat.jm(locale).format(when)}',
+              ),
+              row(
+                l10n.sideEffectsDetailNote,
+                note.isEmpty ? l10n.sideEffectsDetailNoNote : note,
+              ),
+            ],
+          ),
         ),
       ),
     );
