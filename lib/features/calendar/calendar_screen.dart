@@ -20,6 +20,7 @@ import 'calendar_range.dart';
 import 'calendar_source.dart';
 import 'missed_dose_reason_modal.dart';
 import '../../widgets/app_avatar.dart';
+import '../../widgets/notification_bell.dart';
 
 /// The calendar of one profile: a month or week of coloured days (taken,
 /// partly taken, missed), the doses of the chosen day, the reason for a missed
@@ -29,7 +30,13 @@ import '../../widgets/app_avatar.dart';
 /// another) for ONE profile: [profileId], or the profile selected in the app.
 /// Days are cut in that profile's time zone, like Home does.
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key, this.source, this.profileId, this.clock});
+  const CalendarScreen({
+    super.key,
+    this.source,
+    this.profileId,
+    this.clock,
+    this.unseenNotifications,
+  });
 
   /// Where the doses come from (null = Firestore).
   final CalendarSource? source;
@@ -40,6 +47,10 @@ class CalendarScreen extends StatefulWidget {
 
   /// The current time (tests give a fixed one; null = the real clock).
   final DateTime Function()? clock;
+
+  /// How many notifications of a profile are new (null = the real feed); the
+  /// red dot on the bell shows only when this is above 0.
+  final Future<int> Function(String profileId)? unseenNotifications;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -706,34 +717,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ),
 
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          // TODO Backend:
-                          // Current user/member ka notification
-                          // center / unread alerts load karne hain.
-                        },
-                        icon: const Icon(
-                          Icons.notifications_none_rounded,
-                          color: AppColors.surface,
-                        ),
-                      ),
-
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: AppColors.notificationDot,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ],
+                  NotificationBell(
+                    profileId: _profileId,
+                    unseenNotifications: widget.unseenNotifications,
+                    bellKey: const Key('calendar-bell'),
+                    dotKey: const Key('calendar-bell-dot'),
                   ),
 
                   const AppAvatar(

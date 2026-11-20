@@ -244,3 +244,9 @@ Done:
 - Tests: 10 range, 13 Calendar screen, 9 Adherence Detail; full suite 1,714 pass. Not on the emulator yet.
 Still open (steps 2-6): bell, English text, reason modal, dummy code in adherence_data, long files, medicine photos.
 - Calendar step 1 emulator check: the month renders from the new source for the selected profile (tester1; no doses yet). Found and fixed on the real screen: a large blank gap between the weekday names and the first row of days (the GridView took the status-bar padding): `padding: EdgeInsets.zero`.
+
+## Calendar - step 2 (the bell)
+- The Calendar bell did nothing and its red dot was always on (the same as Meds before). It is now the shared `NotificationBell` (lib/widgets/notification_bell.dart): opens the Notifications of the profile shown, and the dot shows only while there are notifications not yet looked at (same rule as the Meds bell: checked on show, on a change of profile, after the list closes, every 10 minutes; a failed check keeps the dot as it was). Semantics label "Notifications (n)".
+- The Meds screen now uses the same widget (its own copy of the logic is gone; keys `meds-bell` / `meds-bell-dot` kept).
+- Tests: 10 for the bell, 4 for Calendar; full suite 1,728 pass. NOT checked on the emulator this time (the AVD had been killed by low memory).
+- Not changed: Home's bell still shows its dot for "a dose was missed today".

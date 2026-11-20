@@ -7,6 +7,7 @@ import 'package:med_remind_app/core/dose_zone.dart';
 import 'package:med_remind_app/core/profile/profile_controller.dart';
 import 'package:med_remind_app/features/calendar/calendar_screen.dart';
 import 'package:med_remind_app/features/calendar/calendar_source.dart';
+import 'package:med_remind_app/features/home/notifications_inbox_screen.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
 import 'package:med_remind_app/models/dose.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,6 +93,7 @@ Future<FakeCalendar> open(
   double w = 390,
   double h = 844,
   Locale? locale,
+  Future<int> Function(String)? unseen,
 }) async {
   final src = source ?? FakeCalendar();
   t.view.physicalSize = Size(w * 2, h * 2);
@@ -107,6 +109,7 @@ Future<FakeCalendar> open(
         profileId: profileId,
         // 08:00 on 20 Nov 2026 in Karachi.
         clock: () => now ?? DateTime.utc(2026, 11, 20, 3),
+        unseenNotifications: unseen ?? (_) async => 0,
       ),
     ),
   );
@@ -213,6 +216,40 @@ void main() {
       // December 2026 in Karachi.
       expect(src.last.startUtc, DateTime.utc(2026, 11, 30, 19));
       expect(src.last.endUtc, DateTime.utc(2026, 12, 31, 19));
+    });
+  });
+
+  group('the bell', () {
+    testWidgets('no red dot when nothing is new', (t) async {
+      await open(t);
+      expect(find.byKey(const Key('calendar-bell-dot')), findsNothing);
+    });
+
+    testWidgets('a red dot when there is something new', (t) async {
+      await open(t, unseen: (_) async => 2);
+      await t.pump();
+      expect(find.byKey(const Key('calendar-bell-dot')), findsOneWidget);
+    });
+
+    testWidgets('it opens Notifications', (t) async {
+      await open(t);
+      await t.tap(find.byKey(const Key('calendar-bell')));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.byType(NotificationsInboxScreen), findsOneWidget);
+    });
+
+    testWidgets('it asks about the profile that is shown', (t) async {
+      final asked = <String>[];
+      await open(
+        t,
+        profileId: 'p7',
+        unseen: (id) async {
+          asked.add(id);
+          return 0;
+        },
+      );
+      expect(asked, ['p7']);
     });
   });
 
