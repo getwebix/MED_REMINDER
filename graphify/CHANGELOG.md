@@ -243,3 +243,4 @@ Done:
 - Rough comments removed from the touched code.
 - Tests: 10 range, 13 Calendar screen, 9 Adherence Detail; full suite 1,714 pass. Not on the emulator yet.
 Still open (steps 2-6): bell, English text, reason modal, dummy code in adherence_data, long files, medicine photos.
+- Calendar step 1 emulator check: the month renders from the new source for the selected profile (tester1; no doses yet). Found and fixed on the real screen: a large blank gap between the weekday names and the first row of days (the GridView took the status-bar padding): `padding: EdgeInsets.zero`.
