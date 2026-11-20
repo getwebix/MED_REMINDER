@@ -10,6 +10,55 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get missedReasonTitle => 'جرعة فائتة';
+
+  @override
+  String get missedReasonQuestion => 'لماذا فاتت هذه الجرعة؟';
+
+  @override
+  String get missedReasonHelp => 'يساعد هذا على معرفة الأنماط وتحسين روتينك.';
+
+  @override
+  String get missedReasonForgot => 'نسيت';
+
+  @override
+  String get missedReasonSideEffect => 'أثر جانبي';
+
+  @override
+  String get missedReasonRanOut => 'نفد الدواء';
+
+  @override
+  String get missedReasonOther => 'أخرى';
+
+  @override
+  String get missedReasonOtherHint => 'اكتب سبب فوات هذه الجرعة...';
+
+  @override
+  String get missedReasonNotesLabel => 'ملاحظات إضافية (اختياري)';
+
+  @override
+  String get missedReasonNotesHint =>
+      'أضف تفاصيل أكثر عن سبب فوات هذه الجرعة...';
+
+  @override
+  String get missedReasonSave => 'حفظ السبب';
+
+  @override
+  String get missedReasonSkip => 'تخطي الآن';
+
+  @override
+  String get missedReasonPick => 'اختر سببًا أو اختر أخرى.';
+
+  @override
+  String get missedReasonTypeIt => 'اكتب السبب.';
+
+  @override
+  String get missedReasonBarrier => 'إغلاق سبب الجرعة الفائتة';
+
+  @override
+  String get missedReasonClose => 'إغلاق';
+
+  @override
   String get calendarTitle => 'التقويم';
 
   @override

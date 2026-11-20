@@ -449,8 +449,12 @@ class DoseRepository {
     required MissedDoseReason reasonCode,
     String? reasonText,
   }) async {
-    final updateData = <String, dynamic>{'reasonCode': reasonCode.value};
-    if (reasonText != null) updateData['reasonText'] = reasonText;
+    // A null text clears an older one: a plain "Forgot" must not keep the
+    // words typed for a previous "Other".
+    final updateData = <String, dynamic>{
+      'reasonCode': reasonCode.value,
+      'reasonText': reasonText,
+    };
 
     try {
       await _dosesRef(profileId).doc(doseId).update(updateData);

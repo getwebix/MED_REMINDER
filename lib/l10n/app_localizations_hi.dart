@@ -10,6 +10,56 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get missedReasonTitle => 'छूटी खुराक';
+
+  @override
+  String get missedReasonQuestion => 'यह खुराक क्यों छूटी?';
+
+  @override
+  String get missedReasonHelp =>
+      'इससे पैटर्न समझने और आपकी दिनचर्या सुधारने में मदद मिलती है।';
+
+  @override
+  String get missedReasonForgot => 'भूल गया';
+
+  @override
+  String get missedReasonSideEffect => 'साइड इफ़ेक्ट';
+
+  @override
+  String get missedReasonRanOut => 'दवा खत्म हो गई';
+
+  @override
+  String get missedReasonOther => 'अन्य';
+
+  @override
+  String get missedReasonOtherHint => 'लिखें कि यह खुराक क्यों छूटी...';
+
+  @override
+  String get missedReasonNotesLabel => 'अतिरिक्त नोट (वैकल्पिक)';
+
+  @override
+  String get missedReasonNotesHint =>
+      'इस खुराक के छूटने के बारे में और जानकारी जोड़ें...';
+
+  @override
+  String get missedReasonSave => 'कारण सहेजें';
+
+  @override
+  String get missedReasonSkip => 'अभी छोड़ें';
+
+  @override
+  String get missedReasonPick => 'कोई कारण चुनें या अन्य चुनें।';
+
+  @override
+  String get missedReasonTypeIt => 'कृपया कारण लिखें।';
+
+  @override
+  String get missedReasonBarrier => 'छूटी खुराक का कारण बंद करें';
+
+  @override
+  String get missedReasonClose => 'बंद करें';
+
+  @override
   String get calendarTitle => 'कैलेंडर';
 
   @override

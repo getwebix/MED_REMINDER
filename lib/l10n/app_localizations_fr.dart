@@ -10,6 +10,58 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get missedReasonTitle => 'Dose manquée';
+
+  @override
+  String get missedReasonQuestion =>
+      'Pourquoi cette dose a-t-elle été manquée ?';
+
+  @override
+  String get missedReasonHelp =>
+      'Cela aide à repérer des habitudes et à améliorer votre routine.';
+
+  @override
+  String get missedReasonForgot => 'Oubli';
+
+  @override
+  String get missedReasonSideEffect => 'Effet secondaire';
+
+  @override
+  String get missedReasonRanOut => 'Plus de stock';
+
+  @override
+  String get missedReasonOther => 'Autre';
+
+  @override
+  String get missedReasonOtherHint =>
+      'Écrivez pourquoi cette dose a été manquée...';
+
+  @override
+  String get missedReasonNotesLabel => 'Notes supplémentaires (facultatif)';
+
+  @override
+  String get missedReasonNotesHint =>
+      'Ajoutez des détails sur la raison de cette dose manquée...';
+
+  @override
+  String get missedReasonSave => 'Enregistrer le motif';
+
+  @override
+  String get missedReasonSkip => 'Passer pour l\'instant';
+
+  @override
+  String get missedReasonPick => 'Choisissez un motif ou sélectionnez Autre.';
+
+  @override
+  String get missedReasonTypeIt => 'Saisissez le motif.';
+
+  @override
+  String get missedReasonBarrier => 'Fermer le motif de la dose manquée';
+
+  @override
+  String get missedReasonClose => 'Fermer';
+
+  @override
   String get calendarTitle => 'Calendrier';
 
   @override

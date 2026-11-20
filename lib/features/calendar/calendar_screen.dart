@@ -267,6 +267,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       status: _mapDoseStatus(dose),
       medicineType: MedicineType.tablet,
       missedReason: dose.reasonText,
+      reasonCode: dose.reasonCode,
     );
   }
 
@@ -484,26 +485,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
       context,
       dose: dose,
       doseDate: _selectedDate,
+      initialReason: dose.reasonCode,
     );
 
     if (!mounted || result == null) {
       // Closed, dismissed or "Skip for now": nothing is saved.
       return;
     }
-
-    // ================= PERSIST TO FIRESTORE =================
-    // The modal's reason type becomes the stored reason code.
-    final reasonCode = _mapReasonType(result.type);
-
-    // The reason text and the note are stored as one text.
-    final reasonText = result.reasonText;
-    final note = result.note;
-
-    final parts = <String>[
-      if (reasonText.isNotEmpty) reasonText,
-      if (note != null && note.isNotEmpty) note,
-    ];
-    final combinedText = parts.isEmpty ? null : parts.join(' — ');
 
     final profileId = _profileId ?? '';
     if (profileId.isEmpty) {
@@ -521,14 +509,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
         () => _source.saveMissedReason(
           profileId: profileId,
           doseId: dose.id,
-          reason: reasonCode,
-          reasonText: combinedText,
+          reason: result.reason,
+          reasonText: result.storedText,
         ),
       );
 
       if (!mounted) return;
       final saved = AppLocalizations.of(context)
-          .calendarReasonSaved(result.reasonText);
+          .calendarReasonSaved(result.describe(AppLocalizations.of(context)));
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -540,7 +528,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
           ),
         );
-      // Stream will auto-refresh _monthDoses → UI updates.
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -551,22 +538,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
         );
     }
-  }
-
-  /// Map modal's reason type → Firestore MissedDoseReason enum.
-  /// Uses string matching so it works regardless of the modal's
-  /// exact enum name.
-  MissedDoseReason _mapReasonType(dynamic type) {
-    final name = (type?.name ?? '').toString().toLowerCase();
-
-    if (name.contains('forgot')) return MissedDoseReason.forgot;
-    if (name.contains('side')) return MissedDoseReason.sideEffect;
-    if (name.contains('out') ||
-        name.contains('stock') ||
-        name.contains('ran')) {
-      return MissedDoseReason.ranOut;
-    }
-    return MissedDoseReason.other;
   }
 
   // ================= BUILD =================
@@ -1325,7 +1296,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     const SizedBox(height: 3),
 
                     Text(
-                      dose.missedReason != null
+                      dose.hasReason
                           ? AppLocalizations.of(context).calendarTapUpdateReason
                           : AppLocalizations.of(context).calendarTapAddReason,
                       style: const TextStyle(

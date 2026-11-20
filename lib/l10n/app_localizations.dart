@@ -104,6 +104,102 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @missedReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed Dose'**
+  String get missedReasonTitle;
+
+  /// No description provided for @missedReasonQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Why was this dose missed?'**
+  String get missedReasonQuestion;
+
+  /// No description provided for @missedReasonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This helps track patterns and improve your routine.'**
+  String get missedReasonHelp;
+
+  /// No description provided for @missedReasonForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot'**
+  String get missedReasonForgot;
+
+  /// No description provided for @missedReasonSideEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Side effect'**
+  String get missedReasonSideEffect;
+
+  /// No description provided for @missedReasonRanOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Ran out'**
+  String get missedReasonRanOut;
+
+  /// No description provided for @missedReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get missedReasonOther;
+
+  /// No description provided for @missedReasonOtherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type why this dose was missed...'**
+  String get missedReasonOtherHint;
+
+  /// No description provided for @missedReasonNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional notes (optional)'**
+  String get missedReasonNotesLabel;
+
+  /// No description provided for @missedReasonNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more details about why this dose was missed...'**
+  String get missedReasonNotesHint;
+
+  /// No description provided for @missedReasonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Reason'**
+  String get missedReasonSave;
+
+  /// No description provided for @missedReasonSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get missedReasonSkip;
+
+  /// No description provided for @missedReasonPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a reason or choose Other.'**
+  String get missedReasonPick;
+
+  /// No description provided for @missedReasonTypeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type the reason.'**
+  String get missedReasonTypeIt;
+
+  /// No description provided for @missedReasonBarrier.
+  ///
+  /// In en, this message translates to:
+  /// **'Close missed dose reason'**
+  String get missedReasonBarrier;
+
+  /// No description provided for @missedReasonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get missedReasonClose;
+
   /// No description provided for @calendarTitle.
   ///
   /// In en, this message translates to:

@@ -260,3 +260,14 @@ Still open (steps 2-6): bell, English text, reason modal, dummy code in adherenc
 - Status label removed from `DoseHistoryItem` (it was English).
 - Tests: 28 new (language and week start, plural, status, hints, no English left in es/fr/ar/hi, 5 languages x 3 sizes with a week-view switch); full suite passes. NOT checked on the emulator (it was not running).
 - Still English: Adherence Detail (step 5) and the missed-dose reason modal (step 4).
+
+## Calendar - step 4 (missed-dose reason dialog)
+- The dialog had its own reason enum and the Calendar turned it into the real `MissedDoseReason` by looking for words in the enum's NAME ("contains('forgot')" ...). Both are now one: the dialog returns the real `MissedDoseReason` (`MissedDoseReasonResult.reason`), no name matching.
+- Before, the stored `reasonText` held English words ("Forgot - note"), whatever the person's language. Now the code is stored as the code, and `reasonText` holds only what was typed ("Other" text and the note, joined) or null.
+- `DoseRepository.updateMissedReason` now writes `reasonText` even when null, so a plain "Forgot" clears words typed earlier for "Other" (the rules allow null).
+- Calendar: a saved CODE counts as "has a reason" (the hint says "update"; before, a code without text still said "add"); the saved reason is pre-selected when it is changed; the confirmation uses the localized name or the typed words.
+- Texts limited to what the rules allow (500 in all): Other 100, note 300 (a longer text would have been refused by the rules).
+- All text in 5 languages (16 new keys). Date via intl. Text sizes of 7.5-11 sp raised to 11-16 sp; close button 44 dp with a tooltip; chips and buttons 44-48 dp; the medicine picture is the shared `MedicinePhoto`.
+- Removed "Running low on <medicine>? Tap to set up a refill reminder": it was not tappable and there is no such reminder.
+- Removed the TODO / Roman Urdu comments.
+- Tests: 36 for the dialog, 7 for the Calendar flow; full suite 1,795 pass. Not on the emulator (it was not running).

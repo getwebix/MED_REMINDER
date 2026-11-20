@@ -1,4 +1,5 @@
 import '../../core/medicine_type.dart';
+import '../../models/dose.dart';
 
 enum DoseHistoryStatus { taken, missed, pending, upcoming }
 
@@ -17,6 +18,7 @@ class DoseHistoryItem {
     required this.status,
     required this.medicineType,
     this.missedReason,
+    this.reasonCode,
   });
 
   final String id;
@@ -27,8 +29,15 @@ class DoseHistoryItem {
   final DoseHistoryStatus status;
   final MedicineType medicineType;
 
-  /// The saved reason of a missed dose.
+  /// The saved text of a missed dose's reason (what was typed).
   final String? missedReason;
+
+  /// The saved reason code of a missed dose, if any.
+  final MissedDoseReason? reasonCode;
+
+  /// A reason is already saved (a code, a text, or both).
+  bool get hasReason =>
+      reasonCode != null || (missedReason != null && missedReason!.isNotEmpty);
 
   String get displayName {
     if (strength.trim().isEmpty) {

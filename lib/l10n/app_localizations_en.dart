@@ -10,6 +10,56 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get missedReasonTitle => 'Missed Dose';
+
+  @override
+  String get missedReasonQuestion => 'Why was this dose missed?';
+
+  @override
+  String get missedReasonHelp =>
+      'This helps track patterns and improve your routine.';
+
+  @override
+  String get missedReasonForgot => 'Forgot';
+
+  @override
+  String get missedReasonSideEffect => 'Side effect';
+
+  @override
+  String get missedReasonRanOut => 'Ran out';
+
+  @override
+  String get missedReasonOther => 'Other';
+
+  @override
+  String get missedReasonOtherHint => 'Type why this dose was missed...';
+
+  @override
+  String get missedReasonNotesLabel => 'Additional notes (optional)';
+
+  @override
+  String get missedReasonNotesHint =>
+      'Add more details about why this dose was missed...';
+
+  @override
+  String get missedReasonSave => 'Save Reason';
+
+  @override
+  String get missedReasonSkip => 'Skip for now';
+
+  @override
+  String get missedReasonPick => 'Please select a reason or choose Other.';
+
+  @override
+  String get missedReasonTypeIt => 'Please type the reason.';
+
+  @override
+  String get missedReasonBarrier => 'Close missed dose reason';
+
+  @override
+  String get missedReasonClose => 'Close';
+
+  @override
   String get calendarTitle => 'Calendar';
 
   @override

@@ -1,91 +1,84 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/medicine_type.dart';
+import '../../l10n/app_localizations.dart';
+import '../../models/dose.dart';
+import '../../widgets/medicine_photo.dart';
 import 'calendar_data.dart';
 
-// ============================================================
-// MISSED DOSE REASON
-//
-// Reusable modal for Calendar / Dashboard.
-//
-// PURPOSE:
-// User se missed dose ka reason capture karna for:
-// • personal history
-// • adherence context
-// • future caregiver context
-//
-// IMPORTANT:
-// Ye full-screen page nahi hai.
-// Existing screen ke upar modal open hota hai.
-//
-// TODO Backend:
-// Save par existing dose-history document update karna hai.
-// Duplicate dose-history record create NAHI karna.
-//
-// Suggested fields:
-// • missedReasonType
-// • missedReasonText
-// • missedReasonNote
-// • reasonRecordedAt
-// • recordedByUserId
-// ============================================================
+/// The words of a missed-dose reason, in the person's language.
+class MissedReasonLabels {
+  const MissedReasonLabels._();
 
-// ============================================================
-// REASON TYPE
-// ============================================================
+  static String of(AppLocalizations l10n, MissedDoseReason reason) {
+    return switch (reason) {
+      MissedDoseReason.forgot => l10n.missedReasonForgot,
+      MissedDoseReason.sideEffect => l10n.missedReasonSideEffect,
+      MissedDoseReason.ranOut => l10n.missedReasonRanOut,
+      MissedDoseReason.other => l10n.missedReasonOther,
+    };
+  }
+}
 
-enum MissedDoseReasonType { forgot, sideEffect, ranOut, other }
-
-// ============================================================
-// RESULT
-//
-// Modal save hone ke baad caller ko ye object milega.
-// null result = user ne close / outside tap / Skip for Now kiya.
-// ============================================================
-
+/// What the person chose in the missed-dose dialog. A null result means the
+/// dialog was closed, dismissed or "Skip for now": nothing is saved.
 class MissedDoseReasonResult {
   const MissedDoseReasonResult({
-    required this.type,
-    required this.reasonText,
+    required this.reason,
+    this.otherText,
     this.note,
   });
 
-  final MissedDoseReasonType type;
+  /// The reason code that is stored (never a piece of text).
+  final MissedDoseReason reason;
 
-  /// Human-readable reason.
-  ///
-  /// Examples:
-  /// Forgot
-  /// Side Effect
-  /// Ran Out
-  /// "Travelling" (Other)
-  final String reasonText;
+  /// What the person typed for "Other" (null for the other reasons).
+  final String? otherText;
 
-  /// Optional additional context.
+  /// Optional extra details.
   final String? note;
+
+  /// The text stored next to the code: the typed reason and the note, joined.
+  /// Null when there is none (a plain "Forgot" stores only its code).
+  String? get storedText {
+    final parts = <String>[
+      if (otherText != null && otherText!.isNotEmpty) otherText!,
+      if (note != null && note!.isNotEmpty) note!,
+    ];
+    return parts.isEmpty ? null : parts.join(' — ');
+  }
+
+  /// What to say back to the person: the typed reason for "Other", else the
+  /// name of the reason.
+  String describe(AppLocalizations l10n) {
+    if (reason == MissedDoseReason.other &&
+        otherText != null &&
+        otherText!.isNotEmpty) {
+      return otherText!;
+    }
+    return MissedReasonLabels.of(l10n, reason);
+  }
 }
 
-// ============================================================
-// SHOW MODAL
-// ============================================================
+/// The limits (the rules allow 500 characters in all).
+const int missedReasonMaxOther = 100;
+const int missedReasonMaxNote = 300;
 
+/// Asks why [dose] was missed. [initialReason] pre-selects the reason that is
+/// already saved, when it is being changed.
 Future<MissedDoseReasonResult?> showMissedDoseReasonModal(
   BuildContext context, {
   required DoseHistoryItem dose,
   DateTime? doseDate,
+  MissedDoseReason? initialReason,
 }) {
   return showGeneralDialog<MissedDoseReasonResult>(
     context: context,
-
     barrierDismissible: true,
-
-    barrierLabel: 'Close missed dose reason',
-
+    barrierLabel: AppLocalizations.of(context).missedReasonBarrier,
     barrierColor: AppColors.headerDark.withValues(alpha: 0.55),
-
     transitionDuration: const Duration(milliseconds: 220),
-
     pageBuilder: (context, animation, secondaryAnimation) {
       return SafeArea(
         child: Center(
@@ -96,13 +89,13 @@ Future<MissedDoseReasonResult?> showMissedDoseReasonModal(
               child: _MissedDoseReasonCard(
                 dose: dose,
                 doseDate: doseDate ?? DateTime.now(),
+                initialReason: initialReason,
               ),
             ),
           ),
         ),
       );
     },
-
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,
@@ -121,130 +114,78 @@ Future<MissedDoseReasonResult?> showMissedDoseReasonModal(
   );
 }
 
-// ============================================================
-// MODAL CARD
-// ============================================================
-
 class _MissedDoseReasonCard extends StatefulWidget {
-  const _MissedDoseReasonCard({required this.dose, required this.doseDate});
+  const _MissedDoseReasonCard({
+    required this.dose,
+    required this.doseDate,
+    this.initialReason,
+  });
 
   final DoseHistoryItem dose;
   final DateTime doseDate;
+  final MissedDoseReason? initialReason;
 
   @override
   State<_MissedDoseReasonCard> createState() => _MissedDoseReasonCardState();
 }
 
+enum _Problem { pick, typeIt }
+
 class _MissedDoseReasonCardState extends State<_MissedDoseReasonCard> {
-  MissedDoseReasonType? _selectedReason;
-
   final TextEditingController _otherController = TextEditingController();
-
   final TextEditingController _notesController = TextEditingController();
 
-  String? _validationMessage;
+  late MissedDoseReason? _selected = widget.initialReason;
+  _Problem? _problem;
 
-  bool get _isOther {
-    return _selectedReason == MissedDoseReasonType.other;
-  }
+  bool get _isOther => _selected == MissedDoseReason.other;
 
   @override
   void dispose() {
     _otherController.dispose();
     _notesController.dispose();
-
     super.dispose();
   }
 
-  // ============================================================
-  // ACTIONS
-  // ============================================================
-
-  void _selectReason(MissedDoseReasonType reason) {
+  void _select(MissedDoseReason reason) {
     setState(() {
-      _selectedReason = reason;
-      _validationMessage = null;
-
-      if (reason != MissedDoseReasonType.other) {
-        _otherController.clear();
-      }
+      _selected = reason;
+      _problem = null;
+      if (reason != MissedDoseReason.other) _otherController.clear();
     });
   }
 
-  void _saveReason() {
-    final selected = _selectedReason;
-
+  void _save() {
+    final selected = _selected;
     if (selected == null) {
-      setState(() {
-        _validationMessage = 'Please select a reason or choose Other.';
-      });
-
+      setState(() => _problem = _Problem.pick);
       return;
     }
 
-    String reasonText;
-
-    switch (selected) {
-      case MissedDoseReasonType.forgot:
-        reasonText = 'Forgot';
-        break;
-
-      case MissedDoseReasonType.sideEffect:
-        reasonText = 'Side Effect';
-        break;
-
-      case MissedDoseReasonType.ranOut:
-        reasonText = 'Ran Out';
-        break;
-
-      case MissedDoseReasonType.other:
-        reasonText = _otherController.text.trim();
-
-        if (reasonText.isEmpty) {
-          setState(() {
-            _validationMessage = 'Please type the reason.';
-          });
-
-          return;
-        }
-        break;
+    String? otherText;
+    if (selected == MissedDoseReason.other) {
+      otherText = _otherController.text.trim();
+      if (otherText.isEmpty) {
+        setState(() => _problem = _Problem.typeIt);
+        return;
+      }
     }
 
     final note = _notesController.text.trim();
-
-    final result = MissedDoseReasonResult(
-      type: selected,
-      reasonText: reasonText,
-      note: note.isEmpty ? null : note,
+    Navigator.of(context).pop(
+      MissedDoseReasonResult(
+        reason: selected,
+        otherText: otherText,
+        note: note.isEmpty ? null : note,
+      ),
     );
-
-    // TODO Backend:
-    // Caller/repository ko existing dose history document id:
-    // widget.dose.id
-    //
-    // ke against ye values persist karni hain:
-    // missedReasonType = selected.name
-    // missedReasonText = reasonText
-    // missedReasonNote = note
-    // reasonRecordedAt = serverTimestamp
-    // recordedByUserId = currentUser.uid
-    //
-    // Duplicate history entry create NAHI karni.
-
-    Navigator.of(context).pop(result);
   }
 
-  void _skipForNow() {
-    // null = koi reason save nahi hua.
-    Navigator.of(context).pop();
-  }
-
-  // ============================================================
-  // BUILD
-  // ============================================================
+  void _skip() => Navigator.of(context).pop();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
 
     return Material(
@@ -273,44 +214,31 @@ class _MissedDoseReasonCardState extends State<_MissedDoseReasonCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildMedicineHeader(),
-
+                  _header(l10n),
                   const SizedBox(height: 14),
-
                   const Divider(height: 1, color: AppColors.missedReasonBorder),
-
                   const SizedBox(height: 14),
-
-                  _buildReasonSection(),
-
+                  _reasons(l10n),
                   const SizedBox(height: 13),
-
-                  _buildNotesField(),
-
-                  const SizedBox(height: 10),
-
-                  _buildRefillHint(),
-
-                  if (_validationMessage != null) ...[
+                  _notes(l10n),
+                  if (_problem != null) ...[
                     const SizedBox(height: 8),
-
                     Text(
-                      _validationMessage!,
+                      key: const Key('missed-reason-problem'),
+                      _problem == _Problem.pick
+                          ? l10n.missedReasonPick
+                          : l10n.missedReasonTypeIt,
                       style: const TextStyle(
                         color: AppColors.missedReasonDanger,
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
-
                   const SizedBox(height: 12),
-
-                  _buildSaveButton(),
-
+                  _saveButton(l10n),
                   const SizedBox(height: 7),
-
-                  _buildSkipButton(),
+                  _skipButton(l10n),
                 ],
               ),
             ),
@@ -320,75 +248,79 @@ class _MissedDoseReasonCardState extends State<_MissedDoseReasonCard> {
     );
   }
 
-  // ============================================================
-  // MEDICINE HEADER
-  // ============================================================
+  // ------------------------------------------------------------ header
 
-  Widget _buildMedicineHeader() {
+  Widget _header(AppLocalizations l10n) {
+    final locale = Localizations.localeOf(context).toString();
+    final meta =
+        '${widget.dose.time} · ${DateFormat.yMMMd(locale).format(widget.doseDate)}';
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildMedicineImage(),
-
+        MedicinePhoto(type: widget.dose.medicineType, size: 46),
         const SizedBox(width: 10),
-
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Missed Dose',
-                style: TextStyle(
+              Text(
+                l10n.missedReasonTitle,
+                style: const TextStyle(
                   color: AppColors.missedReasonDanger,
-                  fontSize: 15,
+                  fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-
               const SizedBox(height: 3),
-
               Text(
                 widget.dose.medicineName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 11,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-
               const SizedBox(height: 2),
-
               Text(
-                _doseMetaLabel,
+                meta,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.formSubtitle,
-                  fontSize: 9,
+                  fontSize: 11,
                 ),
               ),
             ],
           ),
         ),
-
-        const SizedBox(width: 8),
-
-        InkWell(
-          onTap: () {
-            Navigator.of(context).pop();
-          },
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            width: 28,
-            height: 28,
-            decoration: const BoxDecoration(
-              color: AppColors.missedReasonCloseBackground,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.close_rounded,
-              color: AppColors.formSubtitle,
-              size: 16,
+        const SizedBox(width: 4),
+        Tooltip(
+          message: l10n.missedReasonClose,
+          child: InkResponse(
+            key: const Key('missed-reason-close'),
+            onTap: () => Navigator.of(context).pop(),
+            radius: 24,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Center(
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: const BoxDecoration(
+                    color: AppColors.missedReasonCloseBackground,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.formSubtitle,
+                    size: 16,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -396,155 +328,68 @@ class _MissedDoseReasonCardState extends State<_MissedDoseReasonCard> {
     );
   }
 
-  Widget _buildMedicineImage() {
-    final asset = _medicineImageAsset(widget.dose.medicineType);
+  // ------------------------------------------------------------ reasons
 
-    return Container(
-      width: 45,
-      height: 45,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColors.cardFill,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.missedReasonDangerBackground),
-      ),
-      child: asset != null
-          ? Image.asset(
-              asset,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (context, error, stackTrace) {
-                return _medicineFallback();
-              },
-            )
-          : _medicineFallback(),
-    );
-  }
-
-  Widget _medicineFallback() {
-    return Icon(
-      _medicineTypeIcon(widget.dose.medicineType),
-      color: AppColors.missedReasonDanger,
-      size: 23,
-    );
-  }
-
-  String get _doseMetaLabel {
-    return '${widget.dose.time} · ${_formatDate(widget.doseDate)}';
-  }
-
-  // ============================================================
-  // REASONS
-  // ============================================================
-
-  Widget _buildReasonSection() {
+  Widget _reasons(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Why was this dose missed?',
-          style: TextStyle(
+        Text(
+          l10n.missedReasonQuestion,
+          style: const TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
         ),
-
         const SizedBox(height: 3),
-
-        const Text(
-          'This helps track patterns and improve your routine.',
-          style: TextStyle(color: AppColors.formSubtitle, fontSize: 8.5),
+        Text(
+          l10n.missedReasonHelp,
+          style: const TextStyle(color: AppColors.formSubtitle, fontSize: 11),
         ),
-
         const SizedBox(height: 10),
-
         Wrap(
           spacing: 7,
           runSpacing: 7,
           children: [
-            _reasonChip(
-              type: MissedDoseReasonType.forgot,
-              label: 'Forgot',
-              icon: Icons.check_rounded,
+            _chip(MissedDoseReason.forgot, Icons.check_rounded, l10n),
+            _chip(
+              MissedDoseReason.sideEffect,
+              Icons.health_and_safety_outlined,
+              l10n,
             ),
-
-            _reasonChip(
-              type: MissedDoseReasonType.sideEffect,
-              label: 'Side Effect',
-              icon: Icons.health_and_safety_outlined,
-            ),
-
-            _reasonChip(
-              type: MissedDoseReasonType.ranOut,
-              label: 'Ran Out',
-              icon: Icons.inventory_2_outlined,
-            ),
-
-            _reasonChip(
-              type: MissedDoseReasonType.other,
-              label: 'Other',
-              icon: Icons.more_horiz_rounded,
-            ),
+            _chip(MissedDoseReason.ranOut, Icons.inventory_2_outlined, l10n),
+            _chip(MissedDoseReason.other, Icons.more_horiz_rounded, l10n),
           ],
         ),
-
         if (_isOther) ...[
           const SizedBox(height: 9),
-
           TextField(
+            key: const Key('missed-reason-other'),
             controller: _otherController,
+            maxLength: missedReasonMaxOther,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) {
-              if (_validationMessage != null) {
-                setState(() {
-                  _validationMessage = null;
-                });
-              }
+              if (_problem != null) setState(() => _problem = null);
             },
-            decoration: InputDecoration(
-              hintText: 'Type why this dose was missed...',
-              hintStyle: const TextStyle(
-                color: AppColors.fieldHint,
-                fontSize: 10,
-              ),
-              filled: true,
-              fillColor: AppColors.missedReasonFieldBackground,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 11,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(9),
-                borderSide: const BorderSide(
-                  color: AppColors.missedReasonBorder,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(9),
-                borderSide: const BorderSide(color: AppColors.formAccent),
-              ),
-            ),
+            decoration: _fieldDecoration(l10n.missedReasonOtherHint),
           ),
         ],
       ],
     );
   }
 
-  Widget _reasonChip({
-    required MissedDoseReasonType type,
-    required String label,
-    required IconData icon,
-  }) {
-    final selected = _selectedReason == type;
+  Widget _chip(MissedDoseReason reason, IconData icon, AppLocalizations l10n) {
+    final selected = _selected == reason;
 
     return InkWell(
-      onTap: () => _selectReason(type),
+      key: Key('missed-reason-${reason.name}'),
+      onTap: () => _select(reason),
       borderRadius: BorderRadius.circular(8),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        constraints: const BoxConstraints(minHeight: 34),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: selected
               ? AppColors.missedReasonSelectedBackground
@@ -561,22 +406,22 @@ class _MissedDoseReasonCardState extends State<_MissedDoseReasonCard> {
           children: [
             Icon(
               icon,
-              size: 13,
+              size: 16,
               color: selected
                   ? AppColors.missedReasonSelected
                   : AppColors.formSubtitle,
             ),
-
-            const SizedBox(width: 5),
-
-            Text(
-              label,
-              style: TextStyle(
-                color: selected
-                    ? AppColors.missedReasonSelected
-                    : AppColors.textPrimary,
-                fontSize: 9.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                MissedReasonLabels.of(l10n, reason),
+                style: TextStyle(
+                  color: selected
+                      ? AppColors.missedReasonSelected
+                      : AppColors.textPrimary,
+                  fontSize: 12.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
             ),
           ],
@@ -585,216 +430,93 @@ class _MissedDoseReasonCardState extends State<_MissedDoseReasonCard> {
     );
   }
 
-  // ============================================================
-  // NOTES
-  // ============================================================
+  // ------------------------------------------------------------ notes
 
-  Widget _buildNotesField() {
+  Widget _notes(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Additional notes (optional)',
-          style: TextStyle(
+        Text(
+          l10n.missedReasonNotesLabel,
+          style: const TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 9.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
         ),
-
         const SizedBox(height: 6),
-
         TextField(
+          key: const Key('missed-reason-note'),
           controller: _notesController,
           minLines: 2,
           maxLines: 3,
+          maxLength: missedReasonMaxNote,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            hintText: 'Add more details about why this dose was missed...',
-            hintStyle: const TextStyle(color: AppColors.fieldHint, fontSize: 9),
-            filled: true,
-            fillColor: AppColors.missedReasonFieldBackground,
-            contentPadding: const EdgeInsets.all(11),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(9),
-              borderSide: const BorderSide(color: AppColors.missedReasonBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(9),
-              borderSide: const BorderSide(color: AppColors.formAccent),
-            ),
-          ),
+          decoration: _fieldDecoration(l10n.missedReasonNotesHint),
         ),
       ],
     );
   }
 
-  // ============================================================
-  // REFILL HINT
-  // ============================================================
-
-  Widget _buildRefillHint() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.missedReasonWarningBackground,
-        borderRadius: BorderRadius.circular(8),
-        border: const Border(
-          left: BorderSide(color: AppColors.missedReasonWarning, width: 3),
-        ),
+  InputDecoration _fieldDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: AppColors.fieldHint, fontSize: 12),
+      filled: true,
+      fillColor: AppColors.missedReasonFieldBackground,
+      contentPadding: const EdgeInsets.all(11),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(color: AppColors.missedReasonBorder),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 25,
-            height: 25,
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.warning_amber_rounded,
-              color: AppColors.missedReasonWarning,
-              size: 15,
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Running low on ${widget.dose.medicineName}?',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.missedReasonWarning,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-
-                const SizedBox(height: 2),
-
-                const Text(
-                  'Tap to set up a refill reminder →',
-                  style: TextStyle(
-                    color: AppColors.formSubtitle,
-                    fontSize: 7.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: const BorderSide(color: AppColors.formAccent),
       ),
     );
   }
 
-  // ============================================================
-  // BUTTONS
-  // ============================================================
+  // ------------------------------------------------------------ buttons
 
-  Widget _buildSaveButton() {
+  Widget _saveButton(AppLocalizations l10n) {
     return SizedBox(
       width: double.infinity,
-      height: 42,
+      height: 48,
       child: FilledButton(
-        onPressed: _saveReason,
+        key: const Key('missed-reason-save'),
+        onPressed: _save,
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.missedReasonSelected,
           foregroundColor: AppColors.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
         ),
-        child: const Text(
-          'Save Reason',
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+        child: Text(
+          l10n.missedReasonSave,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
     );
   }
 
-  Widget _buildSkipButton() {
+  Widget _skipButton(AppLocalizations l10n) {
     return SizedBox(
       width: double.infinity,
-      height: 40,
+      height: 48,
       child: OutlinedButton(
-        onPressed: _skipForNow,
+        key: const Key('missed-reason-skip'),
+        onPressed: _skip,
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.missedReasonSelected,
           side: const BorderSide(color: AppColors.missedReasonSelected),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
         ),
-        child: const Text(
-          'Skip for Now',
-          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+        child: Text(
+          l10n.missedReasonSkip,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),
     );
-  }
-
-  // ============================================================
-  // MEDICINE HELPERS
-  // ============================================================
-
-  String? _medicineImageAsset(MedicineType type) {
-    switch (type) {
-      case MedicineType.tablet:
-        return 'assets/images/tablet.jpg';
-
-      case MedicineType.capsule:
-        return 'assets/images/capsule.jpg';
-
-      case MedicineType.liquid:
-        return 'assets/images/liquid.jpg';
-
-      case MedicineType.drops:
-        return null;
-
-      case MedicineType.injection:
-        return 'assets/images/injection.jpg';
-    }
-  }
-
-  IconData _medicineTypeIcon(MedicineType type) {
-    switch (type) {
-      case MedicineType.tablet:
-        return Icons.medication_outlined;
-
-      case MedicineType.capsule:
-        return Icons.medication_outlined;
-
-      case MedicineType.liquid:
-        return Icons.medication_liquid_outlined;
-
-      case MedicineType.drops:
-        return Icons.opacity_outlined;
-
-      case MedicineType.injection:
-        return Icons.vaccines_outlined;
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-
-    return '${months[date.month - 1]} '
-        '${date.day}, ${date.year}';
   }
 }

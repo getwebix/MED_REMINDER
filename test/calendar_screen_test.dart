@@ -57,13 +57,19 @@ class FakeCalendar implements CalendarSource {
     DateTime endUtc,
   ) async => const [];
 
+  final reasons = <String>[];
+  Object? saveError;
+
   @override
   Future<void> saveMissedReason({
     required String profileId,
     required String doseId,
     required MissedDoseReason reason,
     String? reasonText,
-  }) async {}
+  }) async {
+    if (saveError != null) throw saveError!;
+    reasons.add('$profileId|$doseId|${reason.name}|$reasonText');
+  }
 }
 
 Dose dose(
@@ -71,8 +77,12 @@ Dose dose(
   String name,
   DateTime atUtc, {
   DoseStatus status = DoseStatus.taken,
+  MissedDoseReason? reasonCode,
+  String? reasonText,
 }) {
   return Dose(
+    reasonCode: reasonCode,
+    reasonText: reasonText,
     id: id,
     profileId: 'p',
     medicationId: 'm',
@@ -352,6 +362,103 @@ void main() {
         );
       }
     }
+  });
+
+  group('the reason of a missed dose', () {
+    Future<FakeCalendar> openWithMissed(
+      WidgetTester t, {
+      MissedDoseReason? code,
+      String? text,
+    }) async {
+      final src = await open(t);
+      src.last.controller.add([
+        dose(
+          'd1',
+          'Metformin',
+          DateTime.utc(2026, 11, 19, 20),
+          status: DoseStatus.missed,
+          reasonCode: code,
+          reasonText: text,
+        ),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      return src;
+    }
+
+    testWidgets('without a reason the hint says add', (t) async {
+      await openWithMissed(t);
+      expect(find.text('Tap to add missed-dose reason'), findsOneWidget);
+    });
+
+    testWidgets('a saved CODE alone counts as a reason: the hint says update', (
+      t,
+    ) async {
+      await openWithMissed(t, code: MissedDoseReason.forgot);
+      expect(find.text('Tap to update missed-dose reason'), findsOneWidget);
+    });
+
+    testWidgets('choosing Forgot saves its code and no text', (t) async {
+      final src = await openWithMissed(t);
+      await t.tap(find.text('Tap to add missed-dose reason'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('missed-reason-forgot')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('missed-reason-save')));
+      await t.pumpAndSettle();
+      expect(src.reasons, ['p|d1|forgot|null']);
+      expect(find.text('Reason saved: Forgot'), findsOneWidget);
+    });
+
+    testWidgets('Other saves the typed words with the code other', (t) async {
+      final src = await openWithMissed(t);
+      await t.tap(find.text('Tap to add missed-dose reason'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('missed-reason-other')));
+      await t.pump();
+      await t.enterText(
+        find.byKey(const Key('missed-reason-other')).last,
+        'Travelling',
+      );
+      await t.tap(find.byKey(const Key('missed-reason-save')));
+      await t.pumpAndSettle();
+      expect(src.reasons, ['p|d1|other|Travelling']);
+      expect(find.text('Reason saved: Travelling'), findsOneWidget);
+    });
+
+    testWidgets('skipping saves nothing', (t) async {
+      final src = await openWithMissed(t);
+      await t.tap(find.text('Tap to add missed-dose reason'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('missed-reason-skip')));
+      await t.pumpAndSettle();
+      expect(src.reasons, isEmpty);
+    });
+
+    testWidgets('a failed save says so', (t) async {
+      final src = await openWithMissed(t);
+      src.saveError = const AppException.network('x');
+      await t.tap(find.text('Tap to add missed-dose reason'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('missed-reason-forgot')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('missed-reason-save')));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Reason saved'), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('a taken dose does not open the dialog', (t) async {
+      final src = await open(t);
+      src.last.controller.add([
+        dose('d1', 'Metformin', DateTime.utc(2026, 11, 19, 20)),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      await t.tap(find.text('Metformin'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('missed-reason-save')), findsNothing);
+    });
   });
 
   group('the bell', () {
