@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../core/app_error_text.dart';
 import '../../core/queued_write.dart';
 import '../../l10n/app_localizations.dart';
@@ -10,47 +8,32 @@ import '../../core/constants/app_colors.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
+import '../../core/profile/profile_controller.dart';
 import 'allergies_data.dart';
-import '../../repositories/auth_repository.dart';
+import 'allergies_source.dart';
 
 import 'dart:async';
 
 import '../../repositories/drug_repository.dart';
 
-/// ============================================================
-/// ADD ALLERGY — record a new allergy
-///
-/// PURPOSE:
-/// Naya allergy record banana:
-/// • Allergen name (search + autocomplete suggestions)
-/// • Reaction details (optional note, 250 char)
-/// • Severity level (High / Moderate / Mild)
-///
-/// NAVIGATION:
-/// Allergies list → Add → Add Allergy
-/// Save → pop(true) → Allergies list refresh
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-/// Action buttons standard green (formAccent) rakhe gaye hain
-/// (design ke dark green ke bajaye — app convention).
-///
-/// BOTTOM BAR:
-/// Shared AppBottomNavigation (baaki add screens jaisi).
-///
-/// TODO Backend:
-/// Firestore allergies/{id} create:
-/// { memberId, name, category, severity, symptoms, addedAt }
-/// ============================================================
+/// Add Allergy: a full screen to record a new allergy of the selected
+/// profile: the allergen name (with suggestions from the drug list), an
+/// optional note about the reaction (250 characters) and its severity.
 class AddAllergyScreen extends StatefulWidget {
-  const AddAllergyScreen({super.key});
+  const AddAllergyScreen({super.key, this.source, this.profileId});
+
+  /// Where the allergy is saved (null = Firestore).
+  final AllergiesSource? source;
+
+  /// The profile it is saved for (null = the selected profile).
+  final String? profileId;
 
   @override
   State<AddAllergyScreen> createState() => _AddAllergyScreenState();
 }
 
 class _AddAllergyScreenState extends State<AddAllergyScreen> {
-  // M4: Dynamic suggestions — fetched from DrugRepository (drugs.json)
+  // Suggestions come from the drug list (DrugRepository).
   List<_AllergySuggestion> _suggestions = [];
   Timer? _suggestionDebounce;
   bool _isLoadingSuggestions = false;
@@ -58,12 +41,11 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _notesController;
 
-  // Design default: High selected.
+  // High is selected until the person chooses another.
   AllergySeverity _severity = AllergySeverity.high;
 
   int _notesLength = 0;
 
-  // M3: Loading state for async save
   bool _isLoading = false;
 
   @override
@@ -86,16 +68,15 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
   // AUTOCOMPLETE HELPERS
   // ============================================================
 
-  /// M4: _suggestions already filtered by DrugRepository in _loadSuggestions().
-  /// Sort: class-level matches (related: false) first as "Primary Match",
-  /// then specific drugs (related: true).
+  /// The suggestions are already filtered by DrugRepository. Class-level
+  /// matches come first ("Primary Match"), then specific drugs.
   List<_AllergySuggestion> get _visibleSuggestions {
     final classMatches = _suggestions.where((item) => !item.related).toList();
     final drugMatches = _suggestions.where((item) => item.related).toList();
     return [...classMatches, ...drugMatches];
   }
 
-  /// "Primary Match" badge wala suggestion index.
+  /// The index of the suggestion that gets the "Primary Match" badge.
   int _primaryIndexFor(List<_AllergySuggestion> items) {
     final query = _nameController.text.trim().toLowerCase();
 
@@ -248,8 +229,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// M3: Save allergy to Firestore
-  /// Queries Firestore for real profile ID (bypasses ProfileController mock data)
+  /// Saves the allergy for the selected profile.
   Future<void> _save() async {
     if (_isLoading) return;
 
@@ -263,46 +243,29 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final uid = AuthRepository.instance.currentUid;
-
-      if (uid == null || uid.isEmpty) {
-        _showMessage('Not signed in.');
+      final profileId = widget.profileId ?? ProfileController.instance.memberId;
+      if (profileId == null || profileId.isEmpty) {
+        _showMessage(AppLocalizations.of(context).medsNoProfile);
         return;
       }
 
-      // M3: Query Firestore for the user's real profile ID
-      // (ProfileController may have old mock data like "local_sarah")
-      final profileSnapshot = await FirebaseFirestore.instance
-          .collection('profiles')
-          .where('memberUids', arrayContains: uid)
-          .limit(1)
-          .get();
-
-      if (profileSnapshot.docs.isEmpty) {
-        _showMessage('No profile found. Please create a profile first.');
-        return;
-      }
-
-      final profileId = profileSnapshot.docs.first.id;
-
-      // M3: Create allergy in Firestore
-      // Path: profiles/{profileId}/allergies/{allergyId}
-      await queuedWrite(
-        () => FirebaseFirestore.instance
-            .collection('profiles')
-            .doc(profileId)
-            .collection('allergies')
-            .add({
-              'name': name,
-              'category': AllergyCategory.medication.name,
-              'severity': _severity.name,
-              'symptoms': _notesController.text.trim(),
-              'addedAt': FieldValue.serverTimestamp(),
-            }),
+      final source = widget.source ?? FirebaseAllergiesSource();
+      final outcome = await queuedWrite(
+        () => source.save(
+          profileId: profileId,
+          name: name,
+          category: AllergyCategory.medication,
+          severity: _severity,
+          symptoms: _notesController.text.trim(),
+        ),
       );
 
       if (mounted) {
-        _showMessage('$name saved to your allergy list');
+        _showMessage(
+          outcome == SaveOutcome.queued
+              ? AppLocalizations.of(context).savedQueuedNotice
+              : '$name saved to your allergy list',
+        );
         Navigator.of(context).pop(true);
       }
     } catch (e) {
@@ -424,10 +387,6 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
           const SizedBox(height: 20),
 
           _buildActionStack(),
-
-          const SizedBox(height: 18),
-
-          _buildFooter(),
         ],
       ),
     );
@@ -440,40 +399,45 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
   Widget _buildIntroRow() {
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            color: AppColors.permissionsInactiveFill,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.permissionsErrorIcon,
-                  shape: BoxShape.circle,
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.permissionsInactiveFill,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: AppColors.permissionsErrorIcon,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
 
-              const SizedBox(width: 6),
+                const SizedBox(width: 6),
 
-              const Text(
-                'CRITICAL SAFETY RECORD',
-                style: TextStyle(
-                  color: AppColors.permissionsHeader,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
+                const Flexible(
+                  child: Text(
+                    'CRITICAL SAFETY RECORD',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.permissionsHeader,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
 
-        const Spacer(),
+        const SizedBox(width: 8),
 
         const Text(
           'Step 1 of 1',
@@ -922,14 +886,18 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
             const SizedBox(width: 6),
 
-            Text(
-              label,
-              style: TextStyle(
-                color: selected
-                    ? AppColors.surface
-                    : AppColors.permissionsSecondary,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected
+                      ? AppColors.surface
+                      : AppColors.permissionsSecondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -1056,12 +1024,15 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
                   color: AppColors.surface,
                 ),
                 SizedBox(width: 8),
-                Text(
-                  'Save Allergy to Health Profile',
-                  style: TextStyle(
-                    color: AppColors.surface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    'Save Allergy to Health Profile',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.surface,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -1092,48 +1063,9 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
       ],
     );
   }
-
-  // ============================================================
-  // FOOTER — encrypted vault note + home indicator
-  // ============================================================
-
-  Widget _buildFooter() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.lock_outline_rounded,
-              size: 13,
-              color: AppColors.fieldHint,
-            ),
-
-            const SizedBox(width: 5),
-
-            Text(
-              'HIPAA-Compliant Encrypted Vault',
-              style: TextStyle(color: AppColors.fieldHint, fontSize: 10.5),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 10),
-
-        Container(
-          width: 128,
-          height: 4,
-          decoration: BoxDecoration(
-            color: AppColors.permissionsInactiveFill,
-            borderRadius: BorderRadius.circular(999),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
-/// Autocomplete suggestion item (design mock data).
+/// One autocomplete suggestion.
 class _AllergySuggestion {
   const _AllergySuggestion({
     required this.name,

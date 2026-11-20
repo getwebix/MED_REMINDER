@@ -104,6 +104,24 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @allergyRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String allergyRemoveTitle(String name);
+
+  /// No description provided for @allergyRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be taken off this profile\'s allergy list.'**
+  String get allergyRemoveBody;
+
+  /// No description provided for @allergyRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get allergyRemoveConfirm;
+
   /// No description provided for @medsDiscontinueTitle.
   ///
   /// In en, this message translates to:

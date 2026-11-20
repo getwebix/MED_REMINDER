@@ -1,26 +1,13 @@
-/// ============================================================
-/// ALLERGIES DATA — backend-ready
-///
-/// Backend: Firestore allergies collection — UI zero change!
-///
-/// Firestore document shape (future):
-/// {
-///   id, memberId, name, category,
-///   severity, symptoms, addedAt
-/// }
-///
-/// MEMBER ISOLATION:
-/// Demo records sirf Sarah (local_sarah) ke liye seed hote hain.
-/// Baaki members ke records empty se shuru hote hain.
-/// ============================================================
 library;
 
-/// Allergen reaction severity — Add/Edit sheet se set hoti hai.
+/// How strong a person's reaction to an allergen is.
 enum AllergySeverity { mild, moderate, high }
 
-/// Allergen ki category — icon presentation ke liye.
+/// What kind of allergen it is (decides the icon on the card).
 enum AllergyCategory { medication, food, environmental, other }
 
+/// One allergy of one profile, as stored in Firestore under
+/// `profiles/{profileId}/allergies/{id}`.
 class AllergyRecord {
   const AllergyRecord({
     required this.id,
@@ -31,20 +18,69 @@ class AllergyRecord {
     required this.addedAt,
   });
 
+  /// Reads a Firestore document. Unknown or missing values fall back to the
+  /// safest reading: an unknown severity is treated as moderate and an unknown
+  /// category as medication, so a damaged document still shows up in the list.
+  factory AllergyRecord.fromMap(
+    String id,
+    Map<String, dynamic> data, {
+    required DateTime Function() now,
+  }) {
+    return AllergyRecord(
+      id: id,
+      name: _text(data['name']) ?? '',
+      category: categoryFromName(_text(data['category'])),
+      severity: severityFromName(_text(data['severity'])),
+      symptoms: _text(data['symptoms']) ?? '',
+      // A document that was just written has no server time yet.
+      addedAt: _asDate(data['addedAt']) ?? now(),
+    );
+  }
+
+  static AllergySeverity severityFromName(String? value) {
+    return switch (value) {
+      'high' => AllergySeverity.high,
+      'mild' => AllergySeverity.mild,
+      _ => AllergySeverity.moderate,
+    };
+  }
+
+  static AllergyCategory categoryFromName(String? value) {
+    return switch (value) {
+      'food' => AllergyCategory.food,
+      'environmental' => AllergyCategory.environmental,
+      'other' => AllergyCategory.other,
+      _ => AllergyCategory.medication,
+    };
+  }
+
+  static String? _text(Object? value) => value is String ? value : null;
+
+  static DateTime? _asDate(Object? value) {
+    if (value == null) return null;
+    // Firestore's Timestamp has toDate(); a plain DateTime or an ISO string
+    // can appear in older documents.
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    try {
+      return (value as dynamic).toDate() as DateTime;
+    } catch (_) {
+      return null;
+    }
+  }
+
   final String id;
 
-  /// Example: Penicillin, Peanuts, Latex
+  /// For example Penicillin, Peanuts, Latex.
   final String name;
 
   final AllergyCategory category;
   final AllergySeverity severity;
 
-  /// Example: "rash, swelling"
+  /// For example "rash, swelling".
   final String symptoms;
 
   final DateTime addedAt;
-
-  // ================= COMPUTED =================
 
   String get severityName {
     switch (severity) {
@@ -57,7 +93,7 @@ class AllergyRecord {
     }
   }
 
-  /// Example: "Severity: High — rash, swelling"
+  /// For example "Severity: High — rash, swelling".
   String get severitySummary {
     final normalized = symptoms.trim();
 
@@ -66,124 +102,5 @@ class AllergyRecord {
     }
 
     return 'Severity: $severityName — $normalized';
-  }
-}
-
-/// ============================================================
-/// DATA PROVIDER — abhi in-memory, backend Firestore
-/// ============================================================
-class AllergiesData {
-  /// memberId → allergen list (in-memory, is-session).
-  ///
-  /// TODO Backend:
-  /// Firestore allergies collection se replace hogi — UI same rahegi.
-  static final Map<String?, List<AllergyRecord>> _store = {};
-
-  static final Set<String?> _seededMembers = {};
-
-  /// Pehli access par member ki list seed hoti hai.
-  static void _ensureSeeded(String? memberId) {
-    if (_seededMembers.contains(memberId)) {
-      return;
-    }
-
-    _seededMembers.add(memberId);
-
-    _store[memberId] = memberId == 'local_sarah' ? _demoRecords() : [];
-  }
-
-  /// Backend: allergies collection filtered by memberId
-  static List<AllergyRecord> recordsFor(String? memberId) {
-    _ensureSeeded(memberId);
-
-    return List.unmodifiable(_store[memberId] ?? const <AllergyRecord>[]);
-  }
-
-  static int countFor(String? memberId) => recordsFor(memberId).length;
-
-  /// Naya allergen in-memory save karta hai (list ke top par).
-  static void addRecord({
-    required String? memberId,
-    required String name,
-    required AllergyCategory category,
-    required AllergySeverity severity,
-    required String symptoms,
-  }) {
-    _ensureSeeded(memberId);
-
-    final records = _store.putIfAbsent(memberId, () => []);
-
-    records.insert(
-      0,
-      AllergyRecord(
-        id: 'al_local_${DateTime.now().microsecondsSinceEpoch}',
-        name: name,
-        category: category,
-        severity: severity,
-        symptoms: symptoms,
-        addedAt: DateTime.now(),
-      ),
-    );
-  }
-
-  /// Existing allergen update karta hai (addedAt preserve).
-  static void updateRecord({
-    required String? memberId,
-    required String id,
-    required String name,
-    required AllergyCategory category,
-    required AllergySeverity severity,
-    required String symptoms,
-  }) {
-    _ensureSeeded(memberId);
-
-    final records = _store[memberId];
-
-    if (records == null) {
-      return;
-    }
-
-    final index = records.indexWhere((record) => record.id == id);
-
-    if (index == -1) {
-      return;
-    }
-
-    records[index] = AllergyRecord(
-      id: id,
-      name: name,
-      category: category,
-      severity: severity,
-      symptoms: symptoms,
-      addedAt: records[index].addedAt,
-    );
-  }
-
-  static void removeRecord({required String? memberId, required String id}) {
-    _ensureSeeded(memberId);
-
-    _store[memberId]?.removeWhere((record) => record.id == id);
-  }
-
-  /// Demo records — sirf Sarah (seed pattern).
-  static List<AllergyRecord> _demoRecords() {
-    return [
-      AllergyRecord(
-        id: 'al_sarah_penicillin',
-        name: 'Penicillin',
-        category: AllergyCategory.medication,
-        severity: AllergySeverity.high,
-        symptoms: 'rash, swelling',
-        addedAt: DateTime(2026, 9, 1),
-      ),
-      AllergyRecord(
-        id: 'al_sarah_peanuts',
-        name: 'Peanuts',
-        category: AllergyCategory.food,
-        severity: AllergySeverity.moderate,
-        symptoms: 'stomach upset',
-        addedAt: DateTime(2026, 8, 12),
-      ),
-    ];
   }
 }

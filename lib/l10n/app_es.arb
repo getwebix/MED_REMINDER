@@ -1,5 +1,8 @@
 {
   "@@locale": "es",
+  "allergyRemoveTitle": "¿Quitar {name}?",
+  "allergyRemoveBody": "Se quitará de la lista de alergias de este perfil.",
+  "allergyRemoveConfirm": "Quitar",
   "medsDiscontinueTitle": "¿Suspender {name}?",
   "medsDiscontinueBody": "Pasará a Archivados. Podrás verlo allí, pero ya no te recordará ni aparecerá en tus medicamentos activos.",
   "medsDiscontinueReasonLabel": "Motivo (opcional)",

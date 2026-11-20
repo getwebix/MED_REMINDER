@@ -10,6 +10,17 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String allergyRemoveTitle(String name) {
+    return '$name हटाएँ?';
+  }
+
+  @override
+  String get allergyRemoveBody => 'यह इस प्रोफ़ाइल की एलर्जी सूची से हट जाएगी।';
+
+  @override
+  String get allergyRemoveConfirm => 'हटाएँ';
+
+  @override
   String medsDiscontinueTitle(String name) {
     return '$name बंद करें?';
   }

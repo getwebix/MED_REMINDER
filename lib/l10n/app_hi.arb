@@ -1,5 +1,8 @@
 {
   "@@locale": "hi",
+  "allergyRemoveTitle": "{name} हटाएँ?",
+  "allergyRemoveBody": "यह इस प्रोफ़ाइल की एलर्जी सूची से हट जाएगी।",
+  "allergyRemoveConfirm": "हटाएँ",
   "medsDiscontinueTitle": "{name} बंद करें?",
   "medsDiscontinueBody": "यह संग्रहीत में चली जाएगी। आप इसे वहाँ देख सकते हैं, लेकिन यह अब याद नहीं दिलाएगी और सक्रिय दवाओं में नहीं दिखेगी।",
   "medsDiscontinueReasonLabel": "कारण (वैकल्पिक)",

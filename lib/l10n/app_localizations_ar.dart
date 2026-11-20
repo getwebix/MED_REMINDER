@@ -10,6 +10,17 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String allergyRemoveTitle(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String get allergyRemoveBody => 'ستتم إزالتها من قائمة الحساسية لهذا الملف.';
+
+  @override
+  String get allergyRemoveConfirm => 'إزالة';
+
+  @override
   String medsDiscontinueTitle(String name) {
     return 'إيقاف $name؟';
   }

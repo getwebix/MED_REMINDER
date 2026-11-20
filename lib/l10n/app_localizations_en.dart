@@ -10,6 +10,18 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String allergyRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get allergyRemoveBody =>
+      'It will be taken off this profile\'s allergy list.';
+
+  @override
+  String get allergyRemoveConfirm => 'Remove';
+
+  @override
   String medsDiscontinueTitle(String name) {
     return 'Discontinue $name?';
   }

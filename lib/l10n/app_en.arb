@@ -1,5 +1,9 @@
 {
   "@@locale": "en",
+  "allergyRemoveTitle": "Remove {name}?",
+  "@allergyRemoveTitle": {"placeholders": {"name": {"type": "String"}}},
+  "allergyRemoveBody": "It will be taken off this profile's allergy list.",
+  "allergyRemoveConfirm": "Remove",
   "medsDiscontinueTitle": "Discontinue {name}?",
   "@medsDiscontinueTitle": {"placeholders": {"name": {"type": "String"}}},
   "medsDiscontinueBody": "It moves to Archived. You can still see it there, but it will no longer remind you or appear in your active medicines.",

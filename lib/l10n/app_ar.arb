@@ -1,5 +1,8 @@
 {
   "@@locale": "ar",
+  "allergyRemoveTitle": "إزالة {name}؟",
+  "allergyRemoveBody": "ستتم إزالتها من قائمة الحساسية لهذا الملف.",
+  "allergyRemoveConfirm": "إزالة",
   "medsDiscontinueTitle": "إيقاف {name}؟",
   "medsDiscontinueBody": "سينتقل إلى المؤرشفة. يمكنك رؤيته هناك، لكنه لن يذكّرك بعد الآن ولن يظهر ضمن أدويتك النشطة.",
   "medsDiscontinueReasonLabel": "السبب (اختياري)",

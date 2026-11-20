@@ -170,3 +170,19 @@
 - Removed a pointless Padding. Gesture area moves with the card (a first version of the refactor covered the Discontinue button; caught by the existing tests).
 - 2 new tests (tap on an open card closes it; half swipe springs back, long swipe stays open). Full suite 1,564 pass. NOT re-checked on the emulator (emulators were not running).
 - Not done: the list is still built eagerly inside a scroll view (fine for tens of medicines; very long lists would want a lazy sliver list).
+
+## Allergies - step 1 (right profile, real edit/remove, tests)
+Found while reading the code:
+- The list and Add used "the FIRST profile that contains my uid", not the selected profile (wrong person's allergies for family members).
+- Tapping a card opened an Edit sheet that saved/removed in an in-memory store (`AllergiesData`), not Firestore: edits and removals did nothing real. The in-memory store and its `local_sarah` demo seed are deleted.
+- Raw "Error: <exception>" text was shown on failure.
+- "Allergy data encrypted on device" and "HIPAA-Compliant Encrypted Vault" (not claims the app can make) and a fake phone home-indicator bar were on screen: removed.
+Done:
+- `AllergiesSource` seam (`allergies_source.dart`, Firebase impl; list newest first; save create/update; remove) used by the list, the Edit sheet and Add Allergy, all for ONE profile (given, else the selected one).
+- Edit sheet saves/removes through the source; Remove asks first (new l10n `allergyRemove*`, 5 languages); failures keep the sheet open and say why; offline writes say "Saved on this phone".
+- List: single subscription (was two StreamBuilders), calm error view with Try again, no profile = Try again.
+- `AllergyRecord.fromMap` tolerates damaged documents.
+- Overflow fixes in Add Allergy (severity chips, save button, intro pill).
+- Rough comments (Roman Urdu, TODO, M3/M4 notes) removed from the three files.
+- Tests: 21 new in `test/allergies_screen_test.dart`; full suite 1,585 pass. NOT checked on the emulator (Firebase emulators were not running).
+Still open (steps 2-4): English text in the screens (5 languages), Add Allergy always saves category "medication" (no category choice), skeleton loading, "Step 1 of 1" filler text.

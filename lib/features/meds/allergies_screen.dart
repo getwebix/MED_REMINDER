@@ -1,156 +1,137 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
+import '../../core/app_error_text.dart';
+import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/profile/profile_controller.dart';
-import '../../repositories/auth_repository.dart';
+import '../../core/queued_write.dart';
+import '../../core/services/access_guard.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/app_avatar.dart';
+import '../../widgets/error_retry_view.dart';
 import 'add_allergy_screen.dart';
 import 'allergies_data.dart';
+import 'allergies_source.dart';
 
-/// ============================================================
-/// ALLERGIES — allergen list + Add/Edit sheet
+/// The allergies of one profile: the list, Add, and Edit / Remove on a card.
 ///
-/// DATA:
-/// UI → AllergiesData (in-memory, backend-ready)
-///
-/// TODO Local Storage / Backend:
-/// Firestore allergies collection:
-/// { id, memberId, name, category, severity, symptoms, addedAt }
-///
-/// MEMBER ISOLATION:
-/// ProfileController.memberId se records filter hote hain.
-///
-/// ACTIONS:
-/// • Tap + / "Add"        → Add sheet (save → list refresh)
-/// • Tap any allergy card → Edit sheet (update/remove)
-/// • New medications isi list ke against auto-checked (future engine)
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-/// ============================================================
+/// The data comes from [AllergiesSource] (Firestore unless a test gives
+/// another) for ONE profile: [profileId], or the profile that is selected in
+/// the app. It is never "the first profile of the signed-in user".
 class AllergiesScreen extends StatefulWidget {
-  const AllergiesScreen({super.key});
+  const AllergiesScreen({super.key, this.source, this.profileId});
+
+  /// Where the allergies come from and go to (null = Firestore).
+  final AllergiesSource? source;
+
+  /// The profile to show (null = the selected profile).
+  final String? profileId;
 
   @override
   State<AllergiesScreen> createState() => _AllergiesScreenState();
 }
 
 class _AllergiesScreenState extends State<AllergiesScreen> {
-  // M3: Firestore stream for real-time allergies
-  Stream<List<AllergyRecord>>? _allergiesStream;
+  late final AllergiesSource _source =
+      widget.source ?? FirebaseAllergiesSource();
+
+  StreamSubscription<List<AllergyRecord>>? _subscription;
+  String? _profileId;
+  List<AllergyRecord> _records = const [];
+  bool _loading = true;
+  Object? _error;
 
   @override
   void initState() {
     super.initState();
-    _initStream();
+    _subscribe();
   }
 
-  // ============================================================
-  // M3: Initialize Firestore Stream
-  // ============================================================
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
 
-  /// M3: Query Firestore for real profile ID, then stream allergies.
-  /// Bypasses ProfileController (which may have old mock data like "local_sarah")
-  Future<void> _initStream() async {
-    final uid = AuthRepository.instance.currentUid;
-    if (uid == null) return;
+  /// Starts listening to the profile's allergies. Does not call setState: it is
+  /// used from initState and from inside a setState.
+  void _subscribe() {
+    _subscription?.cancel();
+    final id = widget.profileId ?? ProfileController.instance.memberId;
+    _profileId = id;
+    _error = null;
 
-    // Get real profileId from Firestore
-    final profileSnapshot = await FirebaseFirestore.instance
-        .collection('profiles')
-        .where('memberUids', arrayContains: uid)
-        .limit(1)
-        .get();
-
-    if (profileSnapshot.docs.isEmpty) return;
-
-    final profileId = profileSnapshot.docs.first.id;
-
-    // Create allergies stream
-    final stream = FirebaseFirestore.instance
-        .collection('profiles')
-        .doc(profileId)
-        .collection('allergies')
-        .snapshots()
-        .map((snapshot) {
-          return snapshot.docs.map((doc) {
-            final data = doc.data();
-            return AllergyRecord(
-              id: doc.id,
-              name: data['name'] as String? ?? '',
-              category: _categoryFromString(data['category'] as String?),
-              severity: _severityFromString(data['severity'] as String?),
-              symptoms: data['symptoms'] as String? ?? '',
-              addedAt:
-                  (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-            );
-          }).toList();
-        });
-
-    if (mounted) {
-      setState(() {
-        _allergiesStream = stream;
-      });
+    if (id == null || id.isEmpty) {
+      _loading = false;
+      _error = const AppException(
+        type: AppExceptionType.unknown,
+        message: 'No profile selected',
+      );
+      return;
     }
+
+    _loading = true;
+    _subscription = _source
+        .watch(id)
+        .listen(
+          (records) {
+            if (!mounted) return;
+            setState(() {
+              _records = records;
+              _loading = false;
+              _error = null;
+            });
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            AccessGuard.reportIfDenied(error);
+            if (!mounted) return;
+            setState(() {
+              _loading = false;
+              _error = error;
+            });
+          },
+        );
   }
 
-  // M3: Firestore string → enum helpers
-  AllergySeverity _severityFromString(String? value) {
-    switch (value) {
-      case 'high':
-        return AllergySeverity.high;
-      case 'mild':
-        return AllergySeverity.mild;
-      case 'moderate':
-      default:
-        return AllergySeverity.moderate;
-    }
-  }
-
-  AllergyCategory _categoryFromString(String? value) {
-    switch (value) {
-      case 'food':
-        return AllergyCategory.food;
-      case 'environmental':
-        return AllergyCategory.environmental;
-      case 'other':
-        return AllergyCategory.other;
-      case 'medication':
-      default:
-        return AllergyCategory.medication;
-    }
-  }
+  void _retry() => setState(_subscribe);
 
   // ============================================================
   // ACTIONS
   // ============================================================
 
   Future<void> _openSheet({AllergyRecord? record}) async {
-    final saved = await showModalBottomSheet<bool>(
+    final profileId = _profileId;
+    if (profileId == null || profileId.isEmpty) return;
+
+    await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.transparent,
       barrierColor: AppColors.allergyScrim,
       builder: (sheetContext) {
         return _AllergyFormSheet(
-          memberId: ProfileController.instance.memberId,
+          source: _source,
+          profileId: profileId,
           record: record,
         );
       },
     );
-
-    // M3: No need to call _loadRecords() — StreamBuilder auto-updates!
   }
 
-  /// Add Allergy — dedicated full screen (design: Add Allergy page).
+  /// Add Allergy: its own full screen.
   Future<void> _addAllergy() async {
-    await Navigator.of(
-      context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => const AddAllergyScreen()));
-    // M3: No need to call _loadRecords() — StreamBuilder auto-updates!
+    final profileId = _profileId;
+    if (profileId == null || profileId.isEmpty) return;
+
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AddAllergyScreen(source: _source, profileId: profileId),
+      ),
+    );
   }
+
   // ============================================================
   // SEVERITY / CATEGORY PRESENTATION
   // ============================================================
@@ -283,51 +264,27 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
 
           const SizedBox(height: 14),
 
-          // M3: Firestore StreamBuilder for real-time allergies
-          StreamBuilder<List<AllergyRecord>>(
-            stream: _allergiesStream,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.formAccent,
-                    ),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.formAccent),
+              ),
+            )
+          else if (_error != null)
+            ErrorRetryView(error: _error, onRetry: _retry)
+          else if (_records.isEmpty)
+            _buildEmptyState()
+          else
+            Column(
+              children: [
+                for (final record in _records)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _buildAllergyCard(record),
                   ),
-                );
-              }
-
-              if (snapshot.hasError) {
-                return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'Error: ${snapshot.error}',
-                    style: const TextStyle(
-                      color: AppColors.permissionsSecondary,
-                    ),
-                  ),
-                );
-              }
-
-              final records = snapshot.data ?? [];
-
-              if (records.isEmpty) {
-                return _buildEmptyState();
-              }
-
-              return Column(
-                children: records
-                    .map(
-                      (record) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: _buildAllergyCard(record),
-                      ),
-                    )
-                    .toList(),
-              );
-            },
-          ),
+              ],
+            ),
 
           const SizedBox(height: 4),
 
@@ -346,40 +303,36 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
   }
 
   // ============================================================
-  // COUNT ROW — dot + count + Add button
+  // COUNT ROW
   // ============================================================
 
   Widget _buildCountRow() {
-    return StreamBuilder<List<AllergyRecord>>(
-      stream: _allergiesStream,
-      builder: (context, snapshot) {
-        final count = snapshot.data?.length ?? 0;
+    final count = _records.length;
 
-        return Row(
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: AppColors.permissionsSecondary,
-                shape: BoxShape.circle,
-              ),
+    return Row(
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: const BoxDecoration(
+            color: AppColors.permissionsSecondary,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            '$count ${count == 1 ? 'allergy' : 'allergies'} on file',
+            style: const TextStyle(
+              color: AppColors.permissionsSecondary,
+              fontSize: 12.5,
             ),
-            const SizedBox(width: 7),
-            Expanded(
-              child: Text(
-                '$count ${count == 1 ? 'allergy' : 'allergies'} on file',
-                style: const TextStyle(
-                  color: AppColors.permissionsSecondary,
-                  fontSize: 12.5,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
+
   // ============================================================
   // SAFETY STRIP
   // ============================================================
@@ -598,7 +551,7 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
   }
 
   // ============================================================
-  // GUARD CARD — non-drug allergies
+  // GUARD CARD (non-drug allergies)
   // ============================================================
 
   Widget _buildGuardCard() {
@@ -711,26 +664,6 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
             fontWeight: FontWeight.w500,
           ),
         ),
-
-        const SizedBox(height: 6),
-
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.lock_outline_rounded,
-              size: 12,
-              color: AppColors.fieldHint,
-            ),
-
-            const SizedBox(width: 4),
-
-            Text(
-              'Allergy data encrypted on device',
-              style: TextStyle(color: AppColors.fieldHint, fontSize: 10.5),
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -764,7 +697,7 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
   }
 
   // ============================================================
-  // DATE HELPER — design: "01 Sep 2026"
+  // DATE FORMAT: "01 Sep 2026"
   // ============================================================
 
   String _formatDate(DateTime date) {
@@ -789,17 +722,17 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
   }
 }
 
-/// ============================================================
-/// ADD / EDIT ALLERGY SHEET
-///
-/// Save  → AllergiesData.add/update → pop(true)
-/// Remove→ AllergiesData.removeRecord → pop(true)
-/// Close → pop(null)
-/// ============================================================
+/// The Edit sheet of one allergy: change it, or remove it. Both go to the
+/// source; the sheet closes only when that worked.
 class _AllergyFormSheet extends StatefulWidget {
-  const _AllergyFormSheet({required this.memberId, this.record});
+  const _AllergyFormSheet({
+    required this.source,
+    required this.profileId,
+    this.record,
+  });
 
-  final String? memberId;
+  final AllergiesSource source;
+  final String profileId;
   final AllergyRecord? record;
 
   @override
@@ -807,6 +740,8 @@ class _AllergyFormSheet extends StatefulWidget {
 }
 
 class _AllergyFormSheetState extends State<_AllergyFormSheet> {
+  bool _busy = false;
+
   late final TextEditingController _nameController;
   late final TextEditingController _symptomsController;
 
@@ -846,7 +781,8 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_busy) return;
     final name = _nameController.text.trim();
 
     if (name.isEmpty) {
@@ -854,42 +790,73 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
       return;
     }
 
-    final symptoms = _symptomsController.text.trim();
-
-    final record = widget.record;
-
-    if (record == null) {
-      AllergiesData.addRecord(
-        memberId: widget.memberId,
-        name: name,
-        category: _category,
-        severity: _severity,
-        symptoms: symptoms,
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final outcome = await queuedWrite(
+        () => widget.source.save(
+          profileId: widget.profileId,
+          id: widget.record?.id,
+          name: name,
+          category: _category,
+          severity: _severity,
+          symptoms: _symptomsController.text.trim(),
+        ),
       );
-    } else {
-      AllergiesData.updateRecord(
-        memberId: widget.memberId,
-        id: record.id,
-        name: name,
-        category: _category,
-        severity: _severity,
-        symptoms: symptoms,
-      );
+      if (outcome == SaveOutcome.queued) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.savedQueuedNotice)));
+      }
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showMessage(AppErrorText.of(l10n, e));
     }
-
-    Navigator.of(context).pop(true);
   }
 
-  void _remove() {
+  Future<void> _remove() async {
     final record = widget.record;
+    if (record == null || _busy) return;
 
-    if (record == null) {
-      return;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.allergyRemoveTitle(record.name)),
+        content: Text(l10n.allergyRemoveBody),
+        actions: [
+          TextButton(
+            key: const Key('allergy-remove-cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('allergy-remove-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: Text(l10n.allergyRemoveConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final outcome = await queuedWrite(
+        () => widget.source.remove(profileId: widget.profileId, id: record.id),
+      );
+      if (outcome == SaveOutcome.queued) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.savedQueuedNotice)));
+      }
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showMessage(AppErrorText.of(l10n, e));
     }
-
-    AllergiesData.removeRecord(memberId: widget.memberId, id: record.id);
-
-    Navigator.of(context).pop(true);
   }
 
   // ============================================================
@@ -1144,7 +1111,7 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
 
   Widget _buildSaveButton() {
     return GestureDetector(
-      onTap: _save,
+      onTap: _busy ? null : _save,
       child: Container(
         height: 52,
         decoration: BoxDecoration(
@@ -1184,7 +1151,7 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
   Widget _buildRemoveButton() {
     return Center(
       child: GestureDetector(
-        onTap: _remove,
+        onTap: _busy ? null : _remove,
         child: const Padding(
           padding: EdgeInsets.all(8),
           child: Text(
