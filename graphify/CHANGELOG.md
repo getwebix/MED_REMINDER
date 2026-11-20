@@ -194,3 +194,12 @@ Still open (steps 2-4): English text in the screens (5 languages), Add Allergy a
 - Overflow fixes found by the new size/language tests (add button, Save button, date row, severity chips).
 - Tests: 24 new (5 languages x 3 sizes incl. the sheet, wording, skeleton, no English left); full suite 1,609 pass. NOT checked on the emulator (Firebase emulators not running).
 - Open: Add Allergy screen text (step 4), category choice, Settings has a SECOND allergy screen (`features/settings/allergy_screen.dart` + `AllergyRepository`) writing to the same collection: worth merging later.
+
+## Side Effects - step 3 (no more "coming soon", 5 languages, errors shown)
+- Tapping an entry used to show "<symptom> details - coming soon". It now opens a details sheet (symptom, severity, medicine, when, note; read only). Editing/deleting an entry is NOT built (the rules only allow note edits and own-entry deletes).
+- "Export Doctor Summary - coming soon" now opens the real Report Builder with the Side effects section already chosen (`ReportPreviewScreen(initialOptions: ...)`), which produces the PDF/CSV and sharing.
+- `SideEffectsSource` seam (side_effects_source.dart) for ONE profile (given, else selected). A failure to read the symptoms is now shown with Try again (before: only a debugPrint and a generic message); medicine-name failures still only drop the medicine line.
+- All text in 5 languages (19 new keys): title, month count (plural), severity names, "Moderate (3/5)", Today/Yesterday/older dates via intl, empty state, export card, hints, details sheet. The English-only severity helpers, date/time/month tables are gone (`SideEffectLabels`).
+- Loading is a skeleton; add button has a 48 dp touch area and tooltip; overflow fixed in the card rows (found by the new tests).
+- Tests: 29 new (`side_effects_screen_test.dart`: profile, states, cards, details, export, 5 languages x 3 sizes); full suite 1,638 pass. NOT checked on the emulator (Firebase emulators not running).
+- Open (step 4): Add Symptom screen (text, validation, profile), "(entry) edit/delete".

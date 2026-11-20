@@ -10,6 +10,79 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get sideEffectsTitle => 'साइड इफ़ेक्ट';
+
+  @override
+  String sideEffectsThisMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'इस महीने $count प्रविष्टियाँ',
+      one: 'इस महीने 1 प्रविष्टि',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sideEffectsSeverityTitle => 'गंभीरता';
+
+  @override
+  String get sideEffectSeverityMild => 'हल्का';
+
+  @override
+  String get sideEffectSeverityModerate => 'मध्यम';
+
+  @override
+  String get sideEffectSeveritySevere => 'गंभीर';
+
+  @override
+  String sideEffectSeverityLabel(String name, int level) {
+    return '$name ($level/5)';
+  }
+
+  @override
+  String sideEffectsToday(String time) {
+    return 'आज, $time';
+  }
+
+  @override
+  String sideEffectsYesterday(String time) {
+    return 'कल, $time';
+  }
+
+  @override
+  String get sideEffectsEmpty => 'कोई साइड इफ़ेक्ट दर्ज नहीं है';
+
+  @override
+  String get sideEffectsAddTooltip => 'साइड इफ़ेक्ट जोड़ें';
+
+  @override
+  String get sideEffectsTapHint =>
+      'विवरण देखने के लिए किसी प्रविष्टि पर टैप करें';
+
+  @override
+  String get sideEffectsExportTitle => 'डॉक्टर के लिए सारांश निर्यात करें';
+
+  @override
+  String get sideEffectsExportBody =>
+      'अपने साइड इफ़ेक्ट की PDF रिपोर्ट बनाएँ और डॉक्टर के साथ साझा करें।';
+
+  @override
+  String get sideEffectsExportButton => 'निर्यात';
+
+  @override
+  String get sideEffectsDetailMedicine => 'दवा';
+
+  @override
+  String get sideEffectsDetailWhen => 'कब';
+
+  @override
+  String get sideEffectsDetailNote => 'नोट';
+
+  @override
+  String get sideEffectsDetailNoNote => 'कोई नोट नहीं';
+
+  @override
   String allergiesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

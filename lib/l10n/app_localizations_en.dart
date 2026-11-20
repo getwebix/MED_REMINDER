@@ -10,6 +10,78 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get sideEffectsTitle => 'Side Effects';
+
+  @override
+  String sideEffectsThisMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries this month',
+      one: '1 entry this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sideEffectsSeverityTitle => 'Severity';
+
+  @override
+  String get sideEffectSeverityMild => 'Mild';
+
+  @override
+  String get sideEffectSeverityModerate => 'Moderate';
+
+  @override
+  String get sideEffectSeveritySevere => 'Severe';
+
+  @override
+  String sideEffectSeverityLabel(String name, int level) {
+    return '$name ($level/5)';
+  }
+
+  @override
+  String sideEffectsToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String sideEffectsYesterday(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String get sideEffectsEmpty => 'No side effects recorded';
+
+  @override
+  String get sideEffectsAddTooltip => 'Add a side effect';
+
+  @override
+  String get sideEffectsTapHint => 'Tap an entry to see its details';
+
+  @override
+  String get sideEffectsExportTitle => 'Export Doctor Summary';
+
+  @override
+  String get sideEffectsExportBody =>
+      'Make a PDF report of your side effects to share with your doctor.';
+
+  @override
+  String get sideEffectsExportButton => 'Export';
+
+  @override
+  String get sideEffectsDetailMedicine => 'Medication';
+
+  @override
+  String get sideEffectsDetailWhen => 'When';
+
+  @override
+  String get sideEffectsDetailNote => 'Note';
+
+  @override
+  String get sideEffectsDetailNoNote => 'No note';
+
+  @override
   String allergiesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

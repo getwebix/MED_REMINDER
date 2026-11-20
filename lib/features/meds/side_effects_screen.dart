@@ -1,99 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/profile/profile_controller.dart';
+import '../../core/reports/report_options.dart';
+import '../../core/services/access_guard.dart';
 import '../../l10n/app_localizations.dart';
-import '../../repositories/medication_repository.dart';
-import '../../repositories/firebase_symptom_repository.dart';
 import '../../widgets/app_avatar.dart';
+import '../../widgets/error_retry_view.dart';
+import '../../widgets/skeleton.dart';
+import '../reports/report_preview_screen.dart';
 import 'add_symptom_screen.dart';
 import 'side_effects_data.dart';
+import 'side_effects_labels.dart';
+import 'side_effects_source.dart';
 
-/// ============================================================
-/// SIDE EFFECTS — recorded symptoms/side effects over time
+/// The side effects recorded for one profile, newest first: the list, a way to
+/// add one, a details sheet per entry, and Export (the report builder with the
+/// side-effects section already chosen).
 ///
-/// DATA:
-/// UI → SideEffectsData (in-memory, backend-ready)
-///
-/// TODO Local Storage / Backend:
-/// Firestore side_effects collection:
-/// { id, memberId, medicationId, symptom, severity, recordedAt, note }
-///
-/// MEMBER ISOLATION:
-/// ProfileController.memberId se entries filter hoti hain.
-///
-/// ACTIONS:
-/// • Tap +       → Add Symptom screen (save → list refresh)
-/// • Tap entry   → View/Edit details (reference UI pending)
-/// • Export      → PDF doctor summary (pdf/share package phase)
-/// ============================================================
+/// The data comes from [SideEffectsSource] (Firestore unless a test gives
+/// another) for ONE profile: [profileId], or the profile selected in the app.
 class SideEffectsScreen extends StatefulWidget {
-  const SideEffectsScreen({super.key});
+  const SideEffectsScreen({super.key, this.source, this.profileId});
+
+  /// Where the entries come from (null = Firestore).
+  final SideEffectsSource? source;
+
+  /// The profile to show (null = the selected profile).
+  final String? profileId;
 
   @override
   State<SideEffectsScreen> createState() => _SideEffectsScreenState();
 }
 
 class _SideEffectsScreenState extends State<SideEffectsScreen> {
+  late final SideEffectsSource _source =
+      widget.source ?? FirebaseSideEffectsSource();
+
   List<SideEffectEntry> _entries = [];
 
   bool _loading = true;
-  bool _loadFailed = false;
+  Object? _error;
 
   @override
   void initState() {
     super.initState();
-
     _loadEntries();
   }
 
-  // ============================================================
-  // DATA — profiles/{memberId}/symptoms (M15 step 6)
-  // ============================================================
+  String? get _profileId =>
+      widget.profileId ?? ProfileController.instance.memberId;
 
   Future<void> _loadEntries() async {
-    final memberId = ProfileController.instance.memberId;
-    if (memberId == null || memberId.isEmpty) {
-      if (mounted) setState(() => _loading = false);
+    final profileId = _profileId;
+    if (profileId == null || profileId.isEmpty) {
+      setState(() {
+        _loading = false;
+        _error = StateError('No profile selected');
+      });
       return;
     }
 
-    if (mounted) {
-      setState(() {
-        _loading = true;
-        _loadFailed = false;
-      });
-    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
 
     try {
-      final symptoms = await FirebaseSymptomRepository.instance.list(memberId);
-
-      // Medication names are only labels: if they cannot be loaded the
-      // symptoms are still shown, just without the medication line.
-      final labels = <String, MedicationLabel>{};
-      try {
-        // Active and archived: a symptom may point at a discontinued one.
-        final meds = await MedicationRepository.instance
-            .watchAllMedications(memberId)
-            .first;
-        for (final m in meds) {
-          labels[m.id] = (name: m.name, strength: m.strength ?? '');
-        }
-      } catch (e) {
-        debugPrint('Side effects: could not load medication names — $e');
-      }
-
+      final entries = await _source.load(profileId);
       if (!mounted) return;
       setState(() {
-        _entries = SideEffectsData.fromSymptoms(symptoms, labels);
+        _entries = entries;
         _loading = false;
       });
     } catch (e) {
-      debugPrint('Side effects: could not load symptoms — $e');
+      AccessGuard.reportIfDenied(e);
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _loadFailed = true;
+        _error = e;
       });
     }
   }
@@ -104,30 +90,38 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
   // ACTIONS
   // ============================================================
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _addSymptom() async {
+  Future<void> _addSymptom() async {
     final saved = await Navigator.of(
       context,
     ).push<bool>(MaterialPageRoute(builder: (_) => const AddSymptomScreen()));
 
-    // Save toast ke baad screen pop(true) karti hai → list refresh.
     if (saved == true && mounted) {
       _loadEntries();
     }
   }
 
+  /// The details of one entry (read only).
   void _openEntry(SideEffectEntry entry) {
-    // TODO: Symptom detail/edit screen — reference UI pending.
-    _showMessage('${entry.symptom} details — coming soon');
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => _EntryDetails(entry: entry),
+    );
   }
 
+  /// Export opens the report builder with the side-effects section chosen.
   void _exportSummary() {
-    // TODO: PDF export — pdf + share_plus package phase.
-    _showMessage('Export Doctor Summary — coming soon');
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const ReportPreviewScreen(
+          initialOptions: ReportOptions({ReportSection.sideEffects}),
+        ),
+      ),
+    );
   }
 
   // ============================================================
@@ -181,9 +175,9 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
 
               const SizedBox(width: 4),
 
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Side Effects',
+                  AppLocalizations.of(context).sideEffectsTitle,
                   style: TextStyle(
                     color: AppColors.surface,
                     fontSize: 20,
@@ -219,14 +213,9 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
           const SizedBox(height: 14),
 
           if (_loading && _entries.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 50),
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.formAccent),
-              ),
-            )
-          else if (_loadFailed)
-            _buildLoadFailed()
+            const SkeletonList(count: 3)
+          else if (_error != null)
+            ErrorRetryView(error: _error, onRetry: _loadEntries)
           else if (_entries.isEmpty)
             _buildEmptyState()
           else
@@ -250,7 +239,7 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
   }
 
   // ============================================================
-  // ENTRIES ROW — month count + add button
+  // ENTRIES ROW
   // ============================================================
 
   Widget _buildEntriesRow() {
@@ -269,7 +258,8 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
 
         Expanded(
           child: Text(
-            '$_entriesThisMonthCount entries this month',
+            AppLocalizations.of(context)
+                .sideEffectsThisMonth(_entriesThisMonthCount),
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 12.5,
@@ -278,23 +268,36 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
           ),
         ),
 
-        GestureDetector(
-          onTap: _addSymptom,
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.formAccent,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.formAccent.withValues(alpha: 0.30),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+        Tooltip(
+          message: AppLocalizations.of(context).sideEffectsAddTooltip,
+          child: GestureDetector(
+            onTap: _addSymptom,
+            child: Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              color: AppColors.transparent,
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.formAccent,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.formAccent.withValues(alpha: 0.30),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              ],
+                child: const Icon(
+                  Icons.add,
+                  color: AppColors.surface,
+                  size: 26,
+                ),
+              ),
             ),
-            child: const Icon(Icons.add, color: AppColors.surface, size: 26),
           ),
         ),
       ],
@@ -362,11 +365,14 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
 
                 const SizedBox(width: 8),
 
-                Text(
-                  _formatEntryDate(entry.recordedAt),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
+                Flexible(
+                  child: Text(
+                    _formatEntryDate(entry.recordedAt),
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ],
@@ -376,27 +382,36 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
 
             Row(
               children: [
-                const Text(
-                  'Severity',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context).sideEffectsSeverityTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-
-                const Spacer(),
 
                 _buildSeverityDots(entry),
 
                 const SizedBox(width: 8),
 
-                Text(
-                  entry.severityLabel,
-                  style: TextStyle(
-                    color: _severityColor(entry.level),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    SideEffectLabels.severity(
+                      AppLocalizations.of(context),
+                      entry,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _severityColor(entry.level),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -480,7 +495,7 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
   }
 
   // ============================================================
-  // EXPORT DOCTOR SUMMARY CARD
+  // EXPORT CARD
   // ============================================================
 
   Widget _buildExportCard() {
@@ -515,12 +530,12 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
 
           const SizedBox(width: 12),
 
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Export Doctor Summary',
+                  AppLocalizations.of(context).sideEffectsExportTitle,
                   style: TextStyle(
                     color: AppColors.surface,
                     fontSize: 14,
@@ -528,11 +543,14 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
                   ),
                 ),
 
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
 
                 Text(
-                  'Share formatted PDF report',
-                  style: TextStyle(color: AppColors.surface, fontSize: 11),
+                  AppLocalizations.of(context).sideEffectsExportBody,
+                  style: const TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -548,8 +566,8 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(9),
               ),
-              child: const Text(
-                'Export',
+              child: Text(
+                AppLocalizations.of(context).sideEffectsExportButton,
                 style: TextStyle(
                   color: AppColors.formAccent,
                   fontSize: 12.5,
@@ -570,8 +588,8 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
   Widget _buildFooterNotes() {
     return Column(
       children: [
-        const Text(
-          'Tap an entry to view or edit details',
+        Text(
+          AppLocalizations.of(context).sideEffectsTapHint,
           style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 11.5,
@@ -612,31 +630,6 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
   // EMPTY STATE
   // ============================================================
 
-  Widget _buildLoadFailed() {
-    final l10n = AppLocalizations.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
-      alignment: Alignment.center,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.vitalsLoadFailed,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-              height: 1.35,
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextButton(onPressed: _loadEntries, child: Text(l10n.vitalsRetry)),
-        ],
-      ),
-    );
-  }
-
   Widget _buildEmptyState() {
     return Container(
       height: 200,
@@ -653,7 +646,7 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
           const SizedBox(height: 10),
 
           Text(
-            'No side effects recorded',
+            AppLocalizations.of(context).sideEffectsEmpty,
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 15,
@@ -666,80 +659,118 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
   }
 
   // ============================================================
-  // DATE/TIME HELPERS
+  // DATE
   // ============================================================
 
+  /// "Today, 9:41 AM", "Yesterday, 9:41 AM", or "Mon, 12 Nov".
   String _formatEntryDate(DateTime date) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final local = date.toLocal();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final entryDay = DateTime(date.year, date.month, date.day);
-
+    final entryDay = DateTime(local.year, local.month, local.day);
     final difference = today.difference(entryDay).inDays;
 
     if (difference == 0) {
-      return 'Today, ${_formatTime(date)}';
+      return l10n.sideEffectsToday(DateFormat.jm(locale).format(local));
     }
-
     if (difference == 1) {
-      return 'Yesterday, ${_formatTime(date)}';
+      return l10n.sideEffectsYesterday(DateFormat.jm(locale).format(local));
+    }
+    return DateFormat.MMMEd(locale).format(local);
+  }
+}
+
+// ============================================================
+// ENTRY DETAILS SHEET
+// ============================================================
+
+class _EntryDetails extends StatelessWidget {
+  const _EntryDetails({required this.entry});
+
+  final SideEffectEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final when = entry.recordedAt.toLocal();
+    final note = entry.note?.trim() ?? '';
+
+    Widget row(String label, String value) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              value,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 14,
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
+      );
     }
 
-    return '${_shortWeekday(date.weekday)}, ${date.day} ${_shortMonth(date.month)}';
-  }
-
-  String _formatTime(DateTime dateTime) {
-    final hour = dateTime.hour;
-    final minute = dateTime.minute;
-
-    final period = hour >= 12 ? 'PM' : 'AM';
-
-    final twelveHour = hour == 0
-        ? 12
-        : hour > 12
-        ? hour - 12
-        : hour;
-
-    final minuteText = minute.toString().padLeft(2, '0');
-
-    return '$twelveHour:$minuteText $period';
-  }
-
-  String _shortWeekday(int weekday) {
-    switch (weekday) {
-      case DateTime.monday:
-        return 'Mon';
-      case DateTime.tuesday:
-        return 'Tue';
-      case DateTime.wednesday:
-        return 'Wed';
-      case DateTime.thursday:
-        return 'Thu';
-      case DateTime.friday:
-        return 'Fri';
-      case DateTime.saturday:
-        return 'Sat';
-      case DateTime.sunday:
-      default:
-        return 'Sun';
-    }
-  }
-
-  String _shortMonth(int month) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-
-    return months[month - 1];
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        child: Column(
+          key: const Key('side-effect-details'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              entry.symptom,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              SideEffectLabels.severity(l10n, entry),
+              style: TextStyle(
+                color: entry.level == SideEffectSeverityLevel.severe
+                    ? AppColors.symptomSevere
+                    : AppColors.formAccent,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            row(
+              l10n.sideEffectsDetailMedicine,
+              entry.medicationLabel.isEmpty
+                  ? l10n.symptomNoMedication
+                  : entry.medicationLabel,
+            ),
+            row(
+              l10n.sideEffectsDetailWhen,
+              '${DateFormat.yMMMEd(locale).format(when)}, '
+              '${DateFormat.jm(locale).format(when)}',
+            ),
+            row(
+              l10n.sideEffectsDetailNote,
+              note.isEmpty ? l10n.sideEffectsDetailNoNote : note,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

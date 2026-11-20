@@ -10,6 +10,78 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get sideEffectsTitle => 'Effets secondaires';
+
+  @override
+  String sideEffectsThisMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entrées ce mois-ci',
+      one: '1 entrée ce mois-ci',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sideEffectsSeverityTitle => 'Gravité';
+
+  @override
+  String get sideEffectSeverityMild => 'Léger';
+
+  @override
+  String get sideEffectSeverityModerate => 'Modéré';
+
+  @override
+  String get sideEffectSeveritySevere => 'Grave';
+
+  @override
+  String sideEffectSeverityLabel(String name, int level) {
+    return '$name ($level/5)';
+  }
+
+  @override
+  String sideEffectsToday(String time) {
+    return 'Aujourd\'hui, $time';
+  }
+
+  @override
+  String sideEffectsYesterday(String time) {
+    return 'Hier, $time';
+  }
+
+  @override
+  String get sideEffectsEmpty => 'Aucun effet secondaire enregistré';
+
+  @override
+  String get sideEffectsAddTooltip => 'Ajouter un effet secondaire';
+
+  @override
+  String get sideEffectsTapHint => 'Touchez une entrée pour voir ses détails';
+
+  @override
+  String get sideEffectsExportTitle => 'Exporter le résumé pour le médecin';
+
+  @override
+  String get sideEffectsExportBody =>
+      'Créez un rapport PDF de vos effets secondaires à partager avec votre médecin.';
+
+  @override
+  String get sideEffectsExportButton => 'Exporter';
+
+  @override
+  String get sideEffectsDetailMedicine => 'Médicament';
+
+  @override
+  String get sideEffectsDetailWhen => 'Quand';
+
+  @override
+  String get sideEffectsDetailNote => 'Note';
+
+  @override
+  String get sideEffectsDetailNoNote => 'Aucune note';
+
+  @override
   String allergiesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -93,7 +93,6 @@ void main() {
     expect(at(2).level, SideEffectSeverityLevel.mild);
     expect(at(3).level, SideEffectSeverityLevel.moderate);
     expect(at(4).level, SideEffectSeverityLevel.severe);
-    expect(at(5).severityLabel, 'Severe (5/5)');
   });
 
   test('countThisMonth counts only the current month', () {

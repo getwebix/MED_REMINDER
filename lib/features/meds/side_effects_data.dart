@@ -1,14 +1,6 @@
 import '../../core/vitals/symptom_entry.dart';
 
-/// ============================================================
-/// SIDE EFFECTS DATA
-///
-/// M15 step 6: backed by `profiles/{memberId}/symptoms/{id}` (see
-/// FirebaseSymptomRepository). This file only maps stored [SymptomEntry]s to
-/// the entries the Side Effects screen draws; there is no in-memory or demo
-/// data any more.
-/// ============================================================
-
+/// How strong a side effect was, from the 1..5 the person chose.
 enum SideEffectSeverityLevel { mild, moderate, severe }
 
 class SideEffectEntry {
@@ -34,8 +26,7 @@ class SideEffectEntry {
   /// Example: Nausea, Headache, Dizziness
   final String symptom;
 
-  /// Linked medication — abhi name/strength text.
-  /// TODO Backend: medicationId reference (Firestore).
+  /// The linked medicine, for display (empty when none or unknown).
   final String medicationName;
   final String medicationStrength;
 
@@ -59,25 +50,8 @@ class SideEffectEntry {
 
     return SideEffectSeverityLevel.severe;
   }
-
-  String get severityName {
-    switch (level) {
-      case SideEffectSeverityLevel.mild:
-        return 'Mild';
-      case SideEffectSeverityLevel.moderate:
-        return 'Moderate';
-      case SideEffectSeverityLevel.severe:
-        return 'Severe';
-    }
-  }
-
-  /// Example: "Moderate (3/5)"
-  String get severityLabel => '$severityName ($severity/5)';
 }
 
-/// ============================================================
-/// DATA PROVIDER — abhi in-memory, backend Firestore
-/// ============================================================
 /// A medication's display name and strength, for labelling symptoms.
 typedef MedicationLabel = ({String name, String strength});
 

@@ -104,6 +104,120 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @sideEffectsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Side Effects'**
+  String get sideEffectsTitle;
+
+  /// No description provided for @sideEffectsThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry this month} other{{count} entries this month}}'**
+  String sideEffectsThisMonth(int count);
+
+  /// No description provided for @sideEffectsSeverityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity'**
+  String get sideEffectsSeverityTitle;
+
+  /// No description provided for @sideEffectSeverityMild.
+  ///
+  /// In en, this message translates to:
+  /// **'Mild'**
+  String get sideEffectSeverityMild;
+
+  /// No description provided for @sideEffectSeverityModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get sideEffectSeverityModerate;
+
+  /// No description provided for @sideEffectSeveritySevere.
+  ///
+  /// In en, this message translates to:
+  /// **'Severe'**
+  String get sideEffectSeveritySevere;
+
+  /// No description provided for @sideEffectSeverityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({level}/5)'**
+  String sideEffectSeverityLabel(String name, int level);
+
+  /// No description provided for @sideEffectsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String sideEffectsToday(String time);
+
+  /// No description provided for @sideEffectsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday, {time}'**
+  String sideEffectsYesterday(String time);
+
+  /// No description provided for @sideEffectsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No side effects recorded'**
+  String get sideEffectsEmpty;
+
+  /// No description provided for @sideEffectsAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a side effect'**
+  String get sideEffectsAddTooltip;
+
+  /// No description provided for @sideEffectsTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an entry to see its details'**
+  String get sideEffectsTapHint;
+
+  /// No description provided for @sideEffectsExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Doctor Summary'**
+  String get sideEffectsExportTitle;
+
+  /// No description provided for @sideEffectsExportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a PDF report of your side effects to share with your doctor.'**
+  String get sideEffectsExportBody;
+
+  /// No description provided for @sideEffectsExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get sideEffectsExportButton;
+
+  /// No description provided for @sideEffectsDetailMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get sideEffectsDetailMedicine;
+
+  /// No description provided for @sideEffectsDetailWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get sideEffectsDetailWhen;
+
+  /// No description provided for @sideEffectsDetailNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get sideEffectsDetailNote;
+
+  /// No description provided for @sideEffectsDetailNoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No note'**
+  String get sideEffectsDetailNoNote;
+
   /// No description provided for @allergiesCount.
   ///
   /// In en, this message translates to:

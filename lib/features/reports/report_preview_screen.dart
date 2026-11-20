@@ -36,6 +36,7 @@ class ReportPreviewScreen extends StatefulWidget {
   const ReportPreviewScreen({
     super.key,
     this.initialRange,
+    this.initialOptions,
     this.controller,
     this.sharer,
     this.proCheck,
@@ -46,6 +47,9 @@ class ReportPreviewScreen extends StatefulWidget {
   /// has the bottom bar and there is nothing to go back to, so neither the
   /// bottom bar nor the back arrow is drawn.
   final bool embedded;
+
+  /// The sections to start with (null = the builder's default).
+  final ReportOptions? initialOptions;
 
   /// The range of the screen we came from (ignored when it is not valid).
   final ReportRange? initialRange;
@@ -156,6 +160,12 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
         widget.controller ??
         ReportBuilderController(
           initialRange: widget.initialRange,
+          initialOptions:
+              widget.initialOptions ??
+              const ReportOptions({
+                ReportSection.adherence,
+                ReportSection.vitals,
+              }),
           loadData: (range, options) {
             final memberId = _memberId;
             if (memberId == null) {
