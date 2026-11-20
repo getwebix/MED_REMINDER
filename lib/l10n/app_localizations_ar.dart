@@ -10,6 +10,97 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String allergiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حساسيات مسجلة',
+      one: 'حساسية واحدة مسجلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allergiesEmpty => 'لا توجد حساسيات مسجلة';
+
+  @override
+  String get allergiesSafetyNote => 'عند فتح دواء، تتم مقارنته بهذه القائمة.';
+
+  @override
+  String allergiesAdded(String date) {
+    return 'أُضيفت في $date';
+  }
+
+  @override
+  String get allergySeverityMild => 'خفيفة';
+
+  @override
+  String get allergySeverityModerate => 'متوسطة';
+
+  @override
+  String get allergySeverityHigh => 'شديدة';
+
+  @override
+  String allergiesSeverityLine(String severity) {
+    return 'الشدة: $severity';
+  }
+
+  @override
+  String allergiesSeverityWithSymptoms(String severity, String symptoms) {
+    return 'الشدة: $severity — $symptoms';
+  }
+
+  @override
+  String get allergiesOtherTitle => 'هل لديك حساسية من غير الأدوية؟';
+
+  @override
+  String get allergiesOtherBody =>
+      'يمكنك أيضًا تسجيل حساسية الطعام والبيئة وغيرها هنا.';
+
+  @override
+  String get allergiesAddNew => 'إضافة حساسية';
+
+  @override
+  String get allergiesTapHint => 'اضغط على حساسية لتعديلها أو إزالتها';
+
+  @override
+  String get allergySheetEditTitle => 'تعديل الحساسية';
+
+  @override
+  String get allergySheetAddTitle => 'إضافة حساسية';
+
+  @override
+  String get allergySheetNote => 'تتم مقارنة الأدوية بهذا السجل عند فتحها.';
+
+  @override
+  String get allergySheetNameLabel => 'اسم المادة المسببة للحساسية';
+
+  @override
+  String get allergySheetSeverityLabel => 'شدة التفاعل';
+
+  @override
+  String get allergySheetSymptomsLabel => 'الأعراض الملاحظة';
+
+  @override
+  String get allergySheetNameHint => 'مثال: بنسلين، فول سوداني، لاتكس';
+
+  @override
+  String get allergySheetSymptomsHint =>
+      'مثال: طفح جلدي، تورم، صعوبة في التنفس';
+
+  @override
+  String get allergySheetNameRequired => 'أدخل اسم المادة المسببة للحساسية.';
+
+  @override
+  String get allergySheetSave => 'حفظ التغييرات';
+
+  @override
+  String get allergySheetSaveNew => 'حفظ الحساسية';
+
+  @override
+  String get allergySheetRemove => 'إزالة هذه الحساسية';
+
+  @override
   String allergyRemoveTitle(String name) {
     return 'إزالة $name؟';
   }

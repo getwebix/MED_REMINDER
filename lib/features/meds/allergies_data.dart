@@ -81,26 +81,4 @@ class AllergyRecord {
   final String symptoms;
 
   final DateTime addedAt;
-
-  String get severityName {
-    switch (severity) {
-      case AllergySeverity.mild:
-        return 'Mild';
-      case AllergySeverity.moderate:
-        return 'Moderate';
-      case AllergySeverity.high:
-        return 'High';
-    }
-  }
-
-  /// For example "Severity: High — rash, swelling".
-  String get severitySummary {
-    final normalized = symptoms.trim();
-
-    if (normalized.isEmpty) {
-      return 'Severity: $severityName';
-    }
-
-    return 'Severity: $severityName — $normalized';
-  }
 }

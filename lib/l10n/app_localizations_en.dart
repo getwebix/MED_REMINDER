@@ -10,6 +10,99 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String allergiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allergies on file',
+      one: '1 allergy on file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allergiesEmpty => 'No allergies on file';
+
+  @override
+  String get allergiesSafetyNote =>
+      'When you open a medicine, it is checked against this list.';
+
+  @override
+  String allergiesAdded(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String get allergySeverityMild => 'Mild';
+
+  @override
+  String get allergySeverityModerate => 'Moderate';
+
+  @override
+  String get allergySeverityHigh => 'High';
+
+  @override
+  String allergiesSeverityLine(String severity) {
+    return 'Severity: $severity';
+  }
+
+  @override
+  String allergiesSeverityWithSymptoms(String severity, String symptoms) {
+    return 'Severity: $severity — $symptoms';
+  }
+
+  @override
+  String get allergiesOtherTitle => 'Have non-drug allergies?';
+
+  @override
+  String get allergiesOtherBody =>
+      'You can also track food, environmental, and other sensitivities here.';
+
+  @override
+  String get allergiesAddNew => 'Add New Allergy';
+
+  @override
+  String get allergiesTapHint => 'Tap an allergy to edit or remove it';
+
+  @override
+  String get allergySheetEditTitle => 'Edit Allergy';
+
+  @override
+  String get allergySheetAddTitle => 'Add Allergy';
+
+  @override
+  String get allergySheetNote =>
+      'Medicines are checked against this entry when you open them.';
+
+  @override
+  String get allergySheetNameLabel => 'Allergen Name';
+
+  @override
+  String get allergySheetSeverityLabel => 'Reaction Severity';
+
+  @override
+  String get allergySheetSymptomsLabel => 'Observed Symptoms';
+
+  @override
+  String get allergySheetNameHint => 'e.g. Penicillin, Peanuts, Latex';
+
+  @override
+  String get allergySheetSymptomsHint =>
+      'e.g. rash, swelling, difficulty breathing';
+
+  @override
+  String get allergySheetNameRequired => 'Please enter an allergen name.';
+
+  @override
+  String get allergySheetSave => 'Save Changes';
+
+  @override
+  String get allergySheetSaveNew => 'Save Allergy Record';
+
+  @override
+  String get allergySheetRemove => 'Remove this allergy';
+
+  @override
   String allergyRemoveTitle(String name) {
     return 'Remove $name?';
   }

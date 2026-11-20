@@ -104,6 +104,156 @@ abstract class AppLocalizations {
     Locale('hi'),
   ];
 
+  /// No description provided for @allergiesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 allergy on file} other{{count} allergies on file}}'**
+  String allergiesCount(int count);
+
+  /// No description provided for @allergiesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No allergies on file'**
+  String get allergiesEmpty;
+
+  /// No description provided for @allergiesSafetyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When you open a medicine, it is checked against this list.'**
+  String get allergiesSafetyNote;
+
+  /// No description provided for @allergiesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String allergiesAdded(String date);
+
+  /// No description provided for @allergySeverityMild.
+  ///
+  /// In en, this message translates to:
+  /// **'Mild'**
+  String get allergySeverityMild;
+
+  /// No description provided for @allergySeverityModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get allergySeverityModerate;
+
+  /// No description provided for @allergySeverityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get allergySeverityHigh;
+
+  /// No description provided for @allergiesSeverityLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity: {severity}'**
+  String allergiesSeverityLine(String severity);
+
+  /// No description provided for @allergiesSeverityWithSymptoms.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity: {severity} — {symptoms}'**
+  String allergiesSeverityWithSymptoms(String severity, String symptoms);
+
+  /// No description provided for @allergiesOtherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Have non-drug allergies?'**
+  String get allergiesOtherTitle;
+
+  /// No description provided for @allergiesOtherBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also track food, environmental, and other sensitivities here.'**
+  String get allergiesOtherBody;
+
+  /// No description provided for @allergiesAddNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Allergy'**
+  String get allergiesAddNew;
+
+  /// No description provided for @allergiesTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an allergy to edit or remove it'**
+  String get allergiesTapHint;
+
+  /// No description provided for @allergySheetEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Allergy'**
+  String get allergySheetEditTitle;
+
+  /// No description provided for @allergySheetAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Allergy'**
+  String get allergySheetAddTitle;
+
+  /// No description provided for @allergySheetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines are checked against this entry when you open them.'**
+  String get allergySheetNote;
+
+  /// No description provided for @allergySheetNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergen Name'**
+  String get allergySheetNameLabel;
+
+  /// No description provided for @allergySheetSeverityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction Severity'**
+  String get allergySheetSeverityLabel;
+
+  /// No description provided for @allergySheetSymptomsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed Symptoms'**
+  String get allergySheetSymptomsLabel;
+
+  /// No description provided for @allergySheetNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Penicillin, Peanuts, Latex'**
+  String get allergySheetNameHint;
+
+  /// No description provided for @allergySheetSymptomsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. rash, swelling, difficulty breathing'**
+  String get allergySheetSymptomsHint;
+
+  /// No description provided for @allergySheetNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an allergen name.'**
+  String get allergySheetNameRequired;
+
+  /// No description provided for @allergySheetSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get allergySheetSave;
+
+  /// No description provided for @allergySheetSaveNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Allergy Record'**
+  String get allergySheetSaveNew;
+
+  /// No description provided for @allergySheetRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this allergy'**
+  String get allergySheetRemove;
+
   /// No description provided for @allergyRemoveTitle.
   ///
   /// In en, this message translates to:

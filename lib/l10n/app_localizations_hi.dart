@@ -10,6 +10,102 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String allergiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count एलर्जी दर्ज हैं',
+      one: '1 एलर्जी दर्ज है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allergiesEmpty => 'कोई एलर्जी दर्ज नहीं है';
+
+  @override
+  String get allergiesSafetyNote =>
+      'दवा खोलने पर उसे इस सूची से मिलाकर जाँचा जाता है।';
+
+  @override
+  String allergiesAdded(String date) {
+    return '$date को जोड़ी गई';
+  }
+
+  @override
+  String get allergySeverityMild => 'हल्की';
+
+  @override
+  String get allergySeverityModerate => 'मध्यम';
+
+  @override
+  String get allergySeverityHigh => 'गंभीर';
+
+  @override
+  String allergiesSeverityLine(String severity) {
+    return 'गंभीरता: $severity';
+  }
+
+  @override
+  String allergiesSeverityWithSymptoms(String severity, String symptoms) {
+    return 'गंभीरता: $severity — $symptoms';
+  }
+
+  @override
+  String get allergiesOtherTitle =>
+      'क्या आपको दवा के अलावा किसी चीज़ से एलर्जी है?';
+
+  @override
+  String get allergiesOtherBody =>
+      'आप यहाँ खाने, वातावरण और अन्य चीज़ों की संवेदनशीलता भी दर्ज कर सकते हैं।';
+
+  @override
+  String get allergiesAddNew => 'नई एलर्जी जोड़ें';
+
+  @override
+  String get allergiesTapHint =>
+      'बदलने या हटाने के लिए किसी एलर्जी पर टैप करें';
+
+  @override
+  String get allergySheetEditTitle => 'एलर्जी बदलें';
+
+  @override
+  String get allergySheetAddTitle => 'एलर्जी जोड़ें';
+
+  @override
+  String get allergySheetNote =>
+      'दवाएँ खोलने पर उन्हें इस प्रविष्टि से मिलाकर जाँचा जाता है।';
+
+  @override
+  String get allergySheetNameLabel => 'एलर्जी पैदा करने वाली चीज़ का नाम';
+
+  @override
+  String get allergySheetSeverityLabel => 'प्रतिक्रिया की गंभीरता';
+
+  @override
+  String get allergySheetSymptomsLabel => 'देखे गए लक्षण';
+
+  @override
+  String get allergySheetNameHint => 'जैसे पेनिसिलिन, मूँगफली, लेटेक्स';
+
+  @override
+  String get allergySheetSymptomsHint =>
+      'जैसे चकत्ते, सूजन, साँस लेने में कठिनाई';
+
+  @override
+  String get allergySheetNameRequired =>
+      'कृपया एलर्जी पैदा करने वाली चीज़ का नाम लिखें।';
+
+  @override
+  String get allergySheetSave => 'बदलाव सहेजें';
+
+  @override
+  String get allergySheetSaveNew => 'एलर्जी सहेजें';
+
+  @override
+  String get allergySheetRemove => 'यह एलर्जी हटाएँ';
+
+  @override
   String allergyRemoveTitle(String name) {
     return '$name हटाएँ?';
   }

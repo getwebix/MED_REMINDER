@@ -186,3 +186,11 @@ Done:
 - Rough comments (Roman Urdu, TODO, M3/M4 notes) removed from the three files.
 - Tests: 21 new in `test/allergies_screen_test.dart`; full suite 1,585 pass. NOT checked on the emulator (Firebase emulators were not running).
 Still open (steps 2-4): English text in the screens (5 languages), Add Allergy always saves category "medication" (no category choice), skeleton loading, "Step 1 of 1" filler text.
+
+## Allergies - step 2 (5 languages, states)
+- Every word on the Allergies list and the Edit sheet is now localized (25 new keys in en/es/fr/ar/hi): title, count (plural), empty state, notes, severity names, "Added <date>" with a localized date, sheet labels/hints/buttons. `AllergyLabels` (allergy_labels.dart) builds the severity and summary text; the English-only helpers on the data class and the English month table are gone.
+- Fixed a claim that was not true: "New medications are automatically checked against this list". The only check today happens when a medicine's detail screen is opened, so the text now says that ("When you open a medicine, it is checked against this list.").
+- Loading is a skeleton, not a spinner.
+- Overflow fixes found by the new size/language tests (add button, Save button, date row, severity chips).
+- Tests: 24 new (5 languages x 3 sizes incl. the sheet, wording, skeleton, no English left); full suite 1,609 pass. NOT checked on the emulator (Firebase emulators not running).
+- Open: Add Allergy screen text (step 4), category choice, Settings has a SECOND allergy screen (`features/settings/allergy_screen.dart` + `AllergyRepository`) writing to the same collection: worth merging later.

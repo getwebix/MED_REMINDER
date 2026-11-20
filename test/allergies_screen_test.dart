@@ -20,6 +20,7 @@ class FakeAllergies implements AllergiesSource {
   final saved = <Map<String, Object?>>[];
   final removed = <String>[];
   Object? watchError;
+  bool never = false;
   Object? saveError;
   Object? removeError;
   int watchCount = 0;
@@ -28,6 +29,9 @@ class FakeAllergies implements AllergiesSource {
   Stream<List<AllergyRecord>> watch(String profileId) async* {
     watched.add(profileId);
     watchCount++;
+    if (never) {
+      await Completer<void>().future;
+    }
     if (watchError != null) throw watchError!;
     yield byProfile[profileId] ?? const [];
   }
@@ -96,6 +100,8 @@ Future<void> show(
   await t.pump();
   await t.pump(const Duration(milliseconds: 50));
 }
+
+void noOverflow(WidgetTester t) => expect(t.takeException(), isNull);
 
 void main() {
   setUp(() {
@@ -218,6 +224,102 @@ void main() {
       expect(src.watched, isEmpty);
       expect(find.text('Try again'), findsOneWidget);
     });
+  });
+
+  group('text and states', () {
+    testWidgets('while loading: skeleton, not a spinner', (t) async {
+      final src = FakeAllergies()..never = true;
+      await show(t, AllergiesScreen(source: src, profileId: 'p'));
+      expect(find.byKey(const Key('skeleton-list')), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('English wording of a card', (t) async {
+      final src = FakeAllergies({
+        'p': [record('a', 'Penicillin', symptoms: 'rash, swelling')],
+      });
+      await show(t, AllergiesScreen(source: src, profileId: 'p'));
+      expect(find.text('Severity: High — rash, swelling'), findsOneWidget);
+      expect(find.text('HIGH'), findsOneWidget);
+      expect(find.text('Added Sep 1, 2026'), findsOneWidget);
+    });
+
+    testWidgets('no symptoms: just the severity', (t) async {
+      final src = FakeAllergies({
+        'p': [
+          record('a', 'Latex', severity: AllergySeverity.mild, symptoms: ''),
+        ],
+      });
+      await show(t, AllergiesScreen(source: src, profileId: 'p'));
+      expect(find.text('Severity: Mild'), findsOneWidget);
+    });
+
+    testWidgets('one allergy: singular', (t) async {
+      final src = FakeAllergies({
+        'p': [record('a', 'Latex')],
+      });
+      await show(t, AllergiesScreen(source: src, profileId: 'p'));
+      expect(find.text('1 allergy on file'), findsOneWidget);
+    });
+
+    testWidgets('no false promise about checking new medications', (t) async {
+      await show(t, AllergiesScreen(source: FakeAllergies(), profileId: 'p'));
+      expect(find.textContaining('automatically'), findsNothing);
+      expect(find.textContaining('encrypted'), findsNothing);
+    });
+
+    for (final code in ['es', 'fr', 'ar', 'hi']) {
+      testWidgets('$code: translated, no English left', (t) async {
+        final src = FakeAllergies({
+          'p': [record('a', 'Penicillin', symptoms: 'rash')],
+        });
+        await show(
+          t,
+          AllergiesScreen(source: src, profileId: 'p'),
+          locale: Locale(code),
+        );
+        expect(find.text('Add New Allergy'), findsNothing);
+        expect(find.text('Tap an allergy to edit or remove it'), findsNothing);
+        expect(find.textContaining('on file'), findsNothing);
+        expect(find.textContaining('Severity'), findsNothing);
+        expect(find.textContaining('Added'), findsNothing);
+        expect(find.text('HIGH'), findsNothing);
+      });
+    }
+
+    for (final code in ['en', 'es', 'fr', 'ar', 'hi']) {
+      for (final size in [
+        const Size(320, 568),
+        const Size(390, 844),
+        const Size(768, 1024),
+      ]) {
+        testWidgets(
+          '$code at ${size.width.toInt()}x${size.height.toInt()}: no overflow, sheet too',
+          (t) async {
+            final src = FakeAllergies({
+              'p': [
+                record(
+                  'a',
+                  'Penicillin',
+                  symptoms: 'rash, swelling, trouble breathing',
+                ),
+              ],
+            });
+            await show(
+              t,
+              AllergiesScreen(source: src, profileId: 'p'),
+              w: size.width,
+              h: size.height,
+              locale: Locale(code),
+            );
+            noOverflow(t);
+            await t.tap(find.text('Penicillin'));
+            await t.pumpAndSettle();
+            noOverflow(t);
+          },
+        );
+      }
+    }
   });
 
   group('edit and remove go to the source', () {

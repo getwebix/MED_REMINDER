@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/app_error_text.dart';
 import '../../core/app_exception.dart';
@@ -11,8 +12,10 @@ import '../../core/services/access_guard.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/error_retry_view.dart';
+import '../../widgets/skeleton.dart';
 import 'add_allergy_screen.dart';
 import 'allergies_data.dart';
+import 'allergy_labels.dart';
 import 'allergies_source.dart';
 
 /// The allergies of one profile: the list, Add, and Edit / Remove on a card.
@@ -223,9 +226,9 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
 
               const SizedBox(width: 4),
 
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Allergies',
+                  AppLocalizations.of(context).medsAllergies,
                   style: TextStyle(
                     color: AppColors.surface,
                     fontSize: 20,
@@ -265,12 +268,7 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
           const SizedBox(height: 14),
 
           if (_loading)
-            const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.formAccent),
-              ),
-            )
+            const SkeletonList(count: 2)
           else if (_error != null)
             ErrorRetryView(error: _error, onRetry: _retry)
           else if (_records.isEmpty)
@@ -322,7 +320,7 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
         const SizedBox(width: 7),
         Expanded(
           child: Text(
-            '$count ${count == 1 ? 'allergy' : 'allergies'} on file',
+            AppLocalizations.of(context).allergiesCount(count),
             style: const TextStyle(
               color: AppColors.permissionsSecondary,
               fontSize: 12.5,
@@ -369,9 +367,9 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
 
           const SizedBox(width: 10),
 
-          const Expanded(
+          Expanded(
             child: Text(
-              'New medications are automatically checked against this list.',
+              AppLocalizations.of(context).allergiesSafetyNote,
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -444,7 +442,10 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
                       const SizedBox(height: 3),
 
                       Text(
-                        record.severitySummary,
+                        AllergyLabels.summary(
+                          AppLocalizations.of(context),
+                          record,
+                        ),
                         style: TextStyle(
                           color: severityColor,
                           fontSize: 11.5,
@@ -469,15 +470,21 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
 
                 const SizedBox(width: 6),
 
-                Text(
-                  'Added ${_formatDate(record.addedAt)}',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11.5,
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context).allergiesAdded(
+                      DateFormat.yMMMd(
+                        Localizations.localeOf(context).toString(),
+                      ).format(record.addedAt),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11.5,
+                    ),
                   ),
                 ),
-
-                const Spacer(),
 
                 const Icon(
                   Icons.chevron_right_rounded,
@@ -539,7 +546,10 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        record.severityName.toUpperCase(),
+        AllergyLabels.severity(
+          AppLocalizations.of(context),
+          record.severity,
+        ).toUpperCase(),
         style: TextStyle(
           color: _severityColor(record.severity),
           fontSize: 9.5,
@@ -572,12 +582,12 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
 
           const SizedBox(width: 10),
 
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Have non-drug allergies?',
+                  AppLocalizations.of(context).allergiesOtherTitle,
                   style: TextStyle(
                     color: AppColors.reportPrimary,
                     fontSize: 14,
@@ -588,8 +598,7 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
                 SizedBox(height: 4),
 
                 Text(
-                  'You can also track food, environmental, and other '
-                  'sensitivities here.',
+                  AppLocalizations.of(context).allergiesOtherBody,
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -626,7 +635,7 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
             ),
           ],
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
@@ -635,12 +644,15 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
               color: AppColors.surface,
             ),
             SizedBox(width: 8),
-            Text(
-              'Add New Allergy',
-              style: TextStyle(
-                color: AppColors.surface,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                AppLocalizations.of(context).allergiesAddNew,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.surface,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -656,8 +668,8 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
   Widget _buildFooterNotes() {
     return Column(
       children: [
-        const Text(
-          'Tap an allergy to edit or remove it',
+        Text(
+          AppLocalizations.of(context).allergiesTapHint,
           style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 11.5,
@@ -678,13 +690,13 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
       alignment: Alignment.center,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
+        children: [
           Icon(Icons.shield_outlined, color: AppColors.fieldHint, size: 44),
 
           SizedBox(height: 10),
 
           Text(
-            'No allergies on file',
+            AppLocalizations.of(context).allergiesEmpty,
             style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 15,
@@ -694,31 +706,6 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
         ],
       ),
     );
-  }
-
-  // ============================================================
-  // DATE FORMAT: "01 Sep 2026"
-  // ============================================================
-
-  String _formatDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-
-    final day = date.day.toString().padLeft(2, '0');
-
-    return '$day ${months[date.month - 1]} ${date.year}';
   }
 }
 
@@ -786,7 +773,7 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
     final name = _nameController.text.trim();
 
     if (name.isEmpty) {
-      _showMessage('Please enter an allergen name.');
+      _showMessage(AppLocalizations.of(context).allergySheetNameRequired);
       return;
     }
 
@@ -888,19 +875,23 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
 
                 const SizedBox(height: 18),
 
-                _fieldLabel('Allergen Name'),
+                _fieldLabel(AppLocalizations.of(context).allergySheetNameLabel),
 
                 _buildNameField(),
 
                 const SizedBox(height: 18),
 
-                _fieldLabel('Reaction Severity'),
+                _fieldLabel(
+                  AppLocalizations.of(context).allergySheetSeverityLabel,
+                ),
 
                 _buildSeveritySelector(),
 
                 const SizedBox(height: 18),
 
-                _fieldLabel('Observed Symptoms'),
+                _fieldLabel(
+                  AppLocalizations.of(context).allergySheetSymptomsLabel,
+                ),
 
                 _buildSymptomsField(),
 
@@ -941,7 +932,9 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _isEditing ? 'Edit Allergy' : 'Add Allergy',
+                _isEditing
+                    ? AppLocalizations.of(context).allergySheetEditTitle
+                    : AppLocalizations.of(context).allergySheetAddTitle,
                 style: const TextStyle(
                   color: AppColors.reportPrimary,
                   fontSize: 18,
@@ -951,8 +944,8 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
 
               const SizedBox(height: 3),
 
-              const Text(
-                'New medications will be checked against this entry.',
+              Text(
+                AppLocalizations.of(context).allergySheetNote,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
             ],
@@ -1012,8 +1005,8 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
           fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
-        decoration: const InputDecoration(
-          hintText: 'e.g. Penicillin, Peanuts, Latex',
+        decoration: InputDecoration(
+          hintText: AppLocalizations.of(context).allergySheetNameHint,
           hintStyle: TextStyle(
             color: AppColors.fieldHint,
             fontSize: 15,
@@ -1057,29 +1050,21 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
               : AppColors.permissionsChipFill,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          _severityName(severity),
-          style: TextStyle(
-            color: selected
-                ? AppColors.surface
-                : AppColors.permissionsSecondary,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            AllergyLabels.severity(AppLocalizations.of(context), severity),
+            style: TextStyle(
+              color: selected
+                  ? AppColors.surface
+                  : AppColors.permissionsSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
     );
-  }
-
-  String _severityName(AllergySeverity severity) {
-    switch (severity) {
-      case AllergySeverity.mild:
-        return 'Mild';
-      case AllergySeverity.moderate:
-        return 'Moderate';
-      case AllergySeverity.high:
-        return 'High';
-    }
   }
 
   Widget _buildSymptomsField() {
@@ -1098,8 +1083,8 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
           fontSize: 14,
           height: 1.5,
         ),
-        decoration: const InputDecoration(
-          hintText: 'e.g. rash, swelling, difficulty breathing',
+        decoration: InputDecoration(
+          hintText: AppLocalizations.of(context).allergySheetSymptomsHint,
           hintStyle: TextStyle(color: AppColors.fieldHint, fontSize: 14),
           contentPadding: EdgeInsets.all(14),
           border: InputBorder.none,
@@ -1134,12 +1119,17 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
               color: AppColors.surface,
             ),
             const SizedBox(width: 8),
-            Text(
-              _isEditing ? 'Save Changes' : 'Save Allergy Record',
-              style: const TextStyle(
-                color: AppColors.surface,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                _isEditing
+                    ? AppLocalizations.of(context).allergySheetSave
+                    : AppLocalizations.of(context).allergySheetSaveNew,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.surface,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -1152,10 +1142,10 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
     return Center(
       child: GestureDetector(
         onTap: _busy ? null : _remove,
-        child: const Padding(
+        child: Padding(
           padding: EdgeInsets.all(8),
           child: Text(
-            'Remove this allergy',
+            AppLocalizations.of(context).allergySheetRemove,
             style: TextStyle(
               color: AppColors.permissionsErrorIcon,
               fontSize: 13,

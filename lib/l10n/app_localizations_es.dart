@@ -10,6 +10,99 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String allergiesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alergias registradas',
+      one: '1 alergia registrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allergiesEmpty => 'No hay alergias registradas';
+
+  @override
+  String get allergiesSafetyNote =>
+      'Al abrir un medicamento, se comprueba con esta lista.';
+
+  @override
+  String allergiesAdded(String date) {
+    return 'Añadida el $date';
+  }
+
+  @override
+  String get allergySeverityMild => 'Leve';
+
+  @override
+  String get allergySeverityModerate => 'Moderada';
+
+  @override
+  String get allergySeverityHigh => 'Alta';
+
+  @override
+  String allergiesSeverityLine(String severity) {
+    return 'Gravedad: $severity';
+  }
+
+  @override
+  String allergiesSeverityWithSymptoms(String severity, String symptoms) {
+    return 'Gravedad: $severity — $symptoms';
+  }
+
+  @override
+  String get allergiesOtherTitle => '¿Tienes alergias no medicamentosas?';
+
+  @override
+  String get allergiesOtherBody =>
+      'También puedes registrar aquí sensibilidades alimentarias, ambientales y de otro tipo.';
+
+  @override
+  String get allergiesAddNew => 'Añadir alergia';
+
+  @override
+  String get allergiesTapHint => 'Toca una alergia para editarla o quitarla';
+
+  @override
+  String get allergySheetEditTitle => 'Editar alergia';
+
+  @override
+  String get allergySheetAddTitle => 'Añadir alergia';
+
+  @override
+  String get allergySheetNote =>
+      'Los medicamentos se comprueban con esta entrada al abrirlos.';
+
+  @override
+  String get allergySheetNameLabel => 'Nombre del alérgeno';
+
+  @override
+  String get allergySheetSeverityLabel => 'Gravedad de la reacción';
+
+  @override
+  String get allergySheetSymptomsLabel => 'Síntomas observados';
+
+  @override
+  String get allergySheetNameHint => 'p. ej., penicilina, cacahuetes, látex';
+
+  @override
+  String get allergySheetSymptomsHint =>
+      'p. ej., sarpullido, hinchazón, dificultad para respirar';
+
+  @override
+  String get allergySheetNameRequired => 'Introduce el nombre del alérgeno.';
+
+  @override
+  String get allergySheetSave => 'Guardar cambios';
+
+  @override
+  String get allergySheetSaveNew => 'Guardar alergia';
+
+  @override
+  String get allergySheetRemove => 'Quitar esta alergia';
+
+  @override
   String allergyRemoveTitle(String name) {
     return '¿Quitar $name?';
   }
