@@ -162,3 +162,11 @@
 - Shared `loadFeed` (lib/features/home/notification_loader.dart) is now used by both the list and the dot.
 - Home's bell dot is NOT changed (still "a dose was missed today").
 - Tests: 9 seen-store, 1 inbox, 4 Meds dot; full suite 1,562 pass; checked on the emulator (dot -> open -> gone).
+
+## Meds card code optimized
+- Card code moved out of `meds_screen.dart` (1,567 -> 1,132 lines) into `lib/features/meds/med_card.dart` (`MedCardData`, `SwipeMedicineCard`, `MedicineCard`, `MedicineCardContent`).
+- Swipe: finger drives an `AnimationController` directly; the card content is built once and passed as `child` (only moved, inside a `RepaintBoundary`). Before, every drag tick did `setState` + a 180 ms animation per tick (laggy, whole card rebuilt).
+- `DateFormat`s are built once per language (they were rebuilt per card per rebuild).
+- Removed a pointless Padding. Gesture area moves with the card (a first version of the refactor covered the Discontinue button; caught by the existing tests).
+- 2 new tests (tap on an open card closes it; half swipe springs back, long swipe stays open). Full suite 1,564 pass. NOT re-checked on the emulator (emulators were not running).
+- Not done: the list is still built eagerly inside a scroll view (fine for tens of medicines; very long lists would want a lazy sliver list).

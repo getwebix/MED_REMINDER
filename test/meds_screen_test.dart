@@ -992,6 +992,46 @@ void main() {
       t.takeException();
     });
 
+    testWidgets('tapping an opened card closes it instead of opening it', (
+      t,
+    ) async {
+      await open(t);
+      final before = t.getTopLeft(find.textContaining('Metformin').first).dx;
+      await t.drag(
+        find.textContaining('Metformin').first,
+        const Offset(-150, 0),
+      );
+      await t.pumpAndSettle();
+      expect(
+        t.getTopLeft(find.textContaining('Metformin').first).dx,
+        lessThan(before - 50),
+      );
+      await t.tap(find.textContaining('Metformin').first);
+      await t.pumpAndSettle();
+      expect(t.getTopLeft(find.textContaining('Metformin').first).dx, before);
+      expect(find.byType(MedicationDetailScreen), findsNothing);
+    });
+
+    testWidgets('a half swipe springs back, a long one stays open', (t) async {
+      await open(t);
+      final before = t.getTopLeft(find.textContaining('Metformin').first).dx;
+      await t.drag(
+        find.textContaining('Metformin').first,
+        const Offset(-30, 0),
+      );
+      await t.pumpAndSettle();
+      expect(t.getTopLeft(find.textContaining('Metformin').first).dx, before);
+      await t.drag(
+        find.textContaining('Metformin').first,
+        const Offset(-90, 0),
+      );
+      await t.pumpAndSettle();
+      expect(
+        t.getTopLeft(find.textContaining('Metformin').first).dx,
+        closeTo(before - 100, 1),
+      );
+    });
+
     testWidgets('Discontinue asks first, naming the medicine', (t) async {
       final src = await open(t);
       await swipeAndTap(t);
