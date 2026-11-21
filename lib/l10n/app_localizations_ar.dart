@@ -1108,6 +1108,73 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSignOutFailed => 'تعذّر تسجيل الخروج. حاول مرة أخرى.';
 
   @override
+  String get subPlanFree => 'مجاني';
+
+  @override
+  String get subStatusNone => 'لا يوجد اشتراك نشط';
+
+  @override
+  String get subStatusActive => 'نشط';
+
+  @override
+  String get subStatusTrial => 'فترة تجريبية مجانية';
+
+  @override
+  String get subStatusCanceled =>
+      'تم الإلغاء: يستمر الوصول حتى نهاية الفترة المدفوعة';
+
+  @override
+  String get subStatusExpired => 'منتهي';
+
+  @override
+  String get subStatusGrace =>
+      'مشكلة في الدفع: يرجى مراجعة طريقة الدفع في المتجر';
+
+  @override
+  String get subRenewsOn => 'يتجدد في';
+
+  @override
+  String get subAccessUntil => 'الوصول حتى';
+
+  @override
+  String get subExpiredOn => 'انتهى في';
+
+  @override
+  String get subRestore => 'استعادة المشتريات';
+
+  @override
+  String get subRestored => 'تمت استعادة المشتريات';
+
+  @override
+  String get subRestoreNone => 'لم يتم العثور على مشتريات سابقة.';
+
+  @override
+  String get subUnavailable => 'المشتريات غير متاحة حاليًا.';
+
+  @override
+  String get subRestoreFailed => 'تعذّرت استعادة المشتريات. حاول مرة أخرى.';
+
+  @override
+  String get subManage => 'إدارة الاشتراك أو إلغاؤه في المتجر';
+
+  @override
+  String get subManageTitle => 'إدارة اشتراكك؟';
+
+  @override
+  String get subManageBody =>
+      'تتم إدارة اشتراكك من حسابك في المتجر (App Store أو Google Play). تبقى ميزات Pro فعّالة حتى نهاية الفترة المدفوعة.';
+
+  @override
+  String get subOpenStore => 'فتح المتجر';
+
+  @override
+  String get subManageFailed => 'تعذّر فتح المتجر. حاول مرة أخرى.';
+
+  @override
+  String get subFooter =>
+      'تتجدد الاشتراكات تلقائيًا حتى تلغيها من إعدادات حسابك في المتجر.';
+
+  @override
   String get settingsLogOut => 'تسجيل الخروج';
 
   @override

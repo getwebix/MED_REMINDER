@@ -1124,6 +1124,74 @@ class AppLocalizationsHi extends AppLocalizations {
       'साइन आउट नहीं हो सका। कृपया फिर कोशिश करें।';
 
   @override
+  String get subPlanFree => 'मुफ़्त';
+
+  @override
+  String get subStatusNone => 'कोई सक्रिय सदस्यता नहीं';
+
+  @override
+  String get subStatusActive => 'सक्रिय';
+
+  @override
+  String get subStatusTrial => 'निःशुल्क परीक्षण';
+
+  @override
+  String get subStatusCanceled =>
+      'रद्द किया गया: भुगतान की अवधि के अंत तक पहुँच जारी रहेगी';
+
+  @override
+  String get subStatusExpired => 'समाप्त';
+
+  @override
+  String get subStatusGrace =>
+      'भुगतान में समस्या: कृपया स्टोर में अपना भुगतान तरीका जाँचें';
+
+  @override
+  String get subRenewsOn => 'नवीनीकरण की तिथि';
+
+  @override
+  String get subAccessUntil => 'पहुँच की अंतिम तिथि';
+
+  @override
+  String get subExpiredOn => 'समाप्ति की तिथि';
+
+  @override
+  String get subRestore => 'खरीदारी पुनर्स्थापित करें';
+
+  @override
+  String get subRestored => 'खरीदारी पुनर्स्थापित हो गई';
+
+  @override
+  String get subRestoreNone => 'कोई पिछली खरीदारी नहीं मिली।';
+
+  @override
+  String get subUnavailable => 'खरीदारी अभी उपलब्ध नहीं है।';
+
+  @override
+  String get subRestoreFailed =>
+      'खरीदारी पुनर्स्थापित नहीं हो सकी। कृपया फिर कोशिश करें।';
+
+  @override
+  String get subManage => 'स्टोर में प्रबंधित करें या रद्द करें';
+
+  @override
+  String get subManageTitle => 'अपनी सदस्यता प्रबंधित करें?';
+
+  @override
+  String get subManageBody =>
+      'आपकी सदस्यता आपके स्टोर खाते (App Store या Google Play) में प्रबंधित होती है। आपकी Pro सुविधाएँ भुगतान की अवधि के अंत तक सक्रिय रहती हैं।';
+
+  @override
+  String get subOpenStore => 'स्टोर खोलें';
+
+  @override
+  String get subManageFailed => 'स्टोर नहीं खुल सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get subFooter =>
+      'सदस्यताएँ तब तक अपने-आप नवीनीकृत होती रहती हैं जब तक आप उन्हें अपने स्टोर खाते की सेटिंग में रद्द नहीं करते।';
+
+  @override
   String get settingsLogOut => 'लॉग आउट';
 
   @override

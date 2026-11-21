@@ -2024,6 +2024,132 @@ abstract class AppLocalizations {
   /// **'Could not sign out. Please try again.'**
   String get settingsSignOutFailed;
 
+  /// No description provided for @subPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get subPlanFree;
+
+  /// No description provided for @subStatusNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No active subscription'**
+  String get subStatusNone;
+
+  /// No description provided for @subStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get subStatusActive;
+
+  /// No description provided for @subStatusTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Free trial'**
+  String get subStatusTrial;
+
+  /// No description provided for @subStatusCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled: access continues until the end of the paid period'**
+  String get subStatusCanceled;
+
+  /// No description provided for @subStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get subStatusExpired;
+
+  /// No description provided for @subStatusGrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment problem: please check your payment method in the store'**
+  String get subStatusGrace;
+
+  /// No description provided for @subRenewsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews on'**
+  String get subRenewsOn;
+
+  /// No description provided for @subAccessUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Access until'**
+  String get subAccessUntil;
+
+  /// No description provided for @subExpiredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired on'**
+  String get subExpiredOn;
+
+  /// No description provided for @subRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get subRestore;
+
+  /// No description provided for @subRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases restored'**
+  String get subRestored;
+
+  /// No description provided for @subRestoreNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier purchases were found.'**
+  String get subRestoreNone;
+
+  /// No description provided for @subUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are not available right now.'**
+  String get subUnavailable;
+
+  /// No description provided for @subRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore purchases. Please try again.'**
+  String get subRestoreFailed;
+
+  /// No description provided for @subManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage or cancel in the store'**
+  String get subManage;
+
+  /// No description provided for @subManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your subscription?'**
+  String get subManageTitle;
+
+  /// No description provided for @subManageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is managed in your store account (App Store or Google Play). Your Pro features stay active until the end of the paid period.'**
+  String get subManageBody;
+
+  /// No description provided for @subOpenStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the store'**
+  String get subOpenStore;
+
+  /// No description provided for @subManageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the store. Please try again.'**
+  String get subManageFailed;
+
+  /// No description provided for @subFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions renew automatically until you cancel them in your store account settings.'**
+  String get subFooter;
+
   /// No description provided for @settingsLogOut.
   ///
   /// In en, this message translates to:

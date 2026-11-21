@@ -1129,6 +1129,75 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de se déconnecter. Réessayez.';
 
   @override
+  String get subPlanFree => 'Gratuit';
+
+  @override
+  String get subStatusNone => 'Aucun abonnement actif';
+
+  @override
+  String get subStatusActive => 'Actif';
+
+  @override
+  String get subStatusTrial => 'Essai gratuit';
+
+  @override
+  String get subStatusCanceled =>
+      'Annulé : l\'accès continue jusqu\'à la fin de la période payée';
+
+  @override
+  String get subStatusExpired => 'Expiré';
+
+  @override
+  String get subStatusGrace =>
+      'Problème de paiement : vérifiez votre moyen de paiement dans le store';
+
+  @override
+  String get subRenewsOn => 'Renouvellement le';
+
+  @override
+  String get subAccessUntil => 'Accès jusqu\'au';
+
+  @override
+  String get subExpiredOn => 'Expiré le';
+
+  @override
+  String get subRestore => 'Restaurer les achats';
+
+  @override
+  String get subRestored => 'Achats restaurés';
+
+  @override
+  String get subRestoreNone => 'Aucun achat précédent n\'a été trouvé.';
+
+  @override
+  String get subUnavailable =>
+      'Les achats ne sont pas disponibles pour le moment.';
+
+  @override
+  String get subRestoreFailed =>
+      'Impossible de restaurer les achats. Réessayez.';
+
+  @override
+  String get subManage => 'Gérer ou annuler dans le store';
+
+  @override
+  String get subManageTitle => 'Gérer votre abonnement ?';
+
+  @override
+  String get subManageBody =>
+      'Votre abonnement se gère dans votre compte du store (App Store ou Google Play). Vos fonctions Pro restent actives jusqu\'à la fin de la période payée.';
+
+  @override
+  String get subOpenStore => 'Ouvrir le store';
+
+  @override
+  String get subManageFailed => 'Impossible d\'ouvrir le store. Réessayez.';
+
+  @override
+  String get subFooter =>
+      'Les abonnements se renouvellent automatiquement jusqu\'à ce que vous les annuliez dans les réglages de votre compte du store.';
+
+  @override
   String get settingsLogOut => 'Se déconnecter';
 
   @override

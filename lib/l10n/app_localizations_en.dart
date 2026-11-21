@@ -1118,6 +1118,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSignOutFailed => 'Could not sign out. Please try again.';
 
   @override
+  String get subPlanFree => 'Free';
+
+  @override
+  String get subStatusNone => 'No active subscription';
+
+  @override
+  String get subStatusActive => 'Active';
+
+  @override
+  String get subStatusTrial => 'Free trial';
+
+  @override
+  String get subStatusCanceled =>
+      'Cancelled: access continues until the end of the paid period';
+
+  @override
+  String get subStatusExpired => 'Expired';
+
+  @override
+  String get subStatusGrace =>
+      'Payment problem: please check your payment method in the store';
+
+  @override
+  String get subRenewsOn => 'Renews on';
+
+  @override
+  String get subAccessUntil => 'Access until';
+
+  @override
+  String get subExpiredOn => 'Expired on';
+
+  @override
+  String get subRestore => 'Restore purchases';
+
+  @override
+  String get subRestored => 'Purchases restored';
+
+  @override
+  String get subRestoreNone => 'No earlier purchases were found.';
+
+  @override
+  String get subUnavailable => 'Purchases are not available right now.';
+
+  @override
+  String get subRestoreFailed =>
+      'Could not restore purchases. Please try again.';
+
+  @override
+  String get subManage => 'Manage or cancel in the store';
+
+  @override
+  String get subManageTitle => 'Manage your subscription?';
+
+  @override
+  String get subManageBody =>
+      'Your subscription is managed in your store account (App Store or Google Play). Your Pro features stay active until the end of the paid period.';
+
+  @override
+  String get subOpenStore => 'Open the store';
+
+  @override
+  String get subManageFailed => 'Could not open the store. Please try again.';
+
+  @override
+  String get subFooter =>
+      'Subscriptions renew automatically until you cancel them in your store account settings.';
+
+  @override
   String get settingsLogOut => 'Log Out';
 
   @override

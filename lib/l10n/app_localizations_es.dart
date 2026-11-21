@@ -1125,6 +1125,76 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo cerrar la sesión. Inténtalo de nuevo.';
 
   @override
+  String get subPlanFree => 'Gratis';
+
+  @override
+  String get subStatusNone => 'Sin suscripción activa';
+
+  @override
+  String get subStatusActive => 'Activa';
+
+  @override
+  String get subStatusTrial => 'Prueba gratuita';
+
+  @override
+  String get subStatusCanceled =>
+      'Cancelada: el acceso continúa hasta el final del periodo pagado';
+
+  @override
+  String get subStatusExpired => 'Caducada';
+
+  @override
+  String get subStatusGrace =>
+      'Problema de pago: revisa tu método de pago en la tienda';
+
+  @override
+  String get subRenewsOn => 'Se renueva el';
+
+  @override
+  String get subAccessUntil => 'Acceso hasta';
+
+  @override
+  String get subExpiredOn => 'Caducó el';
+
+  @override
+  String get subRestore => 'Restaurar compras';
+
+  @override
+  String get subRestored => 'Compras restauradas';
+
+  @override
+  String get subRestoreNone => 'No se encontraron compras anteriores.';
+
+  @override
+  String get subUnavailable =>
+      'Las compras no están disponibles en este momento.';
+
+  @override
+  String get subRestoreFailed =>
+      'No se pudieron restaurar las compras. Inténtalo de nuevo.';
+
+  @override
+  String get subManage => 'Gestionar o cancelar en la tienda';
+
+  @override
+  String get subManageTitle => '¿Gestionar tu suscripción?';
+
+  @override
+  String get subManageBody =>
+      'Tu suscripción se gestiona en tu cuenta de la tienda (App Store o Google Play). Tus funciones Pro siguen activas hasta el final del periodo pagado.';
+
+  @override
+  String get subOpenStore => 'Abrir la tienda';
+
+  @override
+  String get subManageFailed =>
+      'No se pudo abrir la tienda. Inténtalo de nuevo.';
+
+  @override
+  String get subFooter =>
+      'Las suscripciones se renuevan automáticamente hasta que las canceles en los ajustes de tu cuenta de la tienda.';
+
+  @override
   String get settingsLogOut => 'Cerrar sesión';
 
   @override

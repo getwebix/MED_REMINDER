@@ -333,3 +333,19 @@ Found in the main Settings screen and fixed:
 - Split: `settings_parts.dart` (card, profile card, group, row, log out button, footer); `settings_data.dart` rows now use a `SettingsTrailing` enum instead of string ids; Roman-Urdu and milestone comments removed. settings_screen.dart 729 -> about 230 lines.
 - Tests: new `settings_screen_test.dart`, 40 tests (rows, email, no false claims, language row in 5 languages, every row opens its page, log out cancel/confirm/failure, 5 languages x 3 sizes without overflow or English).
 - Seen, not changed: `ProfileController` starts with the demo name "Sarah" until the real profile is read (Settings shows it for a moment). Sub-screens are step 2 onward. Not yet on the emulator.
+
+## Settings - step 2 (Subscription screen)
+Found:
+- Everything on the screen was English only (no l10n at all).
+- Two rows "Upgrade to Family Pro / Downgrade to Free" only said "coming soon" (with made-up details: "Up to 5 profiles", "Basic reminders only"); a second "Restore Purchase" link also said "coming soon" next to the working Restore button; Cancel existed twice.
+- The plan card showed raw enum words (`monthly_premium`, `active`), a hand-made d/m/y date and a "Billing: Premium/Free" line that is not billing.
+- If the plan could not be read, the screen showed the FREE plan (a paying person would see "Free"); `getSubscription` turned every error into null. Errors were shown as raw text (`Restore failed: $e`).
+- A spinner while loading; the footer said "App Store Settings" on Android; texts of 10-11 sp; fake plan data in `subscription_data.dart` (Solo Pro, $6.99, 01 Oct 2026) not used by the screen.
+Done:
+- `SubscriptionSource` seam (subscription_source.dart; Firebase source reuses the repository) and `FirebaseSubscriptionRepository.loadSubscription` that THROWS on a failed read (`getSubscription` still fails closed to null for "does this person have Pro" checks).
+- The screen shows the real plan in the person's language (Free / Solo Pro Monthly / Solo Pro Annual / Family Pro), the real status (none, active, free trial, cancelled with access until, expired, payment problem), and one date row: "Renews on" / "Access until" / "Expired on" with the language's date format. PRO badge and the manage button only while Pro access is real.
+- Loading is a skeleton; a failed read shows the shared error view with Try again (never the free plan).
+- One Restore button (found Pro -> "Purchases restored", nothing -> "No earlier purchases were found", store not set up and other failures -> localized messages); one "Manage or cancel in the store" with an explanation dialog (a subscription can only be cancelled in the store); the footer no longer names one store.
+- Dead rows, the duplicate links and `subscription_data.dart` are deleted. 21 new ARB keys in 5 languages.
+- Tests: new `subscription_screen_test.dart`, 34 tests (every plan and status, loading, failure and retry, restore results, manage dialog, no invented price or "coming soon", nobody signed in, 5 languages x 3 sizes without overflow or English).
+- Not done here: Compare plans (its quote "- Sarah M., Family Pro Subscriber" looks like a made-up review) and Upgrade / Payment success demo data are step 3. Not on the emulator yet.

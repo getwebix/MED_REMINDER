@@ -28,24 +28,31 @@ class FirebaseSubscriptionRepository implements SubscriptionRepository {
 
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
-  /// Get current subscription info for a user.
-  /// Reads from Firestore customers/{uid} collection.
+  /// The subscription of [uid] (null = no record: the free plan). A failed
+  /// read is NOT turned into null here: it throws, so a screen can say "could
+  /// not load" instead of showing a paying person the free plan.
+  Future<SubscriptionInfo?> loadSubscription(String uid) async {
+    final doc = await _firestore.collection('customers').doc(uid).get();
+    if (!doc.exists) return null;
+
+    final data = doc.data()!;
+    return SubscriptionInfo(
+      uid: uid,
+      plan: SubscriptionPlanX.fromString(data['activePlan'] as String?),
+      status: SubscriptionStatusX.fromString(data['status'] as String?),
+      startedAt: (data['startedAt'] as Timestamp?)?.toDate(),
+      expiresAt: (data['expiresAt'] as Timestamp?)?.toDate(),
+      renewalEnabled: data['renewalEnabled'] as bool? ?? false,
+      revenueCatId: data['revenueCatId'] as String?,
+    );
+  }
+
+  /// Like [loadSubscription], but a failed read gives null (for the places
+  /// that only ask "does this person have Pro", where failing closed is right).
   @override
   Future<SubscriptionInfo?> getSubscription(String uid) async {
     try {
-      final doc = await _firestore.collection('customers').doc(uid).get();
-      if (!doc.exists) return null;
-
-      final data = doc.data()!;
-      return SubscriptionInfo(
-        uid: uid,
-        plan: SubscriptionPlanX.fromString(data['activePlan'] as String?),
-        status: SubscriptionStatusX.fromString(data['status'] as String?),
-        startedAt: (data['startedAt'] as Timestamp?)?.toDate(),
-        expiresAt: (data['expiresAt'] as Timestamp?)?.toDate(),
-        renewalEnabled: data['renewalEnabled'] as bool? ?? false,
-        revenueCatId: data['revenueCatId'] as String?,
-      );
+      return await loadSubscription(uid);
     } catch (e) {
       debugPrint('FirebaseSubscriptionRepository: getSubscription failed: $e');
       return null;
@@ -56,11 +63,7 @@ class FirebaseSubscriptionRepository implements SubscriptionRepository {
   /// Streams from Firestore customers/{uid} collection.
   @override
   Stream<SubscriptionInfo?> watchSubscription(String uid) {
-    return _firestore
-        .collection('customers')
-        .doc(uid)
-        .snapshots()
-        .map((doc) {
+    return _firestore.collection('customers').doc(uid).snapshots().map((doc) {
       if (!doc.exists) return null;
       final data = doc.data()!;
       return SubscriptionInfo(
@@ -77,7 +80,10 @@ class FirebaseSubscriptionRepository implements SubscriptionRepository {
 
   /// Subscribe to a plan (initiates purchase flow via RevenueCat).
   @override
-  Future<void> subscribe({required String uid, required SubscriptionPlan plan}) async {
+  Future<void> subscribe({
+    required String uid,
+    required SubscriptionPlan plan,
+  }) async {
     try {
       // Get offerings from RevenueCat
       final offerings = await SubscriptionService.instance.getOfferings();
