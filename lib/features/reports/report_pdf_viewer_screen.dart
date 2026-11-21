@@ -7,7 +7,7 @@ import '../../core/constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Shows the finished report PDF (the bytes already made on the phone).
-/// M17 step 6. Sharing is done from the Report Builder, not here.
+/// Sharing is done from the Report Builder, not here.
 class ReportPdfViewerScreen extends StatelessWidget {
   const ReportPdfViewerScreen({super.key, required this.pdf, this.onShare});
 

@@ -297,3 +297,7 @@ Done:
 - Found: the "Skipped" figure used a hardcoded colour (`0xFFE67E22`); 12 texts were 11 sp; file sizes ("2 KB") were built by hand with Western digits; the header had no notification bell (Calendar and Meds have it).
 - Done: Skipped uses `AppColors.adherenceSkipped` (same as Calendar/Adherence); all 11 sp texts are 12 sp; file sizes use `NumberFormat` of the app's language; the header has the shared `NotificationBell` (keys `report-bell`, `report-bell-dot`) for the selected profile.
 - Tests: bell present, file sizes in English and Arabic; 22 tests in the report screen file pass; analyzer clean. Not yet checked at 320 px or in other languages (step 3) and not on the emulator (step 5).
+
+## Reports - step 2 (smaller files)
+- `report_preview_screen.dart` was 1,399 lines (form, chips, option rows, summary, messages, generate button and the finished card all in one State class). Now 770 lines; the pieces are stateless widgets in `report_parts.dart` (`ReportLabel`, `ReportNote`, `ReportProfileCard`, `ReportDaysBadge`, `ReportRangeChip`, `ReportDateCard`, `ReportOptionRow`, `ReportSummaryCard`, `ReportMessageCard`, `ReportReadyCard`, `ReportActionButton`, `ReportGenerateButton`, one shared `reportCardDecoration`). No behaviour change; the old milestone notes ("M17 step 5/6") in the comments are gone.
+- Tests: the 52 tests of the report screen and report logic pass; analyzer clean. Not on the emulator yet (step 5).
