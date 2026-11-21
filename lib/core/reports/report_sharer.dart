@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-/// Shares a finished report file. M17 step 6.
+/// Shares a finished report file.
 ///
 /// The bytes are written to a temporary file, handed to the share sheet and
 /// the file is deleted afterwards (also when sharing fails): a medical report

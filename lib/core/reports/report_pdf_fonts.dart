@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-/// The font files the PDF needs, as bytes. M17 step 4.
+/// The font files the PDF needs, as bytes.
 ///
 /// A PDF has to carry its own fonts. Latin (English, Spanish, French) uses Noto
 /// Sans; Devanagari (Hindi) and Arabic use their own Noto fonts and are tried

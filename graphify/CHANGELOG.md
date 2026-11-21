@@ -306,3 +306,9 @@ Done:
 - New `report_builder_languages_test.dart`: for en/es/fr/ar/hi at 320x568, 390x844 and 768x1024 it opens the form, generates a report (with a "section not included" note), checks the error message too, fails on any overflow, and for the 4 non-English languages checks that none of 10 English texts is left (30 tests).
 - Found and fixed by them: the "Data" heading row and its "N selected" count (and the Date range heading row with the days pill) overflowed at 320 and 390 px, in every language including English; the heading is now `Expanded` and the count `Flexible`.
 - 52 + 30 tests pass; analyzer clean. The text INSIDE the PDF/CSV is step 4; emulator is step 5.
+
+## Reports - step 4 (PDF and CSV in 5 languages)
+- New `report_files_languages_test.dart` (14 tests). For en/es/fr/ar/hi: every CSV and PDF word is filled (none empty, the page label has both numbers); in the 4 other languages no word is still the English one (French shares "Date, Type, Min, Max, Notes" with English, listed on purpose); the PDF and the CSV are really built with a local name and medicine (Arabic, Devanagari, accents) and the pdf package reports NO "Unable to find a font" warning (checked that the check can fail: with the Arabic font swapped out it reports 17).
+- Found: `ReportPdfLabels.latestToEarliest` ("Newest first") was never used or translated: removed.
+- Comments: the old "M17 step N" notes in lib/core/reports are gone.
+- Report tests: 188 pass; analyzer clean. The look of the PDF itself (Arabic right-to-left layout on a real device) is step 5, on the emulator.

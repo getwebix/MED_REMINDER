@@ -1,6 +1,6 @@
-/// All the words of the CSV report in one place. M17 step 3.
+/// All the words of the CSV report in one place.
 ///
-/// The defaults are English. The Report Builder (step 5) fills this from the
+/// The defaults are English. The Report Builder fills this from the
 /// 5 app languages, so the builder itself never needs to change for a
 /// language.
 class ReportCsvLabels {

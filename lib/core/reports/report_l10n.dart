@@ -2,7 +2,7 @@ import '../../l10n/app_localizations.dart';
 import 'report_csv_labels.dart';
 import 'report_pdf_labels.dart';
 
-/// Fills the report's labels (CSV and PDF) from the app language. M17 step 5.
+/// Fills the report's labels (CSV and PDF) from the app language.
 class ReportL10n {
   ReportL10n._();
 

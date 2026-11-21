@@ -6,7 +6,7 @@ import 'report_models.dart';
 import 'report_options.dart';
 import 'report_range.dart';
 
-/// Where the Report Builder screen is. M17 step 5.
+/// Where the Report Builder screen is.
 enum ReportBuilderPhase {
   /// The form (range, sections) is shown.
   editing,
@@ -39,7 +39,7 @@ class ReportFiles {
 }
 
 /// ============================================================
-/// REPORT BUILDER CONTROLLER — M17 step 5
+/// REPORT BUILDER CONTROLLER —
 ///
 /// All the logic of the Report Builder screen, without any widget: the chosen
 /// range and sections, the checks on them, and the state machine of

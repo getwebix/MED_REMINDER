@@ -21,7 +21,7 @@ class ReportTooLargeException implements Exception {
 }
 
 /// ============================================================
-/// REPORT DATA SOURCE — M17 step 2
+/// REPORT DATA SOURCE —
 ///
 /// Reads what a report needs and turns it into [ReportData]. Spark has no
 /// server call (`reportData` would be a Blaze Cloud Function), so the phone

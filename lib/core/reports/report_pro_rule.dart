@@ -1,4 +1,4 @@
-/// What Free and Pro users may put in a report. M17 step 7.
+/// What Free and Pro users may put in a report.
 ///
 /// Free: the last 7 days. Pro: any range up to [ReportRange.maxDays].
 /// Reports are made on the phone, so this is an app-side rule only (there is

@@ -1,4 +1,4 @@
-/// What a report contains. M17 step 1.
+/// What a report contains.
 enum ReportSection { adherence, vitals, sideEffects }
 
 class ReportOptions {

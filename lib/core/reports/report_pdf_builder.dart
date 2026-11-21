@@ -14,10 +14,10 @@ import 'report_pdf_labels.dart';
 import 'report_range.dart';
 
 /// ============================================================
-/// REPORT PDF BUILDER — M17 step 4
+/// REPORT PDF BUILDER —
 ///
 /// Builds the doctor-visit report as a PDF, on the phone (no server). Pure
-/// Dart: the fonts come in as bytes, so it runs in a unit test and, in step 6,
+/// Dart: the fonts come in as bytes, so it runs in a unit test and
 /// can run in a background isolate for big reports.
 ///
 /// Every number comes from [ReportData], which comes from

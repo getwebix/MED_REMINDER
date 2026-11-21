@@ -1,7 +1,7 @@
 import 'report_range.dart';
 
 /// Number and date formats shared by the CSV and the PDF, so both always show
-/// a value the same way. M17 step 4.
+/// a value the same way.
 class ReportFormat {
   ReportFormat._();
 

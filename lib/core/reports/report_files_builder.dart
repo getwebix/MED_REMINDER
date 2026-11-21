@@ -9,7 +9,7 @@ import 'report_pdf_fonts.dart';
 import 'report_pdf_labels.dart';
 
 /// Everything needed to make the PDF and CSV, as plain data, so it can be
-/// handed to a background isolate. M17 step 5.
+/// handed to a background isolate.
 class ReportFilesJob {
   const ReportFilesJob({
     required this.data,

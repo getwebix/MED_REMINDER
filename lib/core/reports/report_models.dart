@@ -4,7 +4,7 @@ import '../vitals/vital_types.dart';
 import 'report_options.dart';
 import 'report_range.dart';
 
-/// Outcome of one scheduled dose, as the report counts it. M17 step 1.
+/// Outcome of one scheduled dose, as the report counts it.
 /// `pending` also covers snoozed doses (not yet decided).
 enum ReportDoseStatus { taken, missed, skipped, pending }
 
@@ -12,7 +12,7 @@ enum ReportDoseStatus { taken, missed, skipped, pending }
 enum ReportMissReason { forgot, sideEffect, ranOut, other, unspecified }
 
 /// One dose in plain Dart (no Firebase types). The data source converts the
-/// app's `Dose` into this in step 2.
+/// app's `Dose` into this.
 class ReportDose {
   const ReportDose({
     required this.id,

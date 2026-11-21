@@ -2,7 +2,7 @@ import '../../models/dose.dart';
 import 'report_models.dart';
 
 /// ============================================================
-/// DOSE -> REPORT DOSE — M17 step 2
+/// DOSE -> REPORT DOSE —
 ///
 /// Turns the app's [Dose] into the report's plain [ReportDose] with the SAME
 /// rules the Adherence Detail screen applies, so the numbers match:

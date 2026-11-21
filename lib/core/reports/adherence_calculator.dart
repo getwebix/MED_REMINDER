@@ -2,7 +2,7 @@ import 'report_models.dart';
 import 'report_range.dart';
 
 /// ============================================================
-/// ADHERENCE CALCULATOR — M17 step 1
+/// ADHERENCE CALCULATOR —
 ///
 /// The one place the report's adherence numbers come from. Spark has no
 /// `dailySummaries` Cloud Function, so the phone works them out from the doses

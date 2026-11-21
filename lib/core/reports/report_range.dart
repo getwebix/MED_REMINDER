@@ -1,5 +1,5 @@
 /// ============================================================
-/// REPORT RANGE — M17 step 1
+/// REPORT RANGE —
 ///
 /// The date range of a report, in whole local calendar days (from the start of
 /// the first day to the end of the last day). Pure Dart.
@@ -21,7 +21,7 @@ enum ReportRangeError {
 class ReportRange {
   const ReportRange._(this.from, this.to);
 
-  /// Longest allowed report: one year (spec M17 step 3).
+  /// Longest allowed report: one year.
   static const int maxDays = 365;
 
   /// First day, at 00:00 local time.
