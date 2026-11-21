@@ -14,6 +14,7 @@ library;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -89,7 +90,7 @@ class FirebaseSubscriptionRepository implements SubscriptionRepository {
       final offerings = await SubscriptionService.instance.getOfferings();
       final package = _findPackageForPlan(offerings, plan);
       if (package == null) {
-        throw Exception('Package not found for plan: $plan');
+        throw const PlanNotOfferedException();
       }
 
       // Initiate purchase flow via RevenueCat
@@ -97,9 +98,42 @@ class FirebaseSubscriptionRepository implements SubscriptionRepository {
 
       // RevenueCat webhook will sync to Firestore automatically
       debugPrint('M12: Purchase initiated for $plan');
+    } on PlatformException catch (e) {
+      // Closing the store's purchase sheet is not an error.
+      if (PurchasesErrorHelper.getErrorCode(e) ==
+          PurchasesErrorCode.purchaseCancelledError) {
+        throw const PurchaseCancelledException();
+      }
+      debugPrint('M12: subscribe failed: $e');
+      rethrow;
     } catch (e) {
       debugPrint('M12: subscribe failed: $e');
       rethrow;
+    }
+  }
+
+  /// The store's own price text for each plan that can be bought now (for
+  /// example "$6.99"). A plan the store does not offer, or no purchases set
+  /// up, is simply missing: the screen then shows no price rather than a
+  /// made-up one.
+  Future<Map<SubscriptionPlan, String>> loadPrices() async {
+    try {
+      final offerings = await SubscriptionService.instance.getOfferings();
+      final prices = <SubscriptionPlan, String>{};
+      for (final plan in const [
+        SubscriptionPlan.monthlyPremium,
+        SubscriptionPlan.annualPremium,
+        SubscriptionPlan.familyPlan,
+      ]) {
+        final package = _findPackageForPlan(offerings, plan);
+        if (package != null) {
+          prices[plan] = package.storeProduct.priceString;
+        }
+      }
+      return prices;
+    } catch (e) {
+      debugPrint('FirebaseSubscriptionRepository: loadPrices failed: $e');
+      return const {};
     }
   }
 
@@ -170,11 +204,12 @@ class FirebaseSubscriptionRepository implements SubscriptionRepository {
       case SubscriptionPlan.annualPremium:
         return currentOffering.annual;
       case SubscriptionPlan.familyPlan:
-        // Family plan might be a custom package
-        return currentOffering.availablePackages.firstWhere(
-          (p) => p.identifier.contains('family'),
-          orElse: () => currentOffering.availablePackages.first,
-        );
+        // Only a package named for the family plan: never "the first one",
+        // which would sell a different plan than the one chosen.
+        for (final p in currentOffering.availablePackages) {
+          if (p.identifier.contains('family')) return p;
+        }
+        return null;
     }
   }
 }

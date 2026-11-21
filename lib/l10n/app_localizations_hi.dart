@@ -1192,6 +1192,23 @@ class AppLocalizationsHi extends AppLocalizations {
       'सदस्यताएँ तब तक अपने-आप नवीनीकृत होती रहती हैं जब तक आप उन्हें अपने स्टोर खाते की सेटिंग में रद्द नहीं करते।';
 
   @override
+  String get upgradeContinue => 'सदस्यता लें';
+
+  @override
+  String get upgradePriceNote =>
+      'पुष्टि करने से पहले स्टोर सटीक कीमत और कोई भी निःशुल्क परीक्षण दिखाता है।';
+
+  @override
+  String get upgradeSignInFirst => 'कृपया पहले साइन इन करें।';
+
+  @override
+  String get upgradePurchaseFailed =>
+      'खरीदारी पूरी नहीं हो सकी। कृपया फिर कोशिश करें।';
+
+  @override
+  String get upgradePlanUnavailable => 'यह प्लान अभी उपलब्ध नहीं है।';
+
+  @override
   String get settingsLogOut => 'लॉग आउट';
 
   @override
@@ -1918,12 +1935,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get upgradeTitle => 'अपग्रेड';
 
   @override
-  String get upgradePlanStatus => 'मुफ़्त प्लान • विस्तार के लिए तैयार';
-
-  @override
-  String get upgradeProGated => 'प्रो के लिए';
-
-  @override
   String get upgradeHeroTitle => 'MedRemind की पूरी शक्ति अनलॉक करें';
 
   @override
@@ -1943,7 +1954,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get upgradeUnlockReports => 'आपके डॉक्टर के लिए PDF/CSV रिपोर्ट';
 
   @override
-  String get upgradeUnlockFamily => 'फ़ैमिली लिंकिंग — 5 प्रोफ़ाइल तक';
+  String get upgradeUnlockFamily => 'परिवार से जुड़ाव';
 
   @override
   String get upgradeSeeComparison => 'पूरी तुलना देखें';
@@ -1952,16 +1963,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get upgradeChoosePlan => 'अपना प्लान चुनें';
 
   @override
-  String get upgradeFreeTrial => '7-दिन मुफ़्त ट्रायल';
-
-  @override
   String get upgradeMonthly => 'मासिक';
 
   @override
   String get upgradeAnnual => 'वार्षिक';
-
-  @override
-  String get upgradeSaveBadge => '52% बचाएँ';
 
   @override
   String get upgradePlanSoloName => 'Solo Pro';
@@ -1973,11 +1978,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get upgradePlanFamilyName => 'Family Pro';
 
   @override
-  String get upgradePlanFamilySubtitle =>
-      '5 लिंक्ड प्रोफ़ाइल तक + केयरगिवर अलर्ट';
-
-  @override
-  String get upgradePopular => 'लोकप्रिय';
+  String get upgradePlanFamilySubtitle => 'जुड़े प्रोफ़ाइल + देखभालकर्ता अलर्ट';
 
   @override
   String get upgradeSelected => 'चयनित';
@@ -1993,73 +1994,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String upgradeWasPrice(String price) {
-    return 'पहले $price';
-  }
-
-  @override
-  String get upgradeStartTrial => '7-दिन मुफ़्त ट्रायल शुरू करें';
-
-  @override
-  String get upgradeNothingDue => 'आज कुछ देय नहीं। दिन 5 पर रिमाइंडर।';
-
-  @override
   String get upgradeCompareAll => 'सभी सुविधाएँ और प्लान तुलना करें';
 
   @override
   String get upgradeRestorePurchase => 'खरीद बहाल करें';
 
   @override
-  String get upgradeLegalNote =>
-      'ट्रायल समाप्त होने से कम से कम 24 घंटे पहले App Store सेटिंग्स में कभी भी रद्द करें। रद्द होने तक प्लान स्वतः नवीनीकृत होता रहता है।';
-
-  @override
-  String get upgradeComparisonTitle => 'पूर्ण प्लान तुलना';
-
-  @override
-  String get upgradeComparisonContinue => 'चयनित प्लान के साथ जारी रखें';
-
-  @override
-  String get upgradeFeatureReminders => 'दवा अनुस्मारक';
-
-  @override
-  String get upgradeFeatureRemindersValue => 'मुफ़्त और प्रो (असीमित)';
-
-  @override
-  String get upgradeFeatureInteractions => 'दवा इंटरैक्शन चेकर';
-
-  @override
-  String get upgradeFeatureRefills => 'स्मार्ट रीफ़िल अलर्ट';
-
-  @override
-  String get upgradeFeatureReports => 'डॉक्टर के लिए PDF हेल्थ एक्सपोर्ट';
-
-  @override
-  String get upgradeFeatureFamily => 'फ़ैमिली और केयरगिवर सिंक';
-
-  @override
-  String get upgradeValuePro => 'केवल प्रो';
-
-  @override
-  String get upgradeValueFamily => 'केवल Family Pro';
-
-  @override
-  String get upgradeRestoreToast =>
-      'खरीद बहाल की जा रही है... कोई पिछली सदस्यता नहीं मिली।';
-
-  @override
-  String upgradeTrialToast(String plan, String cadence) {
-    return '$plan ($cadence) के लिए 7-दिन का ट्रायल शुरू हो रहा है';
-  }
-
-  @override
   String get compareTitle => 'प्लान तुलना करें';
-
-  @override
-  String get compareGuarantee => '30-दिन मनी बैक गारंटी';
-
-  @override
-  String get compareAnnualSave => 'सालाना 40% बचाएँ';
 
   @override
   String get compareColFeatures => 'सुविधाएँ';
@@ -2074,25 +2015,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get compareColSolo => 'सोलो';
 
   @override
-  String get compareSoloSubtitle => 'सबसे पसंदीदा';
+  String get compareSoloSubtitle => 'एक व्यक्ति';
 
   @override
   String get compareColFamily => 'फ़ैमिली';
 
   @override
-  String get compareFamilySubtitle => 'पूरी देखभाल';
-
-  @override
-  String get comparePriceLabel => 'मूल्य';
-
-  @override
-  String get compareBilledYearly => 'सालाना बिल';
-
-  @override
-  String get compareForever => 'हमेशा के लिए';
-
-  @override
-  String get comparePerYear => '/वर्ष';
+  String get compareFamilySubtitle => 'पूरा परिवार';
 
   @override
   String get compareGroupDaily => 'दैनिक दवा उपकरण';
@@ -2125,20 +2054,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get compareFeatHealthSync => 'Apple Health और Fit सिंक';
 
   @override
-  String get compareFeatFamilyLinking => 'फ़ैमिली लिंकिंग (5 तक)';
+  String get compareFeatFamilyLinking => 'परिवार से जुड़ाव';
 
   @override
   String get compareFeatMissedDose => 'छूटी डोज़ पर केयरगिवर अलर्ट';
 
   @override
   String get compareFeatFamilyDashboard => 'संयुक्त फ़ैमिली डैशबोर्ड';
-
-  @override
-  String get compareQuote =>
-      '“केयरगिवर अलर्ट ने माँ के लिए मुझे पूरी मानसिक शांति दी।”';
-
-  @override
-  String get compareQuoteAuthor => '— Sarah M., Family Pro ग्राहक';
 
   @override
   String get compareChooseSolo => 'Solo Pro चुनें';
@@ -2150,22 +2072,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get compareContinueFree => 'मुफ़्त बेसिक प्लान के साथ जारी रखें';
 
   @override
-  String get compareFreeSelected => 'मुफ़्त बेसिक प्लान चयनित';
-
-  @override
-  String get compareFinePrint =>
-      'मूल्य वार्षिक बिलिंग के लिए हैं। मासिक प्लान भी चेकआउट पर उपलब्ध हैं। बिना किसी परेशानी के कभी भी रद्द करें।';
-
-  @override
-  String get compareEncrypted => '256-बिट एन्क्रिप्टेड';
-
-  @override
-  String get compareAutoSync => 'ऑटो-सिंक';
-
-  @override
-  String get compareHipaaReady => 'HIPAA तैयार';
-
-  @override
   String get paymentTitle => 'भुगतान सफल';
 
   @override
@@ -2175,44 +2081,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String paymentWelcome(String plan, String name) {
     return '$plan में आपका स्वागत है, $name। सभी Pro सुविधाएँ अनलॉक हैं।';
   }
-
-  @override
-  String get paymentPlanActive => 'प्लान सक्रिय • असीमित केयर सिंक';
-
-  @override
-  String get paymentOrderSummary => 'ऑर्डर सारांश';
-
-  @override
-  String get paymentTrialActive => 'ट्रायल सक्रिय';
-
-  @override
-  String get paymentPlanLabel => 'प्लान';
-
-  @override
-  String get paymentFreeTrialLabel => 'मुफ़्त ट्रायल';
-
-  @override
-  String paymentFreeTrialValue(String price) {
-    return '7 दिन — फिर $price';
-  }
-
-  @override
-  String get paymentNextBillingLabel => 'अगली बिलिंग तिथि';
-
-  @override
-  String get paymentReceipt => 'रसीद';
-
-  @override
-  String get paymentOrderIdLabel => 'ऑर्डर आईडी';
-
-  @override
-  String get paymentPaymentMethodLabel => 'भुगतान विधि';
-
-  @override
-  String get paymentReceiptSentLabel => 'रसीद भेजी गई';
-
-  @override
-  String get paymentViewFullReceipt => 'पूरी रसीद देखें';
 
   @override
   String get paymentStartPro => 'Pro का उपयोग शुरू करें';

@@ -2150,6 +2150,36 @@ abstract class AppLocalizations {
   /// **'Subscriptions renew automatically until you cancel them in your store account settings.'**
   String get subFooter;
 
+  /// No description provided for @upgradeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get upgradeContinue;
+
+  /// No description provided for @upgradePriceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The store shows the exact price, and any free trial, before you confirm.'**
+  String get upgradePriceNote;
+
+  /// No description provided for @upgradeSignInFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in first.'**
+  String get upgradeSignInFirst;
+
+  /// No description provided for @upgradePurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase could not be completed. Please try again.'**
+  String get upgradePurchaseFailed;
+
+  /// No description provided for @upgradePlanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is not available right now.'**
+  String get upgradePlanUnavailable;
+
   /// No description provided for @settingsLogOut.
   ///
   /// In en, this message translates to:
@@ -3338,18 +3368,6 @@ abstract class AppLocalizations {
   /// **'Upgrade'**
   String get upgradeTitle;
 
-  /// No description provided for @upgradePlanStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Free Plan • Ready to expand'**
-  String get upgradePlanStatus;
-
-  /// No description provided for @upgradeProGated.
-  ///
-  /// In en, this message translates to:
-  /// **'Pro Gated'**
-  String get upgradeProGated;
-
   /// No description provided for @upgradeHeroTitle.
   ///
   /// In en, this message translates to:
@@ -3389,7 +3407,7 @@ abstract class AppLocalizations {
   /// No description provided for @upgradeUnlockFamily.
   ///
   /// In en, this message translates to:
-  /// **'Family linking — up to 5 profiles'**
+  /// **'Family linking'**
   String get upgradeUnlockFamily;
 
   /// No description provided for @upgradeSeeComparison.
@@ -3404,12 +3422,6 @@ abstract class AppLocalizations {
   /// **'Choose your plan'**
   String get upgradeChoosePlan;
 
-  /// No description provided for @upgradeFreeTrial.
-  ///
-  /// In en, this message translates to:
-  /// **'7-Day Free Trial'**
-  String get upgradeFreeTrial;
-
   /// No description provided for @upgradeMonthly.
   ///
   /// In en, this message translates to:
@@ -3421,12 +3433,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Annual'**
   String get upgradeAnnual;
-
-  /// No description provided for @upgradeSaveBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Save 52%'**
-  String get upgradeSaveBadge;
 
   /// No description provided for @upgradePlanSoloName.
   ///
@@ -3449,14 +3455,8 @@ abstract class AppLocalizations {
   /// No description provided for @upgradePlanFamilySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Up to 5 linked profiles + caregiver alerts'**
+  /// **'Linked profiles + caregiver alerts'**
   String get upgradePlanFamilySubtitle;
-
-  /// No description provided for @upgradePopular.
-  ///
-  /// In en, this message translates to:
-  /// **'Popular'**
-  String get upgradePopular;
 
   /// No description provided for @upgradeSelected.
   ///
@@ -3476,24 +3476,6 @@ abstract class AppLocalizations {
   /// **'{price}/mo'**
   String upgradePriceMonthly(String price);
 
-  /// No description provided for @upgradeWasPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'was {price}'**
-  String upgradeWasPrice(String price);
-
-  /// No description provided for @upgradeStartTrial.
-  ///
-  /// In en, this message translates to:
-  /// **'Start 7-Day Free Trial'**
-  String get upgradeStartTrial;
-
-  /// No description provided for @upgradeNothingDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing due today. Reminder sent on Day 5.'**
-  String get upgradeNothingDue;
-
   /// No description provided for @upgradeCompareAll.
   ///
   /// In en, this message translates to:
@@ -3506,101 +3488,11 @@ abstract class AppLocalizations {
   /// **'Restore Purchase'**
   String get upgradeRestorePurchase;
 
-  /// No description provided for @upgradeLegalNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel anytime in App Store settings at least 24 hours before trial ends. Plan auto-renews until cancelled.'**
-  String get upgradeLegalNote;
-
-  /// No description provided for @upgradeComparisonTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Full Plan Comparison'**
-  String get upgradeComparisonTitle;
-
-  /// No description provided for @upgradeComparisonContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with Selected Plan'**
-  String get upgradeComparisonContinue;
-
-  /// No description provided for @upgradeFeatureReminders.
-  ///
-  /// In en, this message translates to:
-  /// **'Medication Reminders'**
-  String get upgradeFeatureReminders;
-
-  /// No description provided for @upgradeFeatureRemindersValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Free & Pro (Unlimited)'**
-  String get upgradeFeatureRemindersValue;
-
-  /// No description provided for @upgradeFeatureInteractions.
-  ///
-  /// In en, this message translates to:
-  /// **'Drug Interactions Checker'**
-  String get upgradeFeatureInteractions;
-
-  /// No description provided for @upgradeFeatureRefills.
-  ///
-  /// In en, this message translates to:
-  /// **'Refill Smart Alerts'**
-  String get upgradeFeatureRefills;
-
-  /// No description provided for @upgradeFeatureReports.
-  ///
-  /// In en, this message translates to:
-  /// **'Doctor PDF Health Exports'**
-  String get upgradeFeatureReports;
-
-  /// No description provided for @upgradeFeatureFamily.
-  ///
-  /// In en, this message translates to:
-  /// **'Family & Caregiver Sync'**
-  String get upgradeFeatureFamily;
-
-  /// No description provided for @upgradeValuePro.
-  ///
-  /// In en, this message translates to:
-  /// **'Pro Exclusive'**
-  String get upgradeValuePro;
-
-  /// No description provided for @upgradeValueFamily.
-  ///
-  /// In en, this message translates to:
-  /// **'Family Pro Only'**
-  String get upgradeValueFamily;
-
-  /// No description provided for @upgradeRestoreToast.
-  ///
-  /// In en, this message translates to:
-  /// **'Restoring purchases... No prior subscriptions found.'**
-  String get upgradeRestoreToast;
-
-  /// No description provided for @upgradeTrialToast.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting 7-day trial for {plan} ({cadence})'**
-  String upgradeTrialToast(String plan, String cadence);
-
   /// No description provided for @compareTitle.
   ///
   /// In en, this message translates to:
   /// **'Compare Plans'**
   String get compareTitle;
-
-  /// No description provided for @compareGuarantee.
-  ///
-  /// In en, this message translates to:
-  /// **'30-Day Money Back Guarantee'**
-  String get compareGuarantee;
-
-  /// No description provided for @compareAnnualSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Annual Save 40%'**
-  String get compareAnnualSave;
 
   /// No description provided for @compareColFeatures.
   ///
@@ -3629,7 +3521,7 @@ abstract class AppLocalizations {
   /// No description provided for @compareSoloSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Most Loved'**
+  /// **'One person'**
   String get compareSoloSubtitle;
 
   /// No description provided for @compareColFamily.
@@ -3641,32 +3533,8 @@ abstract class AppLocalizations {
   /// No description provided for @compareFamilySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Full Care'**
+  /// **'Whole family'**
   String get compareFamilySubtitle;
-
-  /// No description provided for @comparePriceLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Price'**
-  String get comparePriceLabel;
-
-  /// No description provided for @compareBilledYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'Billed yearly'**
-  String get compareBilledYearly;
-
-  /// No description provided for @compareForever.
-  ///
-  /// In en, this message translates to:
-  /// **'forever'**
-  String get compareForever;
-
-  /// No description provided for @comparePerYear.
-  ///
-  /// In en, this message translates to:
-  /// **'/year'**
-  String get comparePerYear;
 
   /// No description provided for @compareGroupDaily.
   ///
@@ -3731,7 +3599,7 @@ abstract class AppLocalizations {
   /// No description provided for @compareFeatFamilyLinking.
   ///
   /// In en, this message translates to:
-  /// **'Family linking (up to 5)'**
+  /// **'Family linking'**
   String get compareFeatFamilyLinking;
 
   /// No description provided for @compareFeatMissedDose.
@@ -3745,18 +3613,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Combined family dashboard'**
   String get compareFeatFamilyDashboard;
-
-  /// No description provided for @compareQuote.
-  ///
-  /// In en, this message translates to:
-  /// **'“Caregiver alerts gave me total peace of mind for mom.”'**
-  String get compareQuote;
-
-  /// No description provided for @compareQuoteAuthor.
-  ///
-  /// In en, this message translates to:
-  /// **'— Sarah M., Family Pro Subscriber'**
-  String get compareQuoteAuthor;
 
   /// No description provided for @compareChooseSolo.
   ///
@@ -3776,36 +3632,6 @@ abstract class AppLocalizations {
   /// **'Continue with Free basic plan'**
   String get compareContinueFree;
 
-  /// No description provided for @compareFreeSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Free basic plan selected'**
-  String get compareFreeSelected;
-
-  /// No description provided for @compareFinePrint.
-  ///
-  /// In en, this message translates to:
-  /// **'Prices shown for annual billing. Monthly plans also available at checkout. Cancel anytime with zero hassle.'**
-  String get compareFinePrint;
-
-  /// No description provided for @compareEncrypted.
-  ///
-  /// In en, this message translates to:
-  /// **'256-bit Encrypted'**
-  String get compareEncrypted;
-
-  /// No description provided for @compareAutoSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-sync'**
-  String get compareAutoSync;
-
-  /// No description provided for @compareHipaaReady.
-  ///
-  /// In en, this message translates to:
-  /// **'HIPAA Ready'**
-  String get compareHipaaReady;
-
   /// No description provided for @paymentTitle.
   ///
   /// In en, this message translates to:
@@ -3823,78 +3649,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome to {plan}, {name}. All Pro features are unlocked.'**
   String paymentWelcome(String plan, String name);
-
-  /// No description provided for @paymentPlanActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan Active • Unlimited Care Sync'**
-  String get paymentPlanActive;
-
-  /// No description provided for @paymentOrderSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Order Summary'**
-  String get paymentOrderSummary;
-
-  /// No description provided for @paymentTrialActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Trial Active'**
-  String get paymentTrialActive;
-
-  /// No description provided for @paymentPlanLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan'**
-  String get paymentPlanLabel;
-
-  /// No description provided for @paymentFreeTrialLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Free trial'**
-  String get paymentFreeTrialLabel;
-
-  /// No description provided for @paymentFreeTrialValue.
-  ///
-  /// In en, this message translates to:
-  /// **'7 days — then {price}'**
-  String paymentFreeTrialValue(String price);
-
-  /// No description provided for @paymentNextBillingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Next billing date'**
-  String get paymentNextBillingLabel;
-
-  /// No description provided for @paymentReceipt.
-  ///
-  /// In en, this message translates to:
-  /// **'Receipt'**
-  String get paymentReceipt;
-
-  /// No description provided for @paymentOrderIdLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Order ID'**
-  String get paymentOrderIdLabel;
-
-  /// No description provided for @paymentPaymentMethodLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment method'**
-  String get paymentPaymentMethodLabel;
-
-  /// No description provided for @paymentReceiptSentLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Receipt sent to'**
-  String get paymentReceiptSentLabel;
-
-  /// No description provided for @paymentViewFullReceipt.
-  ///
-  /// In en, this message translates to:
-  /// **'View full receipt'**
-  String get paymentViewFullReceipt;
 
   /// No description provided for @paymentStartPro.
   ///

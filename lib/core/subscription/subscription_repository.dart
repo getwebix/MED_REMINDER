@@ -14,6 +14,22 @@
 ///     - renewalEnabled: boolean
 /// ============================================================
 
+/// The store does not offer the plan that was chosen (so nothing is bought).
+class PlanNotOfferedException implements Exception {
+  const PlanNotOfferedException();
+
+  @override
+  String toString() => 'PlanNotOfferedException';
+}
+
+/// The person closed the store's purchase sheet without buying.
+class PurchaseCancelledException implements Exception {
+  const PurchaseCancelledException();
+
+  @override
+  String toString() => 'PurchaseCancelledException';
+}
+
 /// Subscription plan types.
 enum SubscriptionPlan {
   /// Free tier — limited features.

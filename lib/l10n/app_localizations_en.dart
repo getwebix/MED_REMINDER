@@ -1186,6 +1186,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Subscriptions renew automatically until you cancel them in your store account settings.';
 
   @override
+  String get upgradeContinue => 'Subscribe';
+
+  @override
+  String get upgradePriceNote =>
+      'The store shows the exact price, and any free trial, before you confirm.';
+
+  @override
+  String get upgradeSignInFirst => 'Please sign in first.';
+
+  @override
+  String get upgradePurchaseFailed =>
+      'The purchase could not be completed. Please try again.';
+
+  @override
+  String get upgradePlanUnavailable => 'This plan is not available right now.';
+
+  @override
   String get settingsLogOut => 'Log Out';
 
   @override
@@ -1915,12 +1932,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upgradeTitle => 'Upgrade';
 
   @override
-  String get upgradePlanStatus => 'Free Plan • Ready to expand';
-
-  @override
-  String get upgradeProGated => 'Pro Gated';
-
-  @override
   String get upgradeHeroTitle => 'Unlock the full power of MedRemind';
 
   @override
@@ -1940,7 +1951,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upgradeUnlockReports => 'PDF/CSV reports for your doctor';
 
   @override
-  String get upgradeUnlockFamily => 'Family linking — up to 5 profiles';
+  String get upgradeUnlockFamily => 'Family linking';
 
   @override
   String get upgradeSeeComparison => 'See full comparison breakdown';
@@ -1949,16 +1960,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upgradeChoosePlan => 'Choose your plan';
 
   @override
-  String get upgradeFreeTrial => '7-Day Free Trial';
-
-  @override
   String get upgradeMonthly => 'Monthly';
 
   @override
   String get upgradeAnnual => 'Annual';
-
-  @override
-  String get upgradeSaveBadge => 'Save 52%';
 
   @override
   String get upgradePlanSoloName => 'Solo Pro';
@@ -1970,11 +1975,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upgradePlanFamilyName => 'Family Pro';
 
   @override
-  String get upgradePlanFamilySubtitle =>
-      'Up to 5 linked profiles + caregiver alerts';
-
-  @override
-  String get upgradePopular => 'Popular';
+  String get upgradePlanFamilySubtitle => 'Linked profiles + caregiver alerts';
 
   @override
   String get upgradeSelected => 'Selected';
@@ -1990,73 +1991,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String upgradeWasPrice(String price) {
-    return 'was $price';
-  }
-
-  @override
-  String get upgradeStartTrial => 'Start 7-Day Free Trial';
-
-  @override
-  String get upgradeNothingDue => 'Nothing due today. Reminder sent on Day 5.';
-
-  @override
   String get upgradeCompareAll => 'Compare all features & plans';
 
   @override
   String get upgradeRestorePurchase => 'Restore Purchase';
 
   @override
-  String get upgradeLegalNote =>
-      'Cancel anytime in App Store settings at least 24 hours before trial ends. Plan auto-renews until cancelled.';
-
-  @override
-  String get upgradeComparisonTitle => 'Full Plan Comparison';
-
-  @override
-  String get upgradeComparisonContinue => 'Continue with Selected Plan';
-
-  @override
-  String get upgradeFeatureReminders => 'Medication Reminders';
-
-  @override
-  String get upgradeFeatureRemindersValue => 'Free & Pro (Unlimited)';
-
-  @override
-  String get upgradeFeatureInteractions => 'Drug Interactions Checker';
-
-  @override
-  String get upgradeFeatureRefills => 'Refill Smart Alerts';
-
-  @override
-  String get upgradeFeatureReports => 'Doctor PDF Health Exports';
-
-  @override
-  String get upgradeFeatureFamily => 'Family & Caregiver Sync';
-
-  @override
-  String get upgradeValuePro => 'Pro Exclusive';
-
-  @override
-  String get upgradeValueFamily => 'Family Pro Only';
-
-  @override
-  String get upgradeRestoreToast =>
-      'Restoring purchases... No prior subscriptions found.';
-
-  @override
-  String upgradeTrialToast(String plan, String cadence) {
-    return 'Starting 7-day trial for $plan ($cadence)';
-  }
-
-  @override
   String get compareTitle => 'Compare Plans';
-
-  @override
-  String get compareGuarantee => '30-Day Money Back Guarantee';
-
-  @override
-  String get compareAnnualSave => 'Annual Save 40%';
 
   @override
   String get compareColFeatures => 'Features';
@@ -2071,25 +2012,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareColSolo => 'Solo';
 
   @override
-  String get compareSoloSubtitle => 'Most Loved';
+  String get compareSoloSubtitle => 'One person';
 
   @override
   String get compareColFamily => 'Family';
 
   @override
-  String get compareFamilySubtitle => 'Full Care';
-
-  @override
-  String get comparePriceLabel => 'Price';
-
-  @override
-  String get compareBilledYearly => 'Billed yearly';
-
-  @override
-  String get compareForever => 'forever';
-
-  @override
-  String get comparePerYear => '/year';
+  String get compareFamilySubtitle => 'Whole family';
 
   @override
   String get compareGroupDaily => 'Daily Medication Tools';
@@ -2122,20 +2051,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareFeatHealthSync => 'Apple Health & Fit sync';
 
   @override
-  String get compareFeatFamilyLinking => 'Family linking (up to 5)';
+  String get compareFeatFamilyLinking => 'Family linking';
 
   @override
   String get compareFeatMissedDose => 'Missed-dose caregiver alert';
 
   @override
   String get compareFeatFamilyDashboard => 'Combined family dashboard';
-
-  @override
-  String get compareQuote =>
-      '“Caregiver alerts gave me total peace of mind for mom.”';
-
-  @override
-  String get compareQuoteAuthor => '— Sarah M., Family Pro Subscriber';
 
   @override
   String get compareChooseSolo => 'Choose Solo Pro';
@@ -2147,22 +2069,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compareContinueFree => 'Continue with Free basic plan';
 
   @override
-  String get compareFreeSelected => 'Free basic plan selected';
-
-  @override
-  String get compareFinePrint =>
-      'Prices shown for annual billing. Monthly plans also available at checkout. Cancel anytime with zero hassle.';
-
-  @override
-  String get compareEncrypted => '256-bit Encrypted';
-
-  @override
-  String get compareAutoSync => 'Auto-sync';
-
-  @override
-  String get compareHipaaReady => 'HIPAA Ready';
-
-  @override
   String get paymentTitle => 'Payment Successful';
 
   @override
@@ -2172,44 +2078,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String paymentWelcome(String plan, String name) {
     return 'Welcome to $plan, $name. All Pro features are unlocked.';
   }
-
-  @override
-  String get paymentPlanActive => 'Plan Active • Unlimited Care Sync';
-
-  @override
-  String get paymentOrderSummary => 'Order Summary';
-
-  @override
-  String get paymentTrialActive => 'Trial Active';
-
-  @override
-  String get paymentPlanLabel => 'Plan';
-
-  @override
-  String get paymentFreeTrialLabel => 'Free trial';
-
-  @override
-  String paymentFreeTrialValue(String price) {
-    return '7 days — then $price';
-  }
-
-  @override
-  String get paymentNextBillingLabel => 'Next billing date';
-
-  @override
-  String get paymentReceipt => 'Receipt';
-
-  @override
-  String get paymentOrderIdLabel => 'Order ID';
-
-  @override
-  String get paymentPaymentMethodLabel => 'Payment method';
-
-  @override
-  String get paymentReceiptSentLabel => 'Receipt sent to';
-
-  @override
-  String get paymentViewFullReceipt => 'View full receipt';
 
   @override
   String get paymentStartPro => 'Start Using Pro';

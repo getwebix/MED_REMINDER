@@ -390,6 +390,11 @@
   "subOpenStore": "Open the store",
   "subManageFailed": "Could not open the store. Please try again.",
   "subFooter": "Subscriptions renew automatically until you cancel them in your store account settings.",
+  "upgradeContinue": "Subscribe",
+  "upgradePriceNote": "The store shows the exact price, and any free trial, before you confirm.",
+  "upgradeSignInFirst": "Please sign in first.",
+  "upgradePurchaseFailed": "The purchase could not be completed. Please try again.",
+  "upgradePlanUnavailable": "This plan is not available right now.",
   "settingsLogOut": "Log Out",
   "settingsLogoutComingSoon": "Log Out — coming soon",
   "settingsFooterVersion": "MedRemind Care Health Suite • v{version} (Build {build})",
@@ -910,26 +915,21 @@
   "aboutLegalComplianceValue": "SOC-2 Type II Certified · HIPAA Security Safeguards · Verified 2025",
   "aboutDone": "Done",
   "upgradeTitle": "Upgrade",
-  "upgradePlanStatus": "Free Plan • Ready to expand",
-  "upgradeProGated": "Pro Gated",
   "upgradeHeroTitle": "Unlock the full power of MedRemind",
   "upgradeHeroSubtitle": "Interactions, refills, reports & family sharing",
   "upgradeUnlockHeader": "What you'll unlock",
   "upgradeUnlockInteractions": "Drug interaction & allergy checking",
   "upgradeUnlockRefills": "Inventory tracking & refill alerts",
   "upgradeUnlockReports": "PDF/CSV reports for your doctor",
-  "upgradeUnlockFamily": "Family linking — up to 5 profiles",
+  "upgradeUnlockFamily": "Family linking",
   "upgradeSeeComparison": "See full comparison breakdown",
   "upgradeChoosePlan": "Choose your plan",
-  "upgradeFreeTrial": "7-Day Free Trial",
   "upgradeMonthly": "Monthly",
   "upgradeAnnual": "Annual",
-  "upgradeSaveBadge": "Save 52%",
   "upgradePlanSoloName": "Solo Pro",
   "upgradePlanSoloSubtitle": "Everything for one person",
   "upgradePlanFamilyName": "Family Pro",
-  "upgradePlanFamilySubtitle": "Up to 5 linked profiles + caregiver alerts",
-  "upgradePopular": "Popular",
+  "upgradePlanFamilySubtitle": "Linked profiles + caregiver alerts",
   "upgradeSelected": "Selected",
   "upgradePriceAnnual": "{price}/yr",
   "@upgradePriceAnnual": {
@@ -947,55 +947,16 @@
       }
     }
   },
-  "upgradeWasPrice": "was {price}",
-  "@upgradeWasPrice": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "upgradeStartTrial": "Start 7-Day Free Trial",
-  "upgradeNothingDue": "Nothing due today. Reminder sent on Day 5.",
   "upgradeCompareAll": "Compare all features & plans",
   "upgradeRestorePurchase": "Restore Purchase",
-  "upgradeLegalNote": "Cancel anytime in App Store settings at least 24 hours before trial ends. Plan auto-renews until cancelled.",
-  "upgradeComparisonTitle": "Full Plan Comparison",
-  "upgradeComparisonContinue": "Continue with Selected Plan",
-  "upgradeFeatureReminders": "Medication Reminders",
-  "upgradeFeatureRemindersValue": "Free & Pro (Unlimited)",
-  "upgradeFeatureInteractions": "Drug Interactions Checker",
-  "upgradeFeatureRefills": "Refill Smart Alerts",
-  "upgradeFeatureReports": "Doctor PDF Health Exports",
-  "upgradeFeatureFamily": "Family & Caregiver Sync",
-  "upgradeValuePro": "Pro Exclusive",
-  "upgradeValueFamily": "Family Pro Only",
-  "upgradeRestoreToast": "Restoring purchases... No prior subscriptions found.",
-  "upgradeTrialToast": "Starting 7-day trial for {plan} ({cadence})",
-  "@upgradeTrialToast": {
-    "placeholders": {
-      "plan": {
-        "type": "String"
-      },
-      "cadence": {
-        "type": "String"
-      }
-    }
-  },
   "compareTitle": "Compare Plans",
-  "compareGuarantee": "30-Day Money Back Guarantee",
-  "compareAnnualSave": "Annual Save 40%",
   "compareColFeatures": "Features",
   "compareColFree": "Free",
   "compareFreeSubtitle": "Starter",
   "compareColSolo": "Solo",
-  "compareSoloSubtitle": "Most Loved",
+  "compareSoloSubtitle": "One person",
   "compareColFamily": "Family",
-  "compareFamilySubtitle": "Full Care",
-  "comparePriceLabel": "Price",
-  "compareBilledYearly": "Billed yearly",
-  "compareForever": "forever",
-  "comparePerYear": "/year",
+  "compareFamilySubtitle": "Whole family",
   "compareGroupDaily": "Daily Medication Tools",
   "compareGroupClinical": "Clinical Safety & Tracking",
   "compareGroupFamily": "Family & Caregiver Circle",
@@ -1006,19 +967,12 @@
   "compareFeatDoctorTools": "Doctor & appointment tools",
   "compareFeatReports": "PDF/CSV health reports",
   "compareFeatHealthSync": "Apple Health & Fit sync",
-  "compareFeatFamilyLinking": "Family linking (up to 5)",
+  "compareFeatFamilyLinking": "Family linking",
   "compareFeatMissedDose": "Missed-dose caregiver alert",
   "compareFeatFamilyDashboard": "Combined family dashboard",
-  "compareQuote": "“Caregiver alerts gave me total peace of mind for mom.”",
-  "compareQuoteAuthor": "— Sarah M., Family Pro Subscriber",
   "compareChooseSolo": "Choose Solo Pro",
   "compareChooseFamily": "Choose Family Pro",
   "compareContinueFree": "Continue with Free basic plan",
-  "compareFreeSelected": "Free basic plan selected",
-  "compareFinePrint": "Prices shown for annual billing. Monthly plans also available at checkout. Cancel anytime with zero hassle.",
-  "compareEncrypted": "256-bit Encrypted",
-  "compareAutoSync": "Auto-sync",
-  "compareHipaaReady": "HIPAA Ready",
   "paymentTitle": "Payment Successful",
   "paymentProNowTitle": "You're Pro now!",
   "paymentWelcome": "Welcome to {plan}, {name}. All Pro features are unlocked.",
@@ -1032,25 +986,6 @@
       }
     }
   },
-  "paymentPlanActive": "Plan Active • Unlimited Care Sync",
-  "paymentOrderSummary": "Order Summary",
-  "paymentTrialActive": "Trial Active",
-  "paymentPlanLabel": "Plan",
-  "paymentFreeTrialLabel": "Free trial",
-  "paymentFreeTrialValue": "7 days — then {price}",
-  "@paymentFreeTrialValue": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
-  "paymentNextBillingLabel": "Next billing date",
-  "paymentReceipt": "Receipt",
-  "paymentOrderIdLabel": "Order ID",
-  "paymentPaymentMethodLabel": "Payment method",
-  "paymentReceiptSentLabel": "Receipt sent to",
-  "paymentViewFullReceipt": "View full receipt",
   "paymentStartPro": "Start Using Pro",
   "paymentUnlockNote": "Interaction checks, refill alerts & reports are now active",
   "doctorsTitle": "Doctors",

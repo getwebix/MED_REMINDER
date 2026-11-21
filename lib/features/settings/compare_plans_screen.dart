@@ -6,25 +6,9 @@ import '../../widgets/app_avatar.dart';
 import 'compare_plans_data.dart';
 import 'upgrade_screen.dart';
 
-/// ============================================================
-/// COMPARE PLANS SCREEN
-///
-/// PURPOSE:
-/// Free vs Solo Pro vs Family Pro ka side-by-side feature matrix
-/// aur pricing. User plan select karke purchase flow mein jaata hai.
-///
-/// NAVIGATION:
-/// Subscription → "Compare Plans" se khulti hai. Plan select karne
-/// par Upgrade (paywall) screen pre-selected plan ke saath khulti
-/// hai (Payment Confirmation ke liye TODO).
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-///
-/// TODO Backend:
-/// RevenueCat / StoreKit / Play Billing ke baad real purchase wire
-/// hoga.
-/// ============================================================
+/// Free, Solo Pro and Family Pro side by side. Choosing a plan opens the
+/// Upgrade screen on it; prices are not shown here, the store's are shown
+/// there.
 class ComparePlansScreen extends StatelessWidget {
   const ComparePlansScreen({super.key});
 
@@ -34,18 +18,13 @@ class ComparePlansScreen extends StatelessWidget {
 
   void _onSelectPlan(BuildContext context, String planId) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => UpgradeScreen(initialPlanId: planId),
-      ),
+      MaterialPageRoute(builder: (_) => UpgradeScreen(initialPlanId: planId)),
     );
   }
 
-  void _onContinueFree(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.compareFreeSelected)));
-  }
+  /// "Continue with Free": nothing to buy, so go back.
+  void _onContinueFree(BuildContext context) =>
+      Navigator.of(context).maybePop();
 
   // ============================================================
   // BUILD
@@ -71,12 +50,9 @@ class ComparePlansScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildTopBadges(l10n),
-                        const SizedBox(height: 16),
                         _buildMatrix(l10n),
                         const SizedBox(height: 16),
-                        _buildTestimonial(l10n),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 4),
                         _buildActions(context, l10n),
                         const SizedBox(height: 16),
                         _buildFinePrint(l10n),
@@ -140,74 +116,6 @@ class ComparePlansScreen extends StatelessWidget {
   }
 
   // ============================================================
-  // TOP BADGES
-  // ============================================================
-
-  Widget _buildTopBadges(AppLocalizations l10n) {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              color: AppColors.permissionsChipFill,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.verified_user_rounded,
-                  size: 16,
-                  color: AppColors.formAccent,
-                ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    l10n.compareGuarantee,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.permissionsSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            color: AppColors.reportSurfaceContainer,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _PulsingDot(),
-              const SizedBox(width: 6),
-              Text(
-                l10n.compareAnnualSave.toUpperCase(),
-                style: const TextStyle(
-                  color: AppColors.reportPrimary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
   // FEATURE MATRIX
   // ============================================================
 
@@ -229,12 +137,13 @@ class ComparePlansScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildMatrixHeader(l10n),
-          _buildPricingRow(l10n),
           for (var g = 0; g < ComparePlansData.groups.length; g++) ...[
             _buildGroupHeader(l10n, ComparePlansData.groups[g].id),
-            for (var i = 0;
-                i < ComparePlansData.groups[g].featureIds.length;
-                i++)
+            for (
+              var i = 0;
+              i < ComparePlansData.groups[g].featureIds.length;
+              i++
+            )
               _buildFeatureRow(
                 l10n,
                 ComparePlansData.groups[g].featureIds[i],
@@ -340,105 +249,7 @@ class ComparePlansScreen extends StatelessWidget {
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: subtitleColor,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPricingRow(AppLocalizations l10n) {
-    return Container(
-      color: AppColors.permissionsChipFill,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              flex: 5,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.comparePriceLabel,
-                      style: const TextStyle(
-                        color: AppColors.permissionsSecondary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.compareBilledYearly,
-                      style: const TextStyle(
-                        color: AppColors.shareSecondaryText,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            _priceCell(
-              price: ComparePlansData.priceYearly['free'] ?? '',
-              cadence: l10n.compareForever,
-            ),
-            _priceCell(
-              price: ComparePlansData.priceYearly['solo'] ?? '',
-              cadence: l10n.comparePerYear,
-            ),
-            _priceCell(
-              price: ComparePlansData.priceYearly['family'] ?? '',
-              cadence: l10n.comparePerYear,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _priceCell({
-    required String price,
-    required String cadence,
-  }) {
-    return Expanded(
-      flex: 3,
-      child: Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              price,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.reportPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              cadence,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.shareSecondaryText,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(color: subtitleColor, fontSize: 11),
             ),
           ],
         ),
@@ -452,11 +263,7 @@ class ComparePlansScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(
         children: [
-          Icon(
-            _groupIcon(id),
-            size: 15,
-            color: AppColors.permissionsSecondary,
-          ),
+          Icon(_groupIcon(id), size: 15, color: AppColors.permissionsSecondary),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -568,72 +375,6 @@ class ComparePlansScreen extends StatelessWidget {
   }
 
   // ============================================================
-  // TESTIMONIAL
-  // ============================================================
-
-  Widget _buildTestimonial(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.permissionsCardShadow,
-            blurRadius: 20,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const AppAvatar(size: 48),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: List.generate(
-                    5,
-                    (_) => const Padding(
-                      padding: EdgeInsets.only(right: 1),
-                      child: Icon(
-                        Icons.star_rounded,
-                        size: 15,
-                        color: AppColors.subscriptionGold,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.compareQuote,
-                  style: const TextStyle(
-                    color: AppColors.reportPrimary,
-                    fontSize: 13,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.compareQuoteAuthor,
-                  style: const TextStyle(
-                    color: AppColors.permissionsSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
   // ACTIONS (CTAs)
   // ============================================================
 
@@ -661,10 +402,6 @@ class ComparePlansScreen extends StatelessWidget {
   }
 
   Widget _buildSoloButton(BuildContext context, AppLocalizations l10n) {
-    final price = l10n.upgradePriceAnnual(
-      ComparePlansData.priceYearly['solo'] ?? '',
-    );
-
     return SizedBox(
       height: 54,
       child: ElevatedButton(
@@ -698,11 +435,6 @@ class ComparePlansScreen extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              price,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(width: 4),
             const Icon(Icons.arrow_forward_rounded, size: 18),
           ],
         ),
@@ -711,10 +443,6 @@ class ComparePlansScreen extends StatelessWidget {
   }
 
   Widget _buildFamilyButton(BuildContext context, AppLocalizations l10n) {
-    final price = l10n.upgradePriceAnnual(
-      ComparePlansData.priceYearly['family'] ?? '',
-    );
-
     return SizedBox(
       height: 54,
       child: ElevatedButton(
@@ -748,11 +476,6 @@ class ComparePlansScreen extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              price,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(width: 4),
             const Icon(Icons.arrow_forward_rounded, size: 18),
           ],
         ),
@@ -767,102 +490,13 @@ class ComparePlansScreen extends StatelessWidget {
   Widget _buildFinePrint(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Column(
-        children: [
-          Text(
-            l10n.compareFinePrint,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.permissionsSecondary,
-              fontSize: 11,
-              height: 1.35,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _trustItem(Icons.lock_rounded, l10n.compareEncrypted),
-              _trustDivider(),
-              _trustItem(Icons.replay_rounded, l10n.compareAutoSync),
-              _trustDivider(),
-              _trustItem(Icons.security_rounded, l10n.compareHipaaReady),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _trustItem(IconData icon, String label) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: AppColors.formAccent),
-        const SizedBox(width: 3),
-        Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.shareSecondaryText,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _trustDivider() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8),
       child: Text(
-        '•',
-        style: TextStyle(color: AppColors.permissionsSecondary, fontSize: 11),
-      ),
-    );
-  }
-}
-
-/// ============================================================
-/// PULSING DOT — "Annual Save" badge ke liye
-/// ============================================================
-
-class _PulsingDot extends StatefulWidget {
-  const _PulsingDot();
-
-  @override
-  State<_PulsingDot> createState() => _PulsingDotState();
-}
-
-class _PulsingDotState extends State<_PulsingDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(begin: 0.3, end: 1).animate(_controller),
-      child: Container(
-        width: 8,
-        height: 8,
-        decoration: const BoxDecoration(
-          color: AppColors.formAccent,
-          shape: BoxShape.circle,
+        l10n.subFooter,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: AppColors.permissionsSecondary,
+          fontSize: 12,
+          height: 1.35,
         ),
       ),
     );

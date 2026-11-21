@@ -349,3 +349,19 @@ Done:
 - Dead rows, the duplicate links and `subscription_data.dart` are deleted. 21 new ARB keys in 5 languages.
 - Tests: new `subscription_screen_test.dart`, 34 tests (every plan and status, loading, failure and retry, restore results, manage dialog, no invented price or "coming soon", nobody signed in, 5 languages x 3 sizes without overflow or English).
 - Not done here: Compare plans (its quote "- Sarah M., Family Pro Subscriber" looks like a made-up review) and Upgrade / Payment success demo data are step 3. Not on the emulator yet.
+
+## Settings - step 3 (Upgrade, Compare plans, Payment success told the truth)
+Found:
+- Upgrade bought the WRONG plan: the choice ids were 'solo'/'family' but the purchase switch looked for 'monthly'/'annual'/'family', so Solo always bought MONTHLY even with Annual selected. If the store had no family package, Family bought "the first package" (a different plan).
+- Prices were hard-coded USD ($39.99, $6.99, $79.99, "was $83.88"), not the store's, and "Save 52%" (Upgrade) disagreed with "Annual Save 40%" (Compare). Trial promises ("7-Day Free Trial", "Nothing due today. Reminder sent on Day 5.") were not read from the store (the reminder does not exist).
+- Made-up content: a user card with "Sarah Jenkins", a review "- Sarah M., Family Pro Subscriber", "30-Day Money Back Guarantee", "256-bit Encrypted / HIPAA Ready / Auto-sync", "Most Loved", "up to 5 profiles" (no such limit in the app), "Popular" on Family.
+- Payment success showed a made-up order: "Sarah", order id MRN-2026-08417, Apple Pay, sarah.mitchell@email.com, "PDF . 142 KB", a next billing date computed as today + 7, and a "View full receipt" button that said "coming soon".
+- "Continue with Free" on Compare showed "Free basic plan selected" while nothing was selected; closing the store's purchase sheet was reported as a failed purchase; messages were English with raw errors (`Purchase failed: $e`).
+Done:
+- Purchase mapping fixed: Family -> the family plan; Solo -> annual or monthly as selected. `FirebaseSubscriptionRepository`: a family package is never replaced by "the first one" (`PlanNotOfferedException`), closing the store sheet is `PurchaseCancelledException` (silent), and `loadPrices()` reads the STORE's price text.
+- Upgrade shows a price only when the store gave one (Solo with /yr or /mo by the toggle, Family as given); otherwise no price and a note that the store shows the exact price and any free trial before confirming. The button says "Subscribe". No trial, save, was-price, popular, user card, or comparison sheet (it links to Compare plans). One double-tap guard; messages localized (5 languages).
+- Payment success: the plan that was bought, the real profile name, Start using Pro. No order, receipt, card or date (the store sends the receipt). Confetti and demo data file removed.
+- Compare plans: the feature matrix and the two Choose buttons only (no prices, quote, guarantee, security badges, "Most Loved"); "Continue with Free" goes back; "up to 5" removed from 3 texts; subtitles are neutral.
+- 12 ARB keys removed/changed in 5 languages and 5 new ones; `payment_success_data.dart` deleted; upgrade/compare data files cut to what is used; Roman-Urdu comments gone.
+- Tests: `upgrade_screen_test.dart` rewritten (37), new `payment_compare_screens_test.dart` (38): plan mapping, store prices, errors, cancel, double tap, restore, no made-up content, 5 languages x 3 sizes.
+- Not on the emulator (no store is configured there, so no prices appear: the "no price" state is what it will show). Whether the app's family limit is really 5 profiles is for the owner to confirm before it is advertised.

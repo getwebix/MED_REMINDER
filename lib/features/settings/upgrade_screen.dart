@@ -7,35 +7,16 @@ import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/firebase_subscription_repository.dart';
 import '../../widgets/app_avatar.dart';
+import 'compare_plans_screen.dart';
 import 'payment_success_screen.dart';
 import 'upgrade_data.dart';
 
-/// ============================================================
-/// UPGRADE (PAYWALL) SCREEN
+/// The plans a person can buy: choose Solo or Family, monthly or annual (for
+/// Solo), and continue to the store's own purchase sheet.
 ///
-/// PURPOSE:
-/// Free user ko Pro mein convert karna — jab koi gated feature
-/// request ho. Feature teaser, plan options (Solo/Family ×
-/// monthly/annual), pricing, free-trial CTA aur comparison sheet.
-///
-/// NAVIGATION:
-/// Standalone paywall. Close button se pop hoti hai. Customer yahan
-/// Subscription screen ya kisi gated feature se aa sakta hai.
-///
-/// Actions:
-/// - Plan select (radio + badge)
-/// - Billing cycle toggle (monthly/annual) → pricing update
-/// - "See full comparison" → comparison bottom sheet
-/// - "Start free trial" → payment confirmation (TODO)
-/// - Restore purchase (TODO)
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-///
-/// TODO Backend:
-/// RevenueCat / StoreKit / Play Billing ke baad real purchase,
-/// restore aur payment confirmation wire honge.
-/// ============================================================
+/// Prices are the store's: they are shown only when the store has been asked
+/// and answered, never invented, and the store's sheet shows the exact price
+/// and any free trial before the person confirms.
 class UpgradeScreen extends StatefulWidget {
   const UpgradeScreen({
     super.key,
@@ -43,37 +24,72 @@ class UpgradeScreen extends StatefulWidget {
     this.uidProvider,
     this.onSubscribe,
     this.onRestore,
+    this.loadPrices,
   });
 
-  /// Test seams (null = the real auth and store).
+  /// The plan to start on ('solo' or 'family'), from Compare plans.
+  final String? initialPlanId;
+
+  /// For tests: the signed-in person (null = the real one).
+  @visibleForTesting
   final String? Function()? uidProvider;
+
+  /// For tests: replaces the real purchase.
+  @visibleForTesting
   final Future<void> Function(String uid, SubscriptionPlan plan)? onSubscribe;
+
+  /// For tests: replaces the real restore.
+  @visibleForTesting
   final Future<SubscriptionInfo?> Function(String uid)? onRestore;
 
-  /// Compare Plans screen se pre-selected plan id ('solo' / 'family').
-  final String? initialPlanId;
+  /// For tests: the store's prices (null = ask the real store).
+  @visibleForTesting
+  final Future<Map<SubscriptionPlan, String>> Function()? loadPrices;
 
   @override
   State<UpgradeScreen> createState() => _UpgradeScreenState();
 }
 
 class _UpgradeScreenState extends State<UpgradeScreen> {
-  // ============================================================
-  // STATE
-  // ============================================================
-
   bool _isAnnual = true;
   late String _selectedPlan;
+  Map<SubscriptionPlan, String> _prices = const {};
+  bool _buying = false;
+  bool _restoring = false;
 
   @override
   void initState() {
     super.initState();
-    _selectedPlan = widget.initialPlanId ?? UpgradeData.defaultPlanId;
+    _selectedPlan = UpgradeData.planIds.contains(widget.initialPlanId)
+        ? widget.initialPlanId!
+        : UpgradeData.defaultPlanId;
+    _readPrices();
   }
 
-  // ============================================================
-  // ACTIONS
-  // ============================================================
+  Future<void> _readPrices() async {
+    try {
+      final prices =
+          await (widget.loadPrices ??
+              FirebaseSubscriptionRepository.instance.loadPrices)();
+      if (mounted) setState(() => _prices = prices);
+    } catch (_) {
+      // No prices: none are shown.
+    }
+  }
+
+  String? get _uid {
+    final id =
+        (widget.uidProvider ?? () => AuthRepository.instance.currentUid)();
+    return (id == null || id.isEmpty) ? null : id;
+  }
+
+  /// The plan that will be bought for the choice on screen.
+  SubscriptionPlan get _plan {
+    if (_selectedPlan == 'family') return SubscriptionPlan.familyPlan;
+    return _isAnnual
+        ? SubscriptionPlan.annualPremium
+        : SubscriptionPlan.monthlyPremium;
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -81,98 +97,76 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _onRestore() async {
+    final l10n = AppLocalizations.of(context);
+    final uid = _uid;
+    if (uid == null) {
+      _showMessage(l10n.upgradeSignInFirst);
+      return;
+    }
+    if (_restoring) return;
+    setState(() => _restoring = true);
+    try {
+      final info =
+          await (widget.onRestore ??
+              FirebaseSubscriptionRepository.instance.restorePurchases)(uid);
+      if (!mounted) return;
+      _showMessage(
+        info != null && info.hasPremiumAccess
+            ? l10n.subRestored
+            : l10n.subRestoreNone,
+      );
+    } on SubscriptionUnavailableException {
+      if (mounted) _showMessage(l10n.subUnavailable);
+    } catch (_) {
+      if (mounted) _showMessage(l10n.subRestoreFailed);
+    } finally {
+      if (mounted) setState(() => _restoring = false);
+    }
+  }
+
+  Future<void> _onSubscribe() async {
+    final l10n = AppLocalizations.of(context);
+    final uid = _uid;
+    if (uid == null) {
+      _showMessage(l10n.upgradeSignInFirst);
+      return;
+    }
+    if (_buying) return;
+
+    final planId = _selectedPlan;
+    final annual = _isAnnual;
+    setState(() => _buying = true);
+    try {
+      await (widget.onSubscribe ??
+          (u, p) => FirebaseSubscriptionRepository.instance.subscribe(
+            uid: u,
+            plan: p,
+          ))(uid, _plan);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) =>
+              PaymentSuccessScreen(planId: planId, isAnnual: annual),
+        ),
+      );
+    } on PurchaseCancelledException {
+      // The person closed the store's sheet: nothing to say.
+    } on PlanNotOfferedException {
+      if (mounted) _showMessage(l10n.upgradePlanUnavailable);
+    } on SubscriptionUnavailableException {
+      if (mounted) _showMessage(l10n.subUnavailable);
+    } catch (_) {
+      if (mounted) _showMessage(l10n.upgradePurchaseFailed);
+    } finally {
+      if (mounted) setState(() => _buying = false);
+    }
+  }
+
   void _openComparison() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.transparent,
-      builder: (_) => const _ComparisonSheet(),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const ComparePlansScreen()));
   }
-
-  void _onRestore() {
-    final uid =
-        (widget.uidProvider ?? () => AuthRepository.instance.currentUid)();
-    if (uid == null || uid.isEmpty) {
-      _showMessage(AppLocalizations.of(context).upgradeRestoreToast);
-      return;
-    }
-
-    // Restore purchases via RevenueCat
-    (widget.onRestore ??
-            FirebaseSubscriptionRepository.instance.restorePurchases)(uid)
-        .then((subInfo) {
-          if (!mounted) return;
-          if (subInfo != null && subInfo.hasPremiumAccess) {
-            _showMessage('Purchases restored successfully!');
-          } else {
-            _showMessage('No purchases found to restore.');
-          }
-        })
-        .catchError((e) {
-          if (!mounted) return;
-          _showMessage(
-            e is SubscriptionUnavailableException
-                ? e.message
-                : 'Restore failed: $e',
-          );
-        });
-  }
-
-  void _onStartTrial() {
-    final uid =
-        (widget.uidProvider ?? () => AuthRepository.instance.currentUid)();
-    if (uid == null || uid.isEmpty) {
-      _showMessage('Please sign in first');
-      return;
-    }
-
-    // Map plan ID to SubscriptionPlan
-    SubscriptionPlan plan;
-    switch (_selectedPlan) {
-      case 'monthly':
-        plan = SubscriptionPlan.monthlyPremium;
-        break;
-      case 'annual':
-        plan = SubscriptionPlan.annualPremium;
-        break;
-      case 'family':
-        plan = SubscriptionPlan.familyPlan;
-        break;
-      default:
-        plan = SubscriptionPlan.monthlyPremium;
-    }
-
-    // Initiate purchase via RevenueCat
-    (widget.onSubscribe ??
-            (u, p) => FirebaseSubscriptionRepository.instance.subscribe(
-              uid: u,
-              plan: p,
-            ))(uid, plan)
-        .then((_) {
-          if (!mounted) return;
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => PaymentSuccessScreen(
-                planId: _selectedPlan,
-                isAnnual: _isAnnual,
-              ),
-            ),
-          );
-        })
-        .catchError((e) {
-          if (!mounted) return;
-          _showMessage(
-            e is SubscriptionUnavailableException
-                ? e.message
-                : 'Purchase failed: $e',
-          );
-        });
-  }
-
-  // ============================================================
-  // BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -194,8 +188,6 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildUserCard(l10n),
-                        const SizedBox(height: 16),
                         _buildHeroCard(l10n),
                         const SizedBox(height: 16),
                         _buildUnlockCard(l10n),
@@ -212,11 +204,31 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                         const SizedBox(height: 20),
                         _buildCta(l10n),
                         const SizedBox(height: 8),
-                        _buildNothingDue(l10n),
+                        Text(
+                          l10n.upgradePriceNote,
+                          key: const Key('upgrade-price-note'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.permissionsSecondary,
+                            fontSize: 12,
+                            height: 1.3,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         _buildSecondaryLinks(l10n),
                         const SizedBox(height: 8),
-                        _buildLegalNote(l10n),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            l10n.subFooter,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.permissionsSecondary,
+                              fontSize: 12,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -229,10 +241,6 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     );
   }
 
-  // ============================================================
-  // HEADER
-  // ============================================================
-
   Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
@@ -244,6 +252,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
           child: Row(
             children: [
               IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.close_rounded,
@@ -275,81 +284,6 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
       ),
     );
   }
-
-  // ============================================================
-  // USER CONTEXT CARD
-  // ============================================================
-
-  Widget _buildUserCard(AppLocalizations l10n) {
-    return _card(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          const AppAvatar(size: 40),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  UpgradeData.demoUserName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.reportPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.upgradePlanStatus,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.permissionsSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.permissionsChipFill,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.lock_rounded,
-                  size: 14,
-                  color: AppColors.permissionsSecondary,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  l10n.upgradeProGated.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.permissionsSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // HERO CARD
-  // ============================================================
 
   Widget _buildHeroCard(AppLocalizations l10n) {
     return _card(
@@ -399,10 +333,6 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     );
   }
 
-  // ============================================================
-  // UNLOCK / COMPARISON TEASER CARD
-  // ============================================================
-
   Widget _buildUnlockCard(AppLocalizations l10n) {
     final ids = UpgradeData.unlockIds;
 
@@ -421,7 +351,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                   l10n.upgradeUnlockHeader.toUpperCase(),
                   style: const TextStyle(
                     color: AppColors.reportPrimary,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.5,
                   ),
@@ -434,10 +364,12 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
               ],
             ),
           ),
-          GestureDetector(
+          InkWell(
+            key: const Key('upgrade-see-comparison'),
             onTap: _openComparison,
             child: Container(
               color: AppColors.permissionsChipFill,
+              constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Row(
                 children: [
@@ -476,7 +408,12 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            _unlockLabel(l10n, id),
+            switch (id) {
+              'interactions' => l10n.upgradeUnlockInteractions,
+              'refills' => l10n.upgradeUnlockRefills,
+              'reports' => l10n.upgradeUnlockReports,
+              _ => l10n.upgradeUnlockFamily,
+            },
             style: const TextStyle(
               color: AppColors.reportPrimary,
               fontSize: 13,
@@ -488,58 +425,17 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     );
   }
 
-  String _unlockLabel(AppLocalizations l10n, String id) {
-    return switch (id) {
-      'interactions' => l10n.upgradeUnlockInteractions,
-      'refills' => l10n.upgradeUnlockRefills,
-      'reports' => l10n.upgradeUnlockReports,
-      _ => l10n.upgradeUnlockFamily,
-    };
-  }
-
-  // ============================================================
-  // SECTION HEADER
-  // ============================================================
-
   Widget _buildSectionHeader(AppLocalizations l10n) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            l10n.upgradeChoosePlan.toUpperCase(),
-            style: const TextStyle(
-              color: AppColors.reportPrimary,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.5,
-            ),
-          ),
-        ),
-        Container(
-          width: 6,
-          height: 6,
-          decoration: const BoxDecoration(
-            color: AppColors.formAccent,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          l10n.upgradeFreeTrial,
-          style: const TextStyle(
-            color: AppColors.permissionsSecondary,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.4,
-          ),
-        ),
-      ],
+    return Text(
+      l10n.upgradeChoosePlan.toUpperCase(),
+      style: const TextStyle(
+        color: AppColors.reportPrimary,
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.5,
+      ),
     );
   }
-
-  // ============================================================
-  // BILLING CYCLE TOGGLE
-  // ============================================================
 
   Widget _buildBillingToggle(AppLocalizations l10n) {
     return Container(
@@ -558,15 +454,16 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
       child: Row(
         children: [
           _buildBillingOption(
+            key: const Key('upgrade-monthly'),
             label: l10n.upgradeMonthly,
             selected: !_isAnnual,
             onTap: () => setState(() => _isAnnual = false),
           ),
           _buildBillingOption(
+            key: const Key('upgrade-annual'),
             label: l10n.upgradeAnnual,
             selected: _isAnnual,
             onTap: () => setState(() => _isAnnual = true),
-            trailing: _buildSaveBadge(l10n, selected: _isAnnual),
           ),
         ],
       ),
@@ -574,213 +471,113 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   }
 
   Widget _buildBillingOption({
+    required Key key,
     required String label,
     required bool selected,
     required VoidCallback onTap,
-    Widget? trailing,
   }) {
     return Expanded(
       child: GestureDetector(
+        key: key,
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          height: 40,
+          constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             color: selected ? AppColors.reportPrimary : AppColors.transparent,
             borderRadius: BorderRadius.circular(999),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: selected
-                      ? AppColors.surface
-                      : AppColors.permissionsSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              if (trailing != null) ...[const SizedBox(width: 6), trailing],
-            ],
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: selected
+                  ? AppColors.surface
+                  : AppColors.permissionsSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSaveBadge(AppLocalizations l10n, {required bool selected}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: selected
-            ? AppColors.surface.withValues(alpha: 0.14)
-            : AppColors.reportPrimary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        l10n.upgradeSaveBadge.toUpperCase(),
-        style: const TextStyle(
-          color: AppColors.subscriptionGold,
-          fontSize: 9,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // PLAN CARD
-  // ============================================================
-
   Widget _buildPlanCard(AppLocalizations l10n, String id) {
     final selected = _selectedPlan == id;
-    final isPopular = id == UpgradeData.popularPlanId;
+    final price = _price(l10n, id);
 
     return GestureDetector(
+      key: Key('upgrade-plan-$id'),
       onTap: () => setState(() => _selectedPlan = id),
       behavior: HitTestBehavior.opaque,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Stack(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: selected
-                      ? AppColors.formAccent
-                      : AppColors.transparent,
-                  width: 2,
-                ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: AppColors.permissionsCardShadow,
-                    blurRadius: 20,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  _buildRadio(selected),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                _planName(l10n, id),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.reportPrimary,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            if (isPopular) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.reportSurfaceContainer,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  l10n.upgradePopular.toUpperCase(),
-                                  style: const TextStyle(
-                                    color: AppColors.reportPrimary,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          _planSubtitle(l10n, id),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.permissionsSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        _price(l10n, id),
-                        style: const TextStyle(
-                          color: AppColors.reportPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (_isAnnual) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          l10n.upgradeWasPrice(_wasPrice(id)),
-                          style: const TextStyle(
-                            color: AppColors.permissionsSecondary,
-                            fontSize: 10,
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
+      child: Semantics(
+        selected: selected,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? AppColors.formAccent : AppColors.transparent,
+              width: 2,
             ),
-            if (selected)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.formAccent,
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(12),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.permissionsCardShadow,
+                blurRadius: 20,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              _buildRadio(selected),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      id == 'solo'
+                          ? l10n.upgradePlanSoloName
+                          : l10n.upgradePlanFamilyName,
+                      style: const TextStyle(
+                        color: AppColors.reportPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    l10n.upgradeSelected.toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.surface,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
+                    const SizedBox(height: 3),
+                    Text(
+                      id == 'solo'
+                          ? l10n.upgradePlanSoloSubtitle
+                          : l10n.upgradePlanFamilySubtitle,
+                      style: const TextStyle(
+                        color: AppColors.permissionsSecondary,
+                        fontSize: 13,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-          ],
+              if (price != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  price,
+                  key: Key('upgrade-price-$id'),
+                  style: const TextStyle(
+                    color: AppColors.reportPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -808,73 +605,57 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     );
   }
 
-  String _planName(AppLocalizations l10n, String id) {
-    return id == 'solo' ? l10n.upgradePlanSoloName : l10n.upgradePlanFamilyName;
+  /// The store's price for the plan this card would buy (null = the store has
+  /// not given one: nothing is shown).
+  String? _price(AppLocalizations l10n, String id) {
+    if (id == 'family') return _prices[SubscriptionPlan.familyPlan];
+    if (_isAnnual) {
+      final value = _prices[SubscriptionPlan.annualPremium];
+      return value == null ? null : l10n.upgradePriceAnnual(value);
+    }
+    final value = _prices[SubscriptionPlan.monthlyPremium];
+    return value == null ? null : l10n.upgradePriceMonthly(value);
   }
-
-  String _planSubtitle(AppLocalizations l10n, String id) {
-    return id == 'solo'
-        ? l10n.upgradePlanSoloSubtitle
-        : l10n.upgradePlanFamilySubtitle;
-  }
-
-  String _price(AppLocalizations l10n, String id) {
-    final value = _isAnnual
-        ? UpgradeData.annualPrice[id] ?? ''
-        : UpgradeData.monthlyPrice[id] ?? '';
-    return _isAnnual
-        ? l10n.upgradePriceAnnual(value)
-        : l10n.upgradePriceMonthly(value);
-  }
-
-  String _wasPrice(String id) {
-    return UpgradeData.annualWasPrice[id] ?? '';
-  }
-
-  // ============================================================
-  // CTA + FOOTERS
-  // ============================================================
 
   Widget _buildCta(AppLocalizations l10n) {
-    return SizedBox(
-      height: 56,
-      child: ElevatedButton(
-        onPressed: _onStartTrial,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.formAccent,
-          foregroundColor: AppColors.surface,
-          elevation: 6,
-          shadowColor: AppColors.reportGenerateShadow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+    return ElevatedButton(
+      key: const Key('upgrade-subscribe'),
+      onPressed: _buying ? null : _onSubscribe,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.formAccent,
+        foregroundColor: AppColors.surface,
+        minimumSize: const Size.fromHeight(56),
+        elevation: 6,
+        shadowColor: AppColors.reportGenerateShadow,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (_buying)
+            const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.surface,
+              ),
+            )
+          else
             const Icon(
               Icons.verified_rounded,
               size: 20,
               color: AppColors.subscriptionGold,
             ),
-            const SizedBox(width: 8),
-            Text(
-              l10n.upgradeStartTrial,
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              l10n.upgradeContinue,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNothingDue(AppLocalizations l10n) {
-    return Text(
-      l10n.upgradeNothingDue,
-      textAlign: TextAlign.center,
-      style: const TextStyle(
-        color: AppColors.permissionsSecondary,
-        fontSize: 11,
+          ),
+        ],
       ),
     );
   }
@@ -883,9 +664,12 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     return Column(
       children: [
         TextButton(
+          key: const Key('upgrade-compare'),
           onPressed: _openComparison,
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           child: Text(
             l10n.upgradeCompareAll,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.formAccent,
               fontSize: 13,
@@ -894,9 +678,12 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
           ),
         ),
         TextButton(
-          onPressed: _onRestore,
+          key: const Key('upgrade-restore'),
+          onPressed: _restoring ? null : _onRestore,
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           child: Text(
             l10n.upgradeRestorePurchase,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.permissionsSecondary,
               fontSize: 13,
@@ -907,25 +694,6 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
       ],
     );
   }
-
-  Widget _buildLegalNote(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Text(
-        l10n.upgradeLegalNote,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: AppColors.permissionsSecondary,
-          fontSize: 10,
-          height: 1.35,
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // SHARED — white card
-  // ============================================================
 
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
@@ -941,197 +709,11 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     );
   }
 
-  Widget _card({
-    required Widget child,
-    EdgeInsetsGeometry padding = const EdgeInsets.all(16),
-  }) {
+  Widget _card({required Widget child}) {
     return Container(
-      padding: padding,
+      padding: const EdgeInsets.all(16),
       decoration: _cardDecoration(),
       child: child,
     );
-  }
-}
-
-/// ============================================================
-/// FULL PLAN COMPARISON BOTTOM SHEET
-/// ============================================================
-
-class _ComparisonSheet extends StatelessWidget {
-  const _ComparisonSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return SafeArea(
-      top: false,
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Container(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.85,
-            ),
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.permissionsHeaderShadow,
-                  blurRadius: 32,
-                  offset: Offset(0, -8),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.tune_rounded,
-                      size: 22,
-                      color: AppColors.reportPrimary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.upgradeComparisonTitle,
-                        style: const TextStyle(
-                          color: AppColors.reportPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: const BoxDecoration(
-                          color: AppColors.permissionsChipFill,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.close_rounded,
-                          size: 20,
-                          color: AppColors.reportPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final id in UpgradeData.comparisonIds) ...[
-                          _buildMatrixRow(l10n, id),
-                          const SizedBox(height: 10),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(l10n.comingSoon(l10n.upgradeTitle)),
-                          ),
-                        );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.formAccent,
-                      foregroundColor: AppColors.surface,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      l10n.upgradeComparisonContinue,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMatrixRow(AppLocalizations l10n, String id) {
-    final proExclusive = id != 'reminders';
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.permissionsChipFill,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              _featureLabel(l10n, id),
-              style: const TextStyle(
-                color: AppColors.reportPrimary,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            _featureValue(l10n, id),
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              color: proExclusive
-                  ? AppColors.formAccent
-                  : AppColors.permissionsSecondary,
-              fontSize: 11,
-              fontWeight: proExclusive ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _featureLabel(AppLocalizations l10n, String id) {
-    return switch (id) {
-      'reminders' => l10n.upgradeFeatureReminders,
-      'interactions' => l10n.upgradeFeatureInteractions,
-      'refills' => l10n.upgradeFeatureRefills,
-      'reports' => l10n.upgradeFeatureReports,
-      _ => l10n.upgradeFeatureFamily,
-    };
-  }
-
-  String _featureValue(AppLocalizations l10n, String id) {
-    return switch (id) {
-      'reminders' => l10n.upgradeFeatureRemindersValue,
-      'family' => l10n.upgradeValueFamily,
-      _ => l10n.upgradeValuePro,
-    };
   }
 }
