@@ -285,3 +285,10 @@ Done:
 - All text in 5 languages (25 new keys), range names and the custom range via intl; the dose counts are localized; text sizes raised (9-11 sp to 11-14 sp); back button 48 dp with a tooltip; the medicine picture is the shared `MedicinePhoto`.
 - Overflow fix found by the tests at 320 px (the Taken/Missed/Skipped boxes had a fixed height).
 - Tests: 19 for the figures, 20 new for the screen (comparison, filter, 5 languages x 3 sizes); the two report tests that used the old screen classes as their reference now use `AdherenceFigures` (same numbers); full suite 1,834 pass; not on the emulator.
+
+## Calendar - step 6 (medicine pictures, per-day index, smaller files)
+- Dose tiles on the Calendar, the rows of Adherence Detail and the header of the missed-dose dialog now show the medicine's photo (shared `MedicinePhoto`), as Home does. The kind comes from `CalendarSource.medicineTypes(profileId)` (medicines of the profile, `medicineTypeFromForm`). The picture is decoration: if the kinds cannot be read, `MedicineAvatar` shows a plain medicine icon instead of a wrong photo.
+- Doses are grouped by day ONCE per load (memoized `_doseIndex`, keyed by day in the profile zone) instead of being filtered again for each of the 28-42 cells and for each selected day.
+- Big widgets moved out: `calendar_parts.dart` (legend, month error bar, dose tile) and `adherence_parts.dart` (goal ring, summary box, medicine row, colour rule). Calendar screen and Adherence Detail are much shorter; no behaviour change.
+- Tests: new picture tests for Calendar and Adherence Detail, day-colour test; 121 tests in the three calendar files pass.
+- Emulator: signed up and logged in on the staging emulators and reached Home. The Calendar tab was NOT checked on the emulator: another session (Zamindar project) was driving the same AVD and kept taking the screen. Still to look at: Calendar tile with a photo.

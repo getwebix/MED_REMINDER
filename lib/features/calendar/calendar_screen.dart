@@ -17,6 +17,7 @@ import '../../models/dose.dart';
 import '../../core/medicine_type.dart';
 import 'adherence_detail_screen.dart';
 import 'calendar_data.dart';
+import 'calendar_parts.dart';
 import 'calendar_range.dart';
 import 'calendar_source.dart';
 import 'missed_dose_reason_modal.dart';
@@ -77,6 +78,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   StreamSubscription<List<Dose>>? _monthDosesSub;
 
   String? _profileId;
+
+  /// The kind of each medicine (for the pictures); empty until known.
+  Map<String, MedicineType> _types = const {};
 
   /// The profile's time zone: days start and end there.
   tz.Location? _zone;
@@ -169,6 +173,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _profileError = null;
       _monthError = null;
       _monthDoses = const [];
+      _types = const {};
     });
 
     try {
@@ -186,6 +191,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         _profileLoading = false;
       });
       _subscribeMonthDoses();
+      unawaited(_loadTypes(id));
     } catch (e) {
       AccessGuard.reportIfDenied(e);
       if (!mounted || id != _profileId) return;
@@ -193,6 +199,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
         _profileLoading = false;
         _profileError = e;
       });
+    }
+  }
+
+  /// The pictures are a decoration: if the kinds cannot be read the tiles keep
+  /// a plain medicine icon.
+  Future<void> _loadTypes(String id) async {
+    try {
+      final types = await _source.medicineTypes(id);
+      if (!mounted || id != _profileId) return;
+      setState(() => _types = types);
+    } catch (_) {
+      // keep the plain icon
     }
   }
 
@@ -243,11 +261,33 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   // ================= DATA (computed from _monthDoses) =================
 
+  // The month's doses by day, worked out once for each change of the doses or
+  // the zone (the cells and the day card read it, instead of each cell going
+  // through the whole month).
+  Map<DateTime, List<Dose>>? _byDay;
+  List<Dose>? _indexedDoses;
+  tz.Location? _indexedZone;
+
+  Map<DateTime, List<Dose>> get _doseIndex {
+    final cached = _byDay;
+    if (cached != null &&
+        identical(_indexedDoses, _monthDoses) &&
+        _indexedZone == _zone) {
+      return cached;
+    }
+    final index = <DateTime, List<Dose>>{};
+    for (final dose in _monthDoses) {
+      index.putIfAbsent(_dayOf(dose), () => []).add(dose);
+    }
+    _byDay = index;
+    _indexedDoses = _monthDoses;
+    _indexedZone = _zone;
+    return index;
+  }
+
   /// Doses for the currently selected date (mapped to UI model).
   List<DoseHistoryItem> get _selectedDateDoses {
-    final dayDoses = _monthDoses
-        .where((d) => _isSameDate(_dayOf(d), _selectedDate))
-        .toList();
+    final dayDoses = _doseIndex[_selectedDate] ?? const <Dose>[];
     return dayDoses.map(_doseToHistoryItem).toList();
   }
 
@@ -265,7 +305,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       subtitle: dose.doseLabel ?? '',
       time: _formatTime(dose.scheduledAt.toLocal()),
       status: _mapDoseStatus(dose),
-      medicineType: MedicineType.tablet,
+      medicineType: _types[dose.medicationId],
       missedReason: dose.reasonText,
       reasonCode: dose.reasonCode,
     );
@@ -298,8 +338,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // ================= ADHERENCE (real computation) =================
 
   DayAdherenceStatus _computeAdherence(DateTime date) {
-    final dayDoses = _monthDoses
-        .where((d) => _isSameDate(_dayOf(d), date))
+    final dayDoses = (_doseIndex[date] ?? const <Dose>[])
         .where((d) => !d.isPrn) // PRN never counts
         .toList();
 
@@ -614,7 +653,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       body: Column(
         children: [
           if (_monthError != null)
-            _MonthErrorBar(error: _monthError!, onRetry: _subscribeMonthDoses),
+            MonthErrorBar(error: _monthError!, onRetry: _subscribeMonthDoses),
           _buildHeader(),
 
           Expanded(
@@ -904,19 +943,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
             runSpacing: 5,
             alignment: WrapAlignment.center,
             children: [
-              _Legend(
+              CalendarLegend(
                 color: AppColors.calendarTaken,
                 text: AppLocalizations.of(context).calendarLegendTaken,
               ),
-              _Legend(
+              CalendarLegend(
                 color: AppColors.calendarPartial,
                 text: AppLocalizations.of(context).calendarLegendPartial,
               ),
-              _Legend(
+              CalendarLegend(
                 color: AppColors.calendarMissed,
                 text: AppLocalizations.of(context).calendarLegendMissed,
               ),
-              _Legend(
+              CalendarLegend(
                 color: AppColors.calendarToday,
                 text: AppLocalizations.of(context).calendarToday,
               ),
@@ -1145,7 +1184,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
           const SizedBox(height: 10),
 
           // ================= DOSES =================
-          if (doses.isEmpty) _buildNoDoses() else ...doses.map(_doseTile),
+          if (doses.isEmpty)
+            _buildNoDoses()
+          else
+            ...doses.map(
+              (dose) => CalendarDoseTile(
+                dose: dose,
+                onTapMissed: () => _openMissedDoseReason(dose),
+              ),
+            ),
 
           const SizedBox(height: 4),
 
@@ -1200,265 +1247,4 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // Missed dose tap → Missed Dose Reason modal → Firestore persist.
   // Taken/Pending/Upcoming dose → no reason modal.
   // ============================================================
-
-  String _statusText(DoseHistoryStatus status) {
-    final l10n = AppLocalizations.of(context);
-    final text = switch (status) {
-      DoseHistoryStatus.taken => l10n.calendarStatusTaken,
-      DoseHistoryStatus.missed => l10n.calendarStatusMissed,
-      DoseHistoryStatus.pending => l10n.calendarStatusPending,
-      DoseHistoryStatus.upcoming => l10n.calendarStatusUpcoming,
-    };
-    return text.toUpperCase();
-  }
-
-  Widget _doseTile(DoseHistoryItem dose) {
-    final statusColor = _statusColor(dose.status);
-
-    final missed = dose.status == DoseHistoryStatus.missed;
-
-    return InkWell(
-      onTap: missed ? () => _openMissedDoseReason(dose) : null,
-      borderRadius: BorderRadius.circular(11),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(9),
-        decoration: BoxDecoration(
-          color: AppColors.calendarDoseBackground,
-          borderRadius: BorderRadius.circular(11),
-          border: missed
-              ? Border.all(
-                  color: AppColors.calendarMissed.withValues(alpha: 0.25),
-                )
-              : null,
-        ),
-        child: Row(
-          children: [
-            // ================= MEDICINE IMAGE =================
-
-            Container(
-              width: 34,
-              height: 34,
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                shape: BoxShape.circle,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: dose.medicineImageAsset != null
-                  ? Image.asset(
-                      dose.medicineImageAsset!,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.high,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Icon(
-                          _medicineTypeIcon(dose.medicineType),
-                          color: statusColor,
-                          size: 19,
-                        );
-                      },
-                    )
-                  : Icon(
-                      _medicineTypeIcon(dose.medicineType),
-                      color: statusColor,
-                      size: 19,
-                    ),
-            ),
-
-            const SizedBox(width: 9),
-
-            // ================= MEDICINE INFO =================
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    dose.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-
-                  const SizedBox(height: 2),
-
-                  Text(
-                    dose.subtitle,
-                    style: const TextStyle(
-                      color: AppColors.formSubtitle,
-                      fontSize: 11,
-                    ),
-                  ),
-
-                  if (missed) ...[
-                    const SizedBox(height: 3),
-
-                    Text(
-                      dose.hasReason
-                          ? AppLocalizations.of(context).calendarTapUpdateReason
-                          : AppLocalizations.of(context).calendarTapAddReason,
-                      style: const TextStyle(
-                        color: AppColors.calendarMissed,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 7),
-
-            // ================= TIME =================
-            Text(
-              dose.time,
-              style: const TextStyle(
-                color: AppColors.formSubtitle,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-
-            const SizedBox(width: 7),
-
-            // ================= STATUS =================
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                _statusText(dose.status),
-                style: TextStyle(
-                  color: statusColor,
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ================= STATUS COLOR =================
-
-  Color _statusColor(DoseHistoryStatus status) {
-    switch (status) {
-      case DoseHistoryStatus.taken:
-        return AppColors.calendarTaken;
-
-      case DoseHistoryStatus.missed:
-        return AppColors.calendarMissed;
-
-      case DoseHistoryStatus.pending:
-        return AppColors.statusPendingText;
-
-      case DoseHistoryStatus.upcoming:
-        return AppColors.statusUpcoming;
-    }
-  }
-
-  // ================= MEDICINE FALLBACK ICON =================
-
-  IconData _medicineTypeIcon(MedicineType type) {
-    switch (type) {
-      case MedicineType.tablet:
-        return Icons.medication_outlined;
-
-      case MedicineType.capsule:
-        return Icons.medication_outlined;
-
-      case MedicineType.liquid:
-        return Icons.medication_liquid_outlined;
-
-      case MedicineType.drops:
-        return Icons.opacity_outlined;
-
-      case MedicineType.injection:
-        return Icons.vaccines_outlined;
-    }
-  }
-}
-
-// ============================================================
-// LEGEND
-// ============================================================
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.color, required this.text});
-
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-
-        const SizedBox(width: 4),
-
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 11,
-            color: AppColors.calendarLegendText,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A slim bar above the calendar: the month could not be refreshed.
-class _MonthErrorBar extends StatelessWidget {
-  const _MonthErrorBar({required this.error, required this.onRetry});
-
-  final Object error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Material(
-      color: AppColors.hintBackground,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: Row(
-            key: const Key('calendar-month-error'),
-            children: [
-              Expanded(
-                child: Text(
-                  AppErrorText.of(l10n, error),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-              if (AppErrorText.canRetry(error))
-                TextButton(
-                  key: const Key('calendar-month-retry'),
-                  onPressed: onRetry,
-                  child: Text(l10n.appErrorRetry),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

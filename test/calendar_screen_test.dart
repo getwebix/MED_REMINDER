@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/app_exception.dart';
+import 'package:med_remind_app/core/constants/app_colors.dart';
 import 'package:med_remind_app/core/dose_zone.dart';
+import 'package:med_remind_app/core/medicine_type.dart';
 import 'package:med_remind_app/core/profile/profile_controller.dart';
 import 'package:med_remind_app/features/calendar/calendar_screen.dart';
 import 'package:med_remind_app/features/calendar/calendar_source.dart';
@@ -59,6 +61,14 @@ class FakeCalendar implements CalendarSource {
 
   final reasons = <String>[];
   Object? saveError;
+  Map<String, MedicineType> types = const {};
+  Object? typesError;
+
+  @override
+  Future<Map<String, MedicineType>> medicineTypes(String profileId) async {
+    if (typesError != null) throw typesError!;
+    return types;
+  }
 
   @override
   Future<void> saveMissedReason({
@@ -458,6 +468,89 @@ void main() {
       await t.tap(find.text('Metformin'));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('missed-reason-save')), findsNothing);
+    });
+  });
+
+  group('pictures and day colours', () {
+    DateTime at19(int h) => DateTime.utc(2026, 11, 19, h);
+
+    Future<Color?> cellColor(WidgetTester t, String day) async {
+      final box = t.widget<Container>(
+        find
+            .ancestor(of: find.text(day), matching: find.byType(Container))
+            .first,
+      );
+      return (box.decoration as BoxDecoration).color;
+    }
+
+    testWidgets('a known kind of medicine shows its photo', (t) async {
+      final src = FakeCalendar()..types = {'m': MedicineType.capsule};
+      await open(t, source: src);
+      src.last.controller.add([dose('d1', 'Metformin', at19(20))]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(find.byKey(const Key('medicine-photo')), findsOneWidget);
+      expect(find.byKey(const Key('medicine-avatar-plain')), findsNothing);
+    });
+
+    testWidgets('unknown kind: a plain icon, not a made-up tablet', (t) async {
+      final src = FakeCalendar()..typesError = StateError('x');
+      await open(t, source: src);
+      src.last.controller.add([dose('d1', 'Metformin', at19(20))]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(find.byKey(const Key('medicine-photo')), findsNothing);
+      expect(find.byKey(const Key('medicine-avatar-plain')), findsOneWidget);
+      expect(find.text('Metformin'), findsOneWidget);
+    });
+
+    testWidgets('a day with only taken doses is green', (t) async {
+      final src = await open(t, now: DateTime.utc(2026, 11, 20, 3));
+      src.last.controller.add([
+        dose('a', 'A', DateTime.utc(2026, 11, 18, 4)),
+        dose('b', 'B', DateTime.utc(2026, 11, 18, 5)),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(await cellColor(t, '18'), AppColors.calendarTakenBackground);
+    });
+
+    testWidgets('only missed is red, taken and missed is partial', (t) async {
+      final src = await open(t, now: DateTime.utc(2026, 11, 20, 3));
+      src.last.controller.add([
+        dose(
+          'a',
+          'A',
+          DateTime.utc(2026, 11, 17, 4),
+          status: DoseStatus.missed,
+        ),
+        dose('b', 'B', DateTime.utc(2026, 11, 18, 4)),
+        dose(
+          'c',
+          'C',
+          DateTime.utc(2026, 11, 18, 5),
+          status: DoseStatus.missed,
+        ),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(await cellColor(t, '17'), AppColors.calendarMissedBackground);
+      expect(await cellColor(t, '18'), AppColors.calendarPartialBackground);
+    });
+
+    testWidgets('as-needed doses do not colour a day', (t) async {
+      final src = await open(t, now: DateTime.utc(2026, 11, 20, 3));
+      src.last.controller.add([
+        dose('x_prn_1', 'A', DateTime.utc(2026, 11, 16, 4)),
+      ]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(await cellColor(t, '16'), AppColors.calendarNoDataBackground);
+    });
+
+    testWidgets('a day with no doses has the no-data colour', (t) async {
+      await open(t);
+      expect(await cellColor(t, '10'), AppColors.calendarNoDataBackground);
     });
   });
 

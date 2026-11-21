@@ -18,10 +18,9 @@ import '../../widgets/app_bottom_navigation.dart';
 import '../reports/report_preview_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/medicine_type.dart';
-import '../../widgets/medicine_photo.dart';
-import '../../core/reports/report_models.dart';
 import 'adherence_data.dart';
 import 'adherence_figures.dart';
+import 'adherence_parts.dart';
 import 'calendar_range.dart';
 import 'calendar_source.dart';
 
@@ -82,6 +81,9 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
   /// The doses of the chosen range (read again when the range changes).
   List<Dose> _periodDoses = const [];
 
+  /// The kind of each medicine, for the pictures (empty until known).
+  Map<String, MedicineType> _types = const {};
+
   /// The doses of the period just before, to compare with (null when they
   /// could not be read: the comparison is then left out).
   List<Dose>? _previousDoses;
@@ -127,6 +129,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
     try {
       _zone ??= await _source.zoneOf(id);
       if (!mounted) return;
+      unawaited(_loadTypes(id));
       await _loadDoses();
     } catch (e) {
       AccessGuard.reportIfDenied(e);
@@ -135,6 +138,18 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
         _error = e;
         _loading = false;
       });
+    }
+  }
+
+  /// The pictures are a decoration: if the kinds cannot be read the rows keep
+  /// a plain medicine icon.
+  Future<void> _loadTypes(String id) async {
+    try {
+      final types = await _source.medicineTypes(id);
+      if (!mounted) return;
+      setState(() => _types = types);
+    } catch (_) {
+      // keep the plain icon
     }
   }
 
@@ -638,7 +653,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
                 ),
               ),
 
-              _buildGoalRing(total),
+              AdherenceGoalRing(total: total),
             ],
           ),
 
@@ -647,7 +662,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
           Row(
             children: [
               Expanded(
-                child: _summaryBox(
+                child: AdherenceSummaryBox(
                   value: total.taken,
                   label: l10n.adherenceTaken,
                   icon: Icons.check_rounded,
@@ -659,7 +674,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
               const SizedBox(width: 8),
 
               Expanded(
-                child: _summaryBox(
+                child: AdherenceSummaryBox(
                   value: total.missed,
                   label: l10n.adherenceMissed,
                   icon: Icons.close_rounded,
@@ -671,7 +686,7 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
               const SizedBox(width: 8),
 
               Expanded(
-                child: _summaryBox(
+                child: AdherenceSummaryBox(
                   value: total.skipped,
                   label: l10n.adherenceSkipped,
                   icon: Icons.skip_next_rounded,
@@ -722,109 +737,6 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
           format.format(_effectiveEndDate),
         );
     }
-  }
-
-  Widget _buildGoalRing(AdherenceCounts total) {
-    const goal = AdherenceData.goalPercent;
-
-    return SizedBox(
-      width: 82,
-      height: 82,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          SizedBox(
-            width: 76,
-            height: 76,
-            child: CircularProgressIndicator(
-              value: total.progress,
-              strokeWidth: 7,
-              backgroundColor: AppColors.progressTrack,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.formAccent,
-              ),
-              strokeCap: StrokeCap.round,
-            ),
-          ),
-
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${total.percent}%',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(height: 2),
-
-              Text(
-                AppLocalizations.of(context).adherenceGoal(goal),
-                style: const TextStyle(
-                  color: AppColors.formSubtitle,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _summaryBox({
-    required int value,
-    required String label,
-    required IconData icon,
-    required Color color,
-    required Color background,
-  }) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 88),
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.12)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 29,
-            height: 29,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            child: Icon(icon, color: AppColors.surface, size: 18),
-          ),
-
-          const SizedBox(height: 7),
-
-          Text(
-            '$value',
-            style: TextStyle(
-              color: color,
-              fontSize: 17,
-              height: 1,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-
-          const SizedBox(height: 4),
-
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.formSubtitle, fontSize: 12),
-          ),
-        ],
-      ),
-    );
   }
 
   // ============================================================
@@ -888,7 +800,10 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
             ...meds.map(
               (med) => Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: _medicationRow(med),
+                child: AdherenceMedicationRow(
+                  med: med,
+                  type: _types[med.medicationId],
+                ),
               ),
             ),
         ],
@@ -964,113 +879,6 @@ class _AdherenceDetailScreenState extends State<AdherenceDetailScreen> {
         ),
       ),
     );
-  }
-
-  Widget _medicationRow(MedicationFigures med) {
-    final l10n = AppLocalizations.of(context);
-    final counts = med.counts;
-    final color = _adherenceColor(counts.percent);
-    final breakdown = [
-      l10n.adherenceTakenCount(counts.taken),
-      if (counts.missed > 0) l10n.adherenceMissedCount(counts.missed),
-      if (counts.skipped > 0) l10n.adherenceSkippedCount(counts.skipped),
-    ].join(' · ');
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MedicinePhoto(type: MedicineType.tablet, size: 44),
-
-        const SizedBox(width: 11),
-
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      med.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 8),
-
-                  Text(
-                    '${counts.percent}%',
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 7),
-
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: LinearProgressIndicator(
-                  value: counts.progress,
-                  minHeight: 6,
-                  backgroundColor: AppColors.progressTrackLight,
-                  valueColor: AlwaysStoppedAnimation<Color>(color),
-                ),
-              ),
-
-              const SizedBox(height: 6),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      breakdown,
-                      style: const TextStyle(
-                        color: AppColors.formSubtitle,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-
-                  if (med.doseLabel.isNotEmpty) ...[
-                    const SizedBox(width: 6),
-
-                    Text(
-                      med.doseLabel,
-                      style: const TextStyle(
-                        color: AppColors.formSubtitle,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Color _adherenceColor(int percent) {
-    if (percent >= 85) {
-      return AppColors.calendarTaken;
-    }
-
-    if (percent >= 70) {
-      return AppColors.adherenceSkipped;
-    }
-
-    return AppColors.calendarMissed;
   }
 
   // ============================================================

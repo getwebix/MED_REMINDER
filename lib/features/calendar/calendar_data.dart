@@ -27,7 +27,9 @@ class DoseHistoryItem {
   final String subtitle;
   final String time;
   final DoseHistoryStatus status;
-  final MedicineType medicineType;
+
+  /// The kind of medicine, or null while it is not known.
+  final MedicineType? medicineType;
 
   /// The saved text of a missed dose's reason (what was typed).
   final String? missedReason;
@@ -45,26 +47,6 @@ class DoseHistoryItem {
     }
 
     return '$medicineName $strength';
-  }
-
-  /// The picture of the kind of medicine (the same ones the Meds list uses).
-  String? get medicineImageAsset {
-    switch (medicineType) {
-      case MedicineType.tablet:
-        return 'assets/images/tablet.jpg';
-
-      case MedicineType.capsule:
-        return 'assets/images/capsule.jpg';
-
-      case MedicineType.liquid:
-        return 'assets/images/liquid.jpg';
-
-      case MedicineType.injection:
-        return 'assets/images/injection.jpg';
-
-      case MedicineType.drops:
-        return null;
-    }
   }
 
   /// Fallback icon ke liye temporary Medicine object banane ki

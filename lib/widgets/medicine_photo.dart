@@ -68,3 +68,35 @@ class MedicinePhoto extends StatelessWidget {
     );
   }
 }
+
+/// The round picture of a medicine when its kind may not be known yet: the
+/// kind's photo, or a plain medicine icon until the kind is known.
+class MedicineAvatar extends StatelessWidget {
+  const MedicineAvatar({super.key, required this.type, this.size = 46});
+
+  final MedicineType? type;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = type;
+    if (kind != null) return MedicinePhoto(type: kind, size: size);
+
+    return ExcludeSemantics(
+      child: Container(
+        key: const Key('medicine-avatar-plain'),
+        width: size,
+        height: size,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.cardFill,
+        ),
+        child: Icon(
+          Icons.medication_outlined,
+          color: AppColors.formAccent,
+          size: size / 2,
+        ),
+      ),
+    );
+  }
+}

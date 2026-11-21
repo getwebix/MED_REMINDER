@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/app_exception.dart';
 import 'package:med_remind_app/core/dose_zone.dart';
+import 'package:med_remind_app/core/medicine_type.dart';
 import 'package:med_remind_app/features/calendar/adherence_detail_screen.dart';
 import 'package:med_remind_app/features/calendar/calendar_source.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
@@ -22,7 +23,15 @@ class FakeCalendar implements CalendarSource {
   List<Dose> previous = const [];
   Object? error;
   Object? previousError;
+  Map<String, MedicineType> types = const {};
+  Object? typesError;
   int zoneReads = 0;
+
+  @override
+  Future<Map<String, MedicineType>> medicineTypes(String profileId) async {
+    if (typesError != null) throw typesError!;
+    return types;
+  }
 
   @override
   Future<tz.Location> zoneOf(String profileId) async {
@@ -188,6 +197,26 @@ void main() {
     expect(src.reads, isEmpty);
     expect(src.zoneReads, 0);
     expect(find.byKey(const Key('adherence-retry')), findsOneWidget);
+  });
+
+  group('pictures', () {
+    testWidgets('a known kind of medicine shows its photo', (t) async {
+      final src = FakeCalendar()
+        ..doses = [dose('a', DoseStatus.taken)]
+        ..types = {'m': MedicineType.liquid};
+      await open(t, source: src);
+      expect(find.byKey(const Key('medicine-photo')), findsOneWidget);
+    });
+
+    testWidgets('unknown kind: a plain icon', (t) async {
+      final src = FakeCalendar()
+        ..doses = [dose('a', DoseStatus.taken)]
+        ..typesError = StateError('x');
+      await open(t, source: src);
+      expect(find.byKey(const Key('medicine-photo')), findsNothing);
+      expect(find.byKey(const Key('medicine-avatar-plain')), findsOneWidget);
+      expect(find.text('Metformin'), findsOneWidget);
+    });
   });
 
   group('comparison and medicine filter', () {

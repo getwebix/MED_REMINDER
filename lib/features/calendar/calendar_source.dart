@@ -1,6 +1,8 @@
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../core/medicine_type.dart';
 import '../../models/dose.dart';
+import '../../repositories/medication_repository.dart';
 import '../../repositories/dose_repository.dart';
 import '../home/home_dose_source.dart';
 
@@ -23,6 +25,10 @@ abstract class CalendarSource {
     DateTime startUtc,
     DateTime endUtc,
   );
+
+  /// What kind of medicine each medication is (by medication id), for the
+  /// pictures. Active and archived: a dose may belong to a discontinued one.
+  Future<Map<String, MedicineType>> medicineTypes(String profileId);
 
   /// Saves why a dose was missed.
   Future<void> saveMissedReason({
@@ -60,6 +66,14 @@ class FirebaseCalendarSource implements CalendarSource {
     DateTime startUtc,
     DateTime endUtc,
   ) => _repo.getDosesBetween(profileId, startUtc, endUtc);
+
+  @override
+  Future<Map<String, MedicineType>> medicineTypes(String profileId) async {
+    final meds = await MedicationRepository.instance
+        .watchAllMedications(profileId)
+        .first;
+    return {for (final m in meds) m.id: medicineTypeFromForm(m.form)};
+  }
 
   @override
   Future<void> saveMissedReason({

@@ -258,7 +258,7 @@ class _MissedDoseReasonCardState extends State<_MissedDoseReasonCard> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        MedicinePhoto(type: widget.dose.medicineType, size: 46),
+        MedicineAvatar(type: widget.dose.medicineType, size: 46),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
