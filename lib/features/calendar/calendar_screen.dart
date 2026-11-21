@@ -82,6 +82,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
   /// The kind of each medicine (for the pictures); empty until known.
   Map<String, MedicineType> _types = const {};
 
+  /// The first read of the kinds has finished (with or without an answer).
+  bool _typesRead = false;
+
+  /// A read of the kinds is running.
+  bool _typesReading = false;
+
+  /// Medicines already looked for: a medicine added after the screen opened is
+  /// looked for once; one that was deleted is not looked for again and again.
+  final Set<String> _typesAsked = {};
+
   /// The profile's time zone: days start and end there.
   tz.Location? _zone;
 
@@ -174,6 +184,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _monthError = null;
       _monthDoses = const [];
       _types = const {};
+      _typesRead = false;
+      _typesAsked.clear();
     });
 
     try {
@@ -205,13 +217,31 @@ class _CalendarScreenState extends State<CalendarScreen> {
   /// The pictures are a decoration: if the kinds cannot be read the tiles keep
   /// a plain medicine icon.
   Future<void> _loadTypes(String id) async {
+    _typesReading = true;
     try {
       final types = await _source.medicineTypes(id);
       if (!mounted || id != _profileId) return;
       setState(() => _types = types);
     } catch (_) {
       // keep the plain icon
+    } finally {
+      _typesReading = false;
+      if (mounted && id == _profileId) _typesRead = true;
     }
+  }
+
+  /// This screen stays alive in the tab bar, so a medicine added later has
+  /// doses whose kind is not known yet: read the kinds again (once for it).
+  void _refreshTypesFor(List<Dose> doses) {
+    final id = _profileId;
+    if (id == null || !_typesRead || _typesReading) return;
+    final unknown = {
+      for (final d in doses)
+        if (!_types.containsKey(d.medicationId)) d.medicationId,
+    };
+    if (unknown.isEmpty || _typesAsked.containsAll(unknown)) return;
+    _typesAsked.addAll(unknown);
+    unawaited(_loadTypes(id));
   }
 
   // ================= DOSE STREAM =================
@@ -242,6 +272,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               _monthDoses = doses;
               _monthError = null;
             });
+            _refreshTypesFor(doses);
           },
           onError: (Object error, StackTrace stackTrace) {
             if (!mounted) return;

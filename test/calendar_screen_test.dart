@@ -63,9 +63,11 @@ class FakeCalendar implements CalendarSource {
   Object? saveError;
   Map<String, MedicineType> types = const {};
   Object? typesError;
+  int typeReads = 0;
 
   @override
   Future<Map<String, MedicineType>> medicineTypes(String profileId) async {
+    typeReads++;
     if (typesError != null) throw typesError!;
     return types;
   }
@@ -491,6 +493,37 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
       expect(find.byKey(const Key('medicine-photo')), findsOneWidget);
       expect(find.byKey(const Key('medicine-avatar-plain')), findsNothing);
+    });
+
+    testWidgets('a medicine added after the screen opened gets its photo', (
+      t,
+    ) async {
+      final src = FakeCalendar();
+      await open(t, source: src);
+      expect(src.typeReads, 1);
+
+      // The person adds a medicine; its doses are made and arrive.
+      src.types = {'m': MedicineType.capsule};
+      src.last.controller.add([dose('d1', 'Metformin', at19(20))]);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(src.typeReads, 2);
+      expect(find.byKey(const Key('medicine-photo')), findsOneWidget);
+      expect(find.byKey(const Key('medicine-avatar-plain')), findsNothing);
+    });
+
+    testWidgets('a medicine that does not exist is looked for only once', (
+      t,
+    ) async {
+      final src = FakeCalendar();
+      await open(t, source: src);
+      for (var i = 0; i < 4; i++) {
+        src.last.controller.add([dose('d$i', 'Gone', at19(20))]);
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      // 1 at the start, 1 for the unknown medicine, then no more.
+      expect(src.typeReads, 2);
     });
 
     testWidgets('unknown kind: a plain icon, not a made-up tablet', (t) async {

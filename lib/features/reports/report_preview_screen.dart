@@ -444,39 +444,34 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              ReportRangeChip(
-                label: l10n.rptPreset7,
-                active: _c.activePreset == 7,
-                onTap: _busyOr(() => _selectPreset(7)),
-              ),
-              const SizedBox(width: 8),
-              ReportRangeChip(
-                label: l10n.rptPreset30,
-                active: _c.activePreset == 30,
-                onTap: _busyOr(() => _selectPreset(30)),
-                locked: _isPro == false,
-              ),
-              const SizedBox(width: 8),
-              ReportRangeChip(
-                label: l10n.rptPreset90,
-                active: _c.activePreset == 90,
-                onTap: _busyOr(() => _selectPreset(90)),
-                locked: _isPro == false,
-              ),
-              const SizedBox(width: 8),
-              ReportRangeChip(
-                label: l10n.rptPresetCustom,
-                active: _c.activePreset == null,
-                onTap: _busyOr(_pickRange),
-                locked: _isPro == false,
-              ),
-            ],
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ReportRangeChip(
+              label: l10n.rptPreset7,
+              active: _c.activePreset == 7,
+              onTap: _busyOr(() => _selectPreset(7)),
+            ),
+            ReportRangeChip(
+              label: l10n.rptPreset30,
+              active: _c.activePreset == 30,
+              onTap: _busyOr(() => _selectPreset(30)),
+              locked: _isPro == false,
+            ),
+            ReportRangeChip(
+              label: l10n.rptPreset90,
+              active: _c.activePreset == 90,
+              onTap: _busyOr(() => _selectPreset(90)),
+              locked: _isPro == false,
+            ),
+            ReportRangeChip(
+              label: l10n.rptPresetCustom,
+              active: _c.activePreset == null,
+              onTap: _busyOr(_pickRange),
+              locked: _isPro == false,
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         Row(
@@ -555,9 +550,11 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           children: [
             Expanded(child: ReportLabel(l10n.rptData)),
             const SizedBox(width: 8),
-            Flexible(
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 140),
               child: Text(
                 l10n.rptSelectedCount(_c.options.sections.length),
+                textAlign: TextAlign.end,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,

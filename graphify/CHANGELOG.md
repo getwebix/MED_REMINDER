@@ -312,3 +312,12 @@ Done:
 - Found: `ReportPdfLabels.latestToEarliest` ("Newest first") was never used or translated: removed.
 - Comments: the old "M17 step N" notes in lib/core/reports are gone.
 - Report tests: 188 pass; analyzer clean. The look of the PDF itself (Arabic right-to-left layout on a real device) is step 5, on the emulator.
+
+## Reports - step 5 (emulator pass) + Calendar photo fix
+Checked on the Android emulator with the staging emulators (tester2). Dose data was written straight into the emulator Firestore (1 medicine, 7 daily doses: 5 taken, 1 missed, 1 skipped); nothing here touches production.
+- Reports tab: opens with the bell, profile, range chips, options and summary; "Generate" with no doses shows the honest "No data in this range"; with the data it shows 71% (= 5 / (5+1+1)), 5 Taken / 1 Missed / 1 Skipped / 0 Pending, "PDF 15 KB / CSV 782 B"; Preview PDF shows a real, correct page (header, 71%, day-by-day colours matching the doses, Metformin 500 mg row, reasons, Vitals "No data in this range", disclaimer, "Page 1 of 1").
+- Found on screen and fixed: the 4th range chip ("Custom") was hidden off the right edge of a horizontal list, so the custom range could not be found: the chips now wrap to a second line. "N selected" floated in the middle of the heading row: now at the end.
+- Found on screen and fixed (Calendar): the Calendar tab stays alive in the tab bar and read the medicine kinds only once at start, so a medicine added later showed the plain icon on its dose tiles until the app was restarted. When doses arrive for a medicine that is not known yet the kinds are read again (once per unknown medicine; a deleted medicine is not looked for again and again). 2 new tests. After the fix the Calendar tile shows the tablet photo, same as Home and Meds.
+- Share (the Android share sheet) was not opened in this pass.
+- Seen, not changed: a day with only a skipped dose is painted red like a missed day in the Calendar grid (Calendar counts skipped as not taken; Reports shows Skipped separately). To decide.
+- Another Claude session working on a different app kept bringing its app to the front of the same emulator during this pass.
