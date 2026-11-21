@@ -1084,13 +1084,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsNotifications => 'Notificaciones';
 
   @override
-  String get settingsNotificationsTrailing => 'Sonido y vibración';
-
-  @override
   String get settingsLanguage => 'Idioma';
-
-  @override
-  String get settingsLanguageTrailing => 'Español';
 
   @override
   String get settingsAccessibility => 'Accesibilidad';
@@ -1120,14 +1114,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPro => 'PRO';
 
   @override
-  String get settingsCaregiverSync => 'Sincronización activa';
-
-  @override
   String get settingsLogoutTitle => '¿Cerrar sesión?';
 
   @override
   String get settingsLogoutMessage =>
       'Deberás iniciar sesión de nuevo para acceder a tu plan de cuidados.';
+
+  @override
+  String get settingsSignOutFailed =>
+      'No se pudo cerrar la sesión. Inténtalo de nuevo.';
 
   @override
   String get settingsLogOut => 'Cerrar sesión';
@@ -1139,9 +1134,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsFooterVersion(String version, String build) {
     return 'MedRemind Care Health Suite • v$version (Compilación $build)';
   }
-
-  @override
-  String get settingsHipaa => 'Compatible con HIPAA y cifrado';
 
   @override
   String get languageTitle => 'Idioma';

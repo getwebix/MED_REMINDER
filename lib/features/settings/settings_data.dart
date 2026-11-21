@@ -1,53 +1,53 @@
-/// ============================================================
-/// SETTINGS DATA — backend-ready
+/// The menu of the Settings tab: its groups and rows.
 ///
-/// PURPOSE:
-/// Settings screen ke menu groups (Preferences / Account & Plan /
-/// Support & Legal) + unke rows ka static config.
-///
-/// IMPORTANT:
-/// Display text (titles/subtitles) yahan nahi rakhte — woh
-/// AppLocalizations (ARB) se aata hai localization-key (id/trailingId)
-/// ke through. Yeh is liye taake language change poori app par
-/// effect ho.
-///
-/// Backend: Future mein rows ki actual sub-screens aur persisted
-/// preferences wire hongi — UI structure waisa hi rahega.
-/// ============================================================
+/// Only stable ids live here. The words are resolved from the app language
+/// (ARB files) by the screen, so a language change reaches every row.
 library;
 
 import 'package:flutter/material.dart';
 
-/// Ek settings row ka presentation config.
+/// What is written at the end of a row.
+enum SettingsTrailing {
+  /// The language the app is shown in, in its own name.
+  currentLanguage,
+
+  /// The format of the data export.
+  exportFormat,
+
+  /// The installed version of the app.
+  appVersion,
+}
+
+/// One row of the menu.
 class SettingsMenuItem {
   const SettingsMenuItem({
     required this.id,
     required this.icon,
-    this.trailingId,
+    this.trailing,
     this.showProBadge = false,
     this.highlightIcon = false,
   });
 
-  /// Stable localization key — navigation + translation lookup.
+  /// Stable key: used to find the page to open and the row's title.
   final String id;
 
   final IconData icon;
 
-  /// Row ke right side ka muted value (e.g. "Chime & Vibrate").
-  final String? trailingId;
+  /// A muted value at the end of the row (null = none).
+  final SettingsTrailing? trailing;
 
-  /// Subscription row par "PRO" pill.
+  /// A "PRO" pill (the Subscription row).
   final bool showProBadge;
 
-  /// Icon box ka background highlight (e.g. Subscription star).
+  /// A tinted icon box (the Subscription star).
   final bool highlightIcon;
 }
 
-/// Ek labelled settings section.
+/// A labelled section of the menu.
 class SettingsGroup {
   const SettingsGroup({required this.id, required this.items});
 
-  /// Stable localization key — section label lookup.
+  /// Stable key of the section's label.
   final String id;
 
   final List<SettingsMenuItem> items;
@@ -56,7 +56,7 @@ class SettingsGroup {
 class SettingsData {
   SettingsData._();
 
-  /// Settings ke teen menu groups — order = screen order.
+  /// The groups in the order they are shown.
   static const List<SettingsGroup> groups = [
     SettingsGroup(
       id: 'preferences',
@@ -64,31 +64,24 @@ class SettingsData {
         SettingsMenuItem(
           id: 'notifications',
           icon: Icons.notifications_none_rounded,
-          trailingId: 'settingsNotificationsTrailing',
         ),
         SettingsMenuItem(
           id: 'language',
           icon: Icons.language_rounded,
-          trailingId: 'settingsLanguageTrailing',
+          trailing: SettingsTrailing.currentLanguage,
         ),
         SettingsMenuItem(
           id: 'accessibility',
           icon: Icons.accessibility_new_rounded,
         ),
-        SettingsMenuItem(
-          id: 'allergies',
-          icon: Icons.medical_services_rounded,
-        ),
+        SettingsMenuItem(id: 'allergies', icon: Icons.medical_services_rounded),
         SettingsMenuItem(id: 'community', icon: Icons.groups_rounded),
       ],
     ),
     SettingsGroup(
       id: 'accountPlan',
       items: [
-        SettingsMenuItem(
-          id: 'privacySecurity',
-          icon: Icons.shield_outlined,
-        ),
+        SettingsMenuItem(id: 'privacySecurity', icon: Icons.shield_outlined),
         SettingsMenuItem(
           id: 'subscription',
           icon: Icons.star_rounded,
@@ -98,21 +91,18 @@ class SettingsData {
         SettingsMenuItem(
           id: 'dataExport',
           icon: Icons.download_rounded,
-          trailingId: 'settingsDataExportTrailing',
+          trailing: SettingsTrailing.exportFormat,
         ),
       ],
     ),
     SettingsGroup(
       id: 'supportLegal',
       items: [
-        SettingsMenuItem(
-          id: 'helpSupport',
-          icon: Icons.help_outline_rounded,
-        ),
+        SettingsMenuItem(id: 'helpSupport', icon: Icons.help_outline_rounded),
         SettingsMenuItem(
           id: 'about',
           icon: Icons.info_outline_rounded,
-          trailingId: 'settingsAboutTrailing',
+          trailing: SettingsTrailing.appVersion,
         ),
       ],
     ),

@@ -1068,13 +1068,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsNotifications => 'الإشعارات';
 
   @override
-  String get settingsNotificationsTrailing => 'نغمة واهتزاز';
-
-  @override
   String get settingsLanguage => 'اللغة';
-
-  @override
-  String get settingsLanguageTrailing => 'العربية';
 
   @override
   String get settingsAccessibility => 'إمكانية الوصول';
@@ -1104,14 +1098,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsPro => 'احترافي';
 
   @override
-  String get settingsCaregiverSync => 'المزامنة نشطة';
-
-  @override
   String get settingsLogoutTitle => 'تسجيل الخروج؟';
 
   @override
   String get settingsLogoutMessage =>
       'ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى خطة الرعاية.';
+
+  @override
+  String get settingsSignOutFailed => 'تعذّر تسجيل الخروج. حاول مرة أخرى.';
 
   @override
   String get settingsLogOut => 'تسجيل الخروج';
@@ -1123,9 +1117,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String settingsFooterVersion(String version, String build) {
     return 'MedRemind Care Health Suite • إصدار $version ($build)';
   }
-
-  @override
-  String get settingsHipaa => 'متوافق مع HIPAA ومشفّر';
 
   @override
   String get languageTitle => 'اللغة';

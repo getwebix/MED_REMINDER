@@ -321,3 +321,15 @@ Checked on the Android emulator with the staging emulators (tester2). Dose data 
 - Share (the Android share sheet) was not opened in this pass.
 - Seen, not changed: a day with only a skipped dose is painted red like a missed day in the Calendar grid (Calendar counts skipped as not taken; Reports shows Skipped separately). To decide.
 - Another Claude session working on a different app kept bringing its app to the front of the same emulator during this pass.
+
+## Settings - step 1 (main screen tells the truth)
+Found in the main Settings screen and fixed:
+- The Allergies row opened a SECOND allergy screen with a made-up profile id (`'current_profile'`), English-only, outside the selected profile. It now opens the same Allergies page as Meds (selected profile, 5 languages, tested). `settings/allergy_screen.dart` is deleted (`AllergyRepository` stays: Medication Detail and the AI context use it).
+- The Language row always said "English (US)" and the Notifications row always said "Chime & Vibrate", whatever the person had chosen: the Language row now shows the real language in its own name (and follows a change while the screen is open); the Notifications row has no made-up value. "ZIP" (true: the export is a ZIP) and the real version stay.
+- Unprovable claims removed: "Caregiver Sync Active" (shown to everyone) and the footer "HIPAA Compliant & Encrypted"; the green "online" dot on the avatar too. Their 4 ARB keys are deleted in 5 languages.
+- With no sign-in email the card invented `name@email.com`: now nothing is shown.
+- A failed sign out showed `Failed to sign out: <raw exception>` in English: now a localized message (`settingsSignOutFailed`, 5 languages). The "coming soon" branch for rows without a page is gone (every row has a page).
+- Row height at least 56, log out button grows with its text, 11 sp texts raised to 12, long email/language names are cut with "...".
+- Split: `settings_parts.dart` (card, profile card, group, row, log out button, footer); `settings_data.dart` rows now use a `SettingsTrailing` enum instead of string ids; Roman-Urdu and milestone comments removed. settings_screen.dart 729 -> about 230 lines.
+- Tests: new `settings_screen_test.dart`, 40 tests (rows, email, no false claims, language row in 5 languages, every row opens its page, log out cancel/confirm/failure, 5 languages x 3 sizes without overflow or English).
+- Seen, not changed: `ProfileController` starts with the demo name "Sarah" until the real profile is read (Settings shows it for a moment). Sub-screens are step 2 onward. Not yet on the emulator.

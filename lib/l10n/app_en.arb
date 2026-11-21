@@ -356,9 +356,7 @@
   "settingsGroupAccountPlan": "Account & Plan",
   "settingsGroupSupportLegal": "Support & Legal",
   "settingsNotifications": "Notifications",
-  "settingsNotificationsTrailing": "Chime & Vibrate",
   "settingsLanguage": "Language",
-  "settingsLanguageTrailing": "English (US)",
   "settingsAccessibility": "Accessibility",
   "settingsPrivacySecurity": "Privacy & Security",
   "settingsSubscription": "Subscription",
@@ -368,9 +366,9 @@
   "settingsAbout": "About",
   "settingsAboutTrailing": "v1.2.0",
   "settingsPro": "PRO",
-  "settingsCaregiverSync": "Caregiver Sync Active",
   "settingsLogoutTitle": "Log out?",
   "settingsLogoutMessage": "You will need to sign in again to access your care plan.",
+  "settingsSignOutFailed": "Could not sign out. Please try again.",
   "settingsLogOut": "Log Out",
   "settingsLogoutComingSoon": "Log Out — coming soon",
   "settingsFooterVersion": "MedRemind Care Health Suite • v{version} (Build {build})",
@@ -384,7 +382,6 @@
       }
     }
   },
-  "settingsHipaa": "HIPAA Compliant & Encrypted",
   "languageTitle": "Language",
   "languageNote": "The app updates instantly after selecting a language.",
   "languageDeviceDefault": "Device default: System Language (English - US)",

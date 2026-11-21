@@ -1083,13 +1083,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsNotifications => 'सूचनाएँ';
 
   @override
-  String get settingsNotificationsTrailing => 'ध्वनि और कंपन';
-
-  @override
   String get settingsLanguage => 'भाषा';
-
-  @override
-  String get settingsLanguageTrailing => 'हिन्दी';
 
   @override
   String get settingsAccessibility => 'सुगम्यता';
@@ -1119,14 +1113,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsPro => 'प्रो';
 
   @override
-  String get settingsCaregiverSync => 'केयरगिवर सिंक सक्रिय';
-
-  @override
   String get settingsLogoutTitle => 'लॉग आउट करें?';
 
   @override
   String get settingsLogoutMessage =>
       'अपनी देखभाल योजना तक पहुँचने के लिए आपको फिर से साइन इन करना होगा।';
+
+  @override
+  String get settingsSignOutFailed =>
+      'साइन आउट नहीं हो सका। कृपया फिर कोशिश करें।';
 
   @override
   String get settingsLogOut => 'लॉग आउट';
@@ -1138,9 +1133,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String settingsFooterVersion(String version, String build) {
     return 'MedRemind Care Health Suite • v$version (बिल्ड $build)';
   }
-
-  @override
-  String get settingsHipaa => 'HIPAA अनुरूप और एन्क्रिप्टेड';
 
   @override
   String get languageTitle => 'भाषा';

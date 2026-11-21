@@ -1946,23 +1946,11 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get settingsNotifications;
 
-  /// No description provided for @settingsNotificationsTrailing.
-  ///
-  /// In en, this message translates to:
-  /// **'Chime & Vibrate'**
-  String get settingsNotificationsTrailing;
-
   /// No description provided for @settingsLanguage.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get settingsLanguage;
-
-  /// No description provided for @settingsLanguageTrailing.
-  ///
-  /// In en, this message translates to:
-  /// **'English (US)'**
-  String get settingsLanguageTrailing;
 
   /// No description provided for @settingsAccessibility.
   ///
@@ -2018,12 +2006,6 @@ abstract class AppLocalizations {
   /// **'PRO'**
   String get settingsPro;
 
-  /// No description provided for @settingsCaregiverSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Caregiver Sync Active'**
-  String get settingsCaregiverSync;
-
   /// No description provided for @settingsLogoutTitle.
   ///
   /// In en, this message translates to:
@@ -2035,6 +2017,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You will need to sign in again to access your care plan.'**
   String get settingsLogoutMessage;
+
+  /// No description provided for @settingsSignOutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out. Please try again.'**
+  String get settingsSignOutFailed;
 
   /// No description provided for @settingsLogOut.
   ///
@@ -2053,12 +2041,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MedRemind Care Health Suite • v{version} (Build {build})'**
   String settingsFooterVersion(String version, String build);
-
-  /// No description provided for @settingsHipaa.
-  ///
-  /// In en, this message translates to:
-  /// **'HIPAA Compliant & Encrypted'**
-  String get settingsHipaa;
 
   /// No description provided for @languageTitle.
   ///
