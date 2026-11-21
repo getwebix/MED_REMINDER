@@ -292,3 +292,8 @@ Done:
 - Big widgets moved out: `calendar_parts.dart` (legend, month error bar, dose tile) and `adherence_parts.dart` (goal ring, summary box, medicine row, colour rule). Calendar screen and Adherence Detail are much shorter; no behaviour change.
 - Tests: new picture tests for Calendar and Adherence Detail, day-colour test; 121 tests in the three calendar files pass.
 - Emulator: signed up and logged in on the staging emulators and reached Home. The Calendar tab was NOT checked on the emulator: another session (Zamindar project) was driving the same AVD and kept taking the screen. Still to look at: Calendar tile with a photo.
+
+## Reports - step 1 (colour, text sizes, file sizes, bell)
+- Found: the "Skipped" figure used a hardcoded colour (`0xFFE67E22`); 12 texts were 11 sp; file sizes ("2 KB") were built by hand with Western digits; the header had no notification bell (Calendar and Meds have it).
+- Done: Skipped uses `AppColors.adherenceSkipped` (same as Calendar/Adherence); all 11 sp texts are 12 sp; file sizes use `NumberFormat` of the app's language; the header has the shared `NotificationBell` (keys `report-bell`, `report-bell-dot`) for the selected profile.
+- Tests: bell present, file sizes in English and Arabic; 22 tests in the report screen file pass; analyzer clean. Not yet checked at 320 px or in other languages (step 3) and not on the emulator (step 5).

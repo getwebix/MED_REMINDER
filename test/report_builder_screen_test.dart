@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:med_remind_app/core/reports/adherence_calculator.dart';
 import 'package:med_remind_app/core/reports/report_builder_controller.dart';
 import 'package:med_remind_app/core/reports/report_csv_builder.dart';
@@ -68,6 +69,7 @@ Future<void> pump(
   ReportSharer? sharer,
   bool pro = true,
   bool embedded = false,
+  String language = 'en',
 }) async {
   t.view.physicalSize = const Size(800, 2200);
   t.view.devicePixelRatio = 1;
@@ -81,7 +83,7 @@ Future<void> pump(
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('en'),
+      locale: Locale(language),
       home: ReportPreviewScreen(
         controller: c,
         sharer: sharer,
@@ -129,6 +131,36 @@ void main() {
     expect(find.byKey(const Key('report-percent')), findsOneWidget);
     expect(find.text('75%'), findsOneWidget);
     expect(find.byKey(const Key('report-file-info')), findsOneWidget);
+  });
+
+  testWidgets('the header has the notification bell', (t) async {
+    await pump(t, make());
+    expect(find.byKey(const Key('report-bell')), findsOneWidget);
+  });
+
+  testWidgets('file sizes: English digits', (t) async {
+    await pump(t, make());
+    await t.tap(find.text('Generate Report').last);
+    await t.pump();
+    await t.pump();
+    final info = t.widget<Text>(find.byKey(const Key('report-file-info')));
+    expect(info.data, allOf(contains('2 KB'), contains('512 B')));
+  });
+
+  testWidgets('file sizes: digits follow the language', (t) async {
+    await pump(t, make(), language: 'ar');
+    await t.tap(find.byType(ElevatedButton).last);
+    await t.pump();
+    await t.pump();
+    final info = t.widget<Text>(find.byKey(const Key('report-file-info')));
+    final digits = NumberFormat.decimalPattern('ar');
+    expect(
+      info.data,
+      allOf(
+        contains('${digits.format(2)} KB'),
+        contains('${digits.format(512)} B'),
+      ),
+    );
   });
 
   testWidgets('empty range shows the no-data message', (t) async {

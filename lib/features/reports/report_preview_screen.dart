@@ -17,6 +17,7 @@ import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
+import '../../widgets/notification_bell.dart';
 import '../settings/subscription_screen.dart';
 import 'report_pdf_viewer_screen.dart';
 
@@ -40,6 +41,7 @@ class ReportPreviewScreen extends StatefulWidget {
     this.controller,
     this.sharer,
     this.proCheck,
+    this.unseenNotifications,
     this.embedded = false,
   });
 
@@ -64,6 +66,10 @@ class ReportPreviewScreen extends StatefulWidget {
   /// For tests: replaces the real "is this user Pro?" check.
   @visibleForTesting
   final Future<bool> Function()? proCheck;
+
+  /// For tests: replaces the real "how many new notifications" check.
+  @visibleForTesting
+  final Future<int> Function(String profileId)? unseenNotifications;
 
   @override
   State<ReportPreviewScreen> createState() => _ReportPreviewScreenState();
@@ -370,6 +376,12 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                   ),
                 ),
               ),
+              NotificationBell(
+                profileId: _memberId,
+                unseenNotifications: widget.unseenNotifications,
+                bellKey: const Key('report-bell'),
+                dotKey: const Key('report-bell-dot'),
+              ),
               const AppAvatar(
                 size: 32,
                 ringColor: AppColors.surface,
@@ -400,7 +412,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           child: Text(
             l10n.rptProfileHelp,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               height: 1.3,
               color: AppColors.permissionsSecondary,
             ),
@@ -424,7 +436,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     child: Text(
       t,
       style: const TextStyle(
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.66,
         color: AppColors.permissionsSecondary,
@@ -510,7 +522,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                 child: Text(
                   l10n.rptDaysTotal(_c.dayCount),
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.permissionsGreen,
                   ),
@@ -658,7 +670,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                   Text(
                     label,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       height: 1.2,
                       color: AppColors.permissionsSecondary,
@@ -733,7 +745,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
             Text(
               l10n.rptSelectedCount(_c.options.sections.length),
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: AppColors.permissionsSecondary,
               ),
@@ -765,7 +777,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
             child: Text(
               l10n.rptHealthAccessNote,
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 height: 1.3,
                 color: AppColors.permissionsSecondary,
               ),
@@ -813,7 +825,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                     Text(
                       info.$1,
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         height: 1.25,
                         color: AppColors.permissionsSecondary,
                       ),
@@ -903,7 +915,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                     ...names,
                   ].join(' · '),
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     height: 1.3,
                     color: AppColors.permissionsSecondary,
                   ),
@@ -913,7 +925,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                   Text(
                     l10n.rptLargeNote,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       height: 1.3,
                       color: AppColors.permissionsSecondary,
                     ),
@@ -1106,7 +1118,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                 l10n.rptPrivacyNote,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.2,
                   color: AppColors.permissionsSecondary,
@@ -1123,10 +1135,18 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
   // the finished report (preview and sharing arrive in step 6)
   // ------------------------------------------------------------
 
+  /// A file size with the digits of the app's language (for example "1.5 MB").
   String _size(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    final locale = AppLocalizations.of(context).localeName;
+    final whole = NumberFormat.decimalPattern(locale);
+    if (bytes < 1024) {
+      return '${whole.format(bytes)} B';
+    }
+    if (bytes < 1024 * 1024) {
+      return '${whole.format((bytes / 1024).round())} KB';
+    }
+    final mb = NumberFormat('0.0', locale).format(bytes / (1024 * 1024));
+    return '$mb MB';
   }
 
   Widget _buildReady() {
@@ -1150,7 +1170,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
           Text(
             label,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               color: AppColors.permissionsSecondary,
             ),
           ),
@@ -1224,7 +1244,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                           '${l10n.rptLOverallAdherence}\n'
                           '${a.total.decided} ${l10n.rptLDecidedDoses}',
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             height: 1.3,
                             color: AppColors.permissionsSecondary,
                           ),
@@ -1245,7 +1265,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
                     stat(
                       l10n.rptLSkipped,
                       a.total.skipped,
-                      const Color(0xFFE67E22),
+                      AppColors.adherenceSkipped,
                     ),
                     stat(
                       l10n.rptLPending,
