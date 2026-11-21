@@ -301,3 +301,8 @@ Done:
 ## Reports - step 2 (smaller files)
 - `report_preview_screen.dart` was 1,399 lines (form, chips, option rows, summary, messages, generate button and the finished card all in one State class). Now 770 lines; the pieces are stateless widgets in `report_parts.dart` (`ReportLabel`, `ReportNote`, `ReportProfileCard`, `ReportDaysBadge`, `ReportRangeChip`, `ReportDateCard`, `ReportOptionRow`, `ReportSummaryCard`, `ReportMessageCard`, `ReportReadyCard`, `ReportActionButton`, `ReportGenerateButton`, one shared `reportCardDecoration`). No behaviour change; the old milestone notes ("M17 step 5/6") in the comments are gone.
 - Tests: the 52 tests of the report screen and report logic pass; analyzer clean. Not on the emulator yet (step 5).
+
+## Reports - step 3 (5 languages x 3 sizes)
+- New `report_builder_languages_test.dart`: for en/es/fr/ar/hi at 320x568, 390x844 and 768x1024 it opens the form, generates a report (with a "section not included" note), checks the error message too, fails on any overflow, and for the 4 non-English languages checks that none of 10 English texts is left (30 tests).
+- Found and fixed by them: the "Data" heading row and its "N selected" count (and the Date range heading row with the days pill) overflowed at 320 and 390 px, in every language including English; the heading is now `Expanded` and the count `Flexible`.
+- 52 + 30 tests pass; analyzer clean. The text INSIDE the PDF/CSV is step 4; emulator is step 5.

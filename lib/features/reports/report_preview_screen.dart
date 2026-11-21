@@ -437,8 +437,8 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
       children: [
         Row(
           children: [
-            ReportLabel(l10n.rptDateRange),
-            const Spacer(),
+            Expanded(child: ReportLabel(l10n.rptDateRange)),
+            const SizedBox(width: 8),
             if (_c.dayCount > 0)
               ReportDaysBadge(l10n.rptDaysTotal(_c.dayCount)),
           ],
@@ -553,14 +553,16 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
       children: [
         Row(
           children: [
-            ReportLabel(l10n.rptData),
-            const Spacer(),
-            Text(
-              l10n.rptSelectedCount(_c.options.sections.length),
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppColors.permissionsSecondary,
+            Expanded(child: ReportLabel(l10n.rptData)),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                l10n.rptSelectedCount(_c.options.sections.length),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.permissionsSecondary,
+                ),
               ),
             ),
           ],
