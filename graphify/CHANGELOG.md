@@ -466,3 +466,18 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Code: the 1,229-line screen is 5 files (screen, parts, painter, data, source); the data file has no text now (statuses / trends are enums), the old Roman-Urdu / TODO comments are gone; loading goes through a seam so the screen is tested without Firestore. Range buttons are 44px tall, with a spoken selected state; the chart has a spoken summary.
 - Tests (41): status bands, trend and detail rules, real pulse only, empty / failed / no-profile states, range switch loads the right range and vital, tap picks the nearest reading, 5 languages x 320/390/768 x blood pressure and weight. Checked on the emulator with seeded readings (English).
 - Not changed (next, 1c): Vitals List, Vitals Data (old dummy VitalMetric / metrics()), Add Vitals Entry.
+
+## Home - step 1c (Vitals List, Vitals Data, Log Vitals)
+- All three screens are in the app language (en/es/fr/ar/hi): titles, card names, "N Metrics Tracked" (plural), "Last updated today, 7:47 PM", the card sub-lines (Target / Reference / Resting / First reading / change since last reading), field labels, usual-range pill, status (Normal / Elevated / Review / Recorded), timestamp section, tip, Save, messages. Dates and times follow the app language (no more hardcoded months and AM/PM). Small capital headings no longer have letter spacing in Arabic and Hindi (spacing breaks the letters apart).
+- Removed false or made-up things:
+  - "Caregiver Sync Live" (always shown, nothing behind it) and the meaningless "Active" badge.
+  - "Bluetooth Monitor Ready" on Log Vitals (the app has no Bluetooth monitor support).
+  - "Syncs automatically with care team" + the name (nothing is synced automatically).
+  - "Target: Personal goal" for weight (there is no goal): the target pill is hidden for weight.
+  - The "Trends >" link under the cards that only opened the first card: it is now a plain hint line.
+  - Dummy data: `VitalsData.metrics()` (made-up 128/82, 95, 72.4, 74), `primaryDefault`, `secondaryDefault`, `previousReading`, the unused morning-log helpers, `caregiverSyncLive`.
+- The advice card on Log Vitals no longer says "consistent morning vitals help your care team detect subtle trends": it is a short general tip (same time each day; for blood pressure, rest 5 minutes).
+- No profile selected shows its own message on the list (it said "No readings yet"). Failed load: plain text + Try Again.
+- The two vital enums were merged (Log Vitals now uses the same `VitalType` as the list and chart); the 1,090-line list is 2 files, the 1,162-line Log Vitals is 3 files (screen, parts, data); Roman-Urdu / TODO comments are gone; loading, saving, the newest reading and the health import go through seams so the screens are tested without Firestore. Type chips and the + / add buttons are at least 44 px with spoken labels.
+- Tests (46 new): list cards and values, no invented cards or claims, empty / failed / no-profile, + and card navigation, Sync now (not Pro, denied), Log Vitals (nothing pre-filled, fields per type, status while typing, last reading, empty / valid / refused / no-profile saves), and both screens in 5 languages x 320/390/768. Checked on the emulator (English).
+- Not changed: the rest of Home (1d).

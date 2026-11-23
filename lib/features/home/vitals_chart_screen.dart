@@ -6,7 +6,6 @@ import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_bottom_navigation.dart';
-import 'add_vitals_entry_data.dart';
 import 'add_vitals_entry_screen.dart';
 import 'vitals_chart_data.dart';
 import 'vitals_chart_parts.dart';
@@ -121,7 +120,7 @@ class _VitalsChartScreenState extends State<VitalsChartScreen> {
       MaterialPageRoute(
         builder: (_) => AddVitalsEntryScreen(
           userName: widget.userName,
-          initialType: _addVitalType,
+          initialType: widget.vitalType,
         ),
       ),
     );
@@ -132,19 +131,6 @@ class _VitalsChartScreenState extends State<VitalsChartScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(saved)));
-  }
-
-  AddVitalType get _addVitalType {
-    switch (widget.vitalType) {
-      case VitalType.bloodPressure:
-        return AddVitalType.bloodPressure;
-      case VitalType.bloodGlucose:
-        return AddVitalType.glucose;
-      case VitalType.weight:
-        return AddVitalType.weight;
-      case VitalType.heartRate:
-        return AddVitalType.heartRate;
-    }
   }
 
   @override

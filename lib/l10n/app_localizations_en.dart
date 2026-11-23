@@ -4848,4 +4848,130 @@ class AppLocalizationsEn extends AppLocalizations {
   String vitalsChartSemantics(String title, String value, String unit) {
     return '$title, latest $value $unit';
   }
+
+  @override
+  String get vitalsListTitle => 'Vitals List';
+
+  @override
+  String get vitalsListProfile => 'Profile';
+
+  @override
+  String vitalsListTracked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Metrics Tracked',
+      one: '1 Metric Tracked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vitalsListNoneLogged => 'No vitals logged yet';
+
+  @override
+  String vitalsListLastUpdated(String when) {
+    return 'Last updated $when';
+  }
+
+  @override
+  String vitalsWhenToday(String time) {
+    return 'today, $time';
+  }
+
+  @override
+  String vitalsWhenYesterday(String time) {
+    return 'yesterday, $time';
+  }
+
+  @override
+  String vitalsCardYesterday(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String get vitalsListHint => 'Tap any card to explore historical trends';
+
+  @override
+  String get vitalsDetailBp => 'Target: <120/80';
+
+  @override
+  String get vitalsDetailGlucose => 'Reference: 70–140 mg/dL';
+
+  @override
+  String get vitalsDetailHr => 'Resting: 60–100 bpm';
+
+  @override
+  String get vitalsDetailFirst => 'First reading';
+
+  @override
+  String get vitalsDetailNoChange => 'No change since last reading';
+
+  @override
+  String vitalsDetailChange(String change) {
+    return '$change kg since last reading';
+  }
+
+  @override
+  String get vitalsNameBp => 'Blood Pressure';
+
+  @override
+  String get vitalsNameGlucose => 'Blood Glucose';
+
+  @override
+  String get vitalsNameWeight => 'Weight';
+
+  @override
+  String get vitalsNameHr => 'Heart Rate';
+
+  @override
+  String get vitalsAddTitle => 'Log Vitals';
+
+  @override
+  String get vitalsAddType => 'Vital type';
+
+  @override
+  String get vitalsAddValuesBp => 'Blood pressure values';
+
+  @override
+  String vitalsAddValue(String name) {
+    return '$name value';
+  }
+
+  @override
+  String vitalsAddTarget(String target) {
+    return 'Target: $target';
+  }
+
+  @override
+  String get vitalsAddSystolic => 'Systolic (top)';
+
+  @override
+  String get vitalsAddDiastolic => 'Diastolic (bottom)';
+
+  @override
+  String get vitalsAddPulse => 'Pulse at the same time';
+
+  @override
+  String get vitalsAddWhen => 'When';
+
+  @override
+  String get vitalsAddTime => 'Measurement time';
+
+  @override
+  String get vitalsAddChange => 'Change';
+
+  @override
+  String get vitalsAddTimeNote => 'Starts at the current time on your phone';
+
+  @override
+  String get vitalsAddTip =>
+      'Measure at about the same time each day so your readings are easy to compare.';
+
+  @override
+  String get vitalsAddTipBp =>
+      'For blood pressure, sit and rest for about 5 minutes before measuring.';
+
+  @override
+  String get vitalsAddSave => 'Save Entry';
 }

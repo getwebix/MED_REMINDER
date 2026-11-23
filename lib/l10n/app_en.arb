@@ -2393,5 +2393,79 @@
       "value": {"type": "String"},
       "unit": {"type": "String"}
     }
-  }
+  },
+  "vitalsListTitle": "Vitals List",
+  "vitalsListProfile": "Profile",
+  "vitalsListTracked": "{count, plural, =1{1 Metric Tracked} other{{count} Metrics Tracked}}",
+  "@vitalsListTracked": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "vitalsListNoneLogged": "No vitals logged yet",
+  "vitalsListLastUpdated": "Last updated {when}",
+  "@vitalsListLastUpdated": {
+    "placeholders": {
+      "when": {"type": "String"}
+    }
+  },
+  "vitalsWhenToday": "today, {time}",
+  "@vitalsWhenToday": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "vitalsWhenYesterday": "yesterday, {time}",
+  "@vitalsWhenYesterday": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "vitalsCardYesterday": "Yesterday, {time}",
+  "@vitalsCardYesterday": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "vitalsListHint": "Tap any card to explore historical trends",
+  "vitalsDetailBp": "Target: <120/80",
+  "vitalsDetailGlucose": "Reference: 70–140 mg/dL",
+  "vitalsDetailHr": "Resting: 60–100 bpm",
+  "vitalsDetailFirst": "First reading",
+  "vitalsDetailNoChange": "No change since last reading",
+  "vitalsDetailChange": "{change} kg since last reading",
+  "@vitalsDetailChange": {
+    "placeholders": {
+      "change": {"type": "String"}
+    }
+  },
+  "vitalsNameBp": "Blood Pressure",
+  "vitalsNameGlucose": "Blood Glucose",
+  "vitalsNameWeight": "Weight",
+  "vitalsNameHr": "Heart Rate",
+  "vitalsAddTitle": "Log Vitals",
+  "vitalsAddType": "Vital type",
+  "vitalsAddValuesBp": "Blood pressure values",
+  "vitalsAddValue": "{name} value",
+  "@vitalsAddValue": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "vitalsAddTarget": "Target: {target}",
+  "@vitalsAddTarget": {
+    "placeholders": {
+      "target": {"type": "String"}
+    }
+  },
+  "vitalsAddSystolic": "Systolic (top)",
+  "vitalsAddDiastolic": "Diastolic (bottom)",
+  "vitalsAddPulse": "Pulse at the same time",
+  "vitalsAddWhen": "When",
+  "vitalsAddTime": "Measurement time",
+  "vitalsAddChange": "Change",
+  "vitalsAddTimeNote": "Starts at the current time on your phone",
+  "vitalsAddTip": "Measure at about the same time each day so your readings are easy to compare.",
+  "vitalsAddTipBp": "For blood pressure, sit and rest for about 5 minutes before measuring.",
+  "vitalsAddSave": "Save Entry"
 }

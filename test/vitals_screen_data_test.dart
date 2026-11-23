@@ -42,7 +42,6 @@ void main() {
       expect(card.value, '110');
       expect(card.unit, 'mg/dL');
       expect(card.recordedAt, newest);
-      expect(card.title, 'Blood Glucose');
     });
 
     test('blood pressure value is systolic/diastolic', () {
@@ -78,7 +77,7 @@ void main() {
           r(VitalKind.weight, 70, at: now.subtract(const Duration(days: 2))),
         ],
       }).single;
-      expect(rising.calculatedTrend, VitalTrend.up);
+      expect(rising.trend, VitalTrend.up);
 
       final flat = VitalsData.fromReadings({
         VitalKind.weight: [
@@ -86,30 +85,33 @@ void main() {
           r(VitalKind.weight, 70, at: now.subtract(const Duration(days: 1))),
         ],
       }).single;
-      expect(flat.calculatedTrend, VitalTrend.stable);
+      expect(flat.trend, VitalTrend.stable);
 
       final single = VitalsData.fromReadings({
         VitalKind.weight: [r(VitalKind.weight, 70, at: now)],
       }).single;
-      expect(single.calculatedTrend, VitalTrend.stable);
+      expect(single.trend, VitalTrend.stable);
     });
 
     test('weight sub-line states the real change, never a made-up one', () {
-      String detail(List<double> newestFirst) => VitalsData.fromReadings({
-        VitalKind.weight: [
-          for (var i = 0; i < newestFirst.length; i++)
-            r(
-              VitalKind.weight,
-              newestFirst[i],
-              at: now.subtract(Duration(days: i)),
-            ),
-        ],
-      }).single.detailText;
+      String detail(List<double> newestFirst) {
+        final c = VitalsData.fromReadings({
+          VitalKind.weight: [
+            for (var i = 0; i < newestFirst.length; i++)
+              r(
+                VitalKind.weight,
+                newestFirst[i],
+                at: now.subtract(Duration(days: i)),
+              ),
+          ],
+        }).single;
+        return '${c.detail.name}${c.changeText ?? ""}';
+      }
 
-      expect(detail([72.4]), 'First reading');
-      expect(detail([72.0, 72.4]), '-0.4 kg since last reading');
-      expect(detail([73.0, 72.4]), '+0.6 kg since last reading');
-      expect(detail([72.4, 72.4]), 'No change since last reading');
+      expect(detail([72.4]), 'firstReading');
+      expect(detail([72.0, 72.4]), 'weightChange-0.4');
+      expect(detail([73.0, 72.4]), 'weightChange+0.6');
+      expect(detail([72.4, 72.4]), 'noChange');
     });
 
     test('type mapping works both ways', () {

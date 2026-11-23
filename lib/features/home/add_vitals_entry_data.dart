@@ -1,37 +1,7 @@
-/// ============================================================
-/// ADD VITALS ENTRY DATA
-///
-/// PURPOSE:
-/// Log Vitals screen ki models, validation helpers aur dummy latest values.
-///
-/// FUTURE DATA FLOW:
-/// Current User / Family Member
-///   → selected Vital Type
-///   → new Vital Entry
-///   → Firestore
-///   → Vitals List / Chart automatically refresh
-///
-/// TODO Backend:
-/// - Latest reading selected memberId ke according query karna.
-/// - New vital entry Firestore mein save karna.
-/// - serverTimestamp use karna.
-/// - Caregiver/provider sync backend se karna.
-/// ============================================================
+import 'vitals_chart_data.dart';
+import 'vitals_data.dart';
 
-enum AddVitalType { bloodPressure, glucose, weight, heartRate }
-
-class PreviousVitalReading {
-  const PreviousVitalReading({
-    required this.value,
-    required this.unit,
-    required this.recordedAt,
-  });
-
-  final String value;
-  final String unit;
-  final DateTime recordedAt;
-}
-
+/// What the Log Vitals screen returns when a reading was saved.
 class AddVitalsEntryResult {
   const AddVitalsEntryResult({
     required this.type,
@@ -41,160 +11,65 @@ class AddVitalsEntryResult {
     this.pulse,
   });
 
-  final AddVitalType type;
+  final VitalType type;
   final DateTime recordedAt;
   final double primaryValue;
 
-  /// Blood Pressure ke liye diastolic value.
+  /// Blood pressure: the diastolic value.
   final double? secondaryValue;
 
-  /// Blood Pressure ke sath concurrent pulse.
+  /// Blood pressure: the pulse taken with it.
   final int? pulse;
 }
 
 class AddVitalsEntryData {
   AddVitalsEntryData._();
 
-  static String titleFor(AddVitalType type) {
+  static String unitFor(VitalType type) {
     switch (type) {
-      case AddVitalType.bloodPressure:
-        return 'Blood Pressure';
-      case AddVitalType.glucose:
-        return 'Glucose';
-      case AddVitalType.weight:
-        return 'Weight';
-      case AddVitalType.heartRate:
-        return 'Heart Rate';
-    }
-  }
-
-  static String unitFor(AddVitalType type) {
-    switch (type) {
-      case AddVitalType.bloodPressure:
+      case VitalType.bloodPressure:
         return 'mmHg';
-      case AddVitalType.glucose:
+      case VitalType.bloodGlucose:
         return 'mg/dL';
-      case AddVitalType.weight:
+      case VitalType.weight:
         return 'kg';
-      case AddVitalType.heartRate:
+      case VitalType.heartRate:
         return 'bpm';
     }
   }
 
-  static String targetFor(AddVitalType type) {
+  /// The usual range shown next to the field (null = none: a healthy weight
+  /// depends on the person).
+  static String? targetFor(VitalType type) {
     switch (type) {
-      case AddVitalType.bloodPressure:
+      case VitalType.bloodPressure:
         return '<120/80';
-      case AddVitalType.glucose:
+      case VitalType.bloodGlucose:
         return '70–140 mg/dL';
-      case AddVitalType.weight:
-        return 'Personal goal';
-      case AddVitalType.heartRate:
+      case VitalType.weight:
+        return null;
+      case VitalType.heartRate:
         return '60–100 bpm';
     }
   }
 
-  static String primaryLabel(AddVitalType type) {
-    switch (type) {
-      case AddVitalType.bloodPressure:
-        return 'SYSTOLIC (TOP)';
-      case AddVitalType.glucose:
-        return 'BLOOD GLUCOSE';
-      case AddVitalType.weight:
-        return 'WEIGHT';
-      case AddVitalType.heartRate:
-        return 'HEART RATE';
-    }
-  }
-
-  static String primaryDefault(AddVitalType type) {
-    switch (type) {
-      case AddVitalType.bloodPressure:
-        return '128';
-      case AddVitalType.glucose:
-        return '95';
-      case AddVitalType.weight:
-        return '72.4';
-      case AddVitalType.heartRate:
-        return '74';
-    }
-  }
-
-  static String? secondaryDefault(AddVitalType type) {
-    if (type == AddVitalType.bloodPressure) {
-      return '82';
-    }
-
-    return null;
-  }
-
-  static PreviousVitalReading previousReading(AddVitalType type) {
-    final now = DateTime.now();
-
-    switch (type) {
-      case AddVitalType.bloodPressure:
-        return PreviousVitalReading(
-          value: '124/80',
-          unit: 'mmHg',
-          recordedAt: DateTime(now.year, now.month, now.day - 1, 8, 15),
-        );
-
-      case AddVitalType.glucose:
-        return PreviousVitalReading(
-          value: '98',
-          unit: 'mg/dL',
-          recordedAt: DateTime(now.year, now.month, now.day - 1, 21, 30),
-        );
-
-      case AddVitalType.weight:
-        return PreviousVitalReading(
-          value: '72.6',
-          unit: 'kg',
-          recordedAt: DateTime(now.year, now.month, now.day - 3, 7, 30),
-        );
-
-      case AddVitalType.heartRate:
-        return PreviousVitalReading(
-          value: '72',
-          unit: 'bpm',
-          recordedAt: DateTime(now.year, now.month, now.day - 1, 7, 45),
-        );
-    }
-  }
-
-  static String valueStatus(
-    AddVitalType type,
+  /// How the value being typed compares with the usual ranges. Blood pressure
+  /// needs both numbers to be called normal or elevated.
+  static VitalChartStatus valueStatus(
+    VitalType type,
     double primary, {
     double? secondary,
   }) {
-    switch (type) {
-      case AddVitalType.bloodPressure:
-        if (primary < 120 && secondary != null && secondary < 80) {
-          return 'Normal';
-        }
-
-        if (primary < 130 && secondary != null && secondary < 80) {
-          return 'Elevated';
-        }
-
-        return 'Review';
-
-      case AddVitalType.glucose:
-        if (primary >= 70 && primary <= 140) {
-          return 'Normal';
-        }
-
-        return 'Review';
-
-      case AddVitalType.weight:
-        return 'Recorded';
-
-      case AddVitalType.heartRate:
-        if (primary >= 60 && primary <= 100) {
-          return 'Normal';
-        }
-
-        return 'Review';
+    if (type == VitalType.bloodPressure && secondary == null) {
+      return VitalChartStatus.review;
     }
+    return VitalsChartData.statusFor(
+      type,
+      VitalChartReading(
+        recordedAt: DateTime.now(),
+        primaryValue: primary,
+        secondaryValue: secondary,
+      ),
+    );
   }
 }

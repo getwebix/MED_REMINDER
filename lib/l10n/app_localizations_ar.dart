@@ -4816,4 +4816,133 @@ class AppLocalizationsAr extends AppLocalizations {
   String vitalsChartSemantics(String title, String value, String unit) {
     return '$title، آخر قيمة $value $unit';
   }
+
+  @override
+  String get vitalsListTitle => 'قائمة العلامات الحيوية';
+
+  @override
+  String get vitalsListProfile => 'الملف الشخصي';
+
+  @override
+  String vitalsListTracked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قياس مُتابَع',
+      many: '$count قياسًا مُتابَعًا',
+      few: '$count قياسات مُتابَعة',
+      two: 'قياسان مُتابَعان',
+      one: 'قياس واحد مُتابَع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vitalsListNoneLogged => 'لا توجد علامات حيوية مسجّلة بعد';
+
+  @override
+  String vitalsListLastUpdated(String when) {
+    return 'آخر تحديث: $when';
+  }
+
+  @override
+  String vitalsWhenToday(String time) {
+    return 'اليوم، $time';
+  }
+
+  @override
+  String vitalsWhenYesterday(String time) {
+    return 'أمس، $time';
+  }
+
+  @override
+  String vitalsCardYesterday(String time) {
+    return 'أمس، $time';
+  }
+
+  @override
+  String get vitalsListHint => 'المس أي بطاقة لاستعراض السجل';
+
+  @override
+  String get vitalsDetailBp => 'المستهدف: <120/80';
+
+  @override
+  String get vitalsDetailGlucose => 'المرجع: 70–140 mg/dL';
+
+  @override
+  String get vitalsDetailHr => 'في الراحة: 60–100 نبضة/د';
+
+  @override
+  String get vitalsDetailFirst => 'أول قراءة';
+
+  @override
+  String get vitalsDetailNoChange => 'لا تغيير منذ آخر قراءة';
+
+  @override
+  String vitalsDetailChange(String change) {
+    return '$change كغ منذ آخر قراءة';
+  }
+
+  @override
+  String get vitalsNameBp => 'ضغط الدم';
+
+  @override
+  String get vitalsNameGlucose => 'سكر الدم';
+
+  @override
+  String get vitalsNameWeight => 'الوزن';
+
+  @override
+  String get vitalsNameHr => 'معدل ضربات القلب';
+
+  @override
+  String get vitalsAddTitle => 'تسجيل العلامات الحيوية';
+
+  @override
+  String get vitalsAddType => 'نوع العلامة الحيوية';
+
+  @override
+  String get vitalsAddValuesBp => 'قيم ضغط الدم';
+
+  @override
+  String vitalsAddValue(String name) {
+    return 'قيمة $name';
+  }
+
+  @override
+  String vitalsAddTarget(String target) {
+    return 'المستهدف: $target';
+  }
+
+  @override
+  String get vitalsAddSystolic => 'الانقباضي (العلوي)';
+
+  @override
+  String get vitalsAddDiastolic => 'الانبساطي (السفلي)';
+
+  @override
+  String get vitalsAddPulse => 'النبض في الوقت نفسه';
+
+  @override
+  String get vitalsAddWhen => 'الوقت';
+
+  @override
+  String get vitalsAddTime => 'وقت القياس';
+
+  @override
+  String get vitalsAddChange => 'تغيير';
+
+  @override
+  String get vitalsAddTimeNote => 'يبدأ بالوقت الحالي في هاتفك';
+
+  @override
+  String get vitalsAddTip =>
+      'قس في الوقت نفسه تقريبًا كل يوم ليسهل مقارنة قراءاتك.';
+
+  @override
+  String get vitalsAddTipBp =>
+      'لقياس ضغط الدم، اجلس واسترح نحو 5 دقائق قبل القياس.';
+
+  @override
+  String get vitalsAddSave => 'حفظ القراءة';
 }

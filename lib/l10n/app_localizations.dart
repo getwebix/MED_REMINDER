@@ -8341,6 +8341,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title}, latest {value} {unit}'**
   String vitalsChartSemantics(String title, String value, String unit);
+
+  /// No description provided for @vitalsListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitals List'**
+  String get vitalsListTitle;
+
+  /// No description provided for @vitalsListProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get vitalsListProfile;
+
+  /// No description provided for @vitalsListTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Metric Tracked} other{{count} Metrics Tracked}}'**
+  String vitalsListTracked(int count);
+
+  /// No description provided for @vitalsListNoneLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'No vitals logged yet'**
+  String get vitalsListNoneLogged;
+
+  /// No description provided for @vitalsListLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {when}'**
+  String vitalsListLastUpdated(String when);
+
+  /// No description provided for @vitalsWhenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today, {time}'**
+  String vitalsWhenToday(String time);
+
+  /// No description provided for @vitalsWhenYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday, {time}'**
+  String vitalsWhenYesterday(String time);
+
+  /// No description provided for @vitalsCardYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday, {time}'**
+  String vitalsCardYesterday(String time);
+
+  /// No description provided for @vitalsListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any card to explore historical trends'**
+  String get vitalsListHint;
+
+  /// No description provided for @vitalsDetailBp.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: <120/80'**
+  String get vitalsDetailBp;
+
+  /// No description provided for @vitalsDetailGlucose.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: 70–140 mg/dL'**
+  String get vitalsDetailGlucose;
+
+  /// No description provided for @vitalsDetailHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting: 60–100 bpm'**
+  String get vitalsDetailHr;
+
+  /// No description provided for @vitalsDetailFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First reading'**
+  String get vitalsDetailFirst;
+
+  /// No description provided for @vitalsDetailNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No change since last reading'**
+  String get vitalsDetailNoChange;
+
+  /// No description provided for @vitalsDetailChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} kg since last reading'**
+  String vitalsDetailChange(String change);
+
+  /// No description provided for @vitalsNameBp.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Pressure'**
+  String get vitalsNameBp;
+
+  /// No description provided for @vitalsNameGlucose.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Glucose'**
+  String get vitalsNameGlucose;
+
+  /// No description provided for @vitalsNameWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get vitalsNameWeight;
+
+  /// No description provided for @vitalsNameHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart Rate'**
+  String get vitalsNameHr;
+
+  /// No description provided for @vitalsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Vitals'**
+  String get vitalsAddTitle;
+
+  /// No description provided for @vitalsAddType.
+  ///
+  /// In en, this message translates to:
+  /// **'Vital type'**
+  String get vitalsAddType;
+
+  /// No description provided for @vitalsAddValuesBp.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure values'**
+  String get vitalsAddValuesBp;
+
+  /// No description provided for @vitalsAddValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} value'**
+  String vitalsAddValue(String name);
+
+  /// No description provided for @vitalsAddTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {target}'**
+  String vitalsAddTarget(String target);
+
+  /// No description provided for @vitalsAddSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic (top)'**
+  String get vitalsAddSystolic;
+
+  /// No description provided for @vitalsAddDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic (bottom)'**
+  String get vitalsAddDiastolic;
+
+  /// No description provided for @vitalsAddPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse at the same time'**
+  String get vitalsAddPulse;
+
+  /// No description provided for @vitalsAddWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get vitalsAddWhen;
+
+  /// No description provided for @vitalsAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement time'**
+  String get vitalsAddTime;
+
+  /// No description provided for @vitalsAddChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get vitalsAddChange;
+
+  /// No description provided for @vitalsAddTimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at the current time on your phone'**
+  String get vitalsAddTimeNote;
+
+  /// No description provided for @vitalsAddTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure at about the same time each day so your readings are easy to compare.'**
+  String get vitalsAddTip;
+
+  /// No description provided for @vitalsAddTipBp.
+  ///
+  /// In en, this message translates to:
+  /// **'For blood pressure, sit and rest for about 5 minutes before measuring.'**
+  String get vitalsAddTipBp;
+
+  /// No description provided for @vitalsAddSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Entry'**
+  String get vitalsAddSave;
 }
 
 class _AppLocalizationsDelegate

@@ -4837,4 +4837,130 @@ class AppLocalizationsHi extends AppLocalizations {
   String vitalsChartSemantics(String title, String value, String unit) {
     return '$title, ताज़ा $value $unit';
   }
+
+  @override
+  String get vitalsListTitle => 'वाइटल्स की सूची';
+
+  @override
+  String get vitalsListProfile => 'प्रोफ़ाइल';
+
+  @override
+  String vitalsListTracked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count माप ट्रैक किए जा रहे हैं',
+      one: '1 माप ट्रैक किया जा रहा है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vitalsListNoneLogged => 'अभी कोई वाइटल दर्ज नहीं हुआ';
+
+  @override
+  String vitalsListLastUpdated(String when) {
+    return 'आख़िरी अपडेट: $when';
+  }
+
+  @override
+  String vitalsWhenToday(String time) {
+    return 'आज, $time';
+  }
+
+  @override
+  String vitalsWhenYesterday(String time) {
+    return 'कल, $time';
+  }
+
+  @override
+  String vitalsCardYesterday(String time) {
+    return 'कल, $time';
+  }
+
+  @override
+  String get vitalsListHint => 'इतिहास देखने के लिए किसी कार्ड को छुएँ';
+
+  @override
+  String get vitalsDetailBp => 'लक्ष्य: <120/80';
+
+  @override
+  String get vitalsDetailGlucose => 'संदर्भ: 70–140 mg/dL';
+
+  @override
+  String get vitalsDetailHr => 'आराम में: 60–100 bpm';
+
+  @override
+  String get vitalsDetailFirst => 'पहली रीडिंग';
+
+  @override
+  String get vitalsDetailNoChange => 'पिछली रीडिंग से कोई बदलाव नहीं';
+
+  @override
+  String vitalsDetailChange(String change) {
+    return 'पिछली रीडिंग से $change kg';
+  }
+
+  @override
+  String get vitalsNameBp => 'रक्तचाप';
+
+  @override
+  String get vitalsNameGlucose => 'ब्लड ग्लूकोज़';
+
+  @override
+  String get vitalsNameWeight => 'वज़न';
+
+  @override
+  String get vitalsNameHr => 'हृदय गति';
+
+  @override
+  String get vitalsAddTitle => 'वाइटल दर्ज करें';
+
+  @override
+  String get vitalsAddType => 'वाइटल का प्रकार';
+
+  @override
+  String get vitalsAddValuesBp => 'रक्तचाप के मान';
+
+  @override
+  String vitalsAddValue(String name) {
+    return '$name का मान';
+  }
+
+  @override
+  String vitalsAddTarget(String target) {
+    return 'लक्ष्य: $target';
+  }
+
+  @override
+  String get vitalsAddSystolic => 'सिस्टोलिक (ऊपर)';
+
+  @override
+  String get vitalsAddDiastolic => 'डायस्टोलिक (नीचे)';
+
+  @override
+  String get vitalsAddPulse => 'उसी समय की नाड़ी';
+
+  @override
+  String get vitalsAddWhen => 'कब';
+
+  @override
+  String get vitalsAddTime => 'माप का समय';
+
+  @override
+  String get vitalsAddChange => 'बदलें';
+
+  @override
+  String get vitalsAddTimeNote => 'आपके फ़ोन के मौजूदा समय से शुरू होता है';
+
+  @override
+  String get vitalsAddTip =>
+      'हर दिन लगभग एक ही समय पर माप लें ताकि रीडिंग की तुलना आसान हो।';
+
+  @override
+  String get vitalsAddTipBp =>
+      'रक्तचाप के लिए, माप से पहले लगभग 5 मिनट बैठकर आराम करें।';
+
+  @override
+  String get vitalsAddSave => 'रीडिंग सहेजें';
 }

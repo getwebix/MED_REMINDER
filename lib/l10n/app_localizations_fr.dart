@@ -4907,4 +4907,132 @@ class AppLocalizationsFr extends AppLocalizations {
   String vitalsChartSemantics(String title, String value, String unit) {
     return '$title, dernière valeur $value $unit';
   }
+
+  @override
+  String get vitalsListTitle => 'Liste des constantes';
+
+  @override
+  String get vitalsListProfile => 'Profil';
+
+  @override
+  String vitalsListTracked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesures suivies',
+      one: '1 mesure suivie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vitalsListNoneLogged => 'Aucune constante enregistrée';
+
+  @override
+  String vitalsListLastUpdated(String when) {
+    return 'Dernière mise à jour : $when';
+  }
+
+  @override
+  String vitalsWhenToday(String time) {
+    return 'aujourd\'hui, $time';
+  }
+
+  @override
+  String vitalsWhenYesterday(String time) {
+    return 'hier, $time';
+  }
+
+  @override
+  String vitalsCardYesterday(String time) {
+    return 'Hier, $time';
+  }
+
+  @override
+  String get vitalsListHint => 'Touchez une carte pour voir l\'historique';
+
+  @override
+  String get vitalsDetailBp => 'Cible : <120/80';
+
+  @override
+  String get vitalsDetailGlucose => 'Référence : 70–140 mg/dL';
+
+  @override
+  String get vitalsDetailHr => 'Au repos : 60–100 bpm';
+
+  @override
+  String get vitalsDetailFirst => 'Première mesure';
+
+  @override
+  String get vitalsDetailNoChange =>
+      'Aucun changement depuis la dernière mesure';
+
+  @override
+  String vitalsDetailChange(String change) {
+    return '$change kg depuis la dernière mesure';
+  }
+
+  @override
+  String get vitalsNameBp => 'Tension artérielle';
+
+  @override
+  String get vitalsNameGlucose => 'Glycémie';
+
+  @override
+  String get vitalsNameWeight => 'Poids';
+
+  @override
+  String get vitalsNameHr => 'Fréquence cardiaque';
+
+  @override
+  String get vitalsAddTitle => 'Enregistrer des constantes';
+
+  @override
+  String get vitalsAddType => 'Type de constante';
+
+  @override
+  String get vitalsAddValuesBp => 'Valeurs de tension artérielle';
+
+  @override
+  String vitalsAddValue(String name) {
+    return 'Valeur : $name';
+  }
+
+  @override
+  String vitalsAddTarget(String target) {
+    return 'Cible : $target';
+  }
+
+  @override
+  String get vitalsAddSystolic => 'Systolique (haut)';
+
+  @override
+  String get vitalsAddDiastolic => 'Diastolique (bas)';
+
+  @override
+  String get vitalsAddPulse => 'Pouls au même moment';
+
+  @override
+  String get vitalsAddWhen => 'Quand';
+
+  @override
+  String get vitalsAddTime => 'Heure de la mesure';
+
+  @override
+  String get vitalsAddChange => 'Modifier';
+
+  @override
+  String get vitalsAddTimeNote =>
+      'Commence à l\'heure actuelle de votre téléphone';
+
+  @override
+  String get vitalsAddTip =>
+      'Mesurez à peu près à la même heure chaque jour pour pouvoir comparer vos mesures.';
+
+  @override
+  String get vitalsAddTipBp =>
+      'Pour la tension, asseyez-vous et reposez-vous environ 5 minutes avant de mesurer.';
+
+  @override
+  String get vitalsAddSave => 'Enregistrer';
 }

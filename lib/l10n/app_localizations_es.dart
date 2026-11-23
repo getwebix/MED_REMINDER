@@ -4886,4 +4886,130 @@ class AppLocalizationsEs extends AppLocalizations {
   String vitalsChartSemantics(String title, String value, String unit) {
     return '$title, última $value $unit';
   }
+
+  @override
+  String get vitalsListTitle => 'Lista de signos vitales';
+
+  @override
+  String get vitalsListProfile => 'Perfil';
+
+  @override
+  String vitalsListTracked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mediciones registradas',
+      one: '1 medición registrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vitalsListNoneLogged => 'Aún no hay signos vitales registrados';
+
+  @override
+  String vitalsListLastUpdated(String when) {
+    return 'Última actualización: $when';
+  }
+
+  @override
+  String vitalsWhenToday(String time) {
+    return 'hoy, $time';
+  }
+
+  @override
+  String vitalsWhenYesterday(String time) {
+    return 'ayer, $time';
+  }
+
+  @override
+  String vitalsCardYesterday(String time) {
+    return 'Ayer, $time';
+  }
+
+  @override
+  String get vitalsListHint => 'Toca una tarjeta para ver el historial';
+
+  @override
+  String get vitalsDetailBp => 'Objetivo: <120/80';
+
+  @override
+  String get vitalsDetailGlucose => 'Referencia: 70–140 mg/dL';
+
+  @override
+  String get vitalsDetailHr => 'En reposo: 60–100 lpm';
+
+  @override
+  String get vitalsDetailFirst => 'Primera lectura';
+
+  @override
+  String get vitalsDetailNoChange => 'Sin cambios desde la última lectura';
+
+  @override
+  String vitalsDetailChange(String change) {
+    return '$change kg desde la última lectura';
+  }
+
+  @override
+  String get vitalsNameBp => 'Presión arterial';
+
+  @override
+  String get vitalsNameGlucose => 'Glucosa en sangre';
+
+  @override
+  String get vitalsNameWeight => 'Peso';
+
+  @override
+  String get vitalsNameHr => 'Frecuencia cardíaca';
+
+  @override
+  String get vitalsAddTitle => 'Registrar signos vitales';
+
+  @override
+  String get vitalsAddType => 'Tipo de signo vital';
+
+  @override
+  String get vitalsAddValuesBp => 'Valores de presión arterial';
+
+  @override
+  String vitalsAddValue(String name) {
+    return 'Valor de $name';
+  }
+
+  @override
+  String vitalsAddTarget(String target) {
+    return 'Objetivo: $target';
+  }
+
+  @override
+  String get vitalsAddSystolic => 'Sistólica (superior)';
+
+  @override
+  String get vitalsAddDiastolic => 'Diastólica (inferior)';
+
+  @override
+  String get vitalsAddPulse => 'Pulso en ese momento';
+
+  @override
+  String get vitalsAddWhen => 'Cuándo';
+
+  @override
+  String get vitalsAddTime => 'Hora de la medición';
+
+  @override
+  String get vitalsAddChange => 'Cambiar';
+
+  @override
+  String get vitalsAddTimeNote => 'Empieza con la hora actual de tu teléfono';
+
+  @override
+  String get vitalsAddTip =>
+      'Mide a la misma hora cada día para poder comparar tus lecturas.';
+
+  @override
+  String get vitalsAddTipBp =>
+      'Para la presión arterial, siéntate y descansa unos 5 minutos antes de medir.';
+
+  @override
+  String get vitalsAddSave => 'Guardar registro';
 }
