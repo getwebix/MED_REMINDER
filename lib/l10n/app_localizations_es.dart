@@ -4742,4 +4742,148 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get streaksShareFailed =>
       'No se pudo abrir el menú de compartir. Inténtalo de nuevo.';
+
+  @override
+  String get vitalsChartTitleBp => 'Tendencia de la presión arterial';
+
+  @override
+  String get vitalsChartTitleGlucose => 'Tendencia de la glucosa en sangre';
+
+  @override
+  String get vitalsChartTitleWeight => 'Tendencia del peso';
+
+  @override
+  String get vitalsChartTitleHr => 'Tendencia de la frecuencia cardíaca';
+
+  @override
+  String get vitalsChartSeriesBp => 'Sistólica / Diastólica';
+
+  @override
+  String get vitalsChartSeriesGlucose => 'Glucosa en sangre';
+
+  @override
+  String get vitalsChartSeriesWeight => 'Peso';
+
+  @override
+  String get vitalsChartSeriesHr => 'Frecuencia cardíaca';
+
+  @override
+  String get vitalsChartSystolic => 'Sistólica';
+
+  @override
+  String get vitalsChartDiastolic => 'Diastólica';
+
+  @override
+  String get vitalsChartRefBp => 'Objetivo <120/80';
+
+  @override
+  String get vitalsChartRefGlucose => 'Referencia 70–140';
+
+  @override
+  String get vitalsChartRefHr => 'En reposo 60–100';
+
+  @override
+  String vitalsChartRange(int days) {
+    return '$days d';
+  }
+
+  @override
+  String vitalsChartAvg(String value) {
+    return 'PROM. $value';
+  }
+
+  @override
+  String get vitalsChartNoReadings => 'No hay lecturas en este período.';
+
+  @override
+  String get vitalsChartTapHint => 'Toca un punto para ver cada lectura';
+
+  @override
+  String get vitalsChartLatest => 'Última lectura';
+
+  @override
+  String get vitalsChartNoLatest => 'No hay ninguna lectura reciente.';
+
+  @override
+  String vitalsChartPulse(String value) {
+    return 'Pulso $value lpm';
+  }
+
+  @override
+  String vitalsChartToday(String time) {
+    return 'Hoy, $time';
+  }
+
+  @override
+  String get vitalsChartStatusNormal => 'Normal';
+
+  @override
+  String get vitalsChartStatusElevated => 'Elevada';
+
+  @override
+  String get vitalsChartStatusReview => 'Revisar';
+
+  @override
+  String get vitalsChartStatusRecorded => 'Registrado';
+
+  @override
+  String get vitalsChartTrendNotEnough =>
+      'Añade más lecturas para ver una tendencia.';
+
+  @override
+  String get vitalsChartTrendNotEnoughDetail =>
+      'Sigue registrando lecturas para ver cómo cambian.';
+
+  @override
+  String vitalsChartTrendStable(int days) {
+    return 'Estable en los últimos $days días';
+  }
+
+  @override
+  String vitalsChartTrendUp(String metric, int days) {
+    return '$metric ha subido en los últimos $days días';
+  }
+
+  @override
+  String vitalsChartTrendDown(String metric, int days) {
+    return '$metric ha bajado en los últimos $days días';
+  }
+
+  @override
+  String get vitalsChartMetricBp => 'La presión arterial';
+
+  @override
+  String get vitalsChartMetricGlucose => 'La glucosa en sangre';
+
+  @override
+  String get vitalsChartMetricWeight => 'El peso';
+
+  @override
+  String get vitalsChartMetricHr => 'La frecuencia cardíaca';
+
+  @override
+  String get vitalsChartDetailInRange =>
+      'Tu última lectura está dentro del rango de referencia del gráfico.';
+
+  @override
+  String get vitalsChartDetailOutRange =>
+      'Tu última lectura está fuera del rango de referencia del gráfico. Si te preocupa, habla con tu médico.';
+
+  @override
+  String get vitalsChartDetailNoRange =>
+      'Sigue registrando con regularidad para ver los cambios a largo plazo.';
+
+  @override
+  String get vitalsChartLogNew => 'Registrar nueva lectura';
+
+  @override
+  String get vitalsChartBack => 'Volver a signos vitales';
+
+  @override
+  String get vitalsChartSaved => 'Lectura guardada ✓';
+
+  @override
+  String vitalsChartSemantics(String title, String value, String unit) {
+    return '$title, última $value $unit';
+  }
 }

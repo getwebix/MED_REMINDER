@@ -4654,4 +4654,166 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get streaksShareFailed => 'تعذّر فتح المشاركة. حاول مرة أخرى.';
+
+  @override
+  String get vitalsChartTitleBp => 'اتجاه ضغط الدم';
+
+  @override
+  String get vitalsChartTitleGlucose => 'اتجاه سكر الدم';
+
+  @override
+  String get vitalsChartTitleWeight => 'اتجاه الوزن';
+
+  @override
+  String get vitalsChartTitleHr => 'اتجاه معدل ضربات القلب';
+
+  @override
+  String get vitalsChartSeriesBp => 'الانقباضي / الانبساطي';
+
+  @override
+  String get vitalsChartSeriesGlucose => 'سكر الدم';
+
+  @override
+  String get vitalsChartSeriesWeight => 'الوزن';
+
+  @override
+  String get vitalsChartSeriesHr => 'معدل ضربات القلب';
+
+  @override
+  String get vitalsChartSystolic => 'الانقباضي';
+
+  @override
+  String get vitalsChartDiastolic => 'الانبساطي';
+
+  @override
+  String get vitalsChartRefBp => 'المستهدف <120/80';
+
+  @override
+  String get vitalsChartRefGlucose => 'المرجع 70–140';
+
+  @override
+  String get vitalsChartRefHr => 'في الراحة 60–100';
+
+  @override
+  String vitalsChartRange(int days) {
+    return '$days ي';
+  }
+
+  @override
+  String vitalsChartAvg(String value) {
+    return 'المتوسط $value';
+  }
+
+  @override
+  String get vitalsChartNoReadings => 'لا توجد قراءات في هذه الفترة.';
+
+  @override
+  String get vitalsChartTapHint => 'المس أي نقطة لعرض كل قراءة';
+
+  @override
+  String get vitalsChartLatest => 'آخر قراءة';
+
+  @override
+  String get vitalsChartNoLatest => 'لا توجد قراءة حديثة.';
+
+  @override
+  String vitalsChartPulse(String value) {
+    return 'النبض $value نبضة/د';
+  }
+
+  @override
+  String vitalsChartToday(String time) {
+    return 'اليوم، $time';
+  }
+
+  @override
+  String get vitalsChartStatusNormal => 'طبيعي';
+
+  @override
+  String get vitalsChartStatusElevated => 'مرتفع قليلًا';
+
+  @override
+  String get vitalsChartStatusReview => 'للمراجعة';
+
+  @override
+  String get vitalsChartStatusRecorded => 'مسجّل';
+
+  @override
+  String get vitalsChartTrendNotEnough =>
+      'أضف المزيد من القراءات لتظهر الاتجاه.';
+
+  @override
+  String get vitalsChartTrendNotEnoughDetail =>
+      'واصل تسجيل القراءات لترى كيف تتغير.';
+
+  @override
+  String vitalsChartTrendStable(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'مستقر خلال آخر $days يومًا',
+      few: 'مستقر خلال آخر $days أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vitalsChartTrendUp(String metric, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$metric في ارتفاع خلال آخر $days يومًا',
+      few: '$metric في ارتفاع خلال آخر $days أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vitalsChartTrendDown(String metric, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$metric في انخفاض خلال آخر $days يومًا',
+      few: '$metric في انخفاض خلال آخر $days أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vitalsChartMetricBp => 'ضغط الدم';
+
+  @override
+  String get vitalsChartMetricGlucose => 'سكر الدم';
+
+  @override
+  String get vitalsChartMetricWeight => 'الوزن';
+
+  @override
+  String get vitalsChartMetricHr => 'معدل ضربات القلب';
+
+  @override
+  String get vitalsChartDetailInRange =>
+      'آخر قراءة لك ضمن النطاق المرجعي الظاهر في المخطط.';
+
+  @override
+  String get vitalsChartDetailOutRange =>
+      'آخر قراءة لك خارج النطاق المرجعي الظاهر في المخطط. إذا كنت قلقًا، تحدث إلى طبيبك.';
+
+  @override
+  String get vitalsChartDetailNoRange =>
+      'واصل التسجيل بانتظام لترى التغيّرات على المدى الطويل.';
+
+  @override
+  String get vitalsChartLogNew => 'تسجيل قراءة جديدة';
+
+  @override
+  String get vitalsChartBack => 'العودة إلى العلامات الحيوية';
+
+  @override
+  String get vitalsChartSaved => 'تم حفظ القراءة ✓';
+
+  @override
+  String vitalsChartSemantics(String title, String value, String unit) {
+    return '$title، آخر قيمة $value $unit';
+  }
 }

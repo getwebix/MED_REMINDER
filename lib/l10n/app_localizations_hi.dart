@@ -4693,4 +4693,148 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get streaksShareFailed =>
       'साझा करना नहीं खुल सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get vitalsChartTitleBp => 'रक्तचाप का रुझान';
+
+  @override
+  String get vitalsChartTitleGlucose => 'ब्लड ग्लूकोज़ का रुझान';
+
+  @override
+  String get vitalsChartTitleWeight => 'वज़न का रुझान';
+
+  @override
+  String get vitalsChartTitleHr => 'हृदय गति का रुझान';
+
+  @override
+  String get vitalsChartSeriesBp => 'सिस्टोलिक / डायस्टोलिक';
+
+  @override
+  String get vitalsChartSeriesGlucose => 'ब्लड ग्लूकोज़';
+
+  @override
+  String get vitalsChartSeriesWeight => 'वज़न';
+
+  @override
+  String get vitalsChartSeriesHr => 'हृदय गति';
+
+  @override
+  String get vitalsChartSystolic => 'सिस्टोलिक';
+
+  @override
+  String get vitalsChartDiastolic => 'डायस्टोलिक';
+
+  @override
+  String get vitalsChartRefBp => 'लक्ष्य <120/80';
+
+  @override
+  String get vitalsChartRefGlucose => 'संदर्भ 70–140';
+
+  @override
+  String get vitalsChartRefHr => 'आराम में 60–100';
+
+  @override
+  String vitalsChartRange(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String vitalsChartAvg(String value) {
+    return 'औसत $value';
+  }
+
+  @override
+  String get vitalsChartNoReadings => 'इस अवधि में कोई रीडिंग नहीं है।';
+
+  @override
+  String get vitalsChartTapHint => 'हर रीडिंग देखने के लिए किसी बिंदु को छुएँ';
+
+  @override
+  String get vitalsChartLatest => 'ताज़ा रीडिंग';
+
+  @override
+  String get vitalsChartNoLatest => 'कोई ताज़ा रीडिंग नहीं है।';
+
+  @override
+  String vitalsChartPulse(String value) {
+    return 'नाड़ी $value bpm';
+  }
+
+  @override
+  String vitalsChartToday(String time) {
+    return 'आज, $time';
+  }
+
+  @override
+  String get vitalsChartStatusNormal => 'सामान्य';
+
+  @override
+  String get vitalsChartStatusElevated => 'थोड़ा बढ़ा हुआ';
+
+  @override
+  String get vitalsChartStatusReview => 'जाँच करें';
+
+  @override
+  String get vitalsChartStatusRecorded => 'दर्ज';
+
+  @override
+  String get vitalsChartTrendNotEnough =>
+      'रुझान देखने के लिए और रीडिंग जोड़ें।';
+
+  @override
+  String get vitalsChartTrendNotEnoughDetail =>
+      'रीडिंग दर्ज करते रहें ताकि बदलाव दिखे।';
+
+  @override
+  String vitalsChartTrendStable(int days) {
+    return 'पिछले $days दिनों में स्थिर';
+  }
+
+  @override
+  String vitalsChartTrendUp(String metric, int days) {
+    return 'पिछले $days दिनों में $metric में बढ़ोतरी हुई';
+  }
+
+  @override
+  String vitalsChartTrendDown(String metric, int days) {
+    return 'पिछले $days दिनों में $metric में गिरावट आई';
+  }
+
+  @override
+  String get vitalsChartMetricBp => 'रक्तचाप';
+
+  @override
+  String get vitalsChartMetricGlucose => 'ब्लड ग्लूकोज़';
+
+  @override
+  String get vitalsChartMetricWeight => 'वज़न';
+
+  @override
+  String get vitalsChartMetricHr => 'हृदय गति';
+
+  @override
+  String get vitalsChartDetailInRange =>
+      'आपकी ताज़ा रीडिंग चार्ट में दिखाई गई संदर्भ सीमा के भीतर है।';
+
+  @override
+  String get vitalsChartDetailOutRange =>
+      'आपकी ताज़ा रीडिंग चार्ट में दिखाई गई संदर्भ सीमा से बाहर है। चिंता हो तो अपने डॉक्टर से बात करें।';
+
+  @override
+  String get vitalsChartDetailNoRange =>
+      'लंबे समय के बदलाव देखने के लिए नियमित रूप से रीडिंग दर्ज करते रहें।';
+
+  @override
+  String get vitalsChartLogNew => 'नई रीडिंग दर्ज करें';
+
+  @override
+  String get vitalsChartBack => 'वाइटल्स पर वापस';
+
+  @override
+  String get vitalsChartSaved => 'रीडिंग सहेजी गई ✓';
+
+  @override
+  String vitalsChartSemantics(String title, String value, String unit) {
+    return '$title, ताज़ा $value $unit';
+  }
 }

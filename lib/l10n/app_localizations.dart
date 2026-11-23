@@ -8095,6 +8095,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open sharing. Please try again.'**
   String get streaksShareFailed;
+
+  /// No description provided for @vitalsChartTitleBp.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Pressure Trend'**
+  String get vitalsChartTitleBp;
+
+  /// No description provided for @vitalsChartTitleGlucose.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Glucose Trend'**
+  String get vitalsChartTitleGlucose;
+
+  /// No description provided for @vitalsChartTitleWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight Trend'**
+  String get vitalsChartTitleWeight;
+
+  /// No description provided for @vitalsChartTitleHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart Rate Trend'**
+  String get vitalsChartTitleHr;
+
+  /// No description provided for @vitalsChartSeriesBp.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic / Diastolic'**
+  String get vitalsChartSeriesBp;
+
+  /// No description provided for @vitalsChartSeriesGlucose.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood Glucose'**
+  String get vitalsChartSeriesGlucose;
+
+  /// No description provided for @vitalsChartSeriesWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get vitalsChartSeriesWeight;
+
+  /// No description provided for @vitalsChartSeriesHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart Rate'**
+  String get vitalsChartSeriesHr;
+
+  /// No description provided for @vitalsChartSystolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Systolic'**
+  String get vitalsChartSystolic;
+
+  /// No description provided for @vitalsChartDiastolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Diastolic'**
+  String get vitalsChartDiastolic;
+
+  /// No description provided for @vitalsChartRefBp.
+  ///
+  /// In en, this message translates to:
+  /// **'Target <120/80'**
+  String get vitalsChartRefBp;
+
+  /// No description provided for @vitalsChartRefGlucose.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference 70–140'**
+  String get vitalsChartRefGlucose;
+
+  /// No description provided for @vitalsChartRefHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting 60–100'**
+  String get vitalsChartRefHr;
+
+  /// No description provided for @vitalsChartRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}D'**
+  String vitalsChartRange(int days);
+
+  /// No description provided for @vitalsChartAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'AVG {value}'**
+  String vitalsChartAvg(String value);
+
+  /// No description provided for @vitalsChartNoReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'No readings available for this period.'**
+  String get vitalsChartNoReadings;
+
+  /// No description provided for @vitalsChartTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any point to inspect individual readings'**
+  String get vitalsChartTapHint;
+
+  /// No description provided for @vitalsChartLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Reading'**
+  String get vitalsChartLatest;
+
+  /// No description provided for @vitalsChartNoLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'No latest reading available.'**
+  String get vitalsChartNoLatest;
+
+  /// No description provided for @vitalsChartPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse {value} bpm'**
+  String vitalsChartPulse(String value);
+
+  /// No description provided for @vitalsChartToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String vitalsChartToday(String time);
+
+  /// No description provided for @vitalsChartStatusNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get vitalsChartStatusNormal;
+
+  /// No description provided for @vitalsChartStatusElevated.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevated'**
+  String get vitalsChartStatusElevated;
+
+  /// No description provided for @vitalsChartStatusReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get vitalsChartStatusReview;
+
+  /// No description provided for @vitalsChartStatusRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get vitalsChartStatusRecorded;
+
+  /// No description provided for @vitalsChartTrendNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more readings to build a trend.'**
+  String get vitalsChartTrendNotEnough;
+
+  /// No description provided for @vitalsChartTrendNotEnoughDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep logging readings to see how they change.'**
+  String get vitalsChartTrendNotEnoughDetail;
+
+  /// No description provided for @vitalsChartTrendStable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable over the last {days} days'**
+  String vitalsChartTrendStable(int days);
+
+  /// No description provided for @vitalsChartTrendUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{metric} rose over the last {days} days'**
+  String vitalsChartTrendUp(String metric, int days);
+
+  /// No description provided for @vitalsChartTrendDown.
+  ///
+  /// In en, this message translates to:
+  /// **'{metric} fell over the last {days} days'**
+  String vitalsChartTrendDown(String metric, int days);
+
+  /// No description provided for @vitalsChartMetricBp.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get vitalsChartMetricBp;
+
+  /// No description provided for @vitalsChartMetricGlucose.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood glucose'**
+  String get vitalsChartMetricGlucose;
+
+  /// No description provided for @vitalsChartMetricWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get vitalsChartMetricWeight;
+
+  /// No description provided for @vitalsChartMetricHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get vitalsChartMetricHr;
+
+  /// No description provided for @vitalsChartDetailInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest reading is inside the reference range shown on the chart.'**
+  String get vitalsChartDetailInRange;
+
+  /// No description provided for @vitalsChartDetailOutRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest reading is outside the reference range shown on the chart. If you are worried, talk to your doctor.'**
+  String get vitalsChartDetailOutRange;
+
+  /// No description provided for @vitalsChartDetailNoRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep tracking regularly to see long-term changes.'**
+  String get vitalsChartDetailNoRange;
+
+  /// No description provided for @vitalsChartLogNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Log New Reading'**
+  String get vitalsChartLogNew;
+
+  /// No description provided for @vitalsChartBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Vitals'**
+  String get vitalsChartBack;
+
+  /// No description provided for @vitalsChartSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading saved ✓'**
+  String get vitalsChartSaved;
+
+  /// No description provided for @vitalsChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, latest {value} {unit}'**
+  String vitalsChartSemantics(String title, String value, String unit);
 }
 
 class _AppLocalizationsDelegate

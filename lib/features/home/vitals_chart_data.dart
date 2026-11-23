@@ -2,26 +2,9 @@ import '../../core/vitals/vital_models.dart';
 import '../../core/vitals/vital_summary.dart';
 import 'vitals_data.dart';
 
-/// ============================================================
-/// VITALS CHART DATA
-///
-/// PURPOSE:
-/// Single vital ki historical readings, filtering, averages,
-/// latest reading aur trend calculation ko UI se separate rakhna.
-///
-/// FUTURE BACKEND:
-/// Current User / Family Member
-///   → Vital Type
-///   → Firestore Vital Entries
-///   → Selected Date Range
-///   → Chart / Latest / Average / Trend
-///
-/// TODO Backend:
-/// - memberId ke basis par Firestore history query karna.
-/// - selected range ke according measuredAt filter/query karna.
-/// - realtime updates ke liye Firestore stream use karna.
-/// ============================================================
-
+/// The numbers behind the Vitals Chart screen: chart points, the window of a
+/// range, averages, the latest reading and the plain facts for the trend text.
+/// The words are chosen by the screen, in the app language.
 enum VitalChartRange { days7, days30, days90, days365 }
 
 class VitalChartReading {
@@ -29,31 +12,36 @@ class VitalChartReading {
     required this.recordedAt,
     required this.primaryValue,
     this.secondaryValue,
+    this.pulse,
   });
 
   final DateTime recordedAt;
 
-  /// BP → systolic
-  /// Glucose → mg/dL
-  /// Weight → kg
-  /// Heart Rate → bpm
+  /// Blood pressure: systolic. Glucose: mg/dL. Weight: kg. Heart rate: bpm.
   final double primaryValue;
 
-  /// Sirf Blood Pressure ke liye diastolic.
+  /// Blood pressure only: diastolic.
   final double? secondaryValue;
+
+  /// A pulse that came with a blood pressure reading (null = none was taken).
+  final double? pulse;
 }
 
 class VitalReferenceRange {
-  const VitalReferenceRange({
-    required this.minimum,
-    required this.maximum,
-    required this.label,
-  });
+  const VitalReferenceRange({required this.minimum, required this.maximum});
 
   final double minimum;
   final double maximum;
-  final String label;
 }
+
+/// How a reading compares with the usual ranges.
+enum VitalChartStatus { normal, elevated, review, recorded }
+
+/// What the trend card says about the change over the window.
+enum VitalTrendKind { notEnough, stable, up, down }
+
+/// What the trend card says about the latest reading.
+enum VitalDetailKind { notEnough, inRange, outOfRange, noRange }
 
 class VitalsChartData {
   VitalsChartData._();
@@ -71,45 +59,6 @@ class VitalsChartData {
     }
   }
 
-  static String rangeLabel(VitalChartRange range) {
-    switch (range) {
-      case VitalChartRange.days7:
-        return '7D';
-      case VitalChartRange.days30:
-        return '30D';
-      case VitalChartRange.days90:
-        return '90D';
-      case VitalChartRange.days365:
-        return '365D';
-    }
-  }
-
-  static String titleFor(VitalType type) {
-    switch (type) {
-      case VitalType.bloodPressure:
-        return 'Blood Pressure Trend';
-      case VitalType.bloodGlucose:
-        return 'Blood Glucose Trend';
-      case VitalType.weight:
-        return 'Weight Trend';
-      case VitalType.heartRate:
-        return 'Heart Rate Trend';
-    }
-  }
-
-  static String chartTitleFor(VitalType type) {
-    switch (type) {
-      case VitalType.bloodPressure:
-        return 'Systolic / Diastolic';
-      case VitalType.bloodGlucose:
-        return 'Blood Glucose';
-      case VitalType.weight:
-        return 'Weight';
-      case VitalType.heartRate:
-        return 'Heart Rate';
-    }
-  }
-
   static String unitFor(VitalType type) {
     switch (type) {
       case VitalType.bloodPressure:
@@ -123,39 +72,20 @@ class VitalsChartData {
     }
   }
 
+  /// The band drawn behind the line (null = none: a healthy weight depends
+  /// on the person).
   static VitalReferenceRange? referenceRange(VitalType type) {
     switch (type) {
       case VitalType.bloodPressure:
-        // Chart par systolic target/reference band.
-        return const VitalReferenceRange(
-          minimum: 90,
-          maximum: 120,
-          label: 'Target <120/80',
-        );
-
+        return const VitalReferenceRange(minimum: 90, maximum: 120);
       case VitalType.bloodGlucose:
-        return const VitalReferenceRange(
-          minimum: 70,
-          maximum: 140,
-          label: 'Reference 70–140',
-        );
-
+        return const VitalReferenceRange(minimum: 70, maximum: 140);
       case VitalType.heartRate:
-        return const VitalReferenceRange(
-          minimum: 60,
-          maximum: 100,
-          label: 'Resting 60–100',
-        );
-
+        return const VitalReferenceRange(minimum: 60, maximum: 100);
       case VitalType.weight:
-        // Weight ka universal healthy target user-specific hota hai.
         return null;
     }
   }
-
-  // ------------------------------------------------------------
-  // M15 step 5: real data -> chart points
-  // ------------------------------------------------------------
 
   /// Raw readings (any order) -> chart points, oldest first.
   static List<VitalChartReading> fromReadings(Iterable<VitalReading> readings) {
@@ -167,6 +97,7 @@ class VitalsChartData {
           recordedAt: r.measuredAt,
           primaryValue: r.value,
           secondaryValue: r.value2,
+          pulse: r.pulse,
         ),
     ];
   }
@@ -213,12 +144,7 @@ class VitalsChartData {
 
   static double averagePrimary(List<VitalChartReading> readings) {
     if (readings.isEmpty) return 0;
-
-    final total = readings.fold<double>(
-      0,
-      (sum, reading) => sum + reading.primaryValue,
-    );
-
+    final total = readings.fold<double>(0, (sum, r) => sum + r.primaryValue);
     return total / readings.length;
   }
 
@@ -227,12 +153,8 @@ class VitalsChartData {
         .map((reading) => reading.secondaryValue)
         .whereType<double>()
         .toList();
-
     if (values.isEmpty) return null;
-
-    final total = values.fold<double>(0, (sum, value) => sum + value);
-
-    return total / values.length;
+    return values.fold<double>(0, (sum, value) => sum + value) / values.length;
   }
 
   static VitalChartReading? latest(List<VitalChartReading> readings) {
@@ -240,114 +162,88 @@ class VitalsChartData {
     return readings.last;
   }
 
+  /// The average as text ("—" when there are no readings).
   static String averageLabel(VitalType type, List<VitalChartReading> readings) {
     if (readings.isEmpty) return '—';
 
     final primary = averagePrimary(readings);
-
     if (type == VitalType.bloodPressure) {
       final secondary = averageSecondary(readings) ?? 0;
-
       return '${primary.round()}/${secondary.round()}';
     }
-
-    if (type == VitalType.weight) {
-      return primary.toStringAsFixed(1);
-    }
-
+    if (type == VitalType.weight) return primary.toStringAsFixed(1);
     return primary.round().toString();
   }
 
   static String readingValue(VitalType type, VitalChartReading reading) {
     if (type == VitalType.bloodPressure) {
       final secondary = reading.secondaryValue?.round() ?? 0;
-
       return '${reading.primaryValue.round()}/$secondary';
     }
-
     if (type == VitalType.weight) {
       return reading.primaryValue.toStringAsFixed(1);
     }
-
     return reading.primaryValue.round().toString();
   }
 
-  static String statusFor(VitalType type, VitalChartReading reading) {
+  static VitalChartStatus statusFor(VitalType type, VitalChartReading reading) {
     switch (type) {
       case VitalType.bloodPressure:
         final diastolic = reading.secondaryValue ?? 0;
-
         if (reading.primaryValue < 120 && diastolic < 80) {
-          return 'Normal';
+          return VitalChartStatus.normal;
         }
-
         if (reading.primaryValue < 130 && diastolic < 80) {
-          return 'Elevated Normal';
+          return VitalChartStatus.elevated;
         }
-
-        return 'Review';
+        return VitalChartStatus.review;
 
       case VitalType.bloodGlucose:
-        if (reading.primaryValue >= 70 && reading.primaryValue <= 140) {
-          return 'Normal';
-        }
-        return 'Review';
+        return _inBand(reading.primaryValue, 70, 140);
 
       case VitalType.weight:
-        return 'Recorded';
+        return VitalChartStatus.recorded;
 
       case VitalType.heartRate:
-        if (reading.primaryValue >= 60 && reading.primaryValue <= 100) {
-          return 'Normal';
-        }
-        return 'Review';
+        return _inBand(reading.primaryValue, 60, 100);
     }
   }
 
-  static String trendSummary(
+  static VitalChartStatus _inBand(double value, double low, double high) {
+    return value >= low && value <= high
+        ? VitalChartStatus.normal
+        : VitalChartStatus.review;
+  }
+
+  /// How much the line must move, first point to last, to count as a change
+  /// (1 kg for weight, 3 for the others).
+  static double changeThreshold(VitalType type) {
+    return type == VitalType.weight ? 1 : 3;
+  }
+
+  static VitalTrendKind trendKind(
     VitalType type,
     List<VitalChartReading> readings,
-    VitalChartRange range,
   ) {
-    if (readings.length < 2) {
-      return 'Add more readings to build a meaningful trend.';
-    }
+    if (readings.length < 2) return VitalTrendKind.notEnough;
 
-    final first = readings.first.primaryValue;
-    final last = readings.last.primaryValue;
-    final change = last - first;
-
-    final rangeText = '${daysFor(range)} days';
-
-    if (change.abs() < 3) {
-      return 'Trend is stable over $rangeText';
-    }
-
-    if (change > 0) {
-      return '${titleFor(type).replaceAll(' Trend', '')} has increased slightly over $rangeText';
-    }
-
-    return '${titleFor(type).replaceAll(' Trend', '')} has decreased slightly over $rangeText';
+    final change = readings.last.primaryValue - readings.first.primaryValue;
+    if (change.abs() < changeThreshold(type)) return VitalTrendKind.stable;
+    return change > 0 ? VitalTrendKind.up : VitalTrendKind.down;
   }
 
-  static String trendDetail(VitalType type, List<VitalChartReading> readings) {
-    if (readings.length < 2) {
-      return 'Continue logging readings to see personalized insights.';
-    }
+  static VitalDetailKind detailKind(
+    VitalType type,
+    List<VitalChartReading> readings,
+  ) {
+    if (readings.length < 2) return VitalDetailKind.notEnough;
 
     final reference = referenceRange(type);
-    final latestReading = readings.last;
+    if (reference == null) return VitalDetailKind.noRange;
 
-    if (reference == null) {
-      return 'Your recent readings remain consistent. Continue tracking regularly to monitor long-term changes.';
-    }
-
-    final value = latestReading.primaryValue;
-
-    if (value >= reference.minimum && value <= reference.maximum) {
-      return 'Recent readings remain comfortably within your current reference range.';
-    }
-
-    return 'Your latest reading is outside the reference range. Continue monitoring and follow your care plan.';
+    final value = readings.last.primaryValue;
+    return value >= reference.minimum && value <= reference.maximum
+        ? VitalDetailKind.inRange
+        : VitalDetailKind.outOfRange;
   }
 }

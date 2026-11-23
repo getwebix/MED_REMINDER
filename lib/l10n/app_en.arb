@@ -2308,5 +2308,90 @@
       "percent": {"type": "int"}
     }
   },
-  "streaksShareFailed": "Could not open sharing. Please try again."
+  "streaksShareFailed": "Could not open sharing. Please try again.",
+  "vitalsChartTitleBp": "Blood Pressure Trend",
+  "vitalsChartTitleGlucose": "Blood Glucose Trend",
+  "vitalsChartTitleWeight": "Weight Trend",
+  "vitalsChartTitleHr": "Heart Rate Trend",
+  "vitalsChartSeriesBp": "Systolic / Diastolic",
+  "vitalsChartSeriesGlucose": "Blood Glucose",
+  "vitalsChartSeriesWeight": "Weight",
+  "vitalsChartSeriesHr": "Heart Rate",
+  "vitalsChartSystolic": "Systolic",
+  "vitalsChartDiastolic": "Diastolic",
+  "vitalsChartRefBp": "Target <120/80",
+  "vitalsChartRefGlucose": "Reference 70–140",
+  "vitalsChartRefHr": "Resting 60–100",
+  "vitalsChartRange": "{days}D",
+  "@vitalsChartRange": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "vitalsChartAvg": "AVG {value}",
+  "@vitalsChartAvg": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "vitalsChartNoReadings": "No readings available for this period.",
+  "vitalsChartTapHint": "Tap any point to inspect individual readings",
+  "vitalsChartLatest": "Latest Reading",
+  "vitalsChartNoLatest": "No latest reading available.",
+  "vitalsChartPulse": "Pulse {value} bpm",
+  "@vitalsChartPulse": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "vitalsChartToday": "Today, {time}",
+  "@vitalsChartToday": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "vitalsChartStatusNormal": "Normal",
+  "vitalsChartStatusElevated": "Elevated",
+  "vitalsChartStatusReview": "Review",
+  "vitalsChartStatusRecorded": "Recorded",
+  "vitalsChartTrendNotEnough": "Add more readings to build a trend.",
+  "vitalsChartTrendNotEnoughDetail": "Keep logging readings to see how they change.",
+  "vitalsChartTrendStable": "Stable over the last {days} days",
+  "@vitalsChartTrendStable": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "vitalsChartTrendUp": "{metric} rose over the last {days} days",
+  "@vitalsChartTrendUp": {
+    "placeholders": {
+      "metric": {"type": "String"},
+      "days": {"type": "int"}
+    }
+  },
+  "vitalsChartTrendDown": "{metric} fell over the last {days} days",
+  "@vitalsChartTrendDown": {
+    "placeholders": {
+      "metric": {"type": "String"},
+      "days": {"type": "int"}
+    }
+  },
+  "vitalsChartMetricBp": "Blood pressure",
+  "vitalsChartMetricGlucose": "Blood glucose",
+  "vitalsChartMetricWeight": "Weight",
+  "vitalsChartMetricHr": "Heart rate",
+  "vitalsChartDetailInRange": "Your latest reading is inside the reference range shown on the chart.",
+  "vitalsChartDetailOutRange": "Your latest reading is outside the reference range shown on the chart. If you are worried, talk to your doctor.",
+  "vitalsChartDetailNoRange": "Keep tracking regularly to see long-term changes.",
+  "vitalsChartLogNew": "Log New Reading",
+  "vitalsChartBack": "Back to Vitals",
+  "vitalsChartSaved": "Reading saved ✓",
+  "vitalsChartSemantics": "{title}, latest {value} {unit}",
+  "@vitalsChartSemantics": {
+    "placeholders": {
+      "title": {"type": "String"},
+      "value": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  }
 }
