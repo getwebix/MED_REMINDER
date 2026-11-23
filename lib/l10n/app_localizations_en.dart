@@ -937,7 +937,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSheetMarkTaken => 'Mark Taken';
 
   @override
-  String get homeSheetSnooze15 => 'Snooze 15 min';
+  String homeSheetSnooze(int minutes) {
+    return 'Snooze $minutes min';
+  }
 
   @override
   String get homeSheetUndo => 'Undo';
@@ -1417,9 +1419,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeQuickAccess => 'QUICK ACCESS';
-
-  @override
-  String get homeShortcuts => 'Shortcuts';
 
   @override
   String get homeQuickVitals => 'Vitals';

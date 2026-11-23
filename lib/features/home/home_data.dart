@@ -1,19 +1,13 @@
-/// Small helpers for the Home and vitals screens.
-///
-/// (The made-up members, doses and models that used to live here were dead
-/// code since Home moved to Firestore; removed in the Home optimisation.)
+/// Small helpers for the Home screen.
 library;
 
 class HomeData {
-  // ================= USER PROFILE IMAGE =================
-  /// null = icon. Backend: FirebaseAuth.instance.currentUser?.photoURL
-  static String? userProfileImage() => null;
+  HomeData._();
 
-  // ================= GREETING — by time of day =================
-  //
-  // Returns only the bucket; the text comes from AppLocalizations in the UI.
-  static String greetingBucket() {
-    final hour = DateTime.now().hour;
+  /// The part of the day, from the phone's clock; the screen turns it into
+  /// "Good morning / afternoon / evening" in the app language.
+  static String greetingBucket([DateTime? now]) {
+    final hour = (now ?? DateTime.now()).hour;
     if (hour < 12) return 'morning';
     if (hour < 17) return 'afternoon';
     return 'evening';

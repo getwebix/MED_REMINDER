@@ -171,8 +171,9 @@ Future<FakeSource> open(
   String? zone,
   List<MemberProfile>? members,
   Locale? locale,
+  Size size = const Size(900, 2400),
 }) async {
-  t.view.physicalSize = const Size(900, 2400);
+  t.view.physicalSize = size;
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
   final source = FakeSource()..zoneName = zone;
@@ -278,16 +279,20 @@ void main() {
     expect(source.calls, ['taken:m1:d1:u1']);
   });
 
-  testWidgets('snooze from the sheet calls snooze with 15 minutes', (t) async {
-    final source = await open(t, doses: [dose('d1', 'Metformin', 8)]);
-    await t.tap(find.text('Metformin').first);
-    await settle(t);
-    final snooze = find.text('Snooze 15 min');
-    expect(snooze, findsOneWidget);
-    await t.tap(snooze);
-    await settle(t);
-    expect(source.calls.single, startsWith('snooze:d1:'));
-  });
+  testWidgets(
+    'snooze from the sheet postpones by 10 minutes, same as the card button',
+    (t) async {
+      final source = await open(t, doses: [dose('d1', 'Metformin', 8)]);
+      await t.tap(find.text('Metformin').first);
+      await settle(t);
+      final snooze = find.text('Snooze 10 min');
+      expect(snooze, findsOneWidget);
+      await t.tap(snooze);
+      await settle(t);
+      expect(source.calls.single, startsWith('snooze:d1:'));
+      expect(source.calls.single, 'snooze:d1:10');
+    },
+  );
 
   testWidgets('a failing write shows an error and does not crash', (t) async {
     final source = await open(t, doses: [dose('d1', 'Metformin', 8)]);
@@ -454,7 +459,7 @@ void main() {
       await t.tap(find.text('Metformin').first);
       await settle(t);
       expect(find.text('Marcar como tomada'), findsOneWidget);
-      expect(find.text('Posponer 15 min'), findsOneWidget);
+      expect(find.text('Posponer 10 min'), findsOneWidget);
       expect(find.text('Mark Taken'), findsNothing);
     });
 
@@ -751,5 +756,64 @@ void main() {
     );
     expect(find.text('MISSED'), findsOneWidget);
     expect(find.text('SKIPPED'), findsNothing);
+  });
+
+  group('5 languages, all sizes', () {
+    for (final code in ['en', 'es', 'fr', 'ar', 'hi']) {
+      for (final size in const [
+        Size(320, 1400),
+        Size(390, 1600),
+        Size(768, 1400),
+      ]) {
+        testWidgets('$code ${size.width.toInt()}x${size.height.toInt()}', (
+          t,
+        ) async {
+          await open(
+            t,
+            locale: Locale(code),
+            size: size,
+            doses: [
+              dose('d1', 'Metformin', 8),
+              dose('d2', 'Aspirin', 9, status: DoseStatus.taken),
+              dose('d3', 'Vitamin D', 10, status: DoseStatus.skipped),
+            ],
+          );
+          final l10n = await AppLocalizations.delegate.load(Locale(code));
+          expect(find.text(l10n.homeQuickAccess), findsOneWidget);
+          expect(find.text(l10n.homeTodaySchedule), findsOneWidget);
+          expect(find.text(l10n.homeQuickVitals), findsOneWidget);
+          expect(find.text(l10n.homeActionSkip), findsWidgets);
+          expect(find.text('Shortcuts'), findsNothing);
+          expect(t.takeException(), isNull);
+        });
+      }
+    }
+  });
+
+  testWidgets('the quick links, member avatars and photo are real buttons', (
+    t,
+  ) async {
+    await open(t, doses: [dose('d1', 'Metformin', 8)]);
+    expect(find.byKey(const Key('home-quick-vitals')), findsOneWidget);
+    expect(find.byKey(const Key('home-quick-doctors')), findsOneWidget);
+    expect(find.byKey(const Key('home-quick-assistant')), findsOneWidget);
+    expect(find.byKey(const Key('home-quick-family')), findsOneWidget);
+    expect(
+      t.getSemantics(find.byKey(const Key('home-quick-vitals'))),
+      matchesSemantics(
+        label: 'Vitals',
+        isButton: true,
+        hasTapAction: true,
+        hasEnabledState: false,
+      ),
+    );
+    expect(find.byKey(const Key('home-photo')), findsOneWidget);
+    expect(find.byKey(const Key('home-member-m1')), findsOneWidget);
+    expect(find.byKey(const Key('home-add-member')), findsOneWidget);
+  });
+
+  testWidgets('the + button has a name for screen readers', (t) async {
+    await open(t);
+    expect(find.byTooltip('Add Medication'), findsOneWidget);
   });
 }

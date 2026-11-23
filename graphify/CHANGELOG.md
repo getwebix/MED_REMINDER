@@ -481,3 +481,13 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - The two vital enums were merged (Log Vitals now uses the same `VitalType` as the list and chart); the 1,090-line list is 2 files, the 1,162-line Log Vitals is 3 files (screen, parts, data); Roman-Urdu / TODO comments are gone; loading, saving, the newest reading and the health import go through seams so the screens are tested without Firestore. Type chips and the + / add buttons are at least 44 px with spoken labels.
 - Tests (46 new): list cards and values, no invented cards or claims, empty / failed / no-profile, + and card navigation, Sync now (not Pro, denied), Log Vitals (nothing pre-filled, fields per type, status while typing, last reading, empty / valid / refused / no-profile saves), and both screens in 5 languages x 320/390/768. Checked on the emulator (English).
 - Not changed: the rest of Home (1d).
+
+## Home - step 1d (Home screen, Notifications inbox)
+- The 1,957-line Home screen is 3 files: the screen (streams, profile, dose actions), `home_parts.dart` (header, family bar, progress card, quick links, filter chips) and `home_dose_card.dart` (dose card, action buttons, status badge). Old "M7" / Roman-Urdu comments and the one-line forwarding methods are gone; `HomeData` lost its unused photo helper.
+- Found and fixed with the new 320 px tests: the "Today's Schedule" row (title + All / Pending / Taken) overflowed on a narrow phone and in French / Spanish / Arabic / Hindi: the filters now drop under the title when they do not fit; the time on a dose card could overflow next to a long status badge: it now shortens with "...".
+- Snooze was 10 minutes on the card button but 15 on the sheet ("Snooze 15 min"): both are 10 now and the sheet says so in the app language (one shared value).
+- Removed the "Shortcuts" label next to Quick Access: it looked like a link and did nothing.
+- Screen readers: the profile photo, each family member, "Add", the four quick links and the + button are announced as buttons with a name (the + has a tooltip); the filter chips are 44 px tall to tap; quick links have a ripple.
+- Notifications inbox: checked, no change needed (already in 5 languages, tested, 48 px chips).
+- Tests: Home in 5 languages x 320 / 390 / 768 (with a pending, a taken and a skipped dose), the quick links and the + as real buttons, snooze 10 on the sheet. Checked on the emulator (English).
+- Not changed: the default name "Sarah" in ProfileController (before a profile is stored) - to be removed in the Profile step.

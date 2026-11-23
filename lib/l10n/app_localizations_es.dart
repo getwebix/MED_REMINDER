@@ -941,7 +941,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeSheetMarkTaken => 'Marcar como tomada';
 
   @override
-  String get homeSheetSnooze15 => 'Posponer 15 min';
+  String homeSheetSnooze(int minutes) {
+    return 'Posponer $minutes min';
+  }
 
   @override
   String get homeSheetUndo => 'Deshacer';
@@ -1430,9 +1432,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeQuickAccess => 'ACCESO RÁPIDO';
-
-  @override
-  String get homeShortcuts => 'Atajos';
 
   @override
   String get homeQuickVitals => 'Signos';

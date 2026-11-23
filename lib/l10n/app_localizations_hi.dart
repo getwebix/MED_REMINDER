@@ -942,7 +942,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeSheetMarkTaken => 'ली गई चिह्नित करें';
 
   @override
-  String get homeSheetSnooze15 => '15 मिनट के लिए टालें';
+  String homeSheetSnooze(int minutes) {
+    return '$minutes मिनट के लिए टालें';
+  }
 
   @override
   String get homeSheetUndo => 'पूर्ववत करें';
@@ -1423,9 +1425,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeQuickAccess => 'त्वरित पहुँच';
-
-  @override
-  String get homeShortcuts => 'शॉर्टकट';
 
   @override
   String get homeQuickVitals => 'वाइटल्स';

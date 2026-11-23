@@ -3,10 +3,8 @@ import '../settings/reminder_readiness_card.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/medicine_type.dart';
-import '../../widgets/medicine_photo.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/error_retry_view.dart';
 import '../../core/services/access_guard.dart';
@@ -27,8 +25,9 @@ import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/dose.dart' as dose_model;
 import '../../repositories/auth_repository.dart';
+import 'home_dose_card.dart';
 import 'home_dose_source.dart';
-import '../../widgets/app_avatar.dart';
+import 'home_parts.dart';
 import '../../widgets/profile_photo_picker.dart';
 import '../assistant/assistant_gate.dart';
 import '../doctors/doctors_screen.dart';
@@ -40,14 +39,13 @@ import 'streaks_stats_screen.dart';
 import 'vitals_list_screen.dart';
 import '../meds/missed_dose_reason_sheet.dart';
 
-/// ============================================================
-/// HOME — app ka dil!
+/// The Home tab: the profile and family bar, today's progress, quick links, and
+/// today's doses with Taken / Skip / Snooze.
 ///
-/// M7 UPDATE:
-/// Doses ab Firestore se real-time aate hain (DoseRepository).
-/// Logging actions (Take/Skip/Snooze/Undo) DoseRepository ke
-/// through persist hote hain — local setState nahi.
-/// ============================================================
+/// Today's doses are a live Firestore stream of the selected profile (cut at
+/// midnight in the profile's own time zone); every action is written through
+/// [HomeDoseSource], so Firestore (and any caregiver's phone) is the one source
+/// of truth. Offline, a write is queued by Firestore and the screen says so.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -66,6 +64,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  /// How long Snooze (the card button and the sheet) postpones a reminder.
+  static const int _snoozeMinutes = 10;
+
   HomeFilter _filter = HomeFilter.all;
 
   late final HomeDoseSource _dose =
@@ -88,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _membersLoading = true;
   bool _didResolveInitialMember = false;
 
-  // ============ DOSES (M7 — Firestore stream) ============
+  // ============ DOSES ============
   List<dose_model.Dose> _doses = [];
 
   /// Real streak of the selected profile; null until known (the header shows
@@ -153,8 +154,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     return selected.profileImagePath;
   }
-
-  // ============ FILTERED DOSES (M7) ============
 
   // ============================================================
   // LIFECYCLE
@@ -225,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   // ============================================================
-  // M7: DOSES STREAM (Firestore)
+  // DOSES STREAM (Firestore)
   // ============================================================
 
   void _subscribeDoses() {
@@ -455,7 +454,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   // ============================================================
-  // DOSE ACTIONS (M7 — DoseRepository)
+  // DOSE ACTIONS
   // ============================================================
 
   /// Runs a dose write without hanging offline. Shows the message when the
@@ -553,11 +552,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _openDoseSheet(dose_model.Dose dose) {
-    _showInlineDoseActions(dose);
-  }
-
-  void _showInlineDoseActions(dose_model.Dose dose) {
+  /// The sheet of a dose card tap: Taken / Skip / Snooze / Undo, whichever
+  /// applies to the dose's state.
+  void _showDoseActions(dose_model.Dose dose) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
@@ -623,10 +620,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   OutlinedButton.icon(
                     onPressed: () {
                       Navigator.pop(context);
-                      _snoozeDose(dose, 15);
+                      _snoozeDose(dose, _snoozeMinutes);
                     },
                     icon: const Icon(Icons.snooze_rounded),
-                    label: Text(l10n.homeSheetSnooze15),
+                    label: Text(l10n.homeSheetSnooze(_snoozeMinutes)),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.formAccent,
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -802,7 +799,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       backgroundColor: AppColors.background,
       body: Column(
         children: [
-          _HomeHeader(
+          HomeHeader(
             greeting: greeting,
             dateLabel: dateLabel,
             streakDays: _streak,
@@ -836,6 +833,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
         child: FloatingActionButton(
           heroTag: null,
+          tooltip: AppLocalizations.of(context).addMedTitle,
           onPressed: _addMedicine,
           backgroundColor: AppColors.formAccent,
           foregroundColor: AppColors.surface,
@@ -877,46 +875,51 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 // Reminders blocked or at risk (notifications, exact alarms, battery
                 // saving): asks for the permission from inside the app.
                 const ReminderReadinessCard(autoPrompt: true),
-                _ProgressCard(
+                HomeProgressCard(
                   progress: _summary.progress,
                   taken: _summary.taken,
                   pending: _summary.pending,
                   missed: _summary.missed,
                 ),
                 const SizedBox(height: 16),
-                _QuickAccessSection(
+                HomeQuickAccess(
                   onVitalsTap: _openVitals,
                   onDoctorsTap: _openDoctors,
                   onAssistantTap: _openAssistant,
                   onProfilesTap: _openProfiles,
                 ),
                 const SizedBox(height: 16),
-                Row(
+                // On a narrow screen or in a long language the filters drop
+                // under the title instead of overflowing.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
-                    Expanded(
-                      child: Text(
-                        l10n.homeTodaySchedule,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.formAccent,
-                        ),
+                    Text(
+                      l10n.homeTodaySchedule,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.formAccent,
                       ),
                     ),
-                    for (final filter in HomeFilter.values)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 5),
-                        child: _FilterChip(
-                          label: filterLabel(filter),
-                          isSelected: filter == _filter,
-                          onTap: () {
-                            setState(() {
-                              _filter = filter;
-                              _visible = HomeDoseFilter.apply(_doses, filter);
-                            });
-                          },
-                        ),
-                      ),
+                    Wrap(
+                      spacing: 5,
+                      children: [
+                        for (final filter in HomeFilter.values)
+                          HomeFilterChip(
+                            label: filterLabel(filter),
+                            isSelected: filter == _filter,
+                            onTap: () {
+                              setState(() {
+                                _filter = filter;
+                                _visible = HomeDoseFilter.apply(_doses, filter);
+                              });
+                            },
+                          ),
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -963,13 +966,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 return Padding(
                   key: ValueKey<String>(dose.id),
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _DoseCard(
+                  child: HomeDoseCard(
                     dose: dose,
                     type: _medicineTypes[dose.medicationId],
                     onTaken: () => _markTaken(dose),
                     onSkip: (reason) => _skipDose(dose, reason: reason),
-                    onSnooze: (minutes) => _snoozeDose(dose, minutes),
-                    onCardTap: () => _openDoseSheet(dose),
+                    onSnooze: () => _snoozeDose(dose, _snoozeMinutes),
+                    onCardTap: () => _showDoseActions(dose),
                   ),
                 );
               },
@@ -1005,952 +1008,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             textAlign: TextAlign.center,
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ============================================================
-// DARK HEADER — selected profile + family + streak
-// ============================================================
-
-class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({
-    required this.greeting,
-    required this.dateLabel,
-    required this.streakDays,
-    this.selectedMemberImagePath,
-    required this.selectedMemberName,
-    required this.selectedMemberId,
-    required this.members,
-    required this.membersLoading,
-    required this.onMemberTap,
-    required this.onStreakTap,
-    required this.onProfilePhotoTap,
-    required this.onAddMemberTap,
-    required this.onNotificationsTap,
-    required this.hasAlert,
-  });
-
-  final String greeting;
-  final String dateLabel;
-  final int? streakDays;
-  final String? selectedMemberImagePath;
-  final String selectedMemberName;
-  final String? selectedMemberId;
-  final List<MemberProfile> members;
-  final bool membersLoading;
-  final ValueChanged<MemberProfile> onMemberTap;
-  final VoidCallback onStreakTap;
-  final VoidCallback onProfilePhotoTap;
-  final VoidCallback onAddMemberTap;
-  final VoidCallback onNotificationsTap;
-  final bool hasAlert;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: AppColors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-      ),
-      child: _content(context, l10n),
-    );
-  }
-
-  Widget _content(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      width: double.infinity,
-      color: AppColors.headerDark,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 13),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: onProfilePhotoTap,
-                    child: AppAvatar(
-                      size: 34,
-                      imagePath: selectedMemberImagePath,
-                      useSelectedProfileImage: false,
-                      ringColor: AppColors.surface,
-                      ringWidth: 2,
-                    ),
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      l10n.homeGreetingWithName(greeting, selectedMemberName),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.surface,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Semantics(
-                    button: true,
-                    label: l10n.inboxBellLabel,
-                    excludeSemantics: true,
-                    onTap: onNotificationsTap,
-                    child: InkResponse(
-                      key: const Key('home-bell'),
-                      onTap: onNotificationsTap,
-                      radius: 26,
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            const Icon(
-                              Icons.notifications_none_rounded,
-                              color: AppColors.surface,
-                              size: 24,
-                            ),
-                            // A dot only while something needs attention.
-                            if (hasAlert)
-                              Positioned(
-                                top: 11,
-                                right: 12,
-                                child: Container(
-                                  key: const Key('home-bell-dot'),
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.notificationDot,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (membersLoading && members.isEmpty)
-                const SizedBox(
-                  height: 60,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.surface,
-                      ),
-                    ),
-                  ),
-                )
-              else
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < members.length; i++) ...[
-                        if (i != 0) const SizedBox(width: 17),
-                        _FamilyMemberAvatar(
-                          member: members[i],
-                          isSelected: members[i].id == selectedMemberId,
-                          onTap: () => onMemberTap(members[i]),
-                        ),
-                      ],
-                      if (members.isNotEmpty) const SizedBox(width: 17),
-                      _AddMemberButton(onTap: onAddMemberTap),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      dateLabel,
-                      style: const TextStyle(
-                        color: AppColors.headerSubtext,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                  if (streakDays != null)
-                    Material(
-                      color: AppColors.transparent,
-                      child: InkWell(
-                        onTap: onStreakTap,
-                        borderRadius: BorderRadius.circular(20),
-                        child: Container(
-                          height: 30,
-                          padding: const EdgeInsets.symmetric(horizontal: 11),
-                          decoration: BoxDecoration(
-                            color: AppColors.formAccent,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.local_fire_department_rounded,
-                                color: AppColors.homeStreakFlame,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                l10n.homeDayStreak(streakDays!),
-                                style: const TextStyle(
-                                  color: AppColors.surface,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(width: 3),
-                              const Icon(
-                                Icons.chevron_right_rounded,
-                                color: AppColors.surface,
-                                size: 15,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================================
-// FAMILY MEMBER AVATAR
-// ============================================================
-
-class _FamilyMemberAvatar extends StatelessWidget {
-  const _FamilyMemberAvatar({
-    required this.member,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final MemberProfile member;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        children: [
-          AppAvatar(
-            size: 40,
-            imagePath: member.profileImagePath,
-            useSelectedProfileImage: false,
-            ringColor: isSelected
-                ? AppColors.avatarSelected
-                : AppColors.surface.withValues(alpha: 0.54),
-            ringWidth: isSelected ? 2 : 1,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            member.displayName,
-            style: TextStyle(
-              color: isSelected
-                  ? AppColors.surface
-                  : AppColors.surface.withValues(alpha: 0.70),
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ============================================================
-// ADD MEMBER
-// ============================================================
-
-class _AddMemberButton extends StatelessWidget {
-  const _AddMemberButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        children: [
-          const CircleAvatar(
-            radius: 20,
-            backgroundColor: AppColors.transparent,
-            child: Icon(Icons.add, color: AppColors.surface, size: 22),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            AppLocalizations.of(context).homeAdd,
-            style: TextStyle(
-              color: AppColors.surface.withValues(alpha: 0.70),
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ============================================================
-// PROGRESS CARD
-// ============================================================
-
-class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({
-    required this.progress,
-    required this.taken,
-    required this.pending,
-    required this.missed,
-  });
-
-  final double progress;
-  final int taken;
-  final int pending;
-  final int missed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Container(
-      height: 96,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.textPrimary.withValues(alpha: 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 62,
-            height: 62,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: 60,
-                  height: 60,
-                  child: CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 7,
-                    strokeCap: StrokeCap.round,
-                    backgroundColor: AppColors.progressTrack,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.formAccent,
-                    ),
-                  ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${(progress * 100).round()}%',
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 17,
-                        height: 1,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      l10n.homeDaily,
-                      style: const TextStyle(
-                        color: AppColors.formAccent,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const Spacer(),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _dotStat(AppColors.success, l10n.homeStatTaken(taken)),
-                const SizedBox(height: 8),
-                _dotStat(AppColors.accentOrange, l10n.homeStatPending(pending)),
-                const SizedBox(height: 8),
-                _dotStat(AppColors.error, l10n.homeStatMissed(missed)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _dotStat(Color color, String label) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 7),
-        // Flexible: a longer translation must not overflow the card.
-        Flexible(
-          child: Text(
-            label,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: color,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ============================================================
-// QUICK ACCESS
-// ============================================================
-
-class _QuickAccessSection extends StatelessWidget {
-  const _QuickAccessSection({
-    required this.onVitalsTap,
-    required this.onDoctorsTap,
-    required this.onAssistantTap,
-    required this.onProfilesTap,
-  });
-
-  final VoidCallback onVitalsTap;
-  final VoidCallback onDoctorsTap;
-  final VoidCallback onAssistantTap;
-  final VoidCallback onProfilesTap;
-
-  static const List<String> _images = [
-    'assets/images/vitals.png',
-    'assets/images/doctors.png',
-    'assets/images/AI_assets.png',
-    'assets/images/family.png',
-  ];
-
-  String _itemLabel(AppLocalizations l10n, int index) {
-    return switch (index) {
-      0 => l10n.homeQuickVitals,
-      1 => l10n.homeQuickDoctors,
-      2 => l10n.homeQuickAI,
-      _ => l10n.homeQuickFamily,
-    };
-  }
-
-  void _onItemTap(BuildContext context, int index) {
-    if (index == 0) {
-      onVitalsTap();
-      return;
-    }
-    if (index == 1) {
-      onDoctorsTap();
-      return;
-    }
-    if (index == 2) {
-      onAssistantTap();
-      return;
-    }
-    if (index == 3) {
-      onProfilesTap();
-      return;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              l10n.homeQuickAccess,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
-              ),
-            ),
-            Text(
-              l10n.homeShortcuts,
-              style: const TextStyle(color: AppColors.formAccent, fontSize: 13),
-            ),
-          ],
-        ),
-        const SizedBox(height: 9),
-        Row(
-          children: [
-            for (var i = 0; i < _images.length; i++) ...[
-              if (i != 0) const SizedBox(width: 7),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => _onItemTap(context, i),
-                  child: Container(
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(9),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.textPrimary.withValues(alpha: 0.035),
-                          blurRadius: 5,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          _images[i],
-                          width: 36,
-                          height: 36,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          _itemLabel(l10n, i),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.formAccent,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-// ============================================================
-// FILTER CHIP
-// ============================================================
-
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 30,
-          padding: const EdgeInsets.symmetric(horizontal: 11),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.formAccent : AppColors.transparent,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.formAccent),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: isSelected ? AppColors.surface : AppColors.formAccent,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================================
-// DOSE CARD (M7 — dose_model.Dose)
-// ============================================================
-
-class _DoseCard extends StatelessWidget {
-  const _DoseCard({
-    required this.dose,
-    required this.type,
-    required this.onTaken,
-    required this.onSkip,
-    required this.onSnooze,
-    required this.onCardTap,
-  });
-
-  final dose_model.Dose dose;
-
-  /// The kind of medicine (null while unknown: a plain icon is shown).
-  final MedicineType? type;
-  final VoidCallback onTaken;
-  final void Function(String? reason) onSkip;
-  final void Function(int minutes) onSnooze;
-  final VoidCallback onCardTap;
-
-  String _timeLabel(BuildContext context) =>
-      formatDoseTime(context, dose.scheduledAt);
-
-  Future<void> _confirmSkipWithReason(BuildContext context) async {
-    final choice = await MissedDoseReasonSheet.show(
-      context,
-      medName: dose.medName,
-      scheduledTimeLabel: _timeLabel(context),
-    );
-    // Sheet closed without choosing: the dose is NOT skipped.
-    if (choice == null) return;
-    onSkip(choice.reason);
-  }
-
-  String get _detailsLabel {
-    if (dose.doseLabel != null && dose.doseLabel!.isNotEmpty) {
-      return dose.doseLabel!;
-    }
-    return dose.medName;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    final isTaken = dose.status == dose_model.DoseStatus.taken;
-    final isSkipped = dose.status == dose_model.DoseStatus.skipped;
-    final isPending =
-        dose.status == dose_model.DoseStatus.pending ||
-        dose.status == dose_model.DoseStatus.snoozed;
-
-    return GestureDetector(
-      onTap: (isPending || isTaken) ? onCardTap : null,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(15),
-          border: isPending
-              ? Border.all(color: AppColors.formAccent, width: 1.2)
-              : null,
-          boxShadow: [
-            BoxShadow(
-              color: isPending
-                  ? AppColors.formAccent.withValues(alpha: 0.30)
-                  : AppColors.textPrimary.withValues(alpha: 0.035),
-              offset: const Offset(0, 4),
-              blurRadius: isPending ? 0 : 6,
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (type != null)
-                  MedicinePhoto(type: type!, size: 46)
-                else
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.cardFill,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.textPrimary.withValues(alpha: 0.08),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      isTaken ? Icons.check_rounded : Icons.medication_outlined,
-                      size: 24,
-                      color: isTaken
-                          ? AppColors.success
-                          : isPending
-                          ? AppColors.formAccent
-                          : AppColors.fieldHint,
-                    ),
-                  ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        dose.medName,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          decoration: isTaken
-                              ? TextDecoration.lineThrough
-                              : null,
-                          decorationColor: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _detailsLabel,
-                        style: const TextStyle(
-                          color: AppColors.formSubtitle,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        children: [
-                          Icon(
-                            isTaken ? Icons.check_circle : Icons.access_time,
-                            size: 14,
-                            color: isTaken
-                                ? AppColors.success
-                                : AppColors.formSubtitle,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _timeLabel(context),
-                            style: TextStyle(
-                              color: isTaken
-                                  ? AppColors.success
-                                  : AppColors.formSubtitle,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                _StatusBadge(status: dose.status),
-              ],
-            ),
-            if (isPending) ...[
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _actionButton(
-                      '✓ ${l10n.homeActionTaken}',
-                      filled: true,
-                      onTap: onTaken,
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: _actionButton(
-                      l10n.homeActionSkip,
-                      onTap: () => _confirmSkipWithReason(context),
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: _actionButton(
-                      l10n.homeActionSnooze,
-                      onTap: () => onSnooze(10),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (isSkipped) ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.homeSkippedNote,
-                style: const TextStyle(
-                  color: AppColors.error,
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _actionButton(
-    String label, {
-    required VoidCallback onTap,
-    bool filled = false,
-  }) {
-    return _DoseActionButton(label: label, onTap: onTap, filled: filled);
-  }
-}
-
-/// One of the Taken / Skip / Snooze buttons: a real button for screen readers,
-/// with a ripple and a touch target of at least 48 px.
-class _DoseActionButton extends StatelessWidget {
-  const _DoseActionButton({
-    required this.label,
-    required this.onTap,
-    this.filled = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: filled ? AppColors.formAccent : AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: AppColors.formAccent),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Center(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: filled ? AppColors.surface : AppColors.formAccent,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================================
-// STATUS BADGE (M7 — dose_model.DoseStatus)
-// ============================================================
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status});
-
-  final dose_model.DoseStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    switch (status) {
-      case dose_model.DoseStatus.pending:
-        return _badge(
-          background: AppColors.pendingBackground,
-          foreground: AppColors.statusPendingText,
-          text: l10n.homeStatusPending,
-        );
-      case dose_model.DoseStatus.taken:
-        return _badge(
-          background: AppColors.successBackground,
-          foreground: AppColors.success,
-          text: '✓ ${l10n.homeStatusTaken}',
-        );
-      case dose_model.DoseStatus.snoozed:
-        return _badge(
-          background: AppColors.pendingBackground,
-          foreground: AppColors.formAccent,
-          text: l10n.homeStatusPending,
-        );
-      case dose_model.DoseStatus.missed:
-        return _badge(
-          background: AppColors.hintBackground,
-          foreground: AppColors.error,
-          text: l10n.homeStatusMissed,
-        );
-      case dose_model.DoseStatus.skipped:
-        return _badge(
-          background: AppColors.hintBackground,
-          foreground: AppColors.hintAccent,
-          text: l10n.homeStatusSkipped,
-        );
-    }
-  }
-
-  Widget _badge({
-    required Color background,
-    required Color foreground,
-    required String text,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: foreground,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
       ),
     );
   }

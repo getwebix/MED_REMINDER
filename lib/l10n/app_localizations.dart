@@ -1682,11 +1682,11 @@ abstract class AppLocalizations {
   /// **'Mark Taken'**
   String get homeSheetMarkTaken;
 
-  /// No description provided for @homeSheetSnooze15.
+  /// No description provided for @homeSheetSnooze.
   ///
   /// In en, this message translates to:
-  /// **'Snooze 15 min'**
-  String get homeSheetSnooze15;
+  /// **'Snooze {minutes} min'**
+  String homeSheetSnooze(int minutes);
 
   /// No description provided for @homeSheetUndo.
   ///
@@ -2569,12 +2569,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QUICK ACCESS'**
   String get homeQuickAccess;
-
-  /// No description provided for @homeShortcuts.
-  ///
-  /// In en, this message translates to:
-  /// **'Shortcuts'**
-  String get homeShortcuts;
 
   /// No description provided for @homeQuickVitals.
   ///

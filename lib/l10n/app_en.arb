@@ -304,7 +304,8 @@
   "inboxPartial": "Some items could not be loaded. Pull down to try again.",
   "inboxBellLabel": "Notifications",
   "homeSheetMarkTaken": "Mark Taken",
-  "homeSheetSnooze15": "Snooze 15 min",
+  "homeSheetSnooze": "Snooze {minutes} min",
+  "@homeSheetSnooze": {"placeholders": {"minutes": {"type": "int"}}},
   "homeSheetUndo": "Undo",
   "homeNoDosesToday": "No doses scheduled for today.",
   "skipSheetTitle": "Why are you skipping this dose?",
@@ -529,7 +530,6 @@
     }
   },
   "homeQuickAccess": "QUICK ACCESS",
-  "homeShortcuts": "Shortcuts",
   "homeQuickVitals": "Vitals",
   "homeQuickDoctors": "Doctors",
   "homeQuickAI": "AI Assist",
