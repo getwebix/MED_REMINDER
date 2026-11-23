@@ -1186,6 +1186,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Subscriptions renew automatically until you cancel them in your store account settings.';
 
   @override
+  String get notifDoseTitle => 'Dose reminders';
+
+  @override
+  String get notifDoseSubtitle => 'Remind me at each dose time';
+
+  @override
+  String get privTitle => 'Privacy & Security';
+
+  @override
+  String get privAppLockTitle => 'App lock';
+
+  @override
+  String get privAppLockSubtitle =>
+      'Ask for your fingerprint, face or phone PIN to open the app';
+
+  @override
+  String get privPolicy => 'Privacy Policy';
+
+  @override
+  String get privTerms => 'Terms of Service';
+
+  @override
   String get accTitle => 'Account';
 
   @override
@@ -3380,10 +3402,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsTitle => 'Notifications';
 
   @override
-  String get notificationsSubtitle =>
-      'Sync reminder habits with your daily rhythm';
-
-  @override
   String get sectionAlertTypes => 'Alert Types';
 
   @override
@@ -3420,9 +3438,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quietHoursLabel => 'Quiet Hours';
 
   @override
-  String get quietHoursRange => '10:00 PM – 7:00 AM';
-
-  @override
   String get quietHoursDoseNote =>
       'Quiet hours only delay refill and appointment alerts. Your own dose reminders always ring on time.';
 
@@ -3434,11 +3449,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get snackbarSavedDone => 'Preferences Saved!';
-
-  @override
-  String snackbarSaveFailed(Object error) {
-    return 'Save failed: $error';
-  }
 
   @override
   String minutesFormat(int minutes) {

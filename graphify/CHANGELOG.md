@@ -380,3 +380,21 @@ Done:
 - Split: account_screen.dart (flows, about 400 lines) + account_parts.dart (profile card, info, security, buttons, danger zone, delete sheet); `account_data.dart` deleted; 26 new ARB keys in 5 languages; text 12 sp, tap targets 48.
 - Tests: new `account_screen_test.dart`, 46 tests (what it shows, real sign-in methods, saving, password reset, log out, deletion: sheet, schedule, failure, scheduled/due status, store and export links, photo, 5 languages x 3 sizes). The 320 px run found the "Export data" button overflowing in French and Hindi: fixed.
 - Not changed / for the owner: deleting an account runs 7 days after the request when the app is next opened (Spark plan has no server job) - the sheet already says so. Not on the emulator yet (Step 6).
+
+## Settings - step 5a (Notifications, Privacy & Security)
+Notifications - found:
+- 12 texts of the screen (title, section names, "Re-remind after", Save, minutes ...) had NO Spanish, French or Arabic translation: those users saw English. The alert names ("Dose Reminders", "Refill Alerts", "Caregiver Alerts") were English constants in a data file.
+- "Refill Alerts" and "Caregiver Alerts" switches did nothing: no code reads `refillEnabled` / `caregiverEnabled` (caregiver alerts need a server push, which the Spark plan does not have); "Alert family if a dose is missed" promised something that cannot happen.
+- A failed read showed the DEFAULT settings as if they were the person's own (`getSettings` never throws), and Save could then write them over the real ones. No retry. The error screen showed the raw exception and had no back arrow. `late final AppLocalizations l10n` was assigned in `didChangeDependencies`, which runs again when the language changes (a crash waiting to happen).
+- Save wrote 22:00-07:00 over the stored quiet hours and a made-up quiet-hours label; it did nothing (silently) when nobody was signed in; the failure message showed the raw error on a green background; it was always enabled.
+Notifications - done:
+- `NotificationsSource` seam; `SettingsRepository.loadSettings` THROWS on a failed read (`getSettings` still fails soft for the scheduler). Skeleton while loading; a failed read shows "Could not load settings" with Try again; no sign-in does the same.
+- Only what the app acts on is offered: dose reminders, the repeat time, quiet hours (with the SAVED times in the phone's time format) and hiding names on the lock screen. Saving keeps the values that have no switch (refill, caregiver, quiet times) exactly as stored and applies the choice at once (names on the lock screen, reminders re-scheduled). Save is disabled until something changed, guards a double tap, shows a localized red message on failure.
+- 12 texts translated into es/fr/ar; new ones for the dose row; 3 unused texts removed; `notifications_data.dart` deleted; 12 sp texts, 48 dp menu.
+Privacy & Security - found:
+- An "ACTIVE SESSIONS" list that was invented for everybody ("iPhone 15 - this device", "iPad Pro - last active 2 days ago") with a "Sign Out" button that only changed a word on screen ("Device signed out securely.") - a false security assurance.
+- "Your health data is end-to-end encrypted with zero-knowledge keys and never sold": not true of this app. "Privacy Policy & HIPAA Terms" (a compliance claim) opened "coming soon" although the real Privacy Policy and Terms exist.
+- English only (title, labels), "Face ID" on Android, an unreadable-choice crash path for the assistant permission (a failed read left the switch dead), small texts and a 32 dp button.
+Privacy & Security - done:
+- `PrivacySource` seam. The screen offers the app lock (real, this phone only), the AI assistant permission (a failed read is shown as off and stays usable) and two rows that open the REAL Privacy Policy and Terms of Service sheets. The fake sessions, the sign-out button, the encryption/never-sold claim and "HIPAA" are gone. 7 new texts in 5 languages; `privacy_security_data.dart` deleted.
+Tests: new `notifications_screen_test.dart` (31) and `privacy_security_screen_test.dart` (29): shown values, no dead switches, odd stored values, loading/failure/retry, save preserves untouched values, failure, double tap, app lock results, assistant permission paths, legal rows, 5 languages x 3 sizes. Not on the emulator yet (Step 6).

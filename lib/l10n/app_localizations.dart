@@ -2150,6 +2150,48 @@ abstract class AppLocalizations {
   /// **'Subscriptions renew automatically until you cancel them in your store account settings.'**
   String get subFooter;
 
+  /// No description provided for @notifDoseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose reminders'**
+  String get notifDoseTitle;
+
+  /// No description provided for @notifDoseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me at each dose time'**
+  String get notifDoseSubtitle;
+
+  /// No description provided for @privTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Security'**
+  String get privTitle;
+
+  /// No description provided for @privAppLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get privAppLockTitle;
+
+  /// No description provided for @privAppLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for your fingerprint, face or phone PIN to open the app'**
+  String get privAppLockSubtitle;
+
+  /// No description provided for @privPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privPolicy;
+
+  /// No description provided for @privTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get privTerms;
+
   /// No description provided for @accTitle.
   ///
   /// In en, this message translates to:
@@ -5780,12 +5822,6 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get notificationsTitle;
 
-  /// No description provided for @notificationsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync reminder habits with your daily rhythm'**
-  String get notificationsSubtitle;
-
   /// No description provided for @sectionAlertTypes.
   ///
   /// In en, this message translates to:
@@ -5858,12 +5894,6 @@ abstract class AppLocalizations {
   /// **'Quiet Hours'**
   String get quietHoursLabel;
 
-  /// No description provided for @quietHoursRange.
-  ///
-  /// In en, this message translates to:
-  /// **'10:00 PM – 7:00 AM'**
-  String get quietHoursRange;
-
   /// Hint under the quiet hours switch: dose reminders are never delayed.
   ///
   /// In en, this message translates to:
@@ -5887,12 +5917,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preferences Saved!'**
   String get snackbarSavedDone;
-
-  /// No description provided for @snackbarSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Save failed: {error}'**
-  String snackbarSaveFailed(Object error);
 
   /// No description provided for @minutesFormat.
   ///

@@ -1198,6 +1198,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les abonnements se renouvellent automatiquement jusqu\'à ce que vous les annuliez dans les réglages de votre compte du store.';
 
   @override
+  String get notifDoseTitle => 'Rappels de prise';
+
+  @override
+  String get notifDoseSubtitle => 'Me rappeler à l\'heure de chaque prise';
+
+  @override
+  String get privTitle => 'Confidentialité et sécurité';
+
+  @override
+  String get privAppLockTitle => 'Verrouillage de l\'app';
+
+  @override
+  String get privAppLockSubtitle =>
+      'Demander votre empreinte, visage ou code du téléphone pour ouvrir l\'app';
+
+  @override
+  String get privPolicy => 'Politique de confidentialité';
+
+  @override
+  String get privTerms => 'Conditions d\'utilisation';
+
+  @override
   String get accTitle => 'Compte';
 
   @override
@@ -3413,23 +3435,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reviewScanConfirmContinue => 'Confirmer et continuer →';
 
   @override
-  String get couldNotLoadSettings => 'Could not load settings';
+  String get couldNotLoadSettings => 'Impossible de charger les réglages';
 
   @override
   String get notificationsTitle => 'Notifications';
 
   @override
-  String get notificationsSubtitle =>
-      'Sync reminder habits with your daily rhythm';
+  String get sectionAlertTypes => 'Types d\'alertes';
 
   @override
-  String get sectionAlertTypes => 'Alert Types';
+  String get sectionEscalationTiming => 'Délai de relance';
 
   @override
-  String get sectionEscalationTiming => 'Escalation Timing';
-
-  @override
-  String get sectionQuietHours => 'Quiet Hours';
+  String get sectionQuietHours => 'Heures calmes';
 
   @override
   String get alertDoseTitle => 'Dose Reminders';
@@ -3450,34 +3468,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get alertCaregiverSubtitle => 'Alert family if a dose is missed';
 
   @override
-  String get escalationLabel => 'Re-remind after';
+  String get escalationLabel => 'Rappeler à nouveau après';
 
   @override
-  String get escalationMinutesDesc => 'If a dose is unconfirmed, remind again';
+  String get escalationMinutesDesc =>
+      'Si une prise n\'est pas confirmée, rappeler à nouveau';
 
   @override
-  String get quietHoursLabel => 'Quiet Hours';
-
-  @override
-  String get quietHoursRange => '10:00 PM – 7:00 AM';
+  String get quietHoursLabel => 'Heures calmes';
 
   @override
   String get quietHoursDoseNote =>
       'Les heures calmes ne retardent que les alertes de renouvellement et de rendez-vous. Vos rappels de prise sonnent toujours à l\'heure.';
 
   @override
-  String get btnSavePreferences => 'Save Preferences';
+  String get btnSavePreferences => 'Enregistrer les préférences';
 
   @override
-  String get snackbarSaved => 'Preferences saved';
+  String get snackbarSaved => 'Préférences enregistrées';
 
   @override
-  String get snackbarSavedDone => 'Preferences Saved!';
-
-  @override
-  String snackbarSaveFailed(Object error) {
-    return 'Save failed: $error';
-  }
+  String get snackbarSavedDone => 'Préférences enregistrées !';
 
   @override
   String minutesFormat(int minutes) {

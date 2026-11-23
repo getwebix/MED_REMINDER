@@ -1192,6 +1192,28 @@ class AppLocalizationsHi extends AppLocalizations {
       'सदस्यताएँ तब तक अपने-आप नवीनीकृत होती रहती हैं जब तक आप उन्हें अपने स्टोर खाते की सेटिंग में रद्द नहीं करते।';
 
   @override
+  String get notifDoseTitle => 'खुराक रिमाइंडर';
+
+  @override
+  String get notifDoseSubtitle => 'हर खुराक के समय मुझे याद दिलाएँ';
+
+  @override
+  String get privTitle => 'गोपनीयता और सुरक्षा';
+
+  @override
+  String get privAppLockTitle => 'ऐप लॉक';
+
+  @override
+  String get privAppLockSubtitle =>
+      'ऐप खोलने के लिए फ़िंगरप्रिंट, चेहरा या फ़ोन पिन माँगें';
+
+  @override
+  String get privPolicy => 'गोपनीयता नीति';
+
+  @override
+  String get privTerms => 'सेवा की शर्तें';
+
+  @override
   String get accTitle => 'खाता';
 
   @override
@@ -3384,10 +3406,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notificationsTitle => 'नोटिफिकेशन';
 
   @override
-  String get notificationsSubtitle =>
-      'अपनी दैनिक दिनचर्या के साथ रिमाइंडर की आदतें सिंक करें';
-
-  @override
   String get sectionAlertTypes => 'अलर्ट प्रकार';
 
   @override
@@ -3425,9 +3443,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quietHoursLabel => 'शांत घंटे';
 
   @override
-  String get quietHoursRange => 'रात 10:00 बजे – सुबह 7:00 बजे';
-
-  @override
   String get quietHoursDoseNote =>
       'शांत समय केवल रिफ़िल और अपॉइंटमेंट अलर्ट में देरी करता है। आपकी अपनी खुराक के रिमाइंडर हमेशा समय पर बजते हैं।';
 
@@ -3439,11 +3454,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get snackbarSavedDone => 'प्राथमिकताएं सहेज ली गईं!';
-
-  @override
-  String snackbarSaveFailed(Object error) {
-    return 'बचाने में विफल: $error';
-  }
 
   @override
   String minutesFormat(int minutes) {

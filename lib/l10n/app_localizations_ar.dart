@@ -1175,6 +1175,28 @@ class AppLocalizationsAr extends AppLocalizations {
       'تتجدد الاشتراكات تلقائيًا حتى تلغيها من إعدادات حسابك في المتجر.';
 
   @override
+  String get notifDoseTitle => 'تذكيرات الجرعات';
+
+  @override
+  String get notifDoseSubtitle => 'ذكّرني في وقت كل جرعة';
+
+  @override
+  String get privTitle => 'الخصوصية والأمان';
+
+  @override
+  String get privAppLockTitle => 'قفل التطبيق';
+
+  @override
+  String get privAppLockSubtitle =>
+      'اطلب البصمة أو الوجه أو رمز الهاتف لفتح التطبيق';
+
+  @override
+  String get privPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privTerms => 'شروط الخدمة';
+
+  @override
   String get accTitle => 'الحساب';
 
   @override
@@ -3349,23 +3371,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewScanConfirmContinue => 'تأكيد ومتابعة ←';
 
   @override
-  String get couldNotLoadSettings => 'Could not load settings';
+  String get couldNotLoadSettings => 'تعذّر تحميل الإعدادات';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'الإشعارات';
 
   @override
-  String get notificationsSubtitle =>
-      'Sync reminder habits with your daily rhythm';
+  String get sectionAlertTypes => 'أنواع التنبيهات';
 
   @override
-  String get sectionAlertTypes => 'Alert Types';
+  String get sectionEscalationTiming => 'توقيت إعادة التذكير';
 
   @override
-  String get sectionEscalationTiming => 'Escalation Timing';
-
-  @override
-  String get sectionQuietHours => 'Quiet Hours';
+  String get sectionQuietHours => 'ساعات الهدوء';
 
   @override
   String get alertDoseTitle => 'Dose Reminders';
@@ -3386,38 +3404,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alertCaregiverSubtitle => 'Alert family if a dose is missed';
 
   @override
-  String get escalationLabel => 'Re-remind after';
+  String get escalationLabel => 'أعد التذكير بعد';
 
   @override
-  String get escalationMinutesDesc => 'If a dose is unconfirmed, remind again';
+  String get escalationMinutesDesc => 'إذا لم تُؤكَّد الجرعة، أعد التذكير';
 
   @override
-  String get quietHoursLabel => 'Quiet Hours';
-
-  @override
-  String get quietHoursRange => '10:00 PM – 7:00 AM';
+  String get quietHoursLabel => 'ساعات الهدوء';
 
   @override
   String get quietHoursDoseNote =>
       'تؤخر ساعات الهدوء تنبيهات إعادة التعبئة والمواعيد فقط. تذكيرات جرعاتك تعمل دائمًا في وقتها.';
 
   @override
-  String get btnSavePreferences => 'Save Preferences';
+  String get btnSavePreferences => 'حفظ التفضيلات';
 
   @override
-  String get snackbarSaved => 'Preferences saved';
+  String get snackbarSaved => 'تم حفظ التفضيلات';
 
   @override
-  String get snackbarSavedDone => 'Preferences Saved!';
-
-  @override
-  String snackbarSaveFailed(Object error) {
-    return 'Save failed: $error';
-  }
+  String get snackbarSavedDone => 'تم حفظ التفضيلات!';
 
   @override
   String minutesFormat(int minutes) {
-    return '$minutes minutes';
+    return '$minutes دقائق';
   }
 
   @override

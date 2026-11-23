@@ -28,17 +28,25 @@ class SettingsRepository {
   /// Document path: `users/{uid}`.
   DocumentReference _userDoc(String uid) => _db.collection('users').doc(uid);
 
+  /// Reads the preferences of `uid`. A missing document or field means the
+  /// person never saved any: the defaults. A failed read THROWS, so a screen
+  /// can say so instead of showing the defaults as if they were the person's
+  /// own (and then saving them over the real ones).
+  Future<NotificationSettings> loadSettings(String uid) async {
+    final snap = await _userDoc(uid).get();
+    if (!snap.exists) return NotificationSettings.defaults;
+    final data = snap.data() as Map<String, dynamic>?;
+    final settings = data?['settings'];
+    if (settings == null || settings is! Map) {
+      return NotificationSettings.defaults;
+    }
+    return NotificationSettings.fromMap(Map<String, dynamic>.from(settings));
+  }
+
   /// Load preferences for `uid`. Never throws — missing doc/field = defaults.
   Future<NotificationSettings> getSettings(String uid) async {
     try {
-      final snap = await _userDoc(uid).get();
-      if (!snap.exists) return NotificationSettings.defaults;
-      final data = snap.data() as Map<String, dynamic>?;
-      final settings = data?['settings'];
-      if (settings == null || settings is! Map) {
-        return NotificationSettings.defaults;
-      }
-      return NotificationSettings.fromMap(Map<String, dynamic>.from(settings));
+      return await loadSettings(uid);
     } on FirebaseException catch (e) {
       // Offline / permission hiccup — degrade to defaults, keep app usable.
       debugPrint('SettingsRepository: getSettings failed: $e');

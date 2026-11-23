@@ -4,7 +4,7 @@
 /// document is read by the server-side `sendPush` helper when Blaze is added
 /// later — no client change needed then.
 ///
-/// Fields mirror `NotificationsData` defaults so the settings screen can load
+/// Fields mirror the screen's defaults so the settings screen can load
 /// and save without a round-trip to the backend.
 class NotificationSettings {
   /// Dose reminders (Taken / Skip / Snooze) fire at each dose time.
@@ -50,7 +50,7 @@ class NotificationSettings {
     required this.hideMedicineNamesOnLockScreen,
   });
 
-  /// Sensible defaults matching `NotificationsData` (used until user saves).
+  /// Sensible defaults matching the screen (used until user saves).
   static const NotificationSettings defaults = NotificationSettings(
     doseEnabled: true,
     refillEnabled: true,
