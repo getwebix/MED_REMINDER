@@ -1195,6 +1195,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las suscripciones se renuevan automáticamente hasta que las canceles en los ajustes de tu cuenta de la tienda.';
 
   @override
+  String legalDocUnavailable(String email) {
+    return 'El texto completo de este documento aún no está disponible en la app. Para recibir una copia, escribe a $email.';
+  }
+
+  @override
+  String get legalDocPublished => 'El texto completo está publicado en línea.';
+
+  @override
+  String get legalDocOpen => 'Abrir el texto completo';
+
+  @override
+  String get legalDocOpenFailed =>
+      'No se pudo abrir el enlace. Inténtalo de nuevo.';
+
+  @override
   String get a11yTextSize => 'Tamaño del texto';
 
   @override
@@ -1983,9 +1998,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get aboutUpToDate => 'ACTUALIZADO ✓';
-
-  @override
   String get aboutTerms => 'Términos de servicio';
 
   @override
@@ -2007,7 +2019,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aboutCreditsDrugData => 'Datos de medicamentos';
 
   @override
-  String get aboutCreditsDrugDataValue => 'RxNorm · OpenFDA';
+  String get aboutCreditsDrugDataValue => 'openFDA';
 
   @override
   String get aboutCreditsIcons => 'Iconos';
@@ -2018,21 +2030,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aboutFooter =>
       'Hecho con cariño para familias que gestionan su salud juntas.';
-
-  @override
-  String get aboutLegalBody1 =>
-      'MedRemind está comprometido con una alta precisión clínica y un diseño compasivo. Nuestras fuentes de datos cumplen estrictamente con los estándares publicados por la Biblioteca Nacional de Medicina (RxNorm) y la base regulatoria de la FDA.';
-
-  @override
-  String get aboutLegalBody2 =>
-      'Todas las heurísticas de reconocimiento de pastillas, las alertas a cuidadores y los registros de dosis permanecen cifrados y vinculados a tu caja familiar designada. Los parámetros de salud no se monetizan ni se comparten con anunciantes externos.';
-
-  @override
-  String get aboutLegalComplianceTitle => 'Cumplimiento y auditorías';
-
-  @override
-  String get aboutLegalComplianceValue =>
-      'Certificado SOC-2 Tipo II · Salvaguardas de seguridad HIPAA · Verificado 2025';
 
   @override
   String get aboutDone => 'Listo';

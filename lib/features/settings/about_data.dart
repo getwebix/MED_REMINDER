@@ -1,25 +1,13 @@
-/// ============================================================
-/// ABOUT DATA — backend-ready
-///
-/// PURPOSE:
-/// Settings → About screen ka static config (legal documents list,
-/// credits).
-///
-/// IMPORTANT:
-/// Display text yahan nahi rakhte — woh AppLocalizations (ARB) se
-/// stable id ke through aata hai, taake language change effect ho.
-///
-/// Backend: legal document content backend/CMS phase mein wire hoga;
-/// abhi in-app sheet mein generic summary dikhti hai.
-/// ============================================================
+/// What the About screen lists (stable ids; the words come from the app
+/// language).
 library;
 
 class AboutData {
   AboutData._();
 
-  /// Legal document rows — stable localization ids (order = screen order).
+  /// Legal document rows (display order).
   static const List<String> legalDocIds = ['terms', 'privacy', 'licenses'];
 
-  /// Credits rows — stable localization ids (order = screen order).
+  /// Credits rows (display order).
   static const List<String> creditIds = ['design', 'drugData', 'icons'];
 }

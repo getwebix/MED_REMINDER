@@ -2150,6 +2150,30 @@ abstract class AppLocalizations {
   /// **'Subscriptions renew automatically until you cancel them in your store account settings.'**
   String get subFooter;
 
+  /// No description provided for @legalDocUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The full text of this document is not available in the app yet. To get a copy, write to {email}.'**
+  String legalDocUnavailable(String email);
+
+  /// No description provided for @legalDocPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'The full text is published online.'**
+  String get legalDocPublished;
+
+  /// No description provided for @legalDocOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the full text'**
+  String get legalDocOpen;
+
+  /// No description provided for @legalDocOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link. Please try again.'**
+  String get legalDocOpenFailed;
+
   /// No description provided for @a11yTextSize.
   ///
   /// In en, this message translates to:
@@ -3446,12 +3470,6 @@ abstract class AppLocalizations {
   /// **'Version {version} (build {build})'**
   String aboutVersion(String version, String build);
 
-  /// No description provided for @aboutUpToDate.
-  ///
-  /// In en, this message translates to:
-  /// **'UP TO DATE ✓'**
-  String get aboutUpToDate;
-
   /// No description provided for @aboutTerms.
   ///
   /// In en, this message translates to:
@@ -3497,7 +3515,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutCreditsDrugDataValue.
   ///
   /// In en, this message translates to:
-  /// **'RxNorm · OpenFDA'**
+  /// **'openFDA'**
   String get aboutCreditsDrugDataValue;
 
   /// No description provided for @aboutCreditsIcons.
@@ -3517,30 +3535,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made with care for families managing health together.'**
   String get aboutFooter;
-
-  /// No description provided for @aboutLegalBody1.
-  ///
-  /// In en, this message translates to:
-  /// **'MedRemind is committed to high clinical accuracy and compassionate design. Our data sources conform strictly to standards published by the National Library of Medicine (RxNorm) and the FDA regulatory database.'**
-  String get aboutLegalBody1;
-
-  /// No description provided for @aboutLegalBody2.
-  ///
-  /// In en, this message translates to:
-  /// **'All pill recognition heuristics, caregiver dispatch alerts, and dosage logs remain cryptographically bound to your designated family vault. Health parameters are not monetized or shared with third-party advertisers.'**
-  String get aboutLegalBody2;
-
-  /// No description provided for @aboutLegalComplianceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Compliance & Audits'**
-  String get aboutLegalComplianceTitle;
-
-  /// No description provided for @aboutLegalComplianceValue.
-  ///
-  /// In en, this message translates to:
-  /// **'SOC-2 Type II Certified · HIPAA Security Safeguards · Verified 2025'**
-  String get aboutLegalComplianceValue;
 
   /// No description provided for @aboutDone.
   ///

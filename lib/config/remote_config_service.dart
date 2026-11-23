@@ -39,6 +39,9 @@ class RemoteConfigService {
   static const String _kTermsVersion = 'terms_version';
   static const String _kPrivacyVersion = 'privacy_version';
   static const String _kDisclaimerText = 'disclaimer_text';
+  // Where the full Terms of Service / Privacy Policy are published (https).
+  static const String _kTermsUrl = 'terms_url';
+  static const String _kPrivacyUrl = 'privacy_url';
 
   // ─────────────────────────────────────────────────────────
   // Default Values (Firebase se fetch fail ho to fallback)
@@ -51,6 +54,7 @@ class RemoteConfigService {
   static const String _defaultTermsVersion = '1.0';
   static const String _defaultPrivacyVersion = '1.0';
   static const String _defaultDisclaimerText = '';
+  static const String _defaultLegalUrl = '';
 
   // ─────────────────────────────────────────────────────────
   // Public Getters
@@ -75,6 +79,13 @@ class RemoteConfigService {
   /// Medical disclaimer text editable without an app release.
   /// Empty string -> callers should fall back to the bundled text.
   String get disclaimerText => _remoteConfig.getString(_kDisclaimerText);
+
+  /// The address of the published Terms of Service / Privacy Policy (empty
+  /// until it is set in Remote Config, or before Remote Config is ready).
+  String get termsUrl =>
+      _initialized ? _remoteConfig.getString(_kTermsUrl) : '';
+  String get privacyUrl =>
+      _initialized ? _remoteConfig.getString(_kPrivacyUrl) : '';
 
   /// Whether the app may be used right now (maintenance / force update).
   /// Fails open: if Remote Config was never initialized the app is allowed.
@@ -118,6 +129,8 @@ class RemoteConfigService {
       _kTermsVersion: _defaultTermsVersion,
       _kPrivacyVersion: _defaultPrivacyVersion,
       _kDisclaimerText: _defaultDisclaimerText,
+      _kTermsUrl: _defaultLegalUrl,
+      _kPrivacyUrl: _defaultLegalUrl,
     });
 
     // The values are readable from here on (defaults, or the last fetched

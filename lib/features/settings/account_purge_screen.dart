@@ -1,26 +1,49 @@
-import '../../core/services/session_guard.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/account_deletion_service.dart';
 import '../../core/services/account_purge_service.dart';
+import '../../core/services/session_guard.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../onboarding/splash_screen.dart';
 
-/// ============================================================
-/// ACCOUNT PURGE SCREEN — M14 step 5
+/// Shown right after sign-in when the 7-day wait of an account deletion is
+/// over. It runs the deletion, then returns to the start screen. This plan has
+/// no server, so the deletion can only run while the app is open.
 ///
-/// Shown right after sign-in when the 7-day grace period of a deletion request
-/// is over. Runs [AccountPurgeService], then returns to the start screen.
-/// Spark plan has no server, so the delete can only run while the app is open.
-///
-/// States: running -> done (signed out, splash) | needs fresh login | failed
-/// (retry). The user can always cancel the deletion instead.
-/// ============================================================
+/// States: running, done (signed out, back to the start), needs a fresh
+/// sign-in, or failed (try again). The person can always cancel the deletion
+/// instead.
 class AccountPurgeScreen extends StatefulWidget {
-  const AccountPurgeScreen({super.key});
+  const AccountPurgeScreen({
+    super.key,
+    this.run,
+    this.cancel,
+    this.signOut,
+    this.startPage,
+    this.appPage,
+  });
+
+  /// For tests: replaces the real deletion.
+  @visibleForTesting
+  final Future<PurgeOutcome> Function()? run;
+
+  /// For tests: replaces cancelling the deletion.
+  @visibleForTesting
+  final Future<void> Function()? cancel;
+
+  /// For tests: replaces signing out.
+  @visibleForTesting
+  final Future<void> Function()? signOut;
+
+  /// For tests: the page for "back to the start" / "open the app".
+  @visibleForTesting
+  final Widget Function()? startPage;
+
+  @visibleForTesting
+  final Widget Function()? appPage;
 
   @override
   State<AccountPurgeScreen> createState() => _AccountPurgeScreenState();
@@ -40,9 +63,11 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
 
   Future<void> _run() async {
     setState(() => _view = _View.running);
-    final outcome = await AccountPurgeService.instance.run(
-      onProgress: (s) => debugPrint('Purge: $s'),
-    );
+    final outcome =
+        await (widget.run ??
+            () => AccountPurgeService.instance.run(
+              onProgress: (s) => debugPrint('Purge: $s'),
+            ))();
     if (!mounted) return;
 
     switch (outcome) {
@@ -60,14 +85,18 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
 
   void _goToStart() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const SplashScreen()),
+      MaterialPageRoute(
+        builder: (_) => (widget.startPage ?? () => const SplashScreen())(),
+      ),
       (route) => false,
     );
   }
 
   void _goToApp() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const MedRemindShell()),
+      MaterialPageRoute(
+        builder: (_) => (widget.appPage ?? () => const MedRemindShell())(),
+      ),
       (route) => false,
     );
   }
@@ -76,7 +105,7 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
     setState(() => _busy = true);
     try {
       SessionGuard.expectSignOut();
-      await FirebaseAuth.instance.signOut();
+      await (widget.signOut ?? FirebaseAuth.instance.signOut)();
     } catch (_) {}
     if (mounted) _goToStart();
   }
@@ -84,7 +113,7 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
   Future<void> _cancelDeletion() async {
     setState(() => _busy = true);
     try {
-      await AccountDeletionService.instance.cancel();
+      await (widget.cancel ?? AccountDeletionService.instance.cancel)();
       if (mounted) _goToApp();
     } catch (e) {
       debugPrint('Cancel deletion failed: $e');
@@ -118,6 +147,7 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
                   children: [
                     if (_view == _View.running) ...[
                       const CircularProgressIndicator(
+                        key: Key('purge-running'),
                         color: AppColors.formAccent,
                       ),
                       const SizedBox(height: 24),
@@ -159,6 +189,7 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
                       ),
                       const SizedBox(height: 24),
                       _button(
+                        key: const Key('purge-primary'),
                         label: _view == _View.needsLogin
                             ? l10n.accountPurgeLoginButton
                             : l10n.accountPurgeRetry,
@@ -168,6 +199,7 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
                       ),
                       const SizedBox(height: 10),
                       _button(
+                        key: const Key('purge-cancel'),
                         label: l10n.accountDeleteCancel,
                         color: AppColors.permissionsChipFill,
                         textColor: AppColors.permissionsHeader,
@@ -185,27 +217,32 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
   }
 
   Widget _button({
+    required Key key,
     required String label,
     required Color color,
     required Color textColor,
     required VoidCallback onTap,
   }) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: Material(
-        color: color,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: _busy ? null : onTap,
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: key,
+        onTap: _busy ? null : onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
           child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),

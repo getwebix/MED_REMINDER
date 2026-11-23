@@ -9,94 +9,29 @@ import '../../widgets/app_bottom_navigation.dart';
 import '../../widgets/legal_doc_sheet.dart';
 import 'about_data.dart';
 
-/// ============================================================
-/// ABOUT SCREEN
+/// Settings → About: the app's name and installed version, the Terms of
+/// Service, Privacy Policy and open source licenses, and the credits.
 ///
-/// PURPOSE:
-/// App info (version + update status), legal links (Terms, Privacy,
-/// Licenses) aur credits.
-///
-/// NAVIGATION:
-/// Settings → About row se khulti hai. Detail screen hone ki wajah se
-/// shared AppBottomNavigation reuse hoti hai (Settings tab).
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-///
-/// TODO Backend:
-/// Legal document content CMS/backend phase mein wire hoga; abhi
-/// in-app bottom sheet mein summary dikhti hai.
-/// ============================================================
-class AboutScreen extends StatefulWidget {
-  const AboutScreen({super.key});
+/// There is no "up to date" line: the app does not check for updates, so it
+/// cannot say so.
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key, this.showLegal});
 
-  @override
-  State<AboutScreen> createState() => _AboutScreenState();
-}
+  /// For tests: opens a document ('terms', 'privacy' or 'licenses') (null =
+  /// the real one).
+  @visibleForTesting
+  final void Function(BuildContext context, String id)? showLegal;
 
-class _AboutScreenState extends State<AboutScreen>
-    with SingleTickerProviderStateMixin {
-  // ============================================================
-  // STATE
-  // ============================================================
-
-  late final AnimationController _pulseController;
-
-  /// App icon par 3-tap easter egg ke liye tap counter + spin.
-  int _iconTaps = 0;
-  double _iconTurns = 0;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
+  void _openLegal(BuildContext context, String id) {
+    (showLegal ?? (c, i) => LegalDocSheet.show(c, i))(context, id);
   }
 
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  // ============================================================
-  // ACTIONS
-  // ============================================================
-
-  void _onAppIconTap() {
-    _iconTaps++;
-    if (_iconTaps == 3) {
-      _iconTaps = 0;
-      setState(() => _iconTurns += 1);
-    }
-  }
-
-  void _openLegalDoc(String id) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.transparent,
-      builder: (_) => LegalDocSheet(id: id),
-    );
-  }
-
-  // ============================================================
-  // BOTTOM NAVIGATION
-  // ============================================================
-
-  void _onBottomNavigationTap(int index) {
+  void _onBottomNavigationTap(BuildContext context, int index) {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MedRemindShell(initialIndex: index)),
       (route) => false,
     );
   }
-
-  // ============================================================
-  // BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +41,7 @@ class _AboutScreenState extends State<AboutScreen>
       backgroundColor: AppColors.background,
       body: Column(
         children: [
-          _buildHeader(l10n),
+          _buildHeader(context, l10n),
           Expanded(
             child: SingleChildScrollView(
               child: Align(
@@ -120,11 +55,22 @@ class _AboutScreenState extends State<AboutScreen>
                       children: [
                         _buildAppInfoCard(l10n),
                         const SizedBox(height: 16),
-                        _buildLegalCard(l10n),
+                        _buildLegalCard(context, l10n),
                         const SizedBox(height: 16),
                         _buildCreditsCard(l10n),
                         const SizedBox(height: 16),
-                        _buildFooter(l10n),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            l10n.aboutFooter,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.permissionsSecondary,
+                              fontSize: 13,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -136,16 +82,12 @@ class _AboutScreenState extends State<AboutScreen>
       ),
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: 4,
-        onTap: _onBottomNavigationTap,
+        onTap: (index) => _onBottomNavigationTap(context, index),
       ),
     );
   }
 
-  // ============================================================
-  // HEADER
-  // ============================================================
-
-  Widget _buildHeader(AppLocalizations l10n) {
+  Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
       color: AppColors.headerDark,
@@ -156,6 +98,7 @@ class _AboutScreenState extends State<AboutScreen>
           child: Row(
             children: [
               IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
@@ -168,6 +111,7 @@ class _AboutScreenState extends State<AboutScreen>
                 'assets/images/med_reminder_logo.png',
                 height: 28,
                 fit: BoxFit.contain,
+                excludeFromSemantics: true,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -194,39 +138,29 @@ class _AboutScreenState extends State<AboutScreen>
     );
   }
 
-  // ============================================================
-  // APP INFO CARD
-  // ============================================================
-
   Widget _buildAppInfoCard(AppLocalizations l10n) {
     return _card(
       child: Column(
         children: [
-          GestureDetector(
-            onTap: _onAppIconTap,
-            child: AnimatedRotation(
-              turns: _iconTurns,
-              duration: const Duration(milliseconds: 300),
-              child: Container(
-                width: 80,
-                height: 80,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.permissionsHeader,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: AppColors.permissionsHeaderShadow,
-                      blurRadius: 24,
-                      offset: Offset(0, 8),
-                    ),
-                  ],
+          Container(
+            width: 80,
+            height: 80,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.permissionsHeader,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: AppColors.permissionsHeaderShadow,
+                  blurRadius: 24,
+                  offset: Offset(0, 8),
                 ),
-                child: Image.asset(
-                  'assets/images/med_reminder_logo.png',
-                  fit: BoxFit.contain,
-                ),
-              ),
+              ],
+            ),
+            child: Image.asset(
+              'assets/images/med_reminder_logo.png',
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
             ),
           ),
           const SizedBox(height: 14),
@@ -244,46 +178,12 @@ class _AboutScreenState extends State<AboutScreen>
               AppInfoService.instance.version,
               AppInfoService.instance.buildNumber,
             ),
+            key: const Key('about-version'),
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.permissionsSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.formAccentSoft,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FadeTransition(
-                  opacity: Tween<double>(begin: 0.3, end: 1).animate(
-                    _pulseController,
-                  ),
-                  child: Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppColors.formAccent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  l10n.aboutUpToDate,
-                  style: const TextStyle(
-                    color: AppColors.formAccent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -291,11 +191,7 @@ class _AboutScreenState extends State<AboutScreen>
     );
   }
 
-  // ============================================================
-  // LEGAL LINKS CARD
-  // ============================================================
-
-  Widget _buildLegalCard(AppLocalizations l10n) {
+  Widget _buildLegalCard(BuildContext context, AppLocalizations l10n) {
     final ids = AboutData.legalDocIds;
 
     return _card(
@@ -307,76 +203,71 @@ class _AboutScreenState extends State<AboutScreen>
               Container(
                 height: 1,
                 color: AppColors.reportSurfaceContainer,
-                margin: const EdgeInsets.only(left: 56),
+                margin: const EdgeInsetsDirectional.only(start: 56),
               ),
-            _buildLegalRow(l10n, ids[i]),
+            _legalRow(context, l10n, ids[i]),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildLegalRow(AppLocalizations l10n, String id) {
-    return InkWell(
-      onTap: () => _openLegalDoc(id),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: AppColors.permissionsChipFill,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                _legalIcon(id),
-                size: 20,
-                color: AppColors.permissionsSecondary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                _legalTitle(l10n, id),
-                style: const TextStyle(
-                  color: AppColors.permissionsHeader,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: AppColors.permissionsSecondary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  IconData _legalIcon(String id) {
-    return switch (id) {
+  Widget _legalRow(BuildContext context, AppLocalizations l10n, String id) {
+    final icon = switch (id) {
       'terms' => Icons.description_outlined,
       'privacy' => Icons.shield_outlined,
       _ => Icons.code_rounded,
     };
-  }
-
-  String _legalTitle(AppLocalizations l10n, String id) {
-    return switch (id) {
+    final title = switch (id) {
       'terms' => l10n.aboutTerms,
       'privacy' => l10n.aboutPrivacy,
       _ => l10n.aboutLicenses,
     };
-  }
 
-  // ============================================================
-  // CREDITS CARD
-  // ============================================================
+    return InkWell(
+      key: Key('about-$id'),
+      onTap: () => _openLegal(context, id),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.permissionsChipFill,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: AppColors.permissionsSecondary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.permissionsHeader,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.permissionsSecondary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildCreditsCard(AppLocalizations l10n) {
     final ids = AboutData.creditIds;
@@ -385,25 +276,14 @@ class _AboutScreenState extends State<AboutScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.aboutCredits.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.permissionsHeader,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ),
-              const Icon(
-                Icons.favorite_border_rounded,
-                size: 16,
-                color: AppColors.permissionsSecondary,
-              ),
-            ],
+          Text(
+            l10n.aboutCredits.toUpperCase(),
+            style: const TextStyle(
+              color: AppColors.permissionsHeader,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+            ),
           ),
           const SizedBox(height: 8),
           for (var i = 0; i < ids.length; i++) ...[
@@ -417,10 +297,15 @@ class _AboutScreenState extends State<AboutScreen>
                 ),
               ),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
-                    _creditLabel(l10n, ids[i]),
+                    switch (ids[i]) {
+                      'design' => l10n.aboutCreditsDesign,
+                      'drugData' => l10n.aboutCreditsDrugData,
+                      _ => l10n.aboutCreditsIcons,
+                    },
                     style: const TextStyle(
                       color: AppColors.permissionsSecondary,
                       fontSize: 13,
@@ -428,12 +313,19 @@ class _AboutScreenState extends State<AboutScreen>
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  _creditValue(l10n, ids[i]),
-                  style: const TextStyle(
-                    color: AppColors.permissionsHeader,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    switch (ids[i]) {
+                      'design' => l10n.aboutCreditsDesignValue,
+                      'drugData' => l10n.aboutCreditsDrugDataValue,
+                      _ => l10n.aboutCreditsIconsValue,
+                    },
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: AppColors.permissionsHeader,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -443,45 +335,6 @@ class _AboutScreenState extends State<AboutScreen>
       ),
     );
   }
-
-  String _creditLabel(AppLocalizations l10n, String id) {
-    return switch (id) {
-      'design' => l10n.aboutCreditsDesign,
-      'drugData' => l10n.aboutCreditsDrugData,
-      _ => l10n.aboutCreditsIcons,
-    };
-  }
-
-  String _creditValue(AppLocalizations l10n, String id) {
-    return switch (id) {
-      'design' => l10n.aboutCreditsDesignValue,
-      'drugData' => l10n.aboutCreditsDrugDataValue,
-      _ => l10n.aboutCreditsIconsValue,
-    };
-  }
-
-  // ============================================================
-  // FOOTER
-  // ============================================================
-
-  Widget _buildFooter(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Text(
-        l10n.aboutFooter,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: AppColors.permissionsSecondary,
-          fontSize: 13,
-          fontStyle: FontStyle.italic,
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // SHARED HELPER — white card
-  // ============================================================
 
   Widget _card({
     required Widget child,

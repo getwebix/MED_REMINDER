@@ -1186,6 +1186,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Subscriptions renew automatically until you cancel them in your store account settings.';
 
   @override
+  String legalDocUnavailable(String email) {
+    return 'The full text of this document is not available in the app yet. To get a copy, write to $email.';
+  }
+
+  @override
+  String get legalDocPublished => 'The full text is published online.';
+
+  @override
+  String get legalDocOpen => 'Open the full text';
+
+  @override
+  String get legalDocOpenFailed => 'Could not open the link. Please try again.';
+
+  @override
   String get a11yTextSize => 'Text size';
 
   @override
@@ -1969,9 +1983,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutUpToDate => 'UP TO DATE ✓';
-
-  @override
   String get aboutTerms => 'Terms of Service';
 
   @override
@@ -1993,7 +2004,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutCreditsDrugData => 'Drug data';
 
   @override
-  String get aboutCreditsDrugDataValue => 'RxNorm · OpenFDA';
+  String get aboutCreditsDrugDataValue => 'openFDA';
 
   @override
   String get aboutCreditsIcons => 'Icons';
@@ -2004,21 +2015,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutFooter =>
       'Made with care for families managing health together.';
-
-  @override
-  String get aboutLegalBody1 =>
-      'MedRemind is committed to high clinical accuracy and compassionate design. Our data sources conform strictly to standards published by the National Library of Medicine (RxNorm) and the FDA regulatory database.';
-
-  @override
-  String get aboutLegalBody2 =>
-      'All pill recognition heuristics, caregiver dispatch alerts, and dosage logs remain cryptographically bound to your designated family vault. Health parameters are not monetized or shared with third-party advertisers.';
-
-  @override
-  String get aboutLegalComplianceTitle => 'Compliance & Audits';
-
-  @override
-  String get aboutLegalComplianceValue =>
-      'SOC-2 Type II Certified · HIPAA Security Safeguards · Verified 2025';
 
   @override
   String get aboutDone => 'Done';

@@ -390,6 +390,17 @@
   "subOpenStore": "Open the store",
   "subManageFailed": "Could not open the store. Please try again.",
   "subFooter": "Subscriptions renew automatically until you cancel them in your store account settings.",
+  "legalDocUnavailable": "The full text of this document is not available in the app yet. To get a copy, write to {email}.",
+  "@legalDocUnavailable": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "legalDocPublished": "The full text is published online.",
+  "legalDocOpen": "Open the full text",
+  "legalDocOpenFailed": "Could not open the link. Please try again.",
   "a11yTextSize": "Text size",
   "a11ySmall": "Small",
   "a11yMedium": "Medium",
@@ -935,7 +946,6 @@
       }
     }
   },
-  "aboutUpToDate": "UP TO DATE ✓",
   "aboutTerms": "Terms of Service",
   "aboutPrivacy": "Privacy Policy",
   "aboutLicenses": "Open Source Licenses",
@@ -943,14 +953,10 @@
   "aboutCreditsDesign": "Design",
   "aboutCreditsDesignValue": "MedRemind Team",
   "aboutCreditsDrugData": "Drug data",
-  "aboutCreditsDrugDataValue": "RxNorm · OpenFDA",
+  "aboutCreditsDrugDataValue": "openFDA",
   "aboutCreditsIcons": "Icons",
   "aboutCreditsIconsValue": "Open source sets",
   "aboutFooter": "Made with care for families managing health together.",
-  "aboutLegalBody1": "MedRemind is committed to high clinical accuracy and compassionate design. Our data sources conform strictly to standards published by the National Library of Medicine (RxNorm) and the FDA regulatory database.",
-  "aboutLegalBody2": "All pill recognition heuristics, caregiver dispatch alerts, and dosage logs remain cryptographically bound to your designated family vault. Health parameters are not monetized or shared with third-party advertisers.",
-  "aboutLegalComplianceTitle": "Compliance & Audits",
-  "aboutLegalComplianceValue": "SOC-2 Type II Certified · HIPAA Security Safeguards · Verified 2025",
   "aboutDone": "Done",
   "upgradeTitle": "Upgrade",
   "upgradeHeroTitle": "Unlock the full power of MedRemind",

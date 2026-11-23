@@ -1175,6 +1175,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'تتجدد الاشتراكات تلقائيًا حتى تلغيها من إعدادات حسابك في المتجر.';
 
   @override
+  String legalDocUnavailable(String email) {
+    return 'النص الكامل لهذه الوثيقة غير متاح في التطبيق بعد. للحصول على نسخة، راسلنا على $email.';
+  }
+
+  @override
+  String get legalDocPublished => 'النص الكامل منشور على الإنترنت.';
+
+  @override
+  String get legalDocOpen => 'فتح النص الكامل';
+
+  @override
+  String get legalDocOpenFailed => 'تعذّر فتح الرابط. حاول مرة أخرى.';
+
+  @override
   String get a11yTextSize => 'حجم النص';
 
   @override
@@ -1950,9 +1964,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get aboutUpToDate => 'محدّث ✓';
-
-  @override
   String get aboutTerms => 'شروط الخدمة';
 
   @override
@@ -1974,7 +1985,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutCreditsDrugData => 'بيانات الأدوية';
 
   @override
-  String get aboutCreditsDrugDataValue => 'RxNorm · OpenFDA';
+  String get aboutCreditsDrugDataValue => 'openFDA';
 
   @override
   String get aboutCreditsIcons => 'الأيقونات';
@@ -1984,21 +1995,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutFooter => 'صُنع بعناية للعائلات التي تدير صحتها معًا.';
-
-  @override
-  String get aboutLegalBody1 =>
-      'تلتزم MedRemind بدقة سريرية عالية وتصميم رحيم. تتوافق مصادر بياناتنا بدقة مع المعايير التي تنشرها المكتبة الوطنية للطب (RxNorm) وقاعدة بيانات إدارة الغذاء والدواء (FDA).';
-
-  @override
-  String get aboutLegalBody2 =>
-      'تبقى جميع خوارزميات التعرف على الأقراص وتنبيهات مقدّمي الرعاية وسجلات الجرعات مشفّرة ومرتبطة بخزنة عائلتك المعيّنة. لا تتم تسييل المعايير الصحية ولا مشاركتها مع معلنين خارجيين.';
-
-  @override
-  String get aboutLegalComplianceTitle => 'الامتثال والتدقيق';
-
-  @override
-  String get aboutLegalComplianceValue =>
-      'معتمد SOC-2 Type II · ضمانات أمان HIPAA · موثّق 2025';
 
   @override
   String get aboutDone => 'تم';

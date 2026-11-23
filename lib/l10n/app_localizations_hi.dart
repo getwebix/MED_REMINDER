@@ -1192,6 +1192,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'सदस्यताएँ तब तक अपने-आप नवीनीकृत होती रहती हैं जब तक आप उन्हें अपने स्टोर खाते की सेटिंग में रद्द नहीं करते।';
 
   @override
+  String legalDocUnavailable(String email) {
+    return 'इस दस्तावेज़ का पूरा पाठ अभी ऐप में उपलब्ध नहीं है। प्रति पाने के लिए $email पर लिखें।';
+  }
+
+  @override
+  String get legalDocPublished => 'पूरा पाठ ऑनलाइन प्रकाशित है।';
+
+  @override
+  String get legalDocOpen => 'पूरा पाठ खोलें';
+
+  @override
+  String get legalDocOpenFailed => 'लिंक नहीं खुल सका। कृपया फिर कोशिश करें।';
+
+  @override
   String get a11yTextSize => 'टेक्स्ट का आकार';
 
   @override
@@ -1973,9 +1987,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get aboutUpToDate => 'अद्यतित ✓';
-
-  @override
   String get aboutTerms => 'सेवा की शर्तें';
 
   @override
@@ -1997,7 +2008,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get aboutCreditsDrugData => 'दवा डेटा';
 
   @override
-  String get aboutCreditsDrugDataValue => 'RxNorm · OpenFDA';
+  String get aboutCreditsDrugDataValue => 'openFDA';
 
   @override
   String get aboutCreditsIcons => 'आइकन';
@@ -2008,21 +2019,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aboutFooter =>
       'उन परिवारों के लिए प्यार से बनाया गया जो मिलकर स्वास्थ्य संभालते हैं।';
-
-  @override
-  String get aboutLegalBody1 =>
-      'MedRemind उच्च क्लिनिकल सटीकता और करुणामय डिज़ाइन के लिए प्रतिबद्ध है। हमारे डेटा स्रोत नेशनल लाइब्रेरी ऑफ़ मेडिसिन (RxNorm) और FDA नियामक डेटाबेस द्वारा प्रकाशित मानकों के अनुरूप हैं।';
-
-  @override
-  String get aboutLegalBody2 =>
-      'सभी पिल पहचान एल्गोरिद्म, देखभालकर्ता अलर्ट और डोज़ लॉग आपके निर्धारित परिवार-वॉल्ट से एन्क्रिप्टेड रूप से बंधे रहते हैं। स्वास्थ्य डेटा का मुद्रीकरण नहीं किया जाता और न ही तीसरे पक्ष के विज्ञापनदाताओं के साथ साझा किया जाता है।';
-
-  @override
-  String get aboutLegalComplianceTitle => 'अनुपालन और ऑडिट';
-
-  @override
-  String get aboutLegalComplianceValue =>
-      'SOC-2 Type II प्रमाणित · HIPAA सुरक्षा उपाय · 2025 सत्यापित';
 
   @override
   String get aboutDone => 'हो गया';
