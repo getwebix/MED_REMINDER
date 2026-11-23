@@ -4497,4 +4497,161 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dailyLimitReached =>
       'لقد وصلت إلى حد اليوم لهذا الإجراء. يرجى المحاولة غدًا.';
+
+  @override
+  String get streaksTitle => 'السلاسل والإحصاءات';
+
+  @override
+  String get streaksShareTooltip => 'مشاركة';
+
+  @override
+  String streaksBannerKeepUp(String name) {
+    return '🔥 واصل، $name!';
+  }
+
+  @override
+  String get streaksBannerKeepUpNoName => '🔥 واصل هكذا!';
+
+  @override
+  String get streaksBannerKeepUpBody => 'أنت تبني روتينًا جيدًا لتناول أدويتك.';
+
+  @override
+  String streaksBannerStart(String name) {
+    return 'كل جرعة مهمة، $name';
+  }
+
+  @override
+  String get streaksBannerStartNoName => 'كل جرعة مهمة';
+
+  @override
+  String get streaksBannerStartBody =>
+      'تناول جرعتك القادمة في موعدها لتبدأ سلسلة جديدة.';
+
+  @override
+  String get streaksCurrent => 'السلسلة الحالية';
+
+  @override
+  String streaksDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streaksGoal(int days) {
+    return 'الهدف: $days يومًا';
+  }
+
+  @override
+  String streaksMoreToGoal(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم فقط للوصول إلى هدفك! 🎉',
+      many: '$days يومًا فقط للوصول إلى هدفك! 🎉',
+      few: '$days أيام فقط للوصول إلى هدفك! 🎉',
+      two: 'يومان فقط للوصول إلى هدفك! 🎉',
+      one: 'يوم واحد فقط للوصول إلى هدفك! 🎉',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streaksGoalReached => 'تم بلوغ الهدف — حافظ على السلسلة! 🎉';
+
+  @override
+  String get streaksBest => 'أفضل سلسلة';
+
+  @override
+  String get streaksBestFooter => 'أفضل رقم لك 🏆';
+
+  @override
+  String get streaksNoStreakYet => 'لا توجد سلسلة بعد';
+
+  @override
+  String get streaksThisMonth => 'هذا الشهر';
+
+  @override
+  String get streaksAdherenceRate => 'نسبة الالتزام';
+
+  @override
+  String get streaksTrendTitle => 'اتجاه الالتزام';
+
+  @override
+  String get streaksRange30 => '30 ي';
+
+  @override
+  String get streaksRange90 => '90 ي';
+
+  @override
+  String get streaksTrendNoData => 'لا توجد بيانات اتجاه';
+
+  @override
+  String streaksTarget(int percent) {
+    return 'الهدف $percent%';
+  }
+
+  @override
+  String streaksTrendSemantics(int percent) {
+    return 'مخطط اتجاه الالتزام، آخر قيمة $percent%';
+  }
+
+  @override
+  String get streaksAchievements => 'الإنجازات';
+
+  @override
+  String get streaksAchievementsEmpty => 'واصل لفتح الإنجازات';
+
+  @override
+  String streaksAchStreakTitle(int days) {
+    return 'سلسلة $days يومًا';
+  }
+
+  @override
+  String get streaksAchStreak3Sub => 'تكسب الزخم — واصل!';
+
+  @override
+  String get streaksAchStreak7Sub => 'أسبوع كامل من تناول الأدوية في موعدها!';
+
+  @override
+  String get streaksAchStreak14Sub => 'أسبوعان متتاليان — واصل!';
+
+  @override
+  String get streaksAchStreak30Sub => 'شهر كامل من الانتظام — رائع! 🔥';
+
+  @override
+  String get streaksAchPerfectWeekTitle => 'أسبوع مثالي';
+
+  @override
+  String get streaksAchPerfectWeekSub => '7 أيام دون أي جرعة فائتة 🌟';
+
+  @override
+  String get streaksAchConsistencyTitle => 'بطل الانتظام';
+
+  @override
+  String get streaksAchConsistencySub => '30 جرعة مأخوذة — أنت تكوّن عادة!';
+
+  @override
+  String get streaksAchFirstStepsTitle => 'الخطوات الأولى';
+
+  @override
+  String get streaksAchFirstStepsSub => 'بدأت رحلتك مع الأدوية 💊';
+
+  @override
+  String get streaksNoProfile => 'لم يتم اختيار أي ملف شخصي.';
+
+  @override
+  String streaksShareText(String current, String best, int percent) {
+    return '🔥 سلسلتي في MedRemind: $current متتالية. الأفضل: $best. هذا الشهر: $percent% من الجرعات تم تناولها.';
+  }
+
+  @override
+  String get streaksShareFailed => 'تعذّر فتح المشاركة. حاول مرة أخرى.';
 }

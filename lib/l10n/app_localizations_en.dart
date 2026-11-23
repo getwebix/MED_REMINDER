@@ -4550,4 +4550,158 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyLimitReached =>
       'You have reached today\'s limit for this. Please try again tomorrow.';
+
+  @override
+  String get streaksTitle => 'Streaks & Stats';
+
+  @override
+  String get streaksShareTooltip => 'Share';
+
+  @override
+  String streaksBannerKeepUp(String name) {
+    return '🔥 Keep it up, $name!';
+  }
+
+  @override
+  String get streaksBannerKeepUpNoName => '🔥 Keep it up!';
+
+  @override
+  String get streaksBannerKeepUpBody =>
+      'You’re building a strong medication routine.';
+
+  @override
+  String streaksBannerStart(String name) {
+    return 'Every dose counts, $name';
+  }
+
+  @override
+  String get streaksBannerStartNoName => 'Every dose counts';
+
+  @override
+  String get streaksBannerStartBody =>
+      'Take your next dose on time to start a new streak.';
+
+  @override
+  String get streaksCurrent => 'Current Streak';
+
+  @override
+  String streaksDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Days',
+      one: '$count Day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streaksGoal(int days) {
+    return 'Goal: $days days';
+  }
+
+  @override
+  String streaksMoreToGoal(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days more days to reach your goal! 🎉',
+      one: '1 more day to reach your goal! 🎉',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streaksGoalReached => 'Goal reached — keep the streak going! 🎉';
+
+  @override
+  String get streaksBest => 'Best Streak';
+
+  @override
+  String get streaksBestFooter => 'Personal best 🏆';
+
+  @override
+  String get streaksNoStreakYet => 'No streak yet';
+
+  @override
+  String get streaksThisMonth => 'This Month';
+
+  @override
+  String get streaksAdherenceRate => 'Adherence rate';
+
+  @override
+  String get streaksTrendTitle => 'Adherence Trend';
+
+  @override
+  String get streaksRange30 => '30D';
+
+  @override
+  String get streaksRange90 => '90D';
+
+  @override
+  String get streaksTrendNoData => 'No trend data';
+
+  @override
+  String streaksTarget(int percent) {
+    return 'Target $percent%';
+  }
+
+  @override
+  String streaksTrendSemantics(int percent) {
+    return 'Adherence trend chart, latest value $percent%';
+  }
+
+  @override
+  String get streaksAchievements => 'Achievements';
+
+  @override
+  String get streaksAchievementsEmpty => 'Keep going to unlock achievements';
+
+  @override
+  String streaksAchStreakTitle(int days) {
+    return '$days-Day Streak';
+  }
+
+  @override
+  String get streaksAchStreak3Sub => 'Building momentum — keep going!';
+
+  @override
+  String get streaksAchStreak7Sub => 'A full week of taking meds on time!';
+
+  @override
+  String get streaksAchStreak14Sub => 'Two weeks strong — keep it up!';
+
+  @override
+  String get streaksAchStreak30Sub =>
+      'A full month of consistency — outstanding! 🔥';
+
+  @override
+  String get streaksAchPerfectWeekTitle => 'Perfect Week';
+
+  @override
+  String get streaksAchPerfectWeekSub => '7 days with zero missed doses 🌟';
+
+  @override
+  String get streaksAchConsistencyTitle => 'Consistency Champion';
+
+  @override
+  String get streaksAchConsistencySub =>
+      '30 doses taken — you’re building a habit!';
+
+  @override
+  String get streaksAchFirstStepsTitle => 'First Steps';
+
+  @override
+  String get streaksAchFirstStepsSub => 'Started your medication journey 💊';
+
+  @override
+  String get streaksNoProfile => 'No profile is selected.';
+
+  @override
+  String streaksShareText(String current, String best, int percent) {
+    return '🔥 My MedRemind streak: $current in a row. Best: $best. This month: $percent% of doses taken.';
+  }
+
+  @override
+  String get streaksShareFailed => 'Could not open sharing. Please try again.';
 }

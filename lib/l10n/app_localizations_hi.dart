@@ -4540,4 +4540,157 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get dailyLimitReached =>
       'आज की इस काम की सीमा पूरी हो गई है। कृपया कल फिर कोशिश करें।';
+
+  @override
+  String get streaksTitle => 'स्ट्रीक और आँकड़े';
+
+  @override
+  String get streaksShareTooltip => 'साझा करें';
+
+  @override
+  String streaksBannerKeepUp(String name) {
+    return '🔥 ऐसे ही चलते रहिए, $name!';
+  }
+
+  @override
+  String get streaksBannerKeepUpNoName => '🔥 ऐसे ही चलते रहिए!';
+
+  @override
+  String get streaksBannerKeepUpBody =>
+      'आप दवाइयों की एक अच्छी दिनचर्या बना रहे हैं।';
+
+  @override
+  String streaksBannerStart(String name) {
+    return 'हर खुराक मायने रखती है, $name';
+  }
+
+  @override
+  String get streaksBannerStartNoName => 'हर खुराक मायने रखती है';
+
+  @override
+  String get streaksBannerStartBody =>
+      'नई स्ट्रीक शुरू करने के लिए अगली खुराक समय पर लें।';
+
+  @override
+  String get streaksCurrent => 'मौजूदा स्ट्रीक';
+
+  @override
+  String streaksDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन',
+      one: '$count दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streaksGoal(int days) {
+    return 'लक्ष्य: $days दिन';
+  }
+
+  @override
+  String streaksMoreToGoal(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'लक्ष्य तक पहुँचने में $days दिन और! 🎉',
+      one: 'लक्ष्य तक पहुँचने में बस 1 दिन और! 🎉',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streaksGoalReached => 'लक्ष्य पूरा हुआ — स्ट्रीक जारी रखें! 🎉';
+
+  @override
+  String get streaksBest => 'सबसे लंबी स्ट्रीक';
+
+  @override
+  String get streaksBestFooter => 'आपका सर्वश्रेष्ठ 🏆';
+
+  @override
+  String get streaksNoStreakYet => 'अभी कोई स्ट्रीक नहीं';
+
+  @override
+  String get streaksThisMonth => 'इस महीने';
+
+  @override
+  String get streaksAdherenceRate => 'पालन दर';
+
+  @override
+  String get streaksTrendTitle => 'पालन का रुझान';
+
+  @override
+  String get streaksRange30 => '30 दिन';
+
+  @override
+  String get streaksRange90 => '90 दिन';
+
+  @override
+  String get streaksTrendNoData => 'रुझान का डेटा नहीं है';
+
+  @override
+  String streaksTarget(int percent) {
+    return 'लक्ष्य $percent%';
+  }
+
+  @override
+  String streaksTrendSemantics(int percent) {
+    return 'पालन के रुझान का चार्ट, ताज़ा मान $percent%';
+  }
+
+  @override
+  String get streaksAchievements => 'उपलब्धियाँ';
+
+  @override
+  String get streaksAchievementsEmpty => 'उपलब्धियाँ पाने के लिए जारी रखें';
+
+  @override
+  String streaksAchStreakTitle(int days) {
+    return '$days दिन की स्ट्रीक';
+  }
+
+  @override
+  String get streaksAchStreak3Sub => 'गति बन रही है — जारी रखें!';
+
+  @override
+  String get streaksAchStreak7Sub => 'पूरे एक हफ़्ते दवाइयाँ समय पर लीं!';
+
+  @override
+  String get streaksAchStreak14Sub => 'दो हफ़्ते लगातार — ऐसे ही चलते रहिए!';
+
+  @override
+  String get streaksAchStreak30Sub => 'पूरे महीने की निरंतरता — शानदार! 🔥';
+
+  @override
+  String get streaksAchPerfectWeekTitle => 'परफ़ेक्ट हफ़्ता';
+
+  @override
+  String get streaksAchPerfectWeekSub => '7 दिन, एक भी खुराक नहीं छूटी 🌟';
+
+  @override
+  String get streaksAchConsistencyTitle => 'निरंतरता का चैंपियन';
+
+  @override
+  String get streaksAchConsistencySub => '30 खुराकें ली गईं — आदत बन रही है!';
+
+  @override
+  String get streaksAchFirstStepsTitle => 'पहला कदम';
+
+  @override
+  String get streaksAchFirstStepsSub => 'आपने दवाइयों का सफ़र शुरू किया 💊';
+
+  @override
+  String get streaksNoProfile => 'कोई प्रोफ़ाइल चुनी नहीं गई है।';
+
+  @override
+  String streaksShareText(String current, String best, int percent) {
+    return '🔥 MedRemind पर मेरी स्ट्रीक: लगातार $current। सबसे अच्छी: $best। इस महीने: $percent% खुराकें ली गईं।';
+  }
+
+  @override
+  String get streaksShareFailed =>
+      'साझा करना नहीं खुल सका। कृपया फिर कोशिश करें।';
 }

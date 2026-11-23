@@ -4605,4 +4605,162 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dailyLimitReached =>
       'Vous avez atteint la limite d\'aujourd\'hui pour cette action. Réessayez demain.';
+
+  @override
+  String get streaksTitle => 'Séries et statistiques';
+
+  @override
+  String get streaksShareTooltip => 'Partager';
+
+  @override
+  String streaksBannerKeepUp(String name) {
+    return '🔥 Continuez comme ça, $name !';
+  }
+
+  @override
+  String get streaksBannerKeepUpNoName => '🔥 Continuez comme ça !';
+
+  @override
+  String get streaksBannerKeepUpBody =>
+      'Vous construisez une bonne routine de traitement.';
+
+  @override
+  String streaksBannerStart(String name) {
+    return 'Chaque prise compte, $name';
+  }
+
+  @override
+  String get streaksBannerStartNoName => 'Chaque prise compte';
+
+  @override
+  String get streaksBannerStartBody =>
+      'Prenez votre prochaine dose à l\'heure pour commencer une nouvelle série.';
+
+  @override
+  String get streaksCurrent => 'Série actuelle';
+
+  @override
+  String streaksDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '$count jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streaksGoal(int days) {
+    return 'Objectif : $days jours';
+  }
+
+  @override
+  String streaksMoreToGoal(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Encore $days jours pour atteindre votre objectif ! 🎉',
+      one: 'Encore 1 jour pour atteindre votre objectif ! 🎉',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streaksGoalReached => 'Objectif atteint — gardez la série ! 🎉';
+
+  @override
+  String get streaksBest => 'Meilleure série';
+
+  @override
+  String get streaksBestFooter => 'Votre record 🏆';
+
+  @override
+  String get streaksNoStreakYet => 'Pas encore de série';
+
+  @override
+  String get streaksThisMonth => 'Ce mois-ci';
+
+  @override
+  String get streaksAdherenceRate => 'Taux d\'observance';
+
+  @override
+  String get streaksTrendTitle => 'Tendance d\'observance';
+
+  @override
+  String get streaksRange30 => '30 j';
+
+  @override
+  String get streaksRange90 => '90 j';
+
+  @override
+  String get streaksTrendNoData => 'Aucune donnée de tendance';
+
+  @override
+  String streaksTarget(int percent) {
+    return 'Objectif $percent %';
+  }
+
+  @override
+  String streaksTrendSemantics(int percent) {
+    return 'Graphique de tendance d\'observance, dernière valeur $percent %';
+  }
+
+  @override
+  String get streaksAchievements => 'Réussites';
+
+  @override
+  String get streaksAchievementsEmpty =>
+      'Continuez pour débloquer des réussites';
+
+  @override
+  String streaksAchStreakTitle(int days) {
+    return 'Série de $days jours';
+  }
+
+  @override
+  String get streaksAchStreak3Sub => 'Vous prenez de l\'élan — continuez !';
+
+  @override
+  String get streaksAchStreak7Sub =>
+      'Une semaine entière de prises à l\'heure !';
+
+  @override
+  String get streaksAchStreak14Sub => 'Deux semaines de suite — continuez !';
+
+  @override
+  String get streaksAchStreak30Sub =>
+      'Un mois entier de régularité — bravo ! 🔥';
+
+  @override
+  String get streaksAchPerfectWeekTitle => 'Semaine parfaite';
+
+  @override
+  String get streaksAchPerfectWeekSub => '7 jours sans aucune dose manquée 🌟';
+
+  @override
+  String get streaksAchConsistencyTitle => 'Champion de la régularité';
+
+  @override
+  String get streaksAchConsistencySub =>
+      '30 doses prises — vous prenez une habitude !';
+
+  @override
+  String get streaksAchFirstStepsTitle => 'Premiers pas';
+
+  @override
+  String get streaksAchFirstStepsSub =>
+      'Vous avez commencé votre suivi de traitement 💊';
+
+  @override
+  String get streaksNoProfile => 'Aucun profil n\'est sélectionné.';
+
+  @override
+  String streaksShareText(String current, String best, int percent) {
+    return '🔥 Ma série MedRemind : $current d\'affilée. Record : $best. Ce mois-ci : $percent % des doses prises.';
+  }
+
+  @override
+  String get streaksShareFailed =>
+      'Impossible d\'ouvrir le partage. Réessayez.';
 }

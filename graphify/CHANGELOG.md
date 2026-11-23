@@ -447,3 +447,13 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 ## Settings - row pictures (all rows)
 - Every Settings row now has its picture from `assets/images` (copied from Downloads): accessibility, allergy2 (Allergies, replaces allergys.png), community, privacy, subsciptions (file name spelled so), data_export, help_support, about; Language keeps the flag of the current language. The old family.png/allergys.png are no longer used by Settings.
 - Test updated: all 8 picture rows + flags. Checked on the emulator.
+
+## Home - step 1a (Streaks & Stats)
+- Every word on the screen is now in the app language (en/es/fr/ar/hi): title, current/best streak, goal text, this month, trend title and 30D/90D, chart target and dates (written by the app language), achievements, empty and error texts. Day counts use proper plurals (Arabic included).
+- The Share button now opens the real share sheet with a short text of the real numbers (current streak, best, this month's adherence; no name). It was a "sharing integration pending" message. It is disabled while there are no numbers, and a failed share says so.
+- No more "Sarah": without a name the lines are written without one. With no streak the banner no longer says "You're building a strong routine" - it encourages a start. "Personal best" shows only when there is a best streak ("No streak yet" otherwise).
+- Errors: a failed load shows the plain app error text (no raw exception text such as "Failed to load: ..."), "Try again" only when trying again can help; "no profile selected" is its own message. The direct Firestore profile look-up (and its write) is gone: the screen uses the profile Home passes or the selected one.
+- Removed the fake adherence generator and the old dummy data classes that nothing used, and the Roman-Urdu / TODO comments. The 1,402-line screen is now 4 files: screen (load + share), parts (cards), chart, data (numbers).
+- Back and Share buttons are real 48px buttons with tooltips; the 30D/90D switch is at least 36px tall and read by screen readers; the chart has a spoken summary and stays left-to-right in Arabic.
+- Tests: 5 languages x 320/390/768 (no overflow, right words), achievements tiers, trend length and percents, no invented name, banner states, share text and failed share, failed load + retry, no profile. Checked on the emulator (English).
+- Not changed (next steps): the default name "Sarah" in ProfileController (a profile step), the rest of Home (1b-1d).

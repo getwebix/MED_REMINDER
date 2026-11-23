@@ -7855,6 +7855,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have reached today\'s limit for this. Please try again tomorrow.'**
   String get dailyLimitReached;
+
+  /// No description provided for @streaksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaks & Stats'**
+  String get streaksTitle;
+
+  /// No description provided for @streaksShareTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get streaksShareTooltip;
+
+  /// No description provided for @streaksBannerKeepUp.
+  ///
+  /// In en, this message translates to:
+  /// **'🔥 Keep it up, {name}!'**
+  String streaksBannerKeepUp(String name);
+
+  /// No description provided for @streaksBannerKeepUpNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'🔥 Keep it up!'**
+  String get streaksBannerKeepUpNoName;
+
+  /// No description provided for @streaksBannerKeepUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re building a strong medication routine.'**
+  String get streaksBannerKeepUpBody;
+
+  /// No description provided for @streaksBannerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Every dose counts, {name}'**
+  String streaksBannerStart(String name);
+
+  /// No description provided for @streaksBannerStartNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Every dose counts'**
+  String get streaksBannerStartNoName;
+
+  /// No description provided for @streaksBannerStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your next dose on time to start a new streak.'**
+  String get streaksBannerStartBody;
+
+  /// No description provided for @streaksCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Streak'**
+  String get streaksCurrent;
+
+  /// No description provided for @streaksDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} Day} other{{count} Days}}'**
+  String streaksDaysCount(int count);
+
+  /// No description provided for @streaksGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {days} days'**
+  String streaksGoal(int days);
+
+  /// No description provided for @streaksMoreToGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 more day to reach your goal! 🎉} other{{days} more days to reach your goal! 🎉}}'**
+  String streaksMoreToGoal(int days);
+
+  /// No description provided for @streaksGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached — keep the streak going! 🎉'**
+  String get streaksGoalReached;
+
+  /// No description provided for @streaksBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Streak'**
+  String get streaksBest;
+
+  /// No description provided for @streaksBestFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal best 🏆'**
+  String get streaksBestFooter;
+
+  /// No description provided for @streaksNoStreakYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No streak yet'**
+  String get streaksNoStreakYet;
+
+  /// No description provided for @streaksThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get streaksThisMonth;
+
+  /// No description provided for @streaksAdherenceRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence rate'**
+  String get streaksAdherenceRate;
+
+  /// No description provided for @streaksTrendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence Trend'**
+  String get streaksTrendTitle;
+
+  /// No description provided for @streaksRange30.
+  ///
+  /// In en, this message translates to:
+  /// **'30D'**
+  String get streaksRange30;
+
+  /// No description provided for @streaksRange90.
+  ///
+  /// In en, this message translates to:
+  /// **'90D'**
+  String get streaksRange90;
+
+  /// No description provided for @streaksTrendNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No trend data'**
+  String get streaksTrendNoData;
+
+  /// No description provided for @streaksTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {percent}%'**
+  String streaksTarget(int percent);
+
+  /// No description provided for @streaksTrendSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence trend chart, latest value {percent}%'**
+  String streaksTrendSemantics(int percent);
+
+  /// No description provided for @streaksAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get streaksAchievements;
+
+  /// No description provided for @streaksAchievementsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going to unlock achievements'**
+  String get streaksAchievementsEmpty;
+
+  /// No description provided for @streaksAchStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-Day Streak'**
+  String streaksAchStreakTitle(int days);
+
+  /// No description provided for @streaksAchStreak3Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Building momentum — keep going!'**
+  String get streaksAchStreak3Sub;
+
+  /// No description provided for @streaksAchStreak7Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A full week of taking meds on time!'**
+  String get streaksAchStreak7Sub;
+
+  /// No description provided for @streaksAchStreak14Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Two weeks strong — keep it up!'**
+  String get streaksAchStreak14Sub;
+
+  /// No description provided for @streaksAchStreak30Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A full month of consistency — outstanding! 🔥'**
+  String get streaksAchStreak30Sub;
+
+  /// No description provided for @streaksAchPerfectWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect Week'**
+  String get streaksAchPerfectWeekTitle;
+
+  /// No description provided for @streaksAchPerfectWeekSub.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days with zero missed doses 🌟'**
+  String get streaksAchPerfectWeekSub;
+
+  /// No description provided for @streaksAchConsistencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency Champion'**
+  String get streaksAchConsistencyTitle;
+
+  /// No description provided for @streaksAchConsistencySub.
+  ///
+  /// In en, this message translates to:
+  /// **'30 doses taken — you’re building a habit!'**
+  String get streaksAchConsistencySub;
+
+  /// No description provided for @streaksAchFirstStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First Steps'**
+  String get streaksAchFirstStepsTitle;
+
+  /// No description provided for @streaksAchFirstStepsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Started your medication journey 💊'**
+  String get streaksAchFirstStepsSub;
+
+  /// No description provided for @streaksNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile is selected.'**
+  String get streaksNoProfile;
+
+  /// No description provided for @streaksShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'🔥 My MedRemind streak: {current} in a row. Best: {best}. This month: {percent}% of doses taken.'**
+  String streaksShareText(String current, String best, int percent);
+
+  /// No description provided for @streaksShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open sharing. Please try again.'**
+  String get streaksShareFailed;
 }
 
 class _AppLocalizationsDelegate

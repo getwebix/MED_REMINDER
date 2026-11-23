@@ -4584,4 +4584,162 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dailyLimitReached =>
       'Has alcanzado el límite de hoy para esto. Inténtalo de nuevo mañana.';
+
+  @override
+  String get streaksTitle => 'Rachas y estadísticas';
+
+  @override
+  String get streaksShareTooltip => 'Compartir';
+
+  @override
+  String streaksBannerKeepUp(String name) {
+    return '🔥 ¡Sigue así, $name!';
+  }
+
+  @override
+  String get streaksBannerKeepUpNoName => '🔥 ¡Sigue así!';
+
+  @override
+  String get streaksBannerKeepUpBody =>
+      'Estás creando una buena rutina con tus medicamentos.';
+
+  @override
+  String streaksBannerStart(String name) {
+    return 'Cada dosis cuenta, $name';
+  }
+
+  @override
+  String get streaksBannerStartNoName => 'Cada dosis cuenta';
+
+  @override
+  String get streaksBannerStartBody =>
+      'Toma tu próxima dosis a tiempo para empezar una nueva racha.';
+
+  @override
+  String get streaksCurrent => 'Racha actual';
+
+  @override
+  String streaksDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '$count día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streaksGoal(int days) {
+    return 'Meta: $days días';
+  }
+
+  @override
+  String streaksMoreToGoal(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '¡$days días más para llegar a tu meta! 🎉',
+      one: '¡Solo 1 día más para llegar a tu meta! 🎉',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streaksGoalReached => '¡Meta alcanzada! Mantén la racha. 🎉';
+
+  @override
+  String get streaksBest => 'Mejor racha';
+
+  @override
+  String get streaksBestFooter => 'Tu mejor marca 🏆';
+
+  @override
+  String get streaksNoStreakYet => 'Aún sin racha';
+
+  @override
+  String get streaksThisMonth => 'Este mes';
+
+  @override
+  String get streaksAdherenceRate => 'Tasa de cumplimiento';
+
+  @override
+  String get streaksTrendTitle => 'Tendencia de cumplimiento';
+
+  @override
+  String get streaksRange30 => '30 d';
+
+  @override
+  String get streaksRange90 => '90 d';
+
+  @override
+  String get streaksTrendNoData => 'Sin datos de tendencia';
+
+  @override
+  String streaksTarget(int percent) {
+    return 'Meta $percent%';
+  }
+
+  @override
+  String streaksTrendSemantics(int percent) {
+    return 'Gráfico de tendencia de cumplimiento, último valor $percent%';
+  }
+
+  @override
+  String get streaksAchievements => 'Logros';
+
+  @override
+  String get streaksAchievementsEmpty =>
+      'Sigue adelante para desbloquear logros';
+
+  @override
+  String streaksAchStreakTitle(int days) {
+    return 'Racha de $days días';
+  }
+
+  @override
+  String get streaksAchStreak3Sub => 'Cogiendo impulso: ¡sigue así!';
+
+  @override
+  String get streaksAchStreak7Sub =>
+      '¡Una semana completa tomando tus medicamentos a tiempo!';
+
+  @override
+  String get streaksAchStreak14Sub => 'Dos semanas seguidas: ¡sigue así!';
+
+  @override
+  String get streaksAchStreak30Sub =>
+      '¡Un mes entero de constancia: excelente! 🔥';
+
+  @override
+  String get streaksAchPerfectWeekTitle => 'Semana perfecta';
+
+  @override
+  String get streaksAchPerfectWeekSub => '7 días sin dosis omitidas 🌟';
+
+  @override
+  String get streaksAchConsistencyTitle => 'Campeón de la constancia';
+
+  @override
+  String get streaksAchConsistencySub =>
+      '30 dosis tomadas: ¡estás creando un hábito!';
+
+  @override
+  String get streaksAchFirstStepsTitle => 'Primeros pasos';
+
+  @override
+  String get streaksAchFirstStepsSub =>
+      'Has empezado tu camino con los medicamentos 💊';
+
+  @override
+  String get streaksNoProfile => 'No hay ningún perfil seleccionado.';
+
+  @override
+  String streaksShareText(String current, String best, int percent) {
+    return '🔥 Mi racha en MedRemind: $current seguidos. Mejor: $best. Este mes: $percent % de dosis tomadas.';
+  }
+
+  @override
+  String get streaksShareFailed =>
+      'No se pudo abrir el menú de compartir. Inténtalo de nuevo.';
 }

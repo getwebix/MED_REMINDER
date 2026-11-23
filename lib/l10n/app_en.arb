@@ -2221,5 +2221,92 @@
   "apptNotifBodyHidden": "You have an upcoming appointment",
   "notifPrivacyTitle": "Hide details on the lock screen",
   "notifPrivacyBody": "Reminders say \"Medication reminder\" instead of the medicine or doctor name.",
-  "dailyLimitReached": "You have reached today's limit for this. Please try again tomorrow."
+  "dailyLimitReached": "You have reached today's limit for this. Please try again tomorrow.",
+  "streaksTitle": "Streaks & Stats",
+  "streaksShareTooltip": "Share",
+  "streaksBannerKeepUp": "🔥 Keep it up, {name}!",
+  "@streaksBannerKeepUp": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "streaksBannerKeepUpNoName": "🔥 Keep it up!",
+  "streaksBannerKeepUpBody": "You’re building a strong medication routine.",
+  "streaksBannerStart": "Every dose counts, {name}",
+  "@streaksBannerStart": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "streaksBannerStartNoName": "Every dose counts",
+  "streaksBannerStartBody": "Take your next dose on time to start a new streak.",
+  "streaksCurrent": "Current Streak",
+  "streaksDaysCount": "{count, plural, =1{{count} Day} other{{count} Days}}",
+  "@streaksDaysCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "streaksGoal": "Goal: {days} days",
+  "@streaksGoal": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "streaksMoreToGoal": "{days, plural, =1{1 more day to reach your goal! 🎉} other{{days} more days to reach your goal! 🎉}}",
+  "@streaksMoreToGoal": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "streaksGoalReached": "Goal reached — keep the streak going! 🎉",
+  "streaksBest": "Best Streak",
+  "streaksBestFooter": "Personal best 🏆",
+  "streaksNoStreakYet": "No streak yet",
+  "streaksThisMonth": "This Month",
+  "streaksAdherenceRate": "Adherence rate",
+  "streaksTrendTitle": "Adherence Trend",
+  "streaksRange30": "30D",
+  "streaksRange90": "90D",
+  "streaksTrendNoData": "No trend data",
+  "streaksTarget": "Target {percent}%",
+  "@streaksTarget": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "streaksTrendSemantics": "Adherence trend chart, latest value {percent}%",
+  "@streaksTrendSemantics": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "streaksAchievements": "Achievements",
+  "streaksAchievementsEmpty": "Keep going to unlock achievements",
+  "streaksAchStreakTitle": "{days}-Day Streak",
+  "@streaksAchStreakTitle": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "streaksAchStreak3Sub": "Building momentum — keep going!",
+  "streaksAchStreak7Sub": "A full week of taking meds on time!",
+  "streaksAchStreak14Sub": "Two weeks strong — keep it up!",
+  "streaksAchStreak30Sub": "A full month of consistency — outstanding! 🔥",
+  "streaksAchPerfectWeekTitle": "Perfect Week",
+  "streaksAchPerfectWeekSub": "7 days with zero missed doses 🌟",
+  "streaksAchConsistencyTitle": "Consistency Champion",
+  "streaksAchConsistencySub": "30 doses taken — you’re building a habit!",
+  "streaksAchFirstStepsTitle": "First Steps",
+  "streaksAchFirstStepsSub": "Started your medication journey 💊",
+  "streaksNoProfile": "No profile is selected.",
+  "streaksShareText": "🔥 My MedRemind streak: {current} in a row. Best: {best}. This month: {percent}% of doses taken.",
+  "@streaksShareText": {
+    "placeholders": {
+      "current": {"type": "String"},
+      "best": {"type": "String"},
+      "percent": {"type": "int"}
+    }
+  },
+  "streaksShareFailed": "Could not open sharing. Please try again."
 }
