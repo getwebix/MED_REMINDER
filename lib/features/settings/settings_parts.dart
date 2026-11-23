@@ -274,7 +274,8 @@ class SettingsRow extends StatelessWidget {
               if (trailing != null) ...[
                 const SizedBox(width: 8),
                 // The language can change while this row is on screen.
-                Flexible(
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 140),
                   child: ListenableBuilder(
                     listenable: LocaleController.instance,
                     builder: (context, _) => Text(

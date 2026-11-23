@@ -313,7 +313,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Flexible(
+                Expanded(
                   child: Text(
                     switch (ids[i]) {
                       'design' => l10n.aboutCreditsDesignValue,

@@ -218,7 +218,6 @@ class _AccessibilityScreenState extends State<AccessibilityScreen> {
         child: Container(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 72),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.reportPrimary

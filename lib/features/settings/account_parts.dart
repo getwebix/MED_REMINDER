@@ -256,7 +256,8 @@ class AccountInfoSection extends StatelessWidget {
                           : AppColors.permissionsSecondary,
                     ),
                     const SizedBox(width: 4),
-                    Flexible(
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 120),
                       child: Text(
                         emailVerified ? l10n.accVerified : l10n.accNotVerified,
                         key: const Key('account-email-state'),
@@ -751,7 +752,8 @@ class AccountDangerZone extends StatelessWidget {
                   ),
                 ),
               ),
-              Flexible(
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 170),
                 child: TextButton.icon(
                   key: const Key('account-export'),
                   onPressed: onExport,
