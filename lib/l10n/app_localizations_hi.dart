@@ -571,6 +571,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get medsDiscontinueReasonHint => 'जैसे: कोर्स पूरा हुआ, दवा बदली गई';
 
   @override
+  String get medsDiscontinuedByUser => 'आपने बंद किया';
+
+  @override
   String get medsClearSearch => 'खोज साफ़ करें';
 
   @override
@@ -2703,9 +2706,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get medsManageHeader => 'प्रबंधित करें';
-
-  @override
-  String get medsQuickTools => 'त्वरित उपकरण';
 
   @override
   String get medsInventory => 'इन्वेंटरी';

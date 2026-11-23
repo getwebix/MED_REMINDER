@@ -204,8 +204,6 @@ class AddMedicationData {
   /// Badge text — "Common for: X" ya "Daily Dose" (localized).
   static String badgeFor(AppLocalizations l10n, MedSearchResult med) {
     if (med.isDailyDose) return l10n.addMedDailyDose;
-    return l10n.addMedCommonFor(
-      medSearchConditionLabel(l10n, med.commonFor),
-    );
+    return l10n.addMedCommonFor(medSearchConditionLabel(l10n, med.commonFor));
   }
 }

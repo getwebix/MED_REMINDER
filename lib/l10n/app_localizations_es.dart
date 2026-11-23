@@ -569,6 +569,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'p. ej., tratamiento terminado, cambio de medicamento';
 
   @override
+  String get medsDiscontinuedByUser => 'Suspendido por ti';
+
+  @override
   String get medsClearSearch => 'Borrar búsqueda';
 
   @override
@@ -2719,9 +2722,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get medsManageHeader => 'GESTIONAR';
-
-  @override
-  String get medsQuickTools => 'Herramientas rápidas';
 
   @override
   String get medsInventory => 'Inventario';

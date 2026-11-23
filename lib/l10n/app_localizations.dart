@@ -1058,6 +1058,12 @@ abstract class AppLocalizations {
   /// **'e.g., Course completed, switched medicine'**
   String get medsDiscontinueReasonHint;
 
+  /// No description provided for @medsDiscontinuedByUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Discontinued by you'**
+  String get medsDiscontinuedByUser;
+
   /// Tooltip of the button that empties the medicines search box.
   ///
   /// In en, this message translates to:
@@ -4699,12 +4705,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MANAGE'**
   String get medsManageHeader;
-
-  /// No description provided for @medsQuickTools.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Tools'**
-  String get medsQuickTools;
 
   /// No description provided for @medsInventory.
   ///

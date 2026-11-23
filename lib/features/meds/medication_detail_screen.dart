@@ -100,7 +100,7 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
           profileId: widget.profileId,
           medicationId: widget.medicationId,
           reason: reasonController.text.trim().isEmpty
-              ? 'Discontinued by user'
+              ? Medication.discontinuedByUserCode
               : reasonController.text.trim(),
           archivedBy: userId,
         ),
@@ -287,7 +287,9 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
           if (med.isArchived && med.archivedReason != null)
             Expanded(
               child: Text(
-                med.archivedReason!,
+                Medication.isDefaultArchiveReason(med.archivedReason!)
+                    ? AppLocalizations.of(context).medsDiscontinuedByUser
+                    : med.archivedReason!,
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,

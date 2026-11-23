@@ -1053,7 +1053,7 @@ void main() {
       await swipeAndTap(t);
       await t.tap(find.byKey(const Key('discontinue-confirm')));
       await t.pumpAndSettle();
-      expect(src.archived_, ['1|Discontinued by user']);
+      expect(src.archived_, ['1|${Medication.discontinuedByUserCode}']);
       expect(find.text('Metformin moved to Archived'), findsOneWidget);
     });
 

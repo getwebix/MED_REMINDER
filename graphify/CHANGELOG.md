@@ -491,3 +491,11 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Notifications inbox: checked, no change needed (already in 5 languages, tested, 48 px chips).
 - Tests: Home in 5 languages x 320 / 390 / 768 (with a pending, a taken and a skipped dose), the quick links and the + as real buttons, snooze 10 on the sheet. Checked on the emulator (English).
 - Not changed: the default name "Sarah" in ProfileController (before a profile is stored) - to be removed in the Profile step.
+
+## Meds - step 2 (Meds list)
+- Checked first: the list was already in good shape (live lists, honest card lines, 77 tests that already cover 320 / 360 / 768 / 1280 px, larger text, es / fr / ar / hi layout and the swipe direction in Arabic), so this step is small. `meds_screen.dart` stays one file, as decided; the allergies picture (`allergys.png`) was left as it is.
+- Discontinue with no reason typed no longer saves the English words "Discontinued by user" in Firestore. It saves a code (`discontinued_by_user`; the rules need a non-empty text) and the medicine screen shows "Discontinued by you" in the app language (en / es / fr / ar / hi). Records made by older versions (the old English text) are recognised and shown the same way. Both places that archive a medicine (the Meds list swipe and the medicine screen) use the code.
+- Removed the "Quick Tools" label next to MANAGE: green like a link, it did nothing. The MANAGE heading has no letter spacing in Arabic / Hindi (it broke the letters apart).
+- The Roman-Urdu comments at the top of the skip-reason sheet are now an English explanation of how to use it.
+- The three tool pictures the Meds screen uses (`inventory.png`, `pharmacy.png`, `side_effects.png`) are now in git (they were untracked, so a clean checkout would have shown empty tiles). `allergys.png` is still NOT in git: it has a watermark; decide on its licence before release, or the Allergies tile is empty on a clean checkout.
+- Tests: the archive reason code and the old text, and a text in every language. Full suite passes. Checked on the emulator (English).

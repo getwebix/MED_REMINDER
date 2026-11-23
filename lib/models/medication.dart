@@ -21,6 +21,15 @@ import 'schedule.dart';
 ///   • Remain null / 0 (no function to update them)
 ///   • Populated automatically when Blaze plan + M6/M9/M10 functions are added
 class Medication {
+  /// Stored as the archive reason when the person gave none (the rules need a
+  /// non-empty text). It is a code, not words: the screen shows it in the app
+  /// language. The English text older versions stored is recognised too.
+  static const String discontinuedByUserCode = 'discontinued_by_user';
+
+  /// Whether [reason] is the "no reason given" marker (new or old).
+  static bool isDefaultArchiveReason(String reason) =>
+      reason == discontinuedByUserCode || reason == 'Discontinued by user';
+
   /// Firestore document ID (medications/{medId})
   final String id;
 

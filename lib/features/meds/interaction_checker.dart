@@ -162,7 +162,9 @@ class InteractionChecker {
     final key1 = '${drug1.toLowerCase()}-${drug2.toLowerCase()}';
     final key2 = '${drug2.toLowerCase()}-${drug1.toLowerCase()}';
 
-    return _severityMap[key1] ?? _severityMap[key2] ?? InteractionSeverity.moderate;
+    return _severityMap[key1] ??
+        _severityMap[key2] ??
+        InteractionSeverity.moderate;
   }
 
   /// Check if [selectedDrug] is already in [existingMeds].
@@ -185,11 +187,10 @@ class InteractionChecker {
         strength: '',
         form: 'Oral Tablet',
       ),
-      ...interactingMeds.map((med) => InteractionMedication(
-            name: med,
-            strength: '',
-            form: 'Oral Tablet',
-          )),
+      ...interactingMeds.map(
+        (med) =>
+            InteractionMedication(name: med, strength: '', form: 'Oral Tablet'),
+      ),
     ];
 
     final severity = getSeverity(selectedDrug, interactingMeds.first);

@@ -402,7 +402,7 @@ class _MedsScreenState extends State<MedsScreen> {
         () => _source.archive(
           profileId: memberId,
           medicationId: med.id,
-          reason: text.isEmpty ? 'Discontinued by user' : text,
+          reason: text.isEmpty ? Medication.discontinuedByUserCode : text,
         ),
       );
       messenger.showSnackBar(
@@ -512,34 +512,21 @@ class _MedsScreenState extends State<MedsScreen> {
 
           const SizedBox(height: 12),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Flexible: long translations or big text wrap, not overflow.
-              Flexible(
-                child: Text(
-                  l10n.medsManageHeader,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 10,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  l10n.medsQuickTools,
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(
-                    color: AppColors.formAccent,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
+          // No letter spacing in Arabic and Hindi: it breaks the letters apart.
+          Text(
+            l10n.medsManageHeader,
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 10,
+              letterSpacing:
+                  const [
+                    'ar',
+                    'hi',
+                  ].contains(Localizations.localeOf(context).languageCode)
+                  ? 0
+                  : 1.5,
+              fontWeight: FontWeight.w800,
+            ),
           ),
 
           const SizedBox(height: 9),

@@ -3,31 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 
-/// ============================================================
-/// MISSED-DOSE REASON SHEET
-///
-/// PURPOSE:
-/// Jab user koi dose skip karta hai, to reason capture karne ke
-/// liye ye bottom sheet khulta hai. Reason Firestore mein
-/// doses/{doseId}.reasonText field mein save hota hai.
-///
-/// USAGE:
-///   final reason = await MissedDoseReasonSheet.show(
-///     context,
-///     medName: 'Paracetamol',
-///     scheduledTimeLabel: '8:00 AM',
-///   );
-///   // choice == null → sheet closed, do nothing
-///   // choice.reason == null  → skip without capturing
-///   // reason == 'Forgot' / 'Side effect' / ... → predefined
-///   // reason == `<custom text>` → "Other" text field
-///
-/// ARCHITECTURE:
-/// • Self-contained widget — kisi data file pe depend nahi.
-/// • Hardcoded strings (app_localizations.dart mein keys nahi
-///   hain; baad mein migrate kar sakte ho).
-/// • 6 predefined chips + "Other" radio + text field.
-/// ============================================================
 /// What the person chose in the sheet. The sheet itself closing (tap outside,
 /// back) gives `null` = "changed my mind", which is NOT a skip; a skip with no
 /// reason is `MissedReasonChoice(null)`.
@@ -36,6 +11,24 @@ class MissedReasonChoice {
   final String? reason;
 }
 
+/// The bottom sheet that asks why a dose is being skipped: six common reasons
+/// (chips), "Other" with a text field, or skip without a reason. The chosen
+/// reason is saved on the dose (`doses/{doseId}.reasonText`).
+///
+/// ```dart
+/// final choice = await MissedDoseReasonSheet.show(
+///   context,
+///   medName: 'Paracetamol',
+///   scheduledTimeLabel: '8:00 AM',
+/// );
+/// // choice == null        -> the sheet was closed: do nothing
+/// // choice.reason == null -> skip without a reason
+/// // 'Forgot', 'Side effect', ... -> a common reason
+/// // any other text        -> what was typed under "Other"
+/// ```
+///
+/// The common reasons are saved as these fixed English values (reports read
+/// them) and shown in the app language.
 class MissedDoseReasonSheet extends StatefulWidget {
   const MissedDoseReasonSheet({
     super.key,

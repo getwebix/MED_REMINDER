@@ -117,7 +117,6 @@ class InteractionWarningData {
         'This medication is already in your profile. '
         'Adding it again may lead to duplicate dosing.',
 
-    disclaimer:
-        'Consult your doctor or pharmacist before making any changes.',
+    disclaimer: 'Consult your doctor or pharmacist before making any changes.',
   );
 }

@@ -183,6 +183,7 @@
   "medsDiscontinueBody": "It moves to Archived. You can still see it there, but it will no longer remind you or appear in your active medicines.",
   "medsDiscontinueReasonLabel": "Reason (optional)",
   "medsDiscontinueReasonHint": "e.g., Course completed, switched medicine",
+  "medsDiscontinuedByUser": "Discontinued by you",
   "medsClearSearch": "Clear search",
   "@medsClearSearch": {"description": "Tooltip of the button that empties the medicines search box."},
   "medsNextTomorrow": "Next: Tomorrow, {time}",
@@ -1304,7 +1305,6 @@
     }
   },
   "medsManageHeader": "MANAGE",
-  "medsQuickTools": "Quick Tools",
   "medsInventory": "Inventory",
   "medsLowBadge": "{count} LOW",
   "@medsLowBadge": {

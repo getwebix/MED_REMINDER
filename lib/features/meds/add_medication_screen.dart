@@ -126,19 +126,24 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     if (!mounted) return;
 
     // Step 3: Check for interactions with existing medications
-    final interactions = InteractionChecker.checkInteractions(drug.name, existingMeds);
+    final interactions = InteractionChecker.checkInteractions(
+      drug.name,
+      existingMeds,
+    );
 
     if (interactions.isNotEmpty) {
       // Show interaction warning with real data
-      final warningData = InteractionChecker.buildWarningData(drug.name, interactions);
+      final warningData = InteractionChecker.buildWarningData(
+        drug.name,
+        interactions,
+      );
       if (warningData != null) {
-        final action = await Navigator.of(context).push<InteractionWarningAction>(
-          MaterialPageRoute(
-            builder: (_) => InteractionWarningScreen(
-              data: warningData,
-            ),
-          ),
-        );
+        final action = await Navigator.of(context)
+            .push<InteractionWarningAction>(
+              MaterialPageRoute(
+                builder: (_) => InteractionWarningScreen(data: warningData),
+              ),
+            );
 
         if (!mounted || action == null) return;
 
@@ -817,9 +822,7 @@ class _ResultCard extends StatelessWidget {
       if (result.hasStrength) result.strength!,
       if (result.hasDoseForm) result.doseForm!,
     ].join(' · ');
-    final badgeText = result.classIds.isNotEmpty
-        ? result.classIds.first
-        : null;
+    final badgeText = result.classIds.isNotEmpty ? result.classIds.first : null;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
       decoration: BoxDecoration(

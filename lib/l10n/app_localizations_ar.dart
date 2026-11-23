@@ -560,6 +560,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get medsDiscontinueReasonHint => 'مثال: انتهى العلاج، تم تغيير الدواء';
 
   @override
+  String get medsDiscontinuedByUser => 'أوقفته أنت';
+
+  @override
   String get medsClearSearch => 'مسح البحث';
 
   @override
@@ -2676,9 +2679,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get medsManageHeader => 'إدارة';
-
-  @override
-  String get medsQuickTools => 'أدوات سريعة';
 
   @override
   String get medsInventory => 'المخزون';
