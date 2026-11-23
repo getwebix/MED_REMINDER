@@ -1198,6 +1198,89 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les abonnements se renouvellent automatiquement jusqu\'à ce que vous les annuliez dans les réglages de votre compte du store.';
 
   @override
+  String get accTitle => 'Compte';
+
+  @override
+  String get accProfileInfo => 'Informations du profil';
+
+  @override
+  String get accFullName => 'Nom complet';
+
+  @override
+  String get accEmail => 'Adresse e-mail';
+
+  @override
+  String get accVerified => 'Vérifié';
+
+  @override
+  String get accNotVerified => 'Non vérifié';
+
+  @override
+  String get accNoEmail => 'Aucune adresse e-mail enregistrée';
+
+  @override
+  String get accChangePhoto => 'Changer la photo';
+
+  @override
+  String get accSecurity => 'Sécurité';
+
+  @override
+  String get accChangePassword => 'Changer le mot de passe';
+
+  @override
+  String get accChangePasswordHint =>
+      'Nous vous envoyons un lien par e-mail pour en choisir un nouveau';
+
+  @override
+  String get accResetTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String accResetBody(String email) {
+    return 'Un lien de réinitialisation sera envoyé à $email.';
+  }
+
+  @override
+  String get accSendLink => 'Envoyer le lien';
+
+  @override
+  String accResetSent(String email) {
+    return 'Lien de réinitialisation envoyé à $email';
+  }
+
+  @override
+  String get accResetFailed => 'Impossible d\'envoyer l\'e-mail. Réessayez.';
+
+  @override
+  String get accSignInMethods => 'Méthodes de connexion';
+
+  @override
+  String get accMethodPassword => 'E-mail et mot de passe';
+
+  @override
+  String get accMethodInUse => 'Utilisé';
+
+  @override
+  String get accSave => 'Enregistrer les modifications';
+
+  @override
+  String get accSaving => 'Enregistrement...';
+
+  @override
+  String get accSaved => 'Modifications enregistrées';
+
+  @override
+  String get accSaveFailed => 'Impossible d\'enregistrer. Réessayez.';
+
+  @override
+  String get accNameEmpty => 'Saisissez votre nom';
+
+  @override
+  String get accDeletion => 'Suppression du compte';
+
+  @override
+  String get accExportData => 'Exporter les données';
+
+  @override
   String get upgradeContinue => 'S\'abonner';
 
   @override

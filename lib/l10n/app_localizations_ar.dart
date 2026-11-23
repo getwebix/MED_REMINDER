@@ -1175,6 +1175,89 @@ class AppLocalizationsAr extends AppLocalizations {
       'تتجدد الاشتراكات تلقائيًا حتى تلغيها من إعدادات حسابك في المتجر.';
 
   @override
+  String get accTitle => 'الحساب';
+
+  @override
+  String get accProfileInfo => 'معلومات الملف الشخصي';
+
+  @override
+  String get accFullName => 'الاسم الكامل';
+
+  @override
+  String get accEmail => 'البريد الإلكتروني';
+
+  @override
+  String get accVerified => 'تم التحقق';
+
+  @override
+  String get accNotVerified => 'لم يتم التحقق';
+
+  @override
+  String get accNoEmail => 'لا يوجد بريد إلكتروني مسجّل';
+
+  @override
+  String get accChangePhoto => 'تغيير الصورة';
+
+  @override
+  String get accSecurity => 'الأمان';
+
+  @override
+  String get accChangePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get accChangePasswordHint =>
+      'نرسل لك رابطًا بالبريد لاختيار كلمة مرور جديدة';
+
+  @override
+  String get accResetTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String accResetBody(String email) {
+    return 'سيتم إرسال رابط إعادة تعيين كلمة المرور إلى $email.';
+  }
+
+  @override
+  String get accSendLink => 'إرسال الرابط';
+
+  @override
+  String accResetSent(String email) {
+    return 'تم إرسال رابط إعادة التعيين إلى $email';
+  }
+
+  @override
+  String get accResetFailed => 'تعذّر إرسال البريد. حاول مرة أخرى.';
+
+  @override
+  String get accSignInMethods => 'طرق تسجيل الدخول';
+
+  @override
+  String get accMethodPassword => 'البريد وكلمة المرور';
+
+  @override
+  String get accMethodInUse => 'قيد الاستخدام';
+
+  @override
+  String get accSave => 'حفظ التغييرات';
+
+  @override
+  String get accSaving => 'جارٍ الحفظ...';
+
+  @override
+  String get accSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get accSaveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get accNameEmpty => 'يرجى إدخال اسمك';
+
+  @override
+  String get accDeletion => 'حذف الحساب';
+
+  @override
+  String get accExportData => 'تصدير البيانات';
+
+  @override
   String get upgradeContinue => 'اشترك';
 
   @override

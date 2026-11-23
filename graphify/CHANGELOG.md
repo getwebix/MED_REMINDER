@@ -365,3 +365,18 @@ Done:
 - 12 ARB keys removed/changed in 5 languages and 5 new ones; `payment_success_data.dart` deleted; upgrade/compare data files cut to what is used; Roman-Urdu comments gone.
 - Tests: `upgrade_screen_test.dart` rewritten (37), new `payment_compare_screens_test.dart` (38): plan mapping, store prices, errors, cancel, double tap, restore, no made-up content, 5 languages x 3 sizes.
 - Not on the emulator (no store is configured there, so no prices appear: the "no price" state is what it will show). Whether the app's family limit is really 5 profiles is for the owner to confirm before it is advertised.
+
+## Settings - step 4 (Account screen)
+Found:
+- "Google Account - Connected / LINKED" was shown to everyone, whatever they signed in with; "Apple ID - Link" only flipped a word to "Connected" in memory (nothing was linked).
+- Made-up lines: "Updated 3 months ago" (password), "Caregiver sync active", a verified tick next to the name, and the email always marked "Verified".
+- The screen showed and SAVED the name of the SELECTED PROFILE: with a family member's profile selected, "Save changes" renamed that member and also the account (sign-in name).
+- Everything was English (title, labels, dialogs, buttons) with raw errors (`Failed to save: $e`), and every message, errors too, was shown in the green "success" style; "Manage subscription" in the delete sheet did nothing visible when the store could not be opened; Save could save an empty name or the same name; the name was written to `users/{uid}` twice (screen and repository).
+- 1,561 lines in one file, Firebase calls inside the screen, 11 sp texts, small tap targets, fixed-height buttons.
+Done:
+- `AccountSource` seam (account_source.dart): name of the ACCOUNT (sign-in name, falling back to the profile name), email, real `emailVerified`, REAL sign-in methods from the provider list (password / Google / Apple), save name (account + users doc once; the selected profile is renamed only when it carries the account's old name, i.e. it is the account's own), password reset, sign out, store page, and the deletion status/summary/request/cancel.
+- The Security section lists only the methods the account really has (with "In use"); Change password only when a password is one of them; no link buttons, no invented lines; email state is Verified / Not verified; "No email on file" when there is none.
+- Save is disabled until the name changed, refuses an empty name with a message, guards against double taps, keeps the old name on failure. Errors are red and localized (no raw text); the store link tells the person when it cannot open.
+- Split: account_screen.dart (flows, about 400 lines) + account_parts.dart (profile card, info, security, buttons, danger zone, delete sheet); `account_data.dart` deleted; 26 new ARB keys in 5 languages; text 12 sp, tap targets 48.
+- Tests: new `account_screen_test.dart`, 46 tests (what it shows, real sign-in methods, saving, password reset, log out, deletion: sheet, schedule, failure, scheduled/due status, store and export links, photo, 5 languages x 3 sizes). The 320 px run found the "Export data" button overflowing in French and Hindi: fixed.
+- Not changed / for the owner: deleting an account runs 7 days after the request when the app is next opened (Spark plan has no server job) - the sheet already says so. Not on the emulator yet (Step 6).

@@ -1195,6 +1195,90 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las suscripciones se renuevan automáticamente hasta que las canceles en los ajustes de tu cuenta de la tienda.';
 
   @override
+  String get accTitle => 'Cuenta';
+
+  @override
+  String get accProfileInfo => 'Información del perfil';
+
+  @override
+  String get accFullName => 'Nombre completo';
+
+  @override
+  String get accEmail => 'Correo electrónico';
+
+  @override
+  String get accVerified => 'Verificado';
+
+  @override
+  String get accNotVerified => 'Sin verificar';
+
+  @override
+  String get accNoEmail => 'Sin correo registrado';
+
+  @override
+  String get accChangePhoto => 'Cambiar foto';
+
+  @override
+  String get accSecurity => 'Seguridad';
+
+  @override
+  String get accChangePassword => 'Cambiar contraseña';
+
+  @override
+  String get accChangePasswordHint =>
+      'Te enviamos un enlace por correo para elegir una nueva';
+
+  @override
+  String get accResetTitle => 'Restablecer contraseña';
+
+  @override
+  String accResetBody(String email) {
+    return 'Se enviará un enlace para restablecer la contraseña a $email.';
+  }
+
+  @override
+  String get accSendLink => 'Enviar enlace';
+
+  @override
+  String accResetSent(String email) {
+    return 'Enlace enviado a $email';
+  }
+
+  @override
+  String get accResetFailed =>
+      'No se pudo enviar el correo. Inténtalo de nuevo.';
+
+  @override
+  String get accSignInMethods => 'Métodos de inicio de sesión';
+
+  @override
+  String get accMethodPassword => 'Correo y contraseña';
+
+  @override
+  String get accMethodInUse => 'En uso';
+
+  @override
+  String get accSave => 'Guardar cambios';
+
+  @override
+  String get accSaving => 'Guardando...';
+
+  @override
+  String get accSaved => 'Cambios guardados';
+
+  @override
+  String get accSaveFailed => 'No se pudo guardar. Inténtalo de nuevo.';
+
+  @override
+  String get accNameEmpty => 'Escribe tu nombre';
+
+  @override
+  String get accDeletion => 'Eliminación de la cuenta';
+
+  @override
+  String get accExportData => 'Exportar datos';
+
+  @override
   String get upgradeContinue => 'Suscribirme';
 
   @override

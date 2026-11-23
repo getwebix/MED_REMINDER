@@ -1186,6 +1186,88 @@ class AppLocalizationsEn extends AppLocalizations {
       'Subscriptions renew automatically until you cancel them in your store account settings.';
 
   @override
+  String get accTitle => 'Account';
+
+  @override
+  String get accProfileInfo => 'Profile info';
+
+  @override
+  String get accFullName => 'Full name';
+
+  @override
+  String get accEmail => 'Email address';
+
+  @override
+  String get accVerified => 'Verified';
+
+  @override
+  String get accNotVerified => 'Not verified';
+
+  @override
+  String get accNoEmail => 'No email on file';
+
+  @override
+  String get accChangePhoto => 'Change photo';
+
+  @override
+  String get accSecurity => 'Security';
+
+  @override
+  String get accChangePassword => 'Change password';
+
+  @override
+  String get accChangePasswordHint => 'We email you a link to choose a new one';
+
+  @override
+  String get accResetTitle => 'Reset password';
+
+  @override
+  String accResetBody(String email) {
+    return 'A password reset link will be sent to $email.';
+  }
+
+  @override
+  String get accSendLink => 'Send link';
+
+  @override
+  String accResetSent(String email) {
+    return 'Password reset link sent to $email';
+  }
+
+  @override
+  String get accResetFailed => 'Could not send the email. Please try again.';
+
+  @override
+  String get accSignInMethods => 'Sign-in methods';
+
+  @override
+  String get accMethodPassword => 'Email and password';
+
+  @override
+  String get accMethodInUse => 'In use';
+
+  @override
+  String get accSave => 'Save changes';
+
+  @override
+  String get accSaving => 'Saving...';
+
+  @override
+  String get accSaved => 'Changes saved';
+
+  @override
+  String get accSaveFailed => 'Could not save. Please try again.';
+
+  @override
+  String get accNameEmpty => 'Please enter your name';
+
+  @override
+  String get accDeletion => 'Account deletion';
+
+  @override
+  String get accExportData => 'Export data';
+
+  @override
   String get upgradeContinue => 'Subscribe';
 
   @override

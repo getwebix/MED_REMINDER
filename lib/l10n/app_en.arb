@@ -390,6 +390,46 @@
   "subOpenStore": "Open the store",
   "subManageFailed": "Could not open the store. Please try again.",
   "subFooter": "Subscriptions renew automatically until you cancel them in your store account settings.",
+  "accTitle": "Account",
+  "accProfileInfo": "Profile info",
+  "accFullName": "Full name",
+  "accEmail": "Email address",
+  "accVerified": "Verified",
+  "accNotVerified": "Not verified",
+  "accNoEmail": "No email on file",
+  "accChangePhoto": "Change photo",
+  "accSecurity": "Security",
+  "accChangePassword": "Change password",
+  "accChangePasswordHint": "We email you a link to choose a new one",
+  "accResetTitle": "Reset password",
+  "accResetBody": "A password reset link will be sent to {email}.",
+  "@accResetBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accSendLink": "Send link",
+  "accResetSent": "Password reset link sent to {email}",
+  "@accResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accResetFailed": "Could not send the email. Please try again.",
+  "accSignInMethods": "Sign-in methods",
+  "accMethodPassword": "Email and password",
+  "accMethodInUse": "In use",
+  "accSave": "Save changes",
+  "accSaving": "Saving...",
+  "accSaved": "Changes saved",
+  "accSaveFailed": "Could not save. Please try again.",
+  "accNameEmpty": "Please enter your name",
+  "accDeletion": "Account deletion",
+  "accExportData": "Export data",
   "upgradeContinue": "Subscribe",
   "upgradePriceNote": "The store shows the exact price, and any free trial, before you confirm.",
   "upgradeSignInFirst": "Please sign in first.",

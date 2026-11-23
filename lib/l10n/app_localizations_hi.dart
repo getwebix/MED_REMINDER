@@ -1192,6 +1192,89 @@ class AppLocalizationsHi extends AppLocalizations {
       'सदस्यताएँ तब तक अपने-आप नवीनीकृत होती रहती हैं जब तक आप उन्हें अपने स्टोर खाते की सेटिंग में रद्द नहीं करते।';
 
   @override
+  String get accTitle => 'खाता';
+
+  @override
+  String get accProfileInfo => 'प्रोफ़ाइल जानकारी';
+
+  @override
+  String get accFullName => 'पूरा नाम';
+
+  @override
+  String get accEmail => 'ईमेल पता';
+
+  @override
+  String get accVerified => 'सत्यापित';
+
+  @override
+  String get accNotVerified => 'असत्यापित';
+
+  @override
+  String get accNoEmail => 'कोई ईमेल दर्ज नहीं';
+
+  @override
+  String get accChangePhoto => 'फ़ोटो बदलें';
+
+  @override
+  String get accSecurity => 'सुरक्षा';
+
+  @override
+  String get accChangePassword => 'पासवर्ड बदलें';
+
+  @override
+  String get accChangePasswordHint =>
+      'नया चुनने के लिए हम आपको ईमेल पर एक लिंक भेजते हैं';
+
+  @override
+  String get accResetTitle => 'पासवर्ड रीसेट करें';
+
+  @override
+  String accResetBody(String email) {
+    return 'पासवर्ड रीसेट लिंक $email पर भेजा जाएगा।';
+  }
+
+  @override
+  String get accSendLink => 'लिंक भेजें';
+
+  @override
+  String accResetSent(String email) {
+    return 'रीसेट लिंक $email पर भेज दिया गया';
+  }
+
+  @override
+  String get accResetFailed => 'ईमेल नहीं भेजा जा सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get accSignInMethods => 'साइन-इन के तरीके';
+
+  @override
+  String get accMethodPassword => 'ईमेल और पासवर्ड';
+
+  @override
+  String get accMethodInUse => 'उपयोग में';
+
+  @override
+  String get accSave => 'बदलाव सहेजें';
+
+  @override
+  String get accSaving => 'सहेजा जा रहा है...';
+
+  @override
+  String get accSaved => 'बदलाव सहेजे गए';
+
+  @override
+  String get accSaveFailed => 'सहेजा नहीं जा सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get accNameEmpty => 'कृपया अपना नाम दर्ज करें';
+
+  @override
+  String get accDeletion => 'खाता हटाना';
+
+  @override
+  String get accExportData => 'डेटा निर्यात करें';
+
+  @override
   String get upgradeContinue => 'सदस्यता लें';
 
   @override

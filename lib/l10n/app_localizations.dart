@@ -2150,6 +2150,162 @@ abstract class AppLocalizations {
   /// **'Subscriptions renew automatically until you cancel them in your store account settings.'**
   String get subFooter;
 
+  /// No description provided for @accTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accTitle;
+
+  /// No description provided for @accProfileInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile info'**
+  String get accProfileInfo;
+
+  /// No description provided for @accFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get accFullName;
+
+  /// No description provided for @accEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get accEmail;
+
+  /// No description provided for @accVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get accVerified;
+
+  /// No description provided for @accNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get accNotVerified;
+
+  /// No description provided for @accNoEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No email on file'**
+  String get accNoEmail;
+
+  /// No description provided for @accChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get accChangePhoto;
+
+  /// No description provided for @accSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get accSecurity;
+
+  /// No description provided for @accChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get accChangePassword;
+
+  /// No description provided for @accChangePasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We email you a link to choose a new one'**
+  String get accChangePasswordHint;
+
+  /// No description provided for @accResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get accResetTitle;
+
+  /// No description provided for @accResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A password reset link will be sent to {email}.'**
+  String accResetBody(String email);
+
+  /// No description provided for @accSendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get accSendLink;
+
+  /// No description provided for @accResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset link sent to {email}'**
+  String accResetSent(String email);
+
+  /// No description provided for @accResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the email. Please try again.'**
+  String get accResetFailed;
+
+  /// No description provided for @accSignInMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in methods'**
+  String get accSignInMethods;
+
+  /// No description provided for @accMethodPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Email and password'**
+  String get accMethodPassword;
+
+  /// No description provided for @accMethodInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get accMethodInUse;
+
+  /// No description provided for @accSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get accSave;
+
+  /// No description provided for @accSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get accSaving;
+
+  /// No description provided for @accSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get accSaved;
+
+  /// No description provided for @accSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get accSaveFailed;
+
+  /// No description provided for @accNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your name'**
+  String get accNameEmpty;
+
+  /// No description provided for @accDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion'**
+  String get accDeletion;
+
+  /// No description provided for @accExportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get accExportData;
+
   /// No description provided for @upgradeContinue.
   ///
   /// In en, this message translates to:
