@@ -2150,6 +2150,54 @@ abstract class AppLocalizations {
   /// **'Subscriptions renew automatically until you cancel them in your store account settings.'**
   String get subFooter;
 
+  /// No description provided for @a11yTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get a11yTextSize;
+
+  /// No description provided for @a11ySmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get a11ySmall;
+
+  /// No description provided for @a11yMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get a11yMedium;
+
+  /// No description provided for @a11yLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get a11yLarge;
+
+  /// No description provided for @a11yExtraLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get a11yExtraLarge;
+
+  /// No description provided for @a11yPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get a11yPreview;
+
+  /// No description provided for @a11yPreviewText.
+  ///
+  /// In en, this message translates to:
+  /// **'Take with dinner to minimize upset.'**
+  String get a11yPreviewText;
+
+  /// No description provided for @a11yNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The text size applies to the whole app straight away.'**
+  String get a11yNote;
+
   /// No description provided for @notifDoseTitle.
   ///
   /// In en, this message translates to:
@@ -2407,12 +2455,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app updates instantly after selecting a language.'**
   String get languageNote;
-
-  /// No description provided for @languageDeviceDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Device default: System Language (English - US)'**
-  String get languageDeviceDefault;
 
   /// No description provided for @homeGreetingMorning.
   ///
@@ -2815,12 +2857,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preparing your data...'**
   String get dataExportGenerating;
-
-  /// No description provided for @dataExportSubmitted.
-  ///
-  /// In en, this message translates to:
-  /// **'Export Ready'**
-  String get dataExportSubmitted;
 
   /// No description provided for @dataExportSuccessTitle.
   ///
@@ -3254,23 +3290,11 @@ abstract class AppLocalizations {
   /// **'Symptom recorded for {name}'**
   String symptomRecordedFor(String name);
 
-  /// No description provided for @dataExportLastExportNever.
-  ///
-  /// In en, this message translates to:
-  /// **'Last export: Never'**
-  String get dataExportLastExportNever;
-
   /// No description provided for @dataExportLastExportNow.
   ///
   /// In en, this message translates to:
   /// **'Last export: Just now ({timestamp})'**
   String dataExportLastExportNow(String timestamp);
-
-  /// No description provided for @dataExportRetentionId.
-  ///
-  /// In en, this message translates to:
-  /// **'Account records retention ID: {id}'**
-  String dataExportRetentionId(String id);
 
   /// No description provided for @helpSupportTitle.
   ///
@@ -3320,12 +3344,6 @@ abstract class AppLocalizations {
   /// **'Still Need Help?'**
   String get helpSupportStillNeedHelp;
 
-  /// No description provided for @helpSupportLiveOnline.
-  ///
-  /// In en, this message translates to:
-  /// **'Live Team Online'**
-  String get helpSupportLiveOnline;
-
   /// No description provided for @helpSupportEmailSupport.
   ///
   /// In en, this message translates to:
@@ -3347,44 +3365,14 @@ abstract class AppLocalizations {
   /// No description provided for @helpSupportResponseTime.
   ///
   /// In en, this message translates to:
-  /// **'Average response under 2 hours'**
+  /// **'We reply by email'**
   String get helpSupportResponseTime;
-
-  /// No description provided for @helpSupportHelpful.
-  ///
-  /// In en, this message translates to:
-  /// **'Was this page helpful?'**
-  String get helpSupportHelpful;
-
-  /// No description provided for @helpSupportYes.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get helpSupportYes;
-
-  /// No description provided for @helpSupportNo.
-  ///
-  /// In en, this message translates to:
-  /// **'No'**
-  String get helpSupportNo;
-
-  /// No description provided for @helpSupportFeedbackThanks.
-  ///
-  /// In en, this message translates to:
-  /// **'Thanks for your feedback!'**
-  String get helpSupportFeedbackThanks;
 
   /// No description provided for @helpSupportVersion.
   ///
   /// In en, this message translates to:
   /// **'MedRemind v{version} (build {build})'**
   String helpSupportVersion(String version, String build);
-
-  /// No description provided for @helpSupportCompliance.
-  ///
-  /// In en, this message translates to:
-  /// **'Encrypted Caregiver Network • HIPAA Compliant'**
-  String get helpSupportCompliance;
 
   /// No description provided for @helpSupportEmailClipped.
   ///
@@ -3419,13 +3407,13 @@ abstract class AppLocalizations {
   /// No description provided for @faqQ3.
   ///
   /// In en, this message translates to:
-  /// **'How do caregiver alerts work?'**
+  /// **'How do I get a copy of my data?'**
   String get faqQ3;
 
   /// No description provided for @faqA3.
   ///
   /// In en, this message translates to:
-  /// **'Caregivers receive silent affirmations when medicines are logged. If a crucial dose is missed for over 30 minutes, an escalated notification is automatically sent to the primary caregiver.'**
+  /// **'Open Settings, then Data Export, and tap Create Export. You get a ZIP file made on your phone; you choose where to save or share it.'**
   String get faqA3;
 
   /// No description provided for @faqQ4.

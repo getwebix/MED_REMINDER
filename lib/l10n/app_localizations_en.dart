@@ -1186,6 +1186,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Subscriptions renew automatically until you cancel them in your store account settings.';
 
   @override
+  String get a11yTextSize => 'Text size';
+
+  @override
+  String get a11ySmall => 'Small';
+
+  @override
+  String get a11yMedium => 'Medium';
+
+  @override
+  String get a11yLarge => 'Large';
+
+  @override
+  String get a11yExtraLarge => 'Extra large';
+
+  @override
+  String get a11yPreview => 'Preview';
+
+  @override
+  String get a11yPreviewText => 'Take with dinner to minimize upset.';
+
+  @override
+  String get a11yNote =>
+      'The text size applies to the whole app straight away.';
+
+  @override
   String get notifDoseTitle => 'Dose reminders';
 
   @override
@@ -1323,10 +1348,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get languageNote =>
       'The app updates instantly after selecting a language.';
-
-  @override
-  String get languageDeviceDefault =>
-      'Device default: System Language (English - US)';
 
   @override
   String get homeGreetingMorning => 'Good Morning';
@@ -1562,9 +1583,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataExportGenerating => 'Preparing your data...';
-
-  @override
-  String get dataExportSubmitted => 'Export Ready';
 
   @override
   String get dataExportSuccessTitle => 'Export Ready!';
@@ -1858,16 +1876,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dataExportLastExportNever => 'Last export: Never';
-
-  @override
   String dataExportLastExportNow(String timestamp) {
     return 'Last export: Just now ($timestamp)';
-  }
-
-  @override
-  String dataExportRetentionId(String id) {
-    return 'Account records retention ID: $id';
   }
 
   @override
@@ -1898,9 +1908,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSupportStillNeedHelp => 'Still Need Help?';
 
   @override
-  String get helpSupportLiveOnline => 'Live Team Online';
-
-  @override
   String get helpSupportEmailSupport => 'Email Support';
 
   @override
@@ -1910,28 +1917,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSupportSubmitRequest => 'Submit a Request';
 
   @override
-  String get helpSupportResponseTime => 'Average response under 2 hours';
-
-  @override
-  String get helpSupportHelpful => 'Was this page helpful?';
-
-  @override
-  String get helpSupportYes => 'Yes';
-
-  @override
-  String get helpSupportNo => 'No';
-
-  @override
-  String get helpSupportFeedbackThanks => 'Thanks for your feedback!';
+  String get helpSupportResponseTime => 'We reply by email';
 
   @override
   String helpSupportVersion(String version, String build) {
     return 'MedRemind v$version (build $build)';
   }
-
-  @override
-  String get helpSupportCompliance =>
-      'Encrypted Caregiver Network • HIPAA Compliant';
 
   @override
   String helpSupportEmailClipped(String email) {
@@ -1953,11 +1944,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ensure battery optimization is disabled for MedRemind in phone Settings. Also verify that Critical Alerts and notification permissions are granted in your operating system settings.';
 
   @override
-  String get faqQ3 => 'How do caregiver alerts work?';
+  String get faqQ3 => 'How do I get a copy of my data?';
 
   @override
   String get faqA3 =>
-      'Caregivers receive silent affirmations when medicines are logged. If a crucial dose is missed for over 30 minutes, an escalated notification is automatically sent to the primary caregiver.';
+      'Open Settings, then Data Export, and tap Create Export. You get a ZIP file made on your phone; you choose where to save or share it.';
 
   @override
   String get faqQ4 => 'How do I add a family member?';

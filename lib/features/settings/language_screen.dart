@@ -9,23 +9,8 @@ import '../../widgets/app_bottom_navigation.dart';
 import '../../widgets/language_flag.dart';
 import 'language_data.dart';
 
-/// ============================================================
-/// LANGUAGE SETTINGS SCREEN
-///
-/// PURPOSE:
-/// App display language select karna.
-///
-/// NAVIGATION:
-/// Settings → Language row se khulti hai. Detail screen hone ki
-/// wajah se shared AppBottomNavigation reuse hoti hai (Settings tab).
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-///
-/// TODO Backend:
-/// Selected language ko app-wide (per account) persist karna aur
-/// localization resources load karna.
-/// ============================================================
+/// Settings → Language: the language the whole app is shown in. The choice is
+/// applied at once (right-to-left for Arabic) and kept on the phone.
 class LanguageScreen extends StatefulWidget {
   const LanguageScreen({super.key});
 
@@ -70,7 +55,6 @@ class _LanguageScreenState extends State<LanguageScreen> {
       _selectedCode = code;
     });
 
-    // Poore app ka display language + RTL update karo (persisted).
     LocaleController.instance.setLocaleCode(code);
   }
 
@@ -110,8 +94,6 @@ class _LanguageScreenState extends State<LanguageScreen> {
                         _buildLanguageCard(),
                         const SizedBox(height: 16),
                         _buildNoteStrip(),
-                        const SizedBox(height: 24),
-                        _buildDeviceDefault(),
                       ],
                     ),
                   ),
@@ -145,6 +127,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
           child: Row(
             children: [
               IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
@@ -199,8 +182,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
       child: Column(
         children: [
           for (var i = 0; i < languages.length; i++) ...[
-            if (i > 0)
-              Container(height: 1, color: AppColors.shareDivider),
+            if (i > 0) Container(height: 1, color: AppColors.shareDivider),
             _buildLanguageRow(languages[i]),
           ],
         ],
@@ -212,6 +194,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
     final isSelected = language.code == _selectedCode;
 
     return InkWell(
+      key: Key('language-${language.code}'),
       onTap: () => _selectLanguage(language.code),
       child: Container(
         color: isSelected ? AppColors.formAccentSoft : AppColors.surface,
@@ -280,33 +263,13 @@ class _LanguageScreenState extends State<LanguageScreen> {
               l10n.languageNote,
               style: const TextStyle(
                 color: AppColors.permissionsSecondary,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
                 height: 1.4,
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // DEVICE DEFAULT
-  // ============================================================
-
-  Widget _buildDeviceDefault() {
-    final l10n = AppLocalizations.of(context);
-
-    return Center(
-      child: Text(
-        l10n.languageDeviceDefault,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: AppColors.permissionsSecondary.withValues(alpha: 0.8),
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
-        ),
       ),
     );
   }

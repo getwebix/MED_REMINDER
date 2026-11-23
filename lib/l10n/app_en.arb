@@ -390,6 +390,14 @@
   "subOpenStore": "Open the store",
   "subManageFailed": "Could not open the store. Please try again.",
   "subFooter": "Subscriptions renew automatically until you cancel them in your store account settings.",
+  "a11yTextSize": "Text size",
+  "a11ySmall": "Small",
+  "a11yMedium": "Medium",
+  "a11yLarge": "Large",
+  "a11yExtraLarge": "Extra large",
+  "a11yPreview": "Preview",
+  "a11yPreviewText": "Take with dinner to minimize upset.",
+  "a11yNote": "The text size applies to the whole app straight away.",
   "notifDoseTitle": "Dose reminders",
   "notifDoseSubtitle": "Remind me at each dose time",
   "privTitle": "Privacy & Security",
@@ -457,7 +465,6 @@
   },
   "languageTitle": "Language",
   "languageNote": "The app updates instantly after selecting a language.",
-  "languageDeviceDefault": "Device default: System Language (English - US)",
   "homeGreetingMorning": "Good Morning",
   "homeGreetingAfternoon": "Good Afternoon",
   "homeGreetingEvening": "Good Evening",
@@ -649,7 +656,6 @@
   },
   "dataExportRequest": "Create Export",
   "dataExportGenerating": "Preparing your data...",
-  "dataExportSubmitted": "Export Ready",
   "dataExportSuccessTitle": "Export Ready!",
   "dataExportSuccessMessage": "Your ZIP file was created. It contains your health data, so keep it somewhere safe.",
   "dataExportQueued": "Not stored by the app after sharing",
@@ -862,19 +868,10 @@
       }
     }
   },
-  "dataExportLastExportNever": "Last export: Never",
   "dataExportLastExportNow": "Last export: Just now ({timestamp})",
   "@dataExportLastExportNow": {
     "placeholders": {
       "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "dataExportRetentionId": "Account records retention ID: {id}",
-  "@dataExportRetentionId": {
-    "placeholders": {
-      "id": {
         "type": "String"
       }
     }
@@ -894,15 +891,10 @@
     }
   },
   "helpSupportStillNeedHelp": "Still Need Help?",
-  "helpSupportLiveOnline": "Live Team Online",
   "helpSupportEmailSupport": "Email Support",
   "helpSupportEmailAction": "Email",
   "helpSupportSubmitRequest": "Submit a Request",
-  "helpSupportResponseTime": "Average response under 2 hours",
-  "helpSupportHelpful": "Was this page helpful?",
-  "helpSupportYes": "Yes",
-  "helpSupportNo": "No",
-  "helpSupportFeedbackThanks": "Thanks for your feedback!",
+  "helpSupportResponseTime": "We reply by email",
   "helpSupportVersion": "MedRemind v{version} (build {build})",
   "@helpSupportVersion": {
     "placeholders": {
@@ -914,7 +906,6 @@
       }
     }
   },
-  "helpSupportCompliance": "Encrypted Caregiver Network • HIPAA Compliant",
   "helpSupportEmailClipped": "Email us at {email}",
   "@helpSupportEmailClipped": {
     "placeholders": {
@@ -927,8 +918,8 @@
   "faqA1": "Open your Schedule or Medication tab, tap the specific medication card, select Edit Schedule, and adjust your dosage alerts. Changes sync instantly across caregiver devices.",
   "faqQ2": "Why didn't I get a reminder?",
   "faqA2": "Ensure battery optimization is disabled for MedRemind in phone Settings. Also verify that Critical Alerts and notification permissions are granted in your operating system settings.",
-  "faqQ3": "How do caregiver alerts work?",
-  "faqA3": "Caregivers receive silent affirmations when medicines are logged. If a crucial dose is missed for over 30 minutes, an escalated notification is automatically sent to the primary caregiver.",
+  "faqQ3": "How do I get a copy of my data?",
+  "faqA3": "Open Settings, then Data Export, and tap Create Export. You get a ZIP file made on your phone; you choose where to save or share it.",
   "faqQ4": "How do I add a family member?",
   "faqA4": "Go to Profiles, tap Add, then send an invite by email or phone. They accept the link to connect.",
   "aboutTitle": "About",

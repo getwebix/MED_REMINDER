@@ -1175,6 +1175,30 @@ class AppLocalizationsAr extends AppLocalizations {
       'تتجدد الاشتراكات تلقائيًا حتى تلغيها من إعدادات حسابك في المتجر.';
 
   @override
+  String get a11yTextSize => 'حجم النص';
+
+  @override
+  String get a11ySmall => 'صغير';
+
+  @override
+  String get a11yMedium => 'متوسط';
+
+  @override
+  String get a11yLarge => 'كبير';
+
+  @override
+  String get a11yExtraLarge => 'كبير جدًا';
+
+  @override
+  String get a11yPreview => 'معاينة';
+
+  @override
+  String get a11yPreviewText => 'تناول مع العشاء لتقليل الانزعاج.';
+
+  @override
+  String get a11yNote => 'يُطبَّق حجم النص على التطبيق كله فورًا.';
+
+  @override
   String get notifDoseTitle => 'تذكيرات الجرعات';
 
   @override
@@ -1312,10 +1336,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get languageNote => 'يتم تحديث التطبيق فورًا بعد اختيار اللغة.';
-
-  @override
-  String get languageDeviceDefault =>
-      'افتراضي الجهاز: لغة النظام (English - US)';
 
   @override
   String get homeGreetingMorning => 'صباح الخير';
@@ -1550,9 +1570,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataExportGenerating => 'جارٍ تجهيز بياناتك...';
-
-  @override
-  String get dataExportSubmitted => 'التصدير جاهز';
 
   @override
   String get dataExportSuccessTitle => 'التصدير جاهز!';
@@ -1841,16 +1858,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dataExportLastExportNever => 'آخر تصدير: أبدًا';
-
-  @override
   String dataExportLastExportNow(String timestamp) {
     return 'آخر تصدير: الآن ($timestamp)';
-  }
-
-  @override
-  String dataExportRetentionId(String id) {
-    return 'معرّف الاحتفاظ بسجلات الحساب: $id';
   }
 
   @override
@@ -1880,9 +1889,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get helpSupportStillNeedHelp => 'ما زلت بحاجة إلى مساعدة؟';
 
   @override
-  String get helpSupportLiveOnline => 'الفريق متصل الآن';
-
-  @override
   String get helpSupportEmailSupport => 'الدعم عبر البريد';
 
   @override
@@ -1892,28 +1898,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get helpSupportSubmitRequest => 'إرسال طلب';
 
   @override
-  String get helpSupportResponseTime => 'متوسط الرد أقل من ساعتين';
-
-  @override
-  String get helpSupportHelpful => 'هل كانت هذه الصفحة مفيدة؟';
-
-  @override
-  String get helpSupportYes => 'نعم';
-
-  @override
-  String get helpSupportNo => 'لا';
-
-  @override
-  String get helpSupportFeedbackThanks => 'شكرًا على ملاحظاتك!';
+  String get helpSupportResponseTime => 'نردّ عبر البريد الإلكتروني';
 
   @override
   String helpSupportVersion(String version, String build) {
     return 'MedRemind v$version (إصدار $build)';
   }
-
-  @override
-  String get helpSupportCompliance =>
-      'شبكة مقدّمي رعاية مشفّرة • متوافق مع HIPAA';
 
   @override
   String helpSupportEmailClipped(String email) {
@@ -1935,11 +1925,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'تأكد من تعطيل تحسين البطارية لتطبيق MedRemind في إعدادات الهاتف. تحقق أيضًا من منح أذونات التنبيهات الحرجة والإشعارات في إعدادات نظام التشغيل.';
 
   @override
-  String get faqQ3 => 'كيف تعمل تنبيهات مقدّمي الرعاية؟';
+  String get faqQ3 => 'كيف أحصل على نسخة من بياناتي؟';
 
   @override
   String get faqA3 =>
-      'يتلقى مقدّمو الرعاية تأكيدات صامتة عند تسجيل الأدوية. إذا فاتت جرعة حاسمة لأكثر من 30 دقيقة، يُرسل إشعار مُصعَّد تلقائيًا إلى مقدّم الرعاية الأساسي.';
+      'افتح الإعدادات ثم تصدير البيانات واضغط إنشاء التصدير. تحصل على ملف ZIP يُنشأ على هاتفك وتختار أين تحفظه أو تشاركه.';
 
   @override
   String get faqQ4 => 'كيف أضيف فردًا من العائلة؟';

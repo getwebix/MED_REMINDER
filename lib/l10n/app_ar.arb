@@ -342,6 +342,14 @@
   "subOpenStore": "فتح المتجر",
   "subManageFailed": "تعذّر فتح المتجر. حاول مرة أخرى.",
   "subFooter": "تتجدد الاشتراكات تلقائيًا حتى تلغيها من إعدادات حسابك في المتجر.",
+  "a11yTextSize": "حجم النص",
+  "a11ySmall": "صغير",
+  "a11yMedium": "متوسط",
+  "a11yLarge": "كبير",
+  "a11yExtraLarge": "كبير جدًا",
+  "a11yPreview": "معاينة",
+  "a11yPreviewText": "تناول مع العشاء لتقليل الانزعاج.",
+  "a11yNote": "يُطبَّق حجم النص على التطبيق كله فورًا.",
   "couldNotLoadSettings": "تعذّر تحميل الإعدادات",
   "notificationsTitle": "الإشعارات",
   "sectionAlertTypes": "أنواع التنبيهات",
@@ -397,7 +405,6 @@
   "settingsFooterVersion": "MedRemind Care Health Suite • إصدار {version} ({build})",
   "languageTitle": "اللغة",
   "languageNote": "يتم تحديث التطبيق فورًا بعد اختيار اللغة.",
-  "languageDeviceDefault": "افتراضي الجهاز: لغة النظام (English - US)",
   "homeGreetingMorning": "صباح الخير",
   "homeGreetingAfternoon": "طاب مساؤك",
   "homeGreetingEvening": "مساء الخير",
@@ -479,7 +486,6 @@
   },
   "dataExportRequest": "إنشاء التصدير",
   "dataExportGenerating": "جارٍ تجهيز بياناتك...",
-  "dataExportSubmitted": "التصدير جاهز",
   "dataExportSuccessTitle": "التصدير جاهز!",
   "dataExportSuccessMessage": "تم إنشاء ملف ZIP. يحتوي على بياناتك الصحية، لذا احتفظ به في مكان آمن.",
   "dataExportQueued": "لا يحتفظ به التطبيق بعد المشاركة",
@@ -552,19 +558,10 @@
   "symptomSavePermission": "ليس لديك صلاحية إضافة أعراض لهذا الملف الشخصي.",
   "symptomRecorded": "تم تسجيل العرض",
   "symptomRecordedFor": "تم تسجيل العرض لـ {name}",
-  "dataExportLastExportNever": "آخر تصدير: أبدًا",
   "dataExportLastExportNow": "آخر تصدير: الآن ({timestamp})",
   "@dataExportLastExportNow": {
     "placeholders": {
       "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "dataExportRetentionId": "معرّف الاحتفاظ بسجلات الحساب: {id}",
-  "@dataExportRetentionId": {
-    "placeholders": {
-      "id": {
         "type": "String"
       }
     }
@@ -584,17 +581,11 @@
     }
   },
   "helpSupportStillNeedHelp": "ما زلت بحاجة إلى مساعدة؟",
-  "helpSupportLiveOnline": "الفريق متصل الآن",
   "helpSupportEmailSupport": "الدعم عبر البريد",
   "helpSupportEmailAction": "بريد",
   "helpSupportSubmitRequest": "إرسال طلب",
-  "helpSupportResponseTime": "متوسط الرد أقل من ساعتين",
-  "helpSupportHelpful": "هل كانت هذه الصفحة مفيدة؟",
-  "helpSupportYes": "نعم",
-  "helpSupportNo": "لا",
-  "helpSupportFeedbackThanks": "شكرًا على ملاحظاتك!",
+  "helpSupportResponseTime": "نردّ عبر البريد الإلكتروني",
   "helpSupportVersion": "MedRemind v{version} (إصدار {build})",
-  "helpSupportCompliance": "شبكة مقدّمي رعاية مشفّرة • متوافق مع HIPAA",
   "helpSupportEmailClipped": "راسلنا على {email}",
   "@helpSupportEmailClipped": {
     "placeholders": {
@@ -607,8 +598,8 @@
   "faqA1": "افتح تبويب الجدول أو الأدوية، وانقر على بطاقة الدواء المحددة، واختر تعديل الجدول، ثم اضبط تنبيهات الجرعة. تتم المزامنة فورًا بين أجهزة مقدّمي الرعاية.",
   "faqQ2": "لماذا لم أستلم تذكيرًا؟",
   "faqA2": "تأكد من تعطيل تحسين البطارية لتطبيق MedRemind في إعدادات الهاتف. تحقق أيضًا من منح أذونات التنبيهات الحرجة والإشعارات في إعدادات نظام التشغيل.",
-  "faqQ3": "كيف تعمل تنبيهات مقدّمي الرعاية؟",
-  "faqA3": "يتلقى مقدّمو الرعاية تأكيدات صامتة عند تسجيل الأدوية. إذا فاتت جرعة حاسمة لأكثر من 30 دقيقة، يُرسل إشعار مُصعَّد تلقائيًا إلى مقدّم الرعاية الأساسي.",
+  "faqQ3": "كيف أحصل على نسخة من بياناتي؟",
+  "faqA3": "افتح الإعدادات ثم تصدير البيانات واضغط إنشاء التصدير. تحصل على ملف ZIP يُنشأ على هاتفك وتختار أين تحفظه أو تشاركه.",
   "faqQ4": "كيف أضيف فردًا من العائلة؟",
   "faqA4": "انتقل إلى الملفات، وانقر على إضافة، ثم أرسل دعوة عبر البريد أو الهاتف. سيقبلون الرابط للاتصال.",
   "aboutTitle": "حول",

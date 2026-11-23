@@ -1192,6 +1192,31 @@ class AppLocalizationsHi extends AppLocalizations {
       'सदस्यताएँ तब तक अपने-आप नवीनीकृत होती रहती हैं जब तक आप उन्हें अपने स्टोर खाते की सेटिंग में रद्द नहीं करते।';
 
   @override
+  String get a11yTextSize => 'टेक्स्ट का आकार';
+
+  @override
+  String get a11ySmall => 'छोटा';
+
+  @override
+  String get a11yMedium => 'मध्यम';
+
+  @override
+  String get a11yLarge => 'बड़ा';
+
+  @override
+  String get a11yExtraLarge => 'बहुत बड़ा';
+
+  @override
+  String get a11yPreview => 'पूर्वावलोकन';
+
+  @override
+  String get a11yPreviewText =>
+      'पेट की परेशानी कम करने के लिए रात के खाने के साथ लें।';
+
+  @override
+  String get a11yNote => 'टेक्स्ट का आकार तुरंत पूरे ऐप पर लागू होता है।';
+
+  @override
   String get notifDoseTitle => 'खुराक रिमाइंडर';
 
   @override
@@ -1329,10 +1354,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get languageNote => 'भाषा चुनने के तुरंत बाद ऐप अपडेट हो जाता है।';
-
-  @override
-  String get languageDeviceDefault =>
-      'डिवाइस डिफ़ॉल्ट: सिस्टम भाषा (English - US)';
 
   @override
   String get homeGreetingMorning => 'सुप्रभात';
@@ -1567,9 +1588,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataExportGenerating => 'आपका डेटा तैयार हो रहा है...';
-
-  @override
-  String get dataExportSubmitted => 'एक्सपोर्ट तैयार';
 
   @override
   String get dataExportSuccessTitle => 'एक्सपोर्ट तैयार!';
@@ -1862,16 +1880,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get dataExportLastExportNever => 'अंतिम निर्यात: कभी नहीं';
-
-  @override
   String dataExportLastExportNow(String timestamp) {
     return 'अंतिम निर्यात: अभी-अभी ($timestamp)';
-  }
-
-  @override
-  String dataExportRetentionId(String id) {
-    return 'खाता रिकॉर्ड प्रतिधारण ID: $id';
   }
 
   @override
@@ -1902,9 +1912,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get helpSupportStillNeedHelp => 'अभी भी सहायता चाहिए?';
 
   @override
-  String get helpSupportLiveOnline => 'टीम ऑनलाइन है';
-
-  @override
   String get helpSupportEmailSupport => 'ईमेल सहायता';
 
   @override
@@ -1914,28 +1921,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get helpSupportSubmitRequest => 'अनुरोध भेजें';
 
   @override
-  String get helpSupportResponseTime => 'औसतन 2 घंटे से कम में जवाब';
-
-  @override
-  String get helpSupportHelpful => 'क्या यह पेज उपयोगी रहा?';
-
-  @override
-  String get helpSupportYes => 'हाँ';
-
-  @override
-  String get helpSupportNo => 'नहीं';
-
-  @override
-  String get helpSupportFeedbackThanks => 'आपकी प्रतिक्रिया के लिए धन्यवाद!';
+  String get helpSupportResponseTime => 'हम ईमेल से जवाब देते हैं';
 
   @override
   String helpSupportVersion(String version, String build) {
     return 'MedRemind v$version (बिल्ड $build)';
   }
-
-  @override
-  String get helpSupportCompliance =>
-      'एन्क्रिप्टेड देखभालकर्ता नेटवर्क • HIPAA अनुरूप';
 
   @override
   String helpSupportEmailClipped(String email) {
@@ -1957,11 +1948,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'सुनिश्चित करें कि फ़ोन सेटिंग्स में MedRemind के लिए बैटरी ऑप्टिमाइज़ेशन बंद है। यह भी जाँचें कि क्रिटिकल अलर्ट और नोटिफ़िकेशन अनुमतियाँ आपके ऑपरेटिंग सिस्टम सेटिंग्स में दी गई हैं।';
 
   @override
-  String get faqQ3 => 'देखभालकर्ता अलर्ट कैसे काम करते हैं?';
+  String get faqQ3 => 'मैं अपने डेटा की कॉपी कैसे पाऊँ?';
 
   @override
   String get faqA3 =>
-      'दवाएँ दर्ज होने पर देखभालकर्ताओं को मौन पुष्टि मिलती है। यदि कोई महत्वपूर्ण डोज़ 30 मिनट से अधिक छूट जाए, तो मुख्य देखभालकर्ता को स्वतः एस्केलेटेड सूचना भेजी जाती है।';
+      'सेटिंग्स खोलें, फिर डेटा निर्यात चुनें और एक्सपोर्ट बनाएँ पर टैप करें। आपके फ़ोन पर ZIP फ़ाइल बनती है; आप चुनते हैं कि उसे कहाँ सहेजना या साझा करना है।';
 
   @override
   String get faqQ4 => 'मैं परिवार का सदस्य कैसे जोड़ूँ?';

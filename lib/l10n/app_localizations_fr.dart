@@ -1198,6 +1198,32 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les abonnements se renouvellent automatiquement jusqu\'à ce que vous les annuliez dans les réglages de votre compte du store.';
 
   @override
+  String get a11yTextSize => 'Taille du texte';
+
+  @override
+  String get a11ySmall => 'Petit';
+
+  @override
+  String get a11yMedium => 'Moyen';
+
+  @override
+  String get a11yLarge => 'Grand';
+
+  @override
+  String get a11yExtraLarge => 'Très grand';
+
+  @override
+  String get a11yPreview => 'Aperçu';
+
+  @override
+  String get a11yPreviewText =>
+      'À prendre pendant le dîner pour limiter les troubles.';
+
+  @override
+  String get a11yNote =>
+      'La taille du texte s\'applique tout de suite à toute l\'app.';
+
+  @override
   String get notifDoseTitle => 'Rappels de prise';
 
   @override
@@ -1337,10 +1363,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get languageNote =>
       'L\'application se met à jour instantanément après avoir choisi une langue.';
-
-  @override
-  String get languageDeviceDefault =>
-      'Par défaut de l\'appareil : langue du système (English - US)';
 
   @override
   String get homeGreetingMorning => 'Bonjour';
@@ -1577,9 +1599,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dataExportGenerating => 'Préparation de vos données...';
-
-  @override
-  String get dataExportSubmitted => 'Export prêt';
 
   @override
   String get dataExportSuccessTitle => 'Export prêt !';
@@ -1875,16 +1894,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dataExportLastExportNever => 'Dernière exportation : Jamais';
-
-  @override
   String dataExportLastExportNow(String timestamp) {
     return 'Dernière exportation : À l\'instant ($timestamp)';
-  }
-
-  @override
-  String dataExportRetentionId(String id) {
-    return 'ID de conservation des données du compte : $id';
   }
 
   @override
@@ -1915,9 +1926,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get helpSupportStillNeedHelp => 'Besoin d\'aide ?';
 
   @override
-  String get helpSupportLiveOnline => 'Équipe en ligne';
-
-  @override
   String get helpSupportEmailSupport => 'Assistance par e-mail';
 
   @override
@@ -1927,28 +1935,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get helpSupportSubmitRequest => 'Envoyer une demande';
 
   @override
-  String get helpSupportResponseTime => 'Réponse moyenne en moins de 2 heures';
-
-  @override
-  String get helpSupportHelpful => 'Cette page vous a-t-elle aidé ?';
-
-  @override
-  String get helpSupportYes => 'Oui';
-
-  @override
-  String get helpSupportNo => 'Non';
-
-  @override
-  String get helpSupportFeedbackThanks => 'Merci pour votre retour !';
+  String get helpSupportResponseTime => 'Nous répondons par e-mail';
 
   @override
   String helpSupportVersion(String version, String build) {
     return 'MedRemind v$version (build $build)';
   }
-
-  @override
-  String get helpSupportCompliance =>
-      'Réseau d\'aidants chiffré • Conforme HIPAA';
 
   @override
   String helpSupportEmailClipped(String email) {
@@ -1970,11 +1962,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Assurez-vous que l\'optimisation de la batterie est désactivée pour MedRemind dans les Réglages du téléphone. Vérifiez aussi que les Alertes critiques et les autorisations de notification sont accordées dans les réglages de votre système.';
 
   @override
-  String get faqQ3 => 'Comment fonctionnent les alertes des aidants ?';
+  String get faqQ3 => 'Comment obtenir une copie de mes données ?';
 
   @override
   String get faqA3 =>
-      'Les aidants reçoivent des confirmations silencieuses lorsque les médicaments sont enregistrés. Si une dose cruciale est manquée pendant plus de 30 minutes, une notification escaladée est automatiquement envoyée à l\'aidant principal.';
+      'Ouvrez Réglages, puis Export des données, et touchez Créer l\'export. Vous obtenez un fichier ZIP créé sur votre téléphone ; vous choisissez où l\'enregistrer ou le partager.';
 
   @override
   String get faqQ4 => 'Comment ajouter un membre de la famille ?';

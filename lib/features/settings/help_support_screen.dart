@@ -12,48 +12,55 @@ import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
 import '../../repositories/faq_repository.dart';
 import '../../widgets/app_bottom_navigation.dart';
+import '../../widgets/skeleton.dart';
 import 'help_support_data.dart';
 import 'submit_request_screen.dart';
 
-/// ============================================================
-/// HELP & SUPPORT SCREEN
+/// Settings → Help & Support: search the FAQ, write to support by email or
+/// send a request, and the app version.
 ///
-/// PURPOSE:
-/// Support resources — FAQ search + accordion, contact channels
-/// (email / support request) aur app version info.
-///
-/// NAVIGATION:
-/// Settings → Help & Support row se khulti hai. Detail screen hone ki
-/// wajah se shared AppBottomNavigation reuse hoti hai (Settings tab).
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-///
-/// TODO Backend:
-/// Ticket submission + support chat backend phase mein wire honge;
-/// abhi email action par snackbar dikhta hai.
-/// ============================================================
+/// The FAQ comes from the server when it can (in the app's language) and from
+/// the texts bundled in the app otherwise.
 class HelpSupportScreen extends StatefulWidget {
-  const HelpSupportScreen({super.key});
+  const HelpSupportScreen({
+    super.key,
+    this.loadFaq,
+    this.cachedFaq,
+    this.openEmail,
+    this.requestPage,
+  });
+
+  /// For tests: replaces the server FAQ read.
+  @visibleForTesting
+  final Future<List<FaqItem>> Function(String languageCode)? loadFaq;
+
+  /// For tests: the FAQ already known for a language (null = none).
+  @visibleForTesting
+  final List<FaqItem>? Function(String languageCode)? cachedFaq;
+
+  /// For tests: opens the email app; false means it could not be opened.
+  @visibleForTesting
+  final Future<bool> Function(Uri uri)? openEmail;
+
+  /// For tests: the page the "Submit a request" row opens.
+  @visibleForTesting
+  final Widget Function()? requestPage;
 
   @override
   State<HelpSupportScreen> createState() => _HelpSupportScreenState();
 }
 
-class _HelpSupportScreenState extends State<HelpSupportScreen>
-    with SingleTickerProviderStateMixin {
+class _HelpSupportScreenState extends State<HelpSupportScreen> {
   // ============================================================
   // STATE
   // ============================================================
 
   final _searchController = TextEditingController();
 
-  late final AnimationController _pulseDotController;
-
-  /// Query ke hisab se search string.
+  /// What is typed in the search box (lower case).
   String _query = '';
 
-  /// Khule FAQ items ke indices (default: aakhri item khula hua).
+  /// The open FAQ items (the last one starts open).
   final Set<int> _expanded = {HelpSupportData.faqIds.length - 1};
 
   /// FAQ from Firestore `config/faq` (M13 step 4). Empty/null -> the FAQ
@@ -63,25 +70,17 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   /// Language the remote FAQ was requested for (reload if it changes).
   String? _faqLoadedFor;
 
-  /// True while waiting for the first server answer (and nothing cached):
-  /// a small spinner is shown instead of the bundled FAQ so the list does
-  /// not visibly change from 4 items to the server's items. Gives up after
-  /// [_faqPatience] and shows the bundled FAQ (e.g. offline).
+  /// True while waiting for the first server answer (and nothing cached): a
+  /// skeleton is shown instead of the bundled FAQ so the list does not visibly
+  /// change from 4 items to the server's items. Gives up after [_faqPatience]
+  /// and shows the bundled FAQ (e.g. offline).
   bool _loadingFaq = false;
   Timer? _faqPatienceTimer;
   static const Duration _faqPatience = Duration(seconds: 2);
 
-  /// Feedback diya gaya hai ya nahi.
-  bool _feedbackGiven = false;
-
   @override
   void initState() {
     super.initState();
-
-    _pulseDotController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
 
     _searchController.addListener(_onSearchChanged);
   }
@@ -92,7 +91,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
     final code = Localizations.localeOf(context).languageCode;
     if (code != _faqLoadedFor) {
       _faqLoadedFor = code;
-      final cached = FaqRepository.instance.cached(code);
+      final cached = (widget.cachedFaq ?? FaqRepository.instance.cached)(code);
       _faqPatienceTimer?.cancel();
       if (cached != null) {
         // Seen this session: show it right away, refresh quietly.
@@ -110,7 +109,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   }
 
   Future<void> _loadRemoteFaq(String languageCode) async {
-    final items = await FaqRepository.instance.getFaq(languageCode);
+    final items = await (widget.loadFaq ?? FaqRepository.instance.getFaq)(
+      languageCode,
+    );
     // Ignore a stale answer (language changed meanwhile) or a closed screen.
     if (!mounted || languageCode != _faqLoadedFor) return;
     _faqPatienceTimer?.cancel();
@@ -150,7 +151,6 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   @override
   void dispose() {
     _faqPatienceTimer?.cancel();
-    _pulseDotController.dispose();
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     super.dispose();
@@ -199,7 +199,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
 
     var opened = false;
     try {
-      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      opened =
+          await (widget.openEmail ??
+              (u) => launchUrl(u, mode: LaunchMode.externalApplication))(uri);
     } catch (_) {
       opened = false;
     }
@@ -213,8 +215,12 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   }
 
   void _onSubmitRequestTap() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const SubmitRequestScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            (widget.requestPage ?? () => const SubmitRequestScreen())(),
+      ),
+    );
   }
 
   // ============================================================
@@ -260,8 +266,6 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                         const SizedBox(height: 16),
                         _buildContactCard(l10n),
                         const SizedBox(height: 16),
-                        _buildFeedbackPill(l10n),
-                        const SizedBox(height: 16),
                         _buildFooter(l10n),
                       ],
                     ),
@@ -294,6 +298,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           child: Row(
             children: [
               IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
@@ -355,6 +360,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
+              key: const Key('help-search'),
               controller: _searchController,
               style: const TextStyle(
                 color: AppColors.reportPrimary,
@@ -374,11 +380,14 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             ),
           ),
           if (hasQuery)
-            GestureDetector(
-              onTap: () => _searchController.clear(),
-              child: const Icon(
+            IconButton(
+              key: const Key('help-search-clear'),
+              tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+              onPressed: () => _searchController.clear(),
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(
                 Icons.close_rounded,
-                size: 18,
+                size: 20,
                 color: AppColors.permissionsSecondary,
               ),
             ),
@@ -473,7 +482,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                     l10n.helpSupportFaqHeader.toUpperCase(),
                     style: const TextStyle(
                       color: AppColors.reportPrimary,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                     ),
@@ -484,7 +493,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                     l10n.helpSupportFaqCount(_faqs(l10n).length),
                     style: const TextStyle(
                       color: AppColors.permissionsSecondary,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -493,14 +502,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           ),
           if (_loadingFaq)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
-              child: Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
-              ),
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: SkeletonList(count: 3),
             )
           else if (visible.isEmpty)
             Padding(
@@ -600,36 +603,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                   l10n.helpSupportStillNeedHelp.toUpperCase(),
                   style: const TextStyle(
                     color: AppColors.reportPrimary,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.reportSurfaceContainer,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _PulseDot(controller: _pulseDotController),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.helpSupportLiveOnline,
-                      style: const TextStyle(
-                        color: AppColors.formAccent,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ],
@@ -641,9 +618,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             title: l10n.helpSupportEmailSupport,
             subtitle: HelpSupportData.supportEmail,
             trailing: GestureDetector(
+              key: const Key('help-email'),
               onTap: () => _onEmailTap(l10n),
               child: Container(
-                height: 36,
+                height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
@@ -679,6 +657,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               size: 20,
               color: AppColors.permissionsSecondary,
             ),
+            rowKey: const Key('help-submit-request'),
             onTap: _onSubmitRequestTap,
           ),
         ],
@@ -693,8 +672,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
     required String subtitle,
     required Widget trailing,
     VoidCallback? onTap,
+    Key? rowKey,
   }) {
     return InkWell(
+      key: rowKey,
       onTap: onTap,
       child: Row(
         children: [
@@ -729,7 +710,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.permissionsSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -743,101 +724,22 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   }
 
   // ============================================================
-  // FEEDBACK PILL
-  // ============================================================
-
-  Widget _buildFeedbackPill(AppLocalizations l10n) {
-    return _card(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.favorite_border_rounded,
-            size: 18,
-            color: AppColors.permissionsSecondary,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              l10n.helpSupportHelpful,
-              style: const TextStyle(
-                color: AppColors.reportPrimary,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          if (_feedbackGiven)
-            Flexible(
-              child: Text(
-                l10n.helpSupportFeedbackThanks,
-                textAlign: TextAlign.end,
-                style: const TextStyle(
-                  color: AppColors.formAccent,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            )
-          else ...[
-            _feedbackPill(l10n.helpSupportYes),
-            const SizedBox(width: 8),
-            _feedbackPill(l10n.helpSupportNo),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _feedbackPill(String label) {
-    return GestureDetector(
-      onTap: () => setState(() => _feedbackGiven = true),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-        decoration: BoxDecoration(
-          color: AppColors.reportSurfaceContainer,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.permissionsSecondary,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
   // VERSION FOOTER
   // ============================================================
 
   Widget _buildFooter(AppLocalizations l10n) {
-    return Column(
-      children: [
-        Text(
-          l10n.helpSupportVersion(
-            AppInfoService.instance.version,
-            AppInfoService.instance.buildNumber,
-          ),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.permissionsSecondary,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          l10n.helpSupportCompliance,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.permissionsSecondary.withValues(alpha: 0.7),
-            fontSize: 10,
-          ),
-        ),
-      ],
+    return Text(
+      l10n.helpSupportVersion(
+        AppInfoService.instance.version,
+        AppInfoService.instance.buildNumber,
+      ),
+      key: const Key('help-version'),
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        color: AppColors.permissionsSecondary,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
     );
   }
 
@@ -868,34 +770,12 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   }
 }
 
-/// FAQ list ke beech ki hairline divider.
+/// The thin line between FAQ items.
 class _FaqDivider extends StatelessWidget {
   const _FaqDivider();
 
   @override
   Widget build(BuildContext context) {
     return Container(height: 1, color: AppColors.reportSurfaceContainer);
-  }
-}
-
-/// Pulsing live dot.
-class _PulseDot extends StatelessWidget {
-  const _PulseDot({required this.controller});
-
-  final AnimationController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(begin: 0.3, end: 1).animate(controller),
-      child: Container(
-        width: 6,
-        height: 6,
-        decoration: const BoxDecoration(
-          color: AppColors.formAccent,
-          shape: BoxShape.circle,
-        ),
-      ),
-    );
   }
 }

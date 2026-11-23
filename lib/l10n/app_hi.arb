@@ -342,6 +342,14 @@
   "subOpenStore": "स्टोर खोलें",
   "subManageFailed": "स्टोर नहीं खुल सका। कृपया फिर कोशिश करें।",
   "subFooter": "सदस्यताएँ तब तक अपने-आप नवीनीकृत होती रहती हैं जब तक आप उन्हें अपने स्टोर खाते की सेटिंग में रद्द नहीं करते।",
+  "a11yTextSize": "टेक्स्ट का आकार",
+  "a11ySmall": "छोटा",
+  "a11yMedium": "मध्यम",
+  "a11yLarge": "बड़ा",
+  "a11yExtraLarge": "बहुत बड़ा",
+  "a11yPreview": "पूर्वावलोकन",
+  "a11yPreviewText": "पेट की परेशानी कम करने के लिए रात के खाने के साथ लें।",
+  "a11yNote": "टेक्स्ट का आकार तुरंत पूरे ऐप पर लागू होता है।",
   "notifDoseTitle": "खुराक रिमाइंडर",
   "notifDoseSubtitle": "हर खुराक के समय मुझे याद दिलाएँ",
   "privTitle": "गोपनीयता और सुरक्षा",
@@ -385,7 +393,6 @@
   "settingsFooterVersion": "MedRemind Care Health Suite • v{version} (बिल्ड {build})",
   "languageTitle": "भाषा",
   "languageNote": "भाषा चुनने के तुरंत बाद ऐप अपडेट हो जाता है।",
-  "languageDeviceDefault": "डिवाइस डिफ़ॉल्ट: सिस्टम भाषा (English - US)",
   "homeGreetingMorning": "सुप्रभात",
   "homeGreetingAfternoon": "नमस्ते",
   "homeGreetingEvening": "शुभ संध्या",
@@ -467,7 +474,6 @@
   },
   "dataExportRequest": "एक्सपोर्ट बनाएँ",
   "dataExportGenerating": "आपका डेटा तैयार हो रहा है...",
-  "dataExportSubmitted": "एक्सपोर्ट तैयार",
   "dataExportSuccessTitle": "एक्सपोर्ट तैयार!",
   "dataExportSuccessMessage": "आपकी ZIP फ़ाइल बन गई। इसमें आपका स्वास्थ्य डेटा है, इसे सुरक्षित जगह रखें।",
   "dataExportQueued": "शेयर के बाद ऐप इसे नहीं रखता",
@@ -540,19 +546,10 @@
   "symptomSavePermission": "इस प्रोफ़ाइल के लिए लक्षण जोड़ने की आपको अनुमति नहीं है।",
   "symptomRecorded": "लक्षण दर्ज हुआ",
   "symptomRecordedFor": "{name} के लिए लक्षण दर्ज हुआ",
-  "dataExportLastExportNever": "अंतिम निर्यात: कभी नहीं",
   "dataExportLastExportNow": "अंतिम निर्यात: अभी-अभी ({timestamp})",
   "@dataExportLastExportNow": {
     "placeholders": {
       "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "dataExportRetentionId": "खाता रिकॉर्ड प्रतिधारण ID: {id}",
-  "@dataExportRetentionId": {
-    "placeholders": {
-      "id": {
         "type": "String"
       }
     }
@@ -572,17 +569,11 @@
     }
   },
   "helpSupportStillNeedHelp": "अभी भी सहायता चाहिए?",
-  "helpSupportLiveOnline": "टीम ऑनलाइन है",
   "helpSupportEmailSupport": "ईमेल सहायता",
   "helpSupportEmailAction": "ईमेल",
   "helpSupportSubmitRequest": "अनुरोध भेजें",
-  "helpSupportResponseTime": "औसतन 2 घंटे से कम में जवाब",
-  "helpSupportHelpful": "क्या यह पेज उपयोगी रहा?",
-  "helpSupportYes": "हाँ",
-  "helpSupportNo": "नहीं",
-  "helpSupportFeedbackThanks": "आपकी प्रतिक्रिया के लिए धन्यवाद!",
+  "helpSupportResponseTime": "हम ईमेल से जवाब देते हैं",
   "helpSupportVersion": "MedRemind v{version} (बिल्ड {build})",
-  "helpSupportCompliance": "एन्क्रिप्टेड देखभालकर्ता नेटवर्क • HIPAA अनुरूप",
   "helpSupportEmailClipped": "हमें {email} पर ईमेल करें",
   "@helpSupportEmailClipped": {
     "placeholders": {
@@ -595,8 +586,8 @@
   "faqA1": "अपना शेड्यूल या दवा टैब खोलें, उस दवा कार्ड पर टैप करें, शेड्यूल संपादित करें चुनें, और अपनी डोज़ अलर्ट समायोजित करें। बदलाव देखभालकर्ता उपकरणों पर तुरंत सिंक हो जाते हैं।",
   "faqQ2": "मुझे रिमाइंडर क्यों नहीं मिला?",
   "faqA2": "सुनिश्चित करें कि फ़ोन सेटिंग्स में MedRemind के लिए बैटरी ऑप्टिमाइज़ेशन बंद है। यह भी जाँचें कि क्रिटिकल अलर्ट और नोटिफ़िकेशन अनुमतियाँ आपके ऑपरेटिंग सिस्टम सेटिंग्स में दी गई हैं।",
-  "faqQ3": "देखभालकर्ता अलर्ट कैसे काम करते हैं?",
-  "faqA3": "दवाएँ दर्ज होने पर देखभालकर्ताओं को मौन पुष्टि मिलती है। यदि कोई महत्वपूर्ण डोज़ 30 मिनट से अधिक छूट जाए, तो मुख्य देखभालकर्ता को स्वतः एस्केलेटेड सूचना भेजी जाती है।",
+  "faqQ3": "मैं अपने डेटा की कॉपी कैसे पाऊँ?",
+  "faqA3": "सेटिंग्स खोलें, फिर डेटा निर्यात चुनें और एक्सपोर्ट बनाएँ पर टैप करें। आपके फ़ोन पर ZIP फ़ाइल बनती है; आप चुनते हैं कि उसे कहाँ सहेजना या साझा करना है।",
   "faqQ4": "मैं परिवार का सदस्य कैसे जोड़ूँ?",
   "faqA4": "प्रोफ़ाइल पर जाएँ, जोड़ें पर टैप करें, फिर ईमेल या फ़ोन से निमंत्रण भेजें। वे जुड़ने के लिए लिंक स्वीकार करेंगे।",
   "aboutTitle": "परिचय",

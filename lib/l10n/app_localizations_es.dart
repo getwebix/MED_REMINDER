@@ -1195,6 +1195,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las suscripciones se renuevan automáticamente hasta que las canceles en los ajustes de tu cuenta de la tienda.';
 
   @override
+  String get a11yTextSize => 'Tamaño del texto';
+
+  @override
+  String get a11ySmall => 'Pequeño';
+
+  @override
+  String get a11yMedium => 'Mediano';
+
+  @override
+  String get a11yLarge => 'Grande';
+
+  @override
+  String get a11yExtraLarge => 'Muy grande';
+
+  @override
+  String get a11yPreview => 'Vista previa';
+
+  @override
+  String get a11yPreviewText => 'Tomar con la cena para evitar molestias.';
+
+  @override
+  String get a11yNote =>
+      'El tamaño del texto se aplica a toda la app de inmediato.';
+
+  @override
   String get notifDoseTitle => 'Recordatorios de dosis';
 
   @override
@@ -1335,10 +1360,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get languageNote =>
       'La aplicación se actualiza al instante tras seleccionar un idioma.';
-
-  @override
-  String get languageDeviceDefault =>
-      'Predeterminado del dispositivo: idioma del sistema (English - US)';
 
   @override
   String get homeGreetingMorning => 'Buenos días';
@@ -1574,9 +1595,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dataExportGenerating => 'Preparando tus datos...';
-
-  @override
-  String get dataExportSubmitted => 'Exportación lista';
 
   @override
   String get dataExportSuccessTitle => '¡Exportación lista!';
@@ -1872,16 +1890,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get dataExportLastExportNever => 'Última exportación: Nunca';
-
-  @override
   String dataExportLastExportNow(String timestamp) {
     return 'Última exportación: Ahora mismo ($timestamp)';
-  }
-
-  @override
-  String dataExportRetentionId(String id) {
-    return 'ID de retención de registros de la cuenta: $id';
   }
 
   @override
@@ -1912,9 +1922,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get helpSupportStillNeedHelp => '¿Aún necesitas ayuda?';
 
   @override
-  String get helpSupportLiveOnline => 'Equipo en línea';
-
-  @override
   String get helpSupportEmailSupport => 'Soporte por correo';
 
   @override
@@ -1924,28 +1931,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get helpSupportSubmitRequest => 'Enviar una solicitud';
 
   @override
-  String get helpSupportResponseTime => 'Respuesta media en menos de 2 horas';
-
-  @override
-  String get helpSupportHelpful => '¿Te resultó útil esta página?';
-
-  @override
-  String get helpSupportYes => 'Sí';
-
-  @override
-  String get helpSupportNo => 'No';
-
-  @override
-  String get helpSupportFeedbackThanks => '¡Gracias por tu opinión!';
+  String get helpSupportResponseTime => 'Respondemos por correo';
 
   @override
   String helpSupportVersion(String version, String build) {
     return 'MedRemind v$version (compilación $build)';
   }
-
-  @override
-  String get helpSupportCompliance =>
-      'Red de cuidadores cifrada • Compatible con HIPAA';
 
   @override
   String helpSupportEmailClipped(String email) {
@@ -1967,11 +1958,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Asegúrate de que la optimización de batería esté desactivada para MedRemind en los Ajustes del teléfono. Verifica también que las Alertas críticas y los permisos de notificación estén concedidos en los ajustes de tu sistema operativo.';
 
   @override
-  String get faqQ3 => '¿Cómo funcionan las alertas de cuidadores?';
+  String get faqQ3 => '¿Cómo obtengo una copia de mis datos?';
 
   @override
   String get faqA3 =>
-      'Los cuidadores reciben confirmaciones silenciosas cuando se registran los medicamentos. Si se omite una dosis crucial durante más de 30 minutos, se envía una notificación escalada al cuidador principal.';
+      'Abre Ajustes, luego Exportar datos y toca Crear exportación. Recibes un archivo ZIP creado en tu teléfono; tú eliges dónde guardarlo o compartirlo.';
 
   @override
   String get faqQ4 => '¿Cómo añado un familiar?';

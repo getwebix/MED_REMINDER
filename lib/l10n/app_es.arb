@@ -342,6 +342,14 @@
   "subOpenStore": "Abrir la tienda",
   "subManageFailed": "No se pudo abrir la tienda. Inténtalo de nuevo.",
   "subFooter": "Las suscripciones se renuevan automáticamente hasta que las canceles en los ajustes de tu cuenta de la tienda.",
+  "a11yTextSize": "Tamaño del texto",
+  "a11ySmall": "Pequeño",
+  "a11yMedium": "Mediano",
+  "a11yLarge": "Grande",
+  "a11yExtraLarge": "Muy grande",
+  "a11yPreview": "Vista previa",
+  "a11yPreviewText": "Tomar con la cena para evitar molestias.",
+  "a11yNote": "El tamaño del texto se aplica a toda la app de inmediato.",
   "couldNotLoadSettings": "No se pudieron cargar los ajustes",
   "notificationsTitle": "Notificaciones",
   "sectionAlertTypes": "Tipos de alerta",
@@ -397,7 +405,6 @@
   "settingsFooterVersion": "MedRemind Care Health Suite • v{version} (Compilación {build})",
   "languageTitle": "Idioma",
   "languageNote": "La aplicación se actualiza al instante tras seleccionar un idioma.",
-  "languageDeviceDefault": "Predeterminado del dispositivo: idioma del sistema (English - US)",
   "homeGreetingMorning": "Buenos días",
   "homeGreetingAfternoon": "Buenas tardes",
   "homeGreetingEvening": "Buenas noches",
@@ -479,7 +486,6 @@
   },
   "dataExportRequest": "Crear exportación",
   "dataExportGenerating": "Preparando tus datos...",
-  "dataExportSubmitted": "Exportación lista",
   "dataExportSuccessTitle": "¡Exportación lista!",
   "dataExportSuccessMessage": "Se creó tu archivo ZIP. Contiene tus datos de salud, guárdalo en un lugar seguro.",
   "dataExportQueued": "La app no lo conserva tras compartirlo",
@@ -552,19 +558,10 @@
   "symptomSavePermission": "No tienes permiso para añadir síntomas a este perfil.",
   "symptomRecorded": "Síntoma registrado",
   "symptomRecordedFor": "Síntoma registrado para {name}",
-  "dataExportLastExportNever": "Última exportación: Nunca",
   "dataExportLastExportNow": "Última exportación: Ahora mismo ({timestamp})",
   "@dataExportLastExportNow": {
     "placeholders": {
       "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "dataExportRetentionId": "ID de retención de registros de la cuenta: {id}",
-  "@dataExportRetentionId": {
-    "placeholders": {
-      "id": {
         "type": "String"
       }
     }
@@ -584,17 +581,11 @@
     }
   },
   "helpSupportStillNeedHelp": "¿Aún necesitas ayuda?",
-  "helpSupportLiveOnline": "Equipo en línea",
   "helpSupportEmailSupport": "Soporte por correo",
   "helpSupportEmailAction": "Correo",
   "helpSupportSubmitRequest": "Enviar una solicitud",
-  "helpSupportResponseTime": "Respuesta media en menos de 2 horas",
-  "helpSupportHelpful": "¿Te resultó útil esta página?",
-  "helpSupportYes": "Sí",
-  "helpSupportNo": "No",
-  "helpSupportFeedbackThanks": "¡Gracias por tu opinión!",
+  "helpSupportResponseTime": "Respondemos por correo",
   "helpSupportVersion": "MedRemind v{version} (compilación {build})",
-  "helpSupportCompliance": "Red de cuidadores cifrada • Compatible con HIPAA",
   "helpSupportEmailClipped": "Escríbenos a {email}",
   "@helpSupportEmailClipped": {
     "placeholders": {
@@ -607,8 +598,8 @@
   "faqA1": "Abre tu pestaña de Horario o Medicamentos, toca la tarjeta del medicamento, selecciona Editar horario y ajusta tus alertas. Los cambios se sincronizan al instante entre los dispositivos de cuidadores.",
   "faqQ2": "¿Por qué no recibí un recordatorio?",
   "faqA2": "Asegúrate de que la optimización de batería esté desactivada para MedRemind en los Ajustes del teléfono. Verifica también que las Alertas críticas y los permisos de notificación estén concedidos en los ajustes de tu sistema operativo.",
-  "faqQ3": "¿Cómo funcionan las alertas de cuidadores?",
-  "faqA3": "Los cuidadores reciben confirmaciones silenciosas cuando se registran los medicamentos. Si se omite una dosis crucial durante más de 30 minutos, se envía una notificación escalada al cuidador principal.",
+  "faqQ3": "¿Cómo obtengo una copia de mis datos?",
+  "faqA3": "Abre Ajustes, luego Exportar datos y toca Crear exportación. Recibes un archivo ZIP creado en tu teléfono; tú eliges dónde guardarlo o compartirlo.",
   "faqQ4": "¿Cómo añado un familiar?",
   "faqA4": "Ve a Perfiles, toca Añadir y envía una invitación por correo o teléfono. Ellos aceptan el enlace para conectarse.",
   "aboutTitle": "Acerca de",

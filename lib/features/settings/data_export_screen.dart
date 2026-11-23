@@ -11,33 +11,37 @@ import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import 'data_export_data.dart';
 
-/// ============================================================
-/// DATA EXPORT SCREEN
+/// Settings → Data Export: makes a ZIP (JSON and CSV) of the person's data on
+/// this phone and opens the share sheet so they choose where to keep it. Nothing
+/// is sent to a server and the app keeps no copy after sharing.
 ///
-/// PURPOSE:
-/// Poora personal data export request karna (portability / GDPR-style)
-/// — Reports feature se independent.
-///
-/// NAVIGATION:
-/// Settings → Data Export row se khulti hai. Detail screen hone ki
-/// wajah se shared AppBottomNavigation reuse hoti hai (Settings tab).
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-///
-/// M14 step 3 (Spark plan, no server):
-/// Data device par Firestore se padha jata hai, ZIP banta hai aur share
-/// sheet se user khud save/share karta hai. Email/server queue nahi.
-/// ============================================================
+/// "Last export" is only shown for an export made while this screen is open:
+/// the app does not remember earlier ones.
 class DataExportScreen extends StatefulWidget {
-  const DataExportScreen({super.key});
+  const DataExportScreen({
+    super.key,
+    this.createFile,
+    this.shareFile,
+    this.accountEmail,
+  });
+
+  /// For tests: replaces the real export (reads the data, makes the ZIP).
+  @visibleForTesting
+  final Future<File> Function()? createFile;
+
+  /// For tests: replaces the share sheet (the file and the subject).
+  @visibleForTesting
+  final Future<void> Function(File file, String subject)? shareFile;
+
+  /// For tests: the account email shown under the note (null = the real one).
+  @visibleForTesting
+  final String? accountEmail;
 
   @override
   State<DataExportScreen> createState() => _DataExportScreenState();
 }
 
-class _DataExportScreenState extends State<DataExportScreen>
-    with SingleTickerProviderStateMixin {
+class _DataExportScreenState extends State<DataExportScreen> {
   // ============================================================
   // STATE
   // ============================================================
@@ -45,26 +49,8 @@ class _DataExportScreenState extends State<DataExportScreen>
   bool _requesting = false;
   bool _requested = false;
 
-  /// Aakhri export ka formatted timestamp (null = never).
+  /// When the last export of this visit was made (null = none yet).
   String? _lastExportAt;
-
-  late final AnimationController _pulseController;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
 
   // ============================================================
   // ACTIONS
@@ -79,9 +65,12 @@ class _DataExportScreenState extends State<DataExportScreen>
 
     File? file;
     try {
-      file = await ExportService.instance
-          .createExportFile(onProgress: (s) => debugPrint('Export: $s'))
-          .timeout(const Duration(minutes: 3));
+      file =
+          await (widget.createFile ??
+                  () => ExportService.instance.createExportFile(
+                    onProgress: (s) => debugPrint('Export: $s'),
+                  ))()
+              .timeout(const Duration(minutes: 3));
       if (!mounted) return;
 
       final now = DateTime.now();
@@ -94,10 +83,11 @@ class _DataExportScreenState extends State<DataExportScreen>
         _lastExportAt = '$date, $time';
       });
 
-      await ExportService.instance.shareAndCleanUp(
-        file,
-        subject: l10n.dataExportTitle,
-      );
+      await (widget.shareFile ??
+          (f, subject) => ExportService.instance.shareAndCleanUp(
+            f,
+            subject: subject,
+          ))(file, l10n.dataExportTitle);
     } catch (e) {
       debugPrint('Export failed: $e');
       if (file != null) {
@@ -184,6 +174,7 @@ class _DataExportScreenState extends State<DataExportScreen>
           child: Row(
             children: [
               IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
@@ -274,12 +265,15 @@ class _DataExportScreenState extends State<DataExportScreen>
                   color: AppColors.permissionsSecondary,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  l10n.dataExportBadge,
-                  style: const TextStyle(
-                    color: AppColors.permissionsSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    l10n.dataExportBadge,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.permissionsSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -308,7 +302,7 @@ class _DataExportScreenState extends State<DataExportScreen>
                   l10n.dataExportIncludedTitle.toUpperCase(),
                   style: const TextStyle(
                     color: AppColors.permissionsHeader,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                   ),
@@ -325,7 +319,7 @@ class _DataExportScreenState extends State<DataExportScreen>
                   l10n.dataExportModules,
                   style: const TextStyle(
                     color: AppColors.permissionsSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -395,7 +389,8 @@ class _DataExportScreenState extends State<DataExportScreen>
 
   Widget _buildFormatNote() {
     final l10n = AppLocalizations.of(context);
-    final email = FirebaseAuth.instance.currentUser?.email ?? '';
+    final email =
+        widget.accountEmail ?? FirebaseAuth.instance.currentUser?.email ?? '';
 
     return _card(
       child: Row(
@@ -432,11 +427,12 @@ class _DataExportScreenState extends State<DataExportScreen>
                 if (email.isNotEmpty)
                   Text(
                     l10n.dataExportSentTo(email),
+                    key: const Key('export-account'),
                     style: TextStyle(
                       color: AppColors.permissionsSecondary.withValues(
                         alpha: 0.8,
                       ),
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -474,49 +470,52 @@ class _DataExportScreenState extends State<DataExportScreen>
         ? l10n.dataExportGenerating
         : (_requested ? l10n.dataExportShareAgain : l10n.dataExportRequest);
 
-    return GestureDetector(
-      onTap: _requesting ? null : _requestExport,
-      child: Container(
-        height: 56,
-        decoration: BoxDecoration(
-          color: AppColors.formAccent,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.shareButtonShadow,
-              blurRadius: 24,
-              offset: Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (_requesting)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.2,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.surface),
+    return Material(
+      color: AppColors.formAccent,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('export-button'),
+        onTap: _requesting ? null : _requestExport,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_requesting)
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.surface,
+                      ),
+                    ),
+                  )
+                else
+                  Icon(
+                    _requested ? Icons.refresh_rounded : Icons.download_rounded,
+                    size: 20,
+                    color: AppColors.surface,
+                  ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.surface,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              )
-            else
-              Icon(
-                _requested ? Icons.refresh_rounded : Icons.download_rounded,
-                size: 20,
-                color: AppColors.surface,
-              ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.surface,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -563,32 +562,13 @@ class _DataExportScreenState extends State<DataExportScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    FadeTransition(
-                      opacity: Tween<double>(
-                        begin: 0.3,
-                        end: 1,
-                      ).animate(_pulseController),
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.formAccent,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.dataExportQueued,
-                      style: const TextStyle(
-                        color: AppColors.formAccent,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                Text(
+                  l10n.dataExportQueued,
+                  style: const TextStyle(
+                    color: AppColors.formAccent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -599,24 +579,17 @@ class _DataExportScreenState extends State<DataExportScreen>
   }
 
   Widget _buildStatusFooter(AppLocalizations l10n) {
-    final lastExport = _lastExportAt == null
-        ? l10n.dataExportLastExportNever
-        : l10n.dataExportLastExportNow(_lastExportAt!);
-
-    return Column(
-      children: [
-        Text(
-          lastExport,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.permissionsSecondary,
-            fontSize: 11,
-            fontWeight: _lastExportAt == null
-                ? FontWeight.w500
-                : FontWeight.w700,
-          ),
-        ),
-      ],
+    final last = _lastExportAt;
+    if (last == null) return const SizedBox.shrink();
+    return Text(
+      l10n.dataExportLastExportNow(last),
+      key: const Key('export-last'),
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        color: AppColors.permissionsSecondary,
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ),
     );
   }
 

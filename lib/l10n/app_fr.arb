@@ -342,6 +342,14 @@
   "subOpenStore": "Ouvrir le store",
   "subManageFailed": "Impossible d'ouvrir le store. Réessayez.",
   "subFooter": "Les abonnements se renouvellent automatiquement jusqu'à ce que vous les annuliez dans les réglages de votre compte du store.",
+  "a11yTextSize": "Taille du texte",
+  "a11ySmall": "Petit",
+  "a11yMedium": "Moyen",
+  "a11yLarge": "Grand",
+  "a11yExtraLarge": "Très grand",
+  "a11yPreview": "Aperçu",
+  "a11yPreviewText": "À prendre pendant le dîner pour limiter les troubles.",
+  "a11yNote": "La taille du texte s'applique tout de suite à toute l'app.",
   "couldNotLoadSettings": "Impossible de charger les réglages",
   "notificationsTitle": "Notifications",
   "sectionAlertTypes": "Types d'alertes",
@@ -397,7 +405,6 @@
   "settingsFooterVersion": "MedRemind Care Health Suite • v{version} (Build {build})",
   "languageTitle": "Langue",
   "languageNote": "L'application se met à jour instantanément après avoir choisi une langue.",
-  "languageDeviceDefault": "Par défaut de l'appareil : langue du système (English - US)",
   "homeGreetingMorning": "Bonjour",
   "homeGreetingAfternoon": "Bon après-midi",
   "homeGreetingEvening": "Bonsoir",
@@ -479,7 +486,6 @@
   },
   "dataExportRequest": "Créer l’export",
   "dataExportGenerating": "Préparation de vos données...",
-  "dataExportSubmitted": "Export prêt",
   "dataExportSuccessTitle": "Export prêt !",
   "dataExportSuccessMessage": "Votre fichier ZIP a été créé. Il contient vos données de santé, gardez-le en lieu sûr.",
   "dataExportQueued": "Non conservé par l’app après le partage",
@@ -552,19 +558,10 @@
   "symptomSavePermission": "Vous n’avez pas la permission d’ajouter des symptômes pour ce profil.",
   "symptomRecorded": "Symptôme enregistré",
   "symptomRecordedFor": "Symptôme enregistré pour {name}",
-  "dataExportLastExportNever": "Dernière exportation : Jamais",
   "dataExportLastExportNow": "Dernière exportation : À l'instant ({timestamp})",
   "@dataExportLastExportNow": {
     "placeholders": {
       "timestamp": {
-        "type": "String"
-      }
-    }
-  },
-  "dataExportRetentionId": "ID de conservation des données du compte : {id}",
-  "@dataExportRetentionId": {
-    "placeholders": {
-      "id": {
         "type": "String"
       }
     }
@@ -584,17 +581,11 @@
     }
   },
   "helpSupportStillNeedHelp": "Besoin d'aide ?",
-  "helpSupportLiveOnline": "Équipe en ligne",
   "helpSupportEmailSupport": "Assistance par e-mail",
   "helpSupportEmailAction": "E-mail",
   "helpSupportSubmitRequest": "Envoyer une demande",
-  "helpSupportResponseTime": "Réponse moyenne en moins de 2 heures",
-  "helpSupportHelpful": "Cette page vous a-t-elle aidé ?",
-  "helpSupportYes": "Oui",
-  "helpSupportNo": "Non",
-  "helpSupportFeedbackThanks": "Merci pour votre retour !",
+  "helpSupportResponseTime": "Nous répondons par e-mail",
   "helpSupportVersion": "MedRemind v{version} (build {build})",
-  "helpSupportCompliance": "Réseau d'aidants chiffré • Conforme HIPAA",
   "helpSupportEmailClipped": "Écrivez-nous à {email}",
   "@helpSupportEmailClipped": {
     "placeholders": {
@@ -607,8 +598,8 @@
   "faqA1": "Ouvrez l'onglet Planning ou Médicaments, touchez la carte du médicament, sélectionnez Modifier le planning, puis ajustez vos alertes. Les changements se synchronisent instantanément entre les appareils des aidants.",
   "faqQ2": "Pourquoi n'ai-je pas reçu de rappel ?",
   "faqA2": "Assurez-vous que l'optimisation de la batterie est désactivée pour MedRemind dans les Réglages du téléphone. Vérifiez aussi que les Alertes critiques et les autorisations de notification sont accordées dans les réglages de votre système.",
-  "faqQ3": "Comment fonctionnent les alertes des aidants ?",
-  "faqA3": "Les aidants reçoivent des confirmations silencieuses lorsque les médicaments sont enregistrés. Si une dose cruciale est manquée pendant plus de 30 minutes, une notification escaladée est automatiquement envoyée à l'aidant principal.",
+  "faqQ3": "Comment obtenir une copie de mes données ?",
+  "faqA3": "Ouvrez Réglages, puis Export des données, et touchez Créer l'export. Vous obtenez un fichier ZIP créé sur votre téléphone ; vous choisissez où l'enregistrer ou le partager.",
   "faqQ4": "Comment ajouter un membre de la famille ?",
   "faqA4": "Allez dans Profils, touchez Ajouter, puis envoyez une invitation par e-mail ou téléphone. La personne accepte le lien pour se connecter.",
   "aboutTitle": "À propos",
