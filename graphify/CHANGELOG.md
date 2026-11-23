@@ -443,3 +443,7 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Language screen: the flags are the pictures from `assets/images` (not drawn), all shown as the same round size; the drawn flag stays only as a fallback if a picture cannot load.
 - Tests: pictures per row, flag per language, flag follows a language change. Full suite passes (2,297); checked on the emulator.
 - For the owner: `allergys.png` has a visible watermark mark - check its licence. The flag pictures and the new pictures (allergys, bell, inventory, pharmacy, side_effects) are still untracked in git until committed.
+
+## Settings - row pictures (all rows)
+- Every Settings row now has its picture from `assets/images` (copied from Downloads): accessibility, allergy2 (Allergies, replaces allergys.png), community, privacy, subsciptions (file name spelled so), data_export, help_support, about; Language keeps the flag of the current language. The old family.png/allergys.png are no longer used by Settings.
+- Test updated: all 8 picture rows + flags. Checked on the emulator.

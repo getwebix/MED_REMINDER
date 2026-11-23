@@ -79,32 +79,39 @@ class SettingsData {
         SettingsMenuItem(
           id: 'accessibility',
           icon: Icons.accessibility_new_rounded,
+          image: 'assets/images/accessibility.png',
         ),
         SettingsMenuItem(
           id: 'allergies',
           icon: Icons.medical_services_rounded,
-          image: 'assets/images/allergys.png',
+          image: 'assets/images/allergy2.jpg',
         ),
         SettingsMenuItem(
           id: 'community',
           icon: Icons.groups_rounded,
-          image: 'assets/images/family.png',
+          image: 'assets/images/community.png',
         ),
       ],
     ),
     SettingsGroup(
       id: 'accountPlan',
       items: [
-        SettingsMenuItem(id: 'privacySecurity', icon: Icons.shield_outlined),
+        SettingsMenuItem(
+          id: 'privacySecurity',
+          icon: Icons.shield_outlined,
+          image: 'assets/images/privacy.png',
+        ),
         SettingsMenuItem(
           id: 'subscription',
           icon: Icons.star_rounded,
+          image: 'assets/images/subsciptions.png',
           showProBadge: true,
           highlightIcon: true,
         ),
         SettingsMenuItem(
           id: 'dataExport',
           icon: Icons.download_rounded,
+          image: 'assets/images/data_export.png',
           trailing: SettingsTrailing.exportFormat,
         ),
       ],
@@ -112,10 +119,15 @@ class SettingsData {
     SettingsGroup(
       id: 'supportLegal',
       items: [
-        SettingsMenuItem(id: 'helpSupport', icon: Icons.help_outline_rounded),
+        SettingsMenuItem(
+          id: 'helpSupport',
+          icon: Icons.help_outline_rounded,
+          image: 'assets/images/help_support.png',
+        ),
         SettingsMenuItem(
           id: 'about',
           icon: Icons.info_outline_rounded,
+          image: 'assets/images/about.png',
           trailing: SettingsTrailing.appVersion,
         ),
       ],

@@ -107,36 +107,20 @@ void main() {
       await open(t);
       for (final entry in {
         'notifications': 'assets/images/notification_bell.png',
-        'allergies': 'assets/images/allergys.png',
-        'community': 'assets/images/family.png',
+        'accessibility': 'assets/images/accessibility.png',
+        'allergies': 'assets/images/allergy2.jpg',
+        'community': 'assets/images/community.png',
+        'privacySecurity': 'assets/images/privacy.png',
+        'subscription': 'assets/images/subsciptions.png',
+        'dataExport': 'assets/images/data_export.png',
+        'helpSupport': 'assets/images/help_support.png',
+        'about': 'assets/images/about.png',
       }.entries) {
         final image = t.widget<Image>(imageIn(entry.key));
         final provider = image.image is ResizeImage
             ? (image.image as ResizeImage).imageProvider
             : image.image;
         expect((provider as AssetImage).assetName, entry.value);
-      }
-    });
-
-    testWidgets('rows without a picture keep their icon', (t) async {
-      await open(t);
-      for (final id in [
-        'accessibility',
-        'privacySecurity',
-        'subscription',
-        'dataExport',
-        'helpSupport',
-        'about',
-      ]) {
-        expect(imageIn(id), findsNothing, reason: id);
-        expect(
-          find.descendant(
-            of: find.byKey(Key('settings-leading-$id')),
-            matching: find.byType(Icon),
-          ),
-          findsOneWidget,
-          reason: id,
-        );
       }
     });
 
