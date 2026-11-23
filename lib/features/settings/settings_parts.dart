@@ -6,6 +6,7 @@ import '../../core/profile/profile_controller.dart';
 import '../../core/services/app_info_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/app_avatar.dart';
+import '../../widgets/language_flag.dart';
 import 'language_data.dart';
 import 'settings_data.dart';
 
@@ -231,6 +232,53 @@ class SettingsRow extends StatelessWidget {
   final SettingsMenuItem item;
   final VoidCallback onTap;
 
+  /// The picture at the start of the row: the flag of the current language
+  /// (Language), the row's own picture, or its icon.
+  Widget _leading() {
+    const size = 36.0;
+    if (item.trailing == SettingsTrailing.currentLanguage) {
+      return ListenableBuilder(
+        listenable: LocaleController.instance,
+        builder: (context, _) => Container(
+          key: const Key('settings-leading-flag'),
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          child: LanguageFlagImage(
+            code: LocaleController.instance.localeCode,
+            size: size,
+          ),
+        ),
+      );
+    }
+    final image = item.image;
+    final icon = Icon(item.icon, size: 20, color: AppColors.permissionsHeader);
+    return Container(
+      key: Key('settings-leading-${item.id}'),
+      width: size,
+      height: size,
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: item.highlightIcon
+            ? AppColors.reportVitalsTile
+            : AppColors.permissionsChipFill,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: image == null
+          ? icon
+          : Image.asset(
+              image,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              cacheWidth: 120,
+              excludeFromSemantics: true,
+              errorBuilder: (context, error, stackTrace) => icon,
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -245,21 +293,7 @@ class SettingsRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: item.highlightIcon
-                      ? AppColors.reportVitalsTile
-                      : AppColors.permissionsChipFill,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  item.icon,
-                  size: 20,
-                  color: AppColors.permissionsHeader,
-                ),
-              ),
+              _leading(),
               const SizedBox(width: 16),
               Expanded(
                 child: Text(

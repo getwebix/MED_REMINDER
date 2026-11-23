@@ -201,7 +201,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Row(
           children: [
-            LanguageFlag(code: language.code),
+            LanguageFlagImage(code: language.code, size: 36),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

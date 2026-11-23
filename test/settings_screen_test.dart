@@ -97,6 +97,78 @@ void main() {
     });
   });
 
+  group('pictures at the start of the rows', () {
+    Finder imageIn(String id) => find.descendant(
+      of: find.byKey(Key('settings-leading-$id')),
+      matching: find.byType(Image),
+    );
+
+    testWidgets('rows with a picture in the assets show it', (t) async {
+      await open(t);
+      for (final entry in {
+        'notifications': 'assets/images/notification_bell.png',
+        'allergies': 'assets/images/allergys.png',
+        'community': 'assets/images/family.png',
+      }.entries) {
+        final image = t.widget<Image>(imageIn(entry.key));
+        final provider = image.image is ResizeImage
+            ? (image.image as ResizeImage).imageProvider
+            : image.image;
+        expect((provider as AssetImage).assetName, entry.value);
+      }
+    });
+
+    testWidgets('rows without a picture keep their icon', (t) async {
+      await open(t);
+      for (final id in [
+        'accessibility',
+        'privacySecurity',
+        'subscription',
+        'dataExport',
+        'helpSupport',
+        'about',
+      ]) {
+        expect(imageIn(id), findsNothing, reason: id);
+        expect(
+          find.descendant(
+            of: find.byKey(Key('settings-leading-$id')),
+            matching: find.byType(Icon),
+          ),
+          findsOneWidget,
+          reason: id,
+        );
+      }
+    });
+
+    for (final entry in {
+      'en': 'assets/images/english_flag.png',
+      'es': 'assets/images/spainish_flag.png',
+      'fr': 'assets/images/france_flag.jpg',
+      'ar': 'assets/images/arabic_flag.jpg',
+      'hi': 'assets/images/indian_flag.png',
+    }.entries) {
+      testWidgets('the Language row shows the ${entry.key} flag', (t) async {
+        await LocaleController.instance.setLocaleCode(entry.key);
+        await open(t, language: entry.key);
+        final image = t.widget<Image>(
+          find.descendant(
+            of: find.byKey(const Key('settings-leading-flag')),
+            matching: find.byType(Image),
+          ),
+        );
+        expect((image.image as AssetImage).assetName, entry.value);
+      });
+    }
+
+    testWidgets('the flag follows a change of language while open', (t) async {
+      await open(t);
+      expect(find.byKey(const Key('language-flag-en')), findsOneWidget);
+      await LocaleController.instance.setLocaleCode('fr');
+      await t.pump();
+      expect(find.byKey(const Key('language-flag-fr')), findsOneWidget);
+    });
+  });
+
   group('the language row says the real language', () {
     for (final entry in {
       'en': 'English',

@@ -4,6 +4,43 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
 
+/// The flag picture of a language (the images in assets/images), shown whole.
+/// If the picture cannot be loaded the drawn [LanguageFlag] is used instead.
+class LanguageFlagImage extends StatelessWidget {
+  const LanguageFlagImage({super.key, required this.code, this.size = 30});
+
+  final String code;
+  final double size;
+
+  static const Map<String, String> assets = {
+    'en': 'assets/images/english_flag.png',
+    'es': 'assets/images/spainish_flag.png',
+    'fr': 'assets/images/france_flag.jpg',
+    'ar': 'assets/images/arabic_flag.jpg',
+    'hi': 'assets/images/indian_flag.png',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = assets[code];
+    if (asset == null) return LanguageFlag(code: code, size: size);
+    return SizedBox(
+      key: Key('language-flag-$code'),
+      width: size,
+      height: size,
+      child: ClipOval(
+        child: Image.asset(
+          asset,
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
+          errorBuilder: (context, error, stackTrace) =>
+              LanguageFlag(code: code, size: size),
+        ),
+      ),
+    );
+  }
+}
+
 /// ============================================================
 /// LANGUAGE FLAG — round country flag icon
 ///
@@ -71,34 +108,61 @@ class _FlagPainter extends CustomPainter {
   // France — vertical tricolor
   void _france(Canvas canvas, Rect r) {
     final band = r.width / 3;
-    _fill(canvas, Rect.fromLTWH(r.left, r.top, band, r.height),
-        AppColors.flagFranceBlue);
-    _fill(canvas, Rect.fromLTWH(r.left + band, r.top, band, r.height),
-        AppColors.flagWhite);
-    _fill(canvas, Rect.fromLTWH(r.left + 2 * band, r.top, band, r.height),
-        AppColors.flagFranceRed);
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left, r.top, band, r.height),
+      AppColors.flagFranceBlue,
+    );
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left + band, r.top, band, r.height),
+      AppColors.flagWhite,
+    );
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left + 2 * band, r.top, band, r.height),
+      AppColors.flagFranceRed,
+    );
   }
 
   // Spain — horizontal red / yellow / red
   void _spain(Canvas canvas, Rect r) {
     final h = r.height;
-    _fill(canvas, Rect.fromLTWH(r.left, r.top, r.width, h * 0.25),
-        AppColors.flagSpainRed);
-    _fill(canvas, Rect.fromLTWH(r.left, r.top + h * 0.25, r.width, h * 0.5),
-        AppColors.flagSpainYellow);
-    _fill(canvas, Rect.fromLTWH(r.left, r.top + h * 0.75, r.width, h * 0.25),
-        AppColors.flagSpainRed);
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left, r.top, r.width, h * 0.25),
+      AppColors.flagSpainRed,
+    );
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left, r.top + h * 0.25, r.width, h * 0.5),
+      AppColors.flagSpainYellow,
+    );
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left, r.top + h * 0.75, r.width, h * 0.25),
+      AppColors.flagSpainRed,
+    );
   }
 
   // India — saffron / white / green + navy chakra
   void _india(Canvas canvas, Rect r) {
     final band = r.height / 3;
-    _fill(canvas, Rect.fromLTWH(r.left, r.top, r.width, band),
-        AppColors.flagIndiaSaffron);
-    _fill(canvas, Rect.fromLTWH(r.left, r.top + band, r.width, band),
-        AppColors.flagWhite);
-    _fill(canvas, Rect.fromLTWH(r.left, r.top + 2 * band, r.width, band),
-        AppColors.flagIndiaGreen);
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left, r.top, r.width, band),
+      AppColors.flagIndiaSaffron,
+    );
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left, r.top + band, r.width, band),
+      AppColors.flagWhite,
+    );
+    _fill(
+      canvas,
+      Rect.fromLTWH(r.left, r.top + 2 * band, r.width, band),
+      AppColors.flagIndiaGreen,
+    );
 
     final center = Offset(r.center.dx, r.top + r.height / 2);
     final radius = band * 0.40;
@@ -109,7 +173,11 @@ class _FlagPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
     canvas.drawCircle(center, radius, ring);
-    canvas.drawCircle(center, radius * 0.14, Paint()..color = AppColors.flagIndiaNavy);
+    canvas.drawCircle(
+      center,
+      radius * 0.14,
+      Paint()..color = AppColors.flagIndiaNavy,
+    );
 
     for (var i = 0; i < 24; i++) {
       final angle = i * math.pi / 12;
@@ -140,7 +208,8 @@ class _FlagPainter extends CustomPainter {
     final star = Paint()..color = AppColors.flagWhite;
     for (var row = 0; row < rows; row++) {
       for (var col = 0; col < cols; col++) {
-        final dx = canton.left +
+        final dx =
+            canton.left +
             (col + 0.5) * canton.width / cols +
             (row.isOdd ? canton.width / (cols * 2) : 0);
         final dy = canton.top + (row + 0.5) * canton.height / rows;

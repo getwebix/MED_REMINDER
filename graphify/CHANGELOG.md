@@ -437,3 +437,9 @@ Found on screen and fixed:
 Not checked: Upgrade / Payment success / Compare plans (no store is set up on the emulator, so they only show the "no price" state); App lock (the emulator has no screen lock); the other languages on each sub-screen (the tests cover all 5 languages at 3 sizes); Account deletion was not confirmed (it would schedule a real deletion of the test account).
 Seen, not changed (outside Settings): the splash footer says "Secure & Private"; the Spanish bottom bar cuts "Medicamentos" to "Medicament..."; the Home "Reminders may not ring on time" card is the real permission check (the emulator has none granted).
 Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm support@medremind.app and the credits; confirm the family plan limit before advertising "up to 5 profiles"; the flag images (assets/images/*_flag.*) and four pictures are still untracked in git although the code uses them.
+
+## Settings - row pictures
+- Settings list: Notifications (new blue bell, `assets/images/notification_bell.png`), Allergies (`allergys.png`) and Community (`family.png`) show their pictures in the chip instead of an icon; the Language row shows the flag of the current language and follows a language change. Rows with no matching picture (Accessibility, Privacy & Security, Subscription, Data Export, Help & Support, About) keep their icons.
+- Language screen: the flags are the pictures from `assets/images` (not drawn), all shown as the same round size; the drawn flag stays only as a fallback if a picture cannot load.
+- Tests: pictures per row, flag per language, flag follows a language change. Full suite passes (2,297); checked on the emulator.
+- For the owner: `allergys.png` has a visible watermark mark - check its licence. The flag pictures and the new pictures (allergys, bell, inventory, pharmacy, side_effects) are still untracked in git until committed.

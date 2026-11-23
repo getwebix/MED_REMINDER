@@ -24,6 +24,7 @@ class SettingsMenuItem {
     required this.id,
     required this.icon,
     this.trailing,
+    this.image,
     this.showProBadge = false,
     this.highlightIcon = false,
   });
@@ -35,6 +36,10 @@ class SettingsMenuItem {
 
   /// A muted value at the end of the row (null = none).
   final SettingsTrailing? trailing;
+
+  /// A picture from the app's assets shown instead of the icon (null = the
+  /// icon). The Language row shows the flag of the current language instead.
+  final String? image;
 
   /// A "PRO" pill (the Subscription row).
   final bool showProBadge;
@@ -64,6 +69,7 @@ class SettingsData {
         SettingsMenuItem(
           id: 'notifications',
           icon: Icons.notifications_none_rounded,
+          image: 'assets/images/notification_bell.png',
         ),
         SettingsMenuItem(
           id: 'language',
@@ -74,8 +80,16 @@ class SettingsData {
           id: 'accessibility',
           icon: Icons.accessibility_new_rounded,
         ),
-        SettingsMenuItem(id: 'allergies', icon: Icons.medical_services_rounded),
-        SettingsMenuItem(id: 'community', icon: Icons.groups_rounded),
+        SettingsMenuItem(
+          id: 'allergies',
+          icon: Icons.medical_services_rounded,
+          image: 'assets/images/allergys.png',
+        ),
+        SettingsMenuItem(
+          id: 'community',
+          icon: Icons.groups_rounded,
+          image: 'assets/images/family.png',
+        ),
       ],
     ),
     SettingsGroup(
