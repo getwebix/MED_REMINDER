@@ -1562,28 +1562,6 @@
       }
     }
   },
-  "medFormExtendedRelease": "Extended Release",
-  "medRouteOral": "Oral",
-  "medRouteSubcutaneous": "Subcutaneous",
-  "medConditionDiabetes": "Diabetes",
-  "medConditionType2Diabetes": "Type 2 Diabetes",
-  "medConditionHighBloodPressure": "High Blood Pressure",
-  "medConditionHypertension": "Hypertension",
-  "medConditionHeartHealth": "Heart Health",
-  "medConditionHighCholesterol": "High Cholesterol",
-  "medConditionBacterialInfection": "Bacterial Infection",
-  "medConditionPainInflammation": "Pain & Inflammation",
-  "medConditionBoneHealth": "Bone Health",
-  "medConditionAcidReflux": "Acid Reflux",
-  "addMedDailyDose": "Daily Dose",
-  "addMedCommonFor": "Common for: {condition}",
-  "@addMedCommonFor": {
-    "placeholders": {
-      "condition": {
-        "type": "String"
-      }
-    }
-  },
   "addManualColorWhite": "White",
   "addManualColorYellow": "Yellow",
   "addManualColorPink": "Pink",
@@ -1615,18 +1593,6 @@
   "addManualCustomFormRequired": "Please enter the medication form",
   "addManualInteractionTitle": "Automatic Interaction Checks",
   "addManualInteractionBody": "We'll cross-reference this dosage against your existing logged medications in the next step.",
-  "addMedSelected": "{name} {strength} selected — details next!",
-  "@addMedSelected": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "strength": {
-        "type": "String"
-      }
-    }
-  },
-  "addMedPrivateNote": "Private and encrypted on this device",
   "addMedScanLabel": "Scan Label",
   "addMedSearch": "Search",
   "addMedManualEntry": "Manual Entry",
@@ -1638,9 +1604,12 @@
       }
     }
   },
-  "addMedFdaApproved": "FDA Approved",
-  "addMedTipTitle": "Tip: Look for the imprint",
-  "addMedTipBody": "Most Metformin tablets have numbers like '500' or 'M' pressed on the front to guarantee the exact dosage match.",
+  "addMedTipTitle": "Tip: Check the package",
+  "addMedTipBody": "Choose the entry that matches the name and strength printed on your medicine's package.",
+  "addMedSearchFailed": "Could not search. Please try again.",
+  "addMedCheckFailedTitle": "Could not check for interactions",
+  "addMedCheckFailedBody": "We could not read your other medicines, so this one was not checked for duplicates or interactions. Try again, or continue without the check.",
+  "addMedCheckSkip": "Continue without check",
   "addMedCantFind": "Can't find your medication?",
   "addMedAddManually": "Add Manually",
   "addMedEmptyTitle": "Search for a medication",

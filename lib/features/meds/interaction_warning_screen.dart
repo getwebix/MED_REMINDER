@@ -513,12 +513,15 @@ class InteractionWarningScreen extends StatelessWidget {
           size: 14,
         ),
         SizedBox(width: 6),
-        Text(
-          InteractionWarningData.footerNote,
-          style: TextStyle(
-            color: AppColors.shareSecondaryText,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+        Flexible(
+          child: Text(
+            InteractionWarningData.footerNote,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.shareSecondaryText,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

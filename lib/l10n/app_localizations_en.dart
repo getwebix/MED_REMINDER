@@ -3026,53 +3026,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get medFormExtendedRelease => 'Extended Release';
-
-  @override
-  String get medRouteOral => 'Oral';
-
-  @override
-  String get medRouteSubcutaneous => 'Subcutaneous';
-
-  @override
-  String get medConditionDiabetes => 'Diabetes';
-
-  @override
-  String get medConditionType2Diabetes => 'Type 2 Diabetes';
-
-  @override
-  String get medConditionHighBloodPressure => 'High Blood Pressure';
-
-  @override
-  String get medConditionHypertension => 'Hypertension';
-
-  @override
-  String get medConditionHeartHealth => 'Heart Health';
-
-  @override
-  String get medConditionHighCholesterol => 'High Cholesterol';
-
-  @override
-  String get medConditionBacterialInfection => 'Bacterial Infection';
-
-  @override
-  String get medConditionPainInflammation => 'Pain & Inflammation';
-
-  @override
-  String get medConditionBoneHealth => 'Bone Health';
-
-  @override
-  String get medConditionAcidReflux => 'Acid Reflux';
-
-  @override
-  String get addMedDailyDose => 'Daily Dose';
-
-  @override
-  String addMedCommonFor(String condition) {
-    return 'Common for: $condition';
-  }
-
-  @override
   String get addManualColorWhite => 'White';
 
   @override
@@ -3168,14 +3121,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'We\'ll cross-reference this dosage against your existing logged medications in the next step.';
 
   @override
-  String addMedSelected(String name, String strength) {
-    return '$name $strength selected — details next!';
-  }
-
-  @override
-  String get addMedPrivateNote => 'Private and encrypted on this device';
-
-  @override
   String get addMedScanLabel => 'Scan Label';
 
   @override
@@ -3190,14 +3135,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get addMedFdaApproved => 'FDA Approved';
-
-  @override
-  String get addMedTipTitle => 'Tip: Look for the imprint';
+  String get addMedTipTitle => 'Tip: Check the package';
 
   @override
   String get addMedTipBody =>
-      'Most Metformin tablets have numbers like \'500\' or \'M\' pressed on the front to guarantee the exact dosage match.';
+      'Choose the entry that matches the name and strength printed on your medicine\'s package.';
+
+  @override
+  String get addMedSearchFailed => 'Could not search. Please try again.';
+
+  @override
+  String get addMedCheckFailedTitle => 'Could not check for interactions';
+
+  @override
+  String get addMedCheckFailedBody =>
+      'We could not read your other medicines, so this one was not checked for duplicates or interactions. Try again, or continue without the check.';
+
+  @override
+  String get addMedCheckSkip => 'Continue without check';
 
   @override
   String get addMedCantFind => 'Can\'t find your medication?';

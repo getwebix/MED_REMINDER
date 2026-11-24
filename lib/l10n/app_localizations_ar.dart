@@ -3003,53 +3003,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get medFormExtendedRelease => 'إطلاق ممتد';
-
-  @override
-  String get medRouteOral => 'فموي';
-
-  @override
-  String get medRouteSubcutaneous => 'تحت الجلد';
-
-  @override
-  String get medConditionDiabetes => 'السكري';
-
-  @override
-  String get medConditionType2Diabetes => 'السكري من النوع 2';
-
-  @override
-  String get medConditionHighBloodPressure => 'ارتفاع ضغط الدم';
-
-  @override
-  String get medConditionHypertension => 'ارتفاع ضغط الدم';
-
-  @override
-  String get medConditionHeartHealth => 'صحة القلب';
-
-  @override
-  String get medConditionHighCholesterol => 'ارتفاع الكوليسترول';
-
-  @override
-  String get medConditionBacterialInfection => 'عدوى بكتيرية';
-
-  @override
-  String get medConditionPainInflammation => 'الألم والالتهاب';
-
-  @override
-  String get medConditionBoneHealth => 'صحة العظام';
-
-  @override
-  String get medConditionAcidReflux => 'الارتجاع الحمضي';
-
-  @override
-  String get addMedDailyDose => 'جرعة يومية';
-
-  @override
-  String addMedCommonFor(String condition) {
-    return 'شائع لـ: $condition';
-  }
-
-  @override
   String get addManualColorWhite => 'أبيض';
 
   @override
@@ -3145,14 +3098,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'سنقارن هذه الجرعة بأدويتك المسجلة مسبقًا في الخطوة التالية.';
 
   @override
-  String addMedSelected(String name, String strength) {
-    return 'تم اختيار $name $strength — التفاصيل بعد ذلك!';
-  }
-
-  @override
-  String get addMedPrivateNote => 'خاص ومشفّر على هذا الجهاز';
-
-  @override
   String get addMedScanLabel => 'مسح الملصق';
 
   @override
@@ -3167,14 +3112,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get addMedFdaApproved => 'معتمد من FDA';
-
-  @override
-  String get addMedTipTitle => 'نصيحة: ابحث عن النقش';
+  String get addMedTipTitle => 'نصيحة: تحقق من العبوة';
 
   @override
   String get addMedTipBody =>
-      'معظم أقراص الميتفورمين تحمل أرقامًا مثل \'500\' أو \'M\' مطبوعة على الوجه لضمان مطابقة الجرعة بدقة.';
+      'اختر الخيار الذي يطابق الاسم والتركيز المطبوعين على عبوة دوائك.';
+
+  @override
+  String get addMedSearchFailed => 'تعذّر البحث. حاول مرة أخرى.';
+
+  @override
+  String get addMedCheckFailedTitle => 'تعذّر فحص التداخلات الدوائية';
+
+  @override
+  String get addMedCheckFailedBody =>
+      'تعذّرت قراءة أدويتك الأخرى، لذا لم يُفحص هذا الدواء بحثًا عن التكرار أو التداخلات. حاول مرة أخرى أو تابع دون الفحص.';
+
+  @override
+  String get addMedCheckSkip => 'المتابعة دون فحص';
 
   @override
   String get addMedCantFind => 'لم تجد دواءك؟';

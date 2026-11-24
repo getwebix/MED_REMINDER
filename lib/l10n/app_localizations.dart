@@ -5126,96 +5126,6 @@ abstract class AppLocalizations {
   /// **'Half pack: {quantity}'**
   String inventoryHalfPack(int quantity);
 
-  /// No description provided for @medFormExtendedRelease.
-  ///
-  /// In en, this message translates to:
-  /// **'Extended Release'**
-  String get medFormExtendedRelease;
-
-  /// No description provided for @medRouteOral.
-  ///
-  /// In en, this message translates to:
-  /// **'Oral'**
-  String get medRouteOral;
-
-  /// No description provided for @medRouteSubcutaneous.
-  ///
-  /// In en, this message translates to:
-  /// **'Subcutaneous'**
-  String get medRouteSubcutaneous;
-
-  /// No description provided for @medConditionDiabetes.
-  ///
-  /// In en, this message translates to:
-  /// **'Diabetes'**
-  String get medConditionDiabetes;
-
-  /// No description provided for @medConditionType2Diabetes.
-  ///
-  /// In en, this message translates to:
-  /// **'Type 2 Diabetes'**
-  String get medConditionType2Diabetes;
-
-  /// No description provided for @medConditionHighBloodPressure.
-  ///
-  /// In en, this message translates to:
-  /// **'High Blood Pressure'**
-  String get medConditionHighBloodPressure;
-
-  /// No description provided for @medConditionHypertension.
-  ///
-  /// In en, this message translates to:
-  /// **'Hypertension'**
-  String get medConditionHypertension;
-
-  /// No description provided for @medConditionHeartHealth.
-  ///
-  /// In en, this message translates to:
-  /// **'Heart Health'**
-  String get medConditionHeartHealth;
-
-  /// No description provided for @medConditionHighCholesterol.
-  ///
-  /// In en, this message translates to:
-  /// **'High Cholesterol'**
-  String get medConditionHighCholesterol;
-
-  /// No description provided for @medConditionBacterialInfection.
-  ///
-  /// In en, this message translates to:
-  /// **'Bacterial Infection'**
-  String get medConditionBacterialInfection;
-
-  /// No description provided for @medConditionPainInflammation.
-  ///
-  /// In en, this message translates to:
-  /// **'Pain & Inflammation'**
-  String get medConditionPainInflammation;
-
-  /// No description provided for @medConditionBoneHealth.
-  ///
-  /// In en, this message translates to:
-  /// **'Bone Health'**
-  String get medConditionBoneHealth;
-
-  /// No description provided for @medConditionAcidReflux.
-  ///
-  /// In en, this message translates to:
-  /// **'Acid Reflux'**
-  String get medConditionAcidReflux;
-
-  /// No description provided for @addMedDailyDose.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Dose'**
-  String get addMedDailyDose;
-
-  /// No description provided for @addMedCommonFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Common for: {condition}'**
-  String addMedCommonFor(String condition);
-
   /// No description provided for @addManualColorWhite.
   ///
   /// In en, this message translates to:
@@ -5402,18 +5312,6 @@ abstract class AppLocalizations {
   /// **'We\'ll cross-reference this dosage against your existing logged medications in the next step.'**
   String get addManualInteractionBody;
 
-  /// No description provided for @addMedSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} {strength} selected — details next!'**
-  String addMedSelected(String name, String strength);
-
-  /// No description provided for @addMedPrivateNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Private and encrypted on this device'**
-  String get addMedPrivateNote;
-
   /// No description provided for @addMedScanLabel.
   ///
   /// In en, this message translates to:
@@ -5438,23 +5336,41 @@ abstract class AppLocalizations {
   /// **'Matching Medications ({count})'**
   String addMedMatchingCount(int count);
 
-  /// No description provided for @addMedFdaApproved.
-  ///
-  /// In en, this message translates to:
-  /// **'FDA Approved'**
-  String get addMedFdaApproved;
-
   /// No description provided for @addMedTipTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tip: Look for the imprint'**
+  /// **'Tip: Check the package'**
   String get addMedTipTitle;
 
   /// No description provided for @addMedTipBody.
   ///
   /// In en, this message translates to:
-  /// **'Most Metformin tablets have numbers like \'500\' or \'M\' pressed on the front to guarantee the exact dosage match.'**
+  /// **'Choose the entry that matches the name and strength printed on your medicine\'s package.'**
   String get addMedTipBody;
+
+  /// No description provided for @addMedSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search. Please try again.'**
+  String get addMedSearchFailed;
+
+  /// No description provided for @addMedCheckFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for interactions'**
+  String get addMedCheckFailedTitle;
+
+  /// No description provided for @addMedCheckFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not read your other medicines, so this one was not checked for duplicates or interactions. Try again, or continue without the check.'**
+  String get addMedCheckFailedBody;
+
+  /// No description provided for @addMedCheckSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without check'**
+  String get addMedCheckSkip;
 
   /// No description provided for @addMedCantFind.
   ///

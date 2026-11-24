@@ -3030,53 +3030,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get medFormExtendedRelease => 'एक्सटेंडेड रिलीज़';
-
-  @override
-  String get medRouteOral => 'मौखिक';
-
-  @override
-  String get medRouteSubcutaneous => 'चमड़े के नीचे';
-
-  @override
-  String get medConditionDiabetes => 'मधुमेह';
-
-  @override
-  String get medConditionType2Diabetes => 'टाइप 2 मधुमेह';
-
-  @override
-  String get medConditionHighBloodPressure => 'उच्च रक्तचाप';
-
-  @override
-  String get medConditionHypertension => 'उच्च रक्तचाप';
-
-  @override
-  String get medConditionHeartHealth => 'हृदय स्वास्थ्य';
-
-  @override
-  String get medConditionHighCholesterol => 'उच्च कोलेस्ट्रॉल';
-
-  @override
-  String get medConditionBacterialInfection => 'बैक्टीरियल संक्रमण';
-
-  @override
-  String get medConditionPainInflammation => 'दर्द और सूजन';
-
-  @override
-  String get medConditionBoneHealth => 'हड्डी स्वास्थ्य';
-
-  @override
-  String get medConditionAcidReflux => 'एसिड रिफ्लक्स';
-
-  @override
-  String get addMedDailyDose => 'दैनिक खुराक';
-
-  @override
-  String addMedCommonFor(String condition) {
-    return '$condition के लिए सामान्य';
-  }
-
-  @override
   String get addManualColorWhite => 'सफ़ेद';
 
   @override
@@ -3173,14 +3126,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'अगले चरण में हम इस खुराक की तुलना आपकी पहले से दर्ज दवाओं से करेंगे।';
 
   @override
-  String addMedSelected(String name, String strength) {
-    return '$name $strength चुना गया — आगे विवरण!';
-  }
-
-  @override
-  String get addMedPrivateNote => 'इस डिवाइस पर निजी और एन्क्रिप्टेड';
-
-  @override
   String get addMedScanLabel => 'लेबल स्कैन करें';
 
   @override
@@ -3195,14 +3140,24 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get addMedFdaApproved => 'FDA अनुमोदित';
-
-  @override
-  String get addMedTipTitle => 'सुझाव: निशान देखें';
+  String get addMedTipTitle => 'सुझाव: पैकेट देखें';
 
   @override
   String get addMedTipBody =>
-      'अधिकांश मेटफॉर्मिन गोलियों पर \'500\' या \'M\' जैसे अंक सामने छपे होते हैं ताकि सटीक खुराक मेल सुनिश्चित हो।';
+      'वही विकल्प चुनें जो आपकी दवा के पैकेट पर छपे नाम और मात्रा से मेल खाता हो।';
+
+  @override
+  String get addMedSearchFailed => 'खोज नहीं हो सकी। कृपया फिर कोशिश करें।';
+
+  @override
+  String get addMedCheckFailedTitle => 'इंटरैक्शन की जाँच नहीं हो सकी';
+
+  @override
+  String get addMedCheckFailedBody =>
+      'हम आपकी दूसरी दवाएँ पढ़ नहीं सके, इसलिए इस दवा की दोहराव या इंटरैक्शन के लिए जाँच नहीं हुई। फिर कोशिश करें या बिना जाँच आगे बढ़ें।';
+
+  @override
+  String get addMedCheckSkip => 'बिना जाँच आगे बढ़ें';
 
   @override
   String get addMedCantFind => 'अपनी दवा नहीं मिल रही?';

@@ -3049,53 +3049,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get medFormExtendedRelease => 'Liberación prolongada';
-
-  @override
-  String get medRouteOral => 'Oral';
-
-  @override
-  String get medRouteSubcutaneous => 'Subcutánea';
-
-  @override
-  String get medConditionDiabetes => 'Diabetes';
-
-  @override
-  String get medConditionType2Diabetes => 'Diabetes tipo 2';
-
-  @override
-  String get medConditionHighBloodPressure => 'Presión arterial alta';
-
-  @override
-  String get medConditionHypertension => 'Hipertensión';
-
-  @override
-  String get medConditionHeartHealth => 'Salud cardíaca';
-
-  @override
-  String get medConditionHighCholesterol => 'Colesterol alto';
-
-  @override
-  String get medConditionBacterialInfection => 'Infección bacteriana';
-
-  @override
-  String get medConditionPainInflammation => 'Dolor e inflamación';
-
-  @override
-  String get medConditionBoneHealth => 'Salud ósea';
-
-  @override
-  String get medConditionAcidReflux => 'Reflujo ácido';
-
-  @override
-  String get addMedDailyDose => 'Dosis diaria';
-
-  @override
-  String addMedCommonFor(String condition) {
-    return 'Común para: $condition';
-  }
-
-  @override
   String get addManualColorWhite => 'Blanco';
 
   @override
@@ -3193,14 +3146,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Compararemos esta dosis con tus medicamentos ya registrados en el siguiente paso.';
 
   @override
-  String addMedSelected(String name, String strength) {
-    return '$name $strength seleccionado: ¡detalles a continuación!';
-  }
-
-  @override
-  String get addMedPrivateNote => 'Privado y cifrado en este dispositivo';
-
-  @override
   String get addMedScanLabel => 'Escanear etiqueta';
 
   @override
@@ -3215,14 +3160,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get addMedFdaApproved => 'Aprobado por la FDA';
-
-  @override
-  String get addMedTipTitle => 'Consejo: busca el grabado';
+  String get addMedTipTitle => 'Consejo: revisa el envase';
 
   @override
   String get addMedTipBody =>
-      'La mayoría de las tabletas de metformina tienen números como \'500\' o \'M\' grabados al frente para garantizar la dosis exacta.';
+      'Elige la opción que coincida con el nombre y la concentración impresos en el envase de tu medicamento.';
+
+  @override
+  String get addMedSearchFailed => 'No se pudo buscar. Inténtalo de nuevo.';
+
+  @override
+  String get addMedCheckFailedTitle => 'No se pudo comprobar las interacciones';
+
+  @override
+  String get addMedCheckFailedBody =>
+      'No pudimos leer tus otros medicamentos, así que este no se comprobó por duplicados ni interacciones. Inténtalo de nuevo o continúa sin la comprobación.';
+
+  @override
+  String get addMedCheckSkip => 'Continuar sin comprobar';
 
   @override
   String get addMedCantFind => '¿No encuentras tu medicamento?';

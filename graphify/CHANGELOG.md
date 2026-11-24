@@ -499,3 +499,18 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - The Roman-Urdu comments at the top of the skip-reason sheet are now an English explanation of how to use it.
 - The three tool pictures the Meds screen uses (`inventory.png`, `pharmacy.png`, `side_effects.png`) are now in git (they were untracked, so a clean checkout would have shown empty tiles). `allergys.png` is still NOT in git: it has a watermark; decide on its licence before release, or the Allergies tile is empty on a clean checkout.
 - Tests: the archive reason code and the old text, and a text in every language. Full suite passes. Checked on the emulator (English).
+
+## Meds - step 3a (Add Medication: search and choose)
+- Removed things the screen claimed without any basis:
+  - the green "FDA Approved" badge on every search result (the list is the bundled medicine catalog; nothing there says a product is approved);
+  - the drug-class badge on each result (the catalog gives Acetaminophen the class "NSAIDs", which is wrong; the classes stay in the catalog only for the allergy check - the catalog data should be reviewed);
+  - the line "Private and encrypted on this device" (medicines are stored in the person's Firebase account);
+  - the tip "Most Metformin tablets have numbers like '500' or 'M' pressed on the front to guarantee the exact dosage match" shown for every medicine: it is now "Tip: Check the package - choose the entry that matches the name and strength printed on your medicine's package" in 5 languages;
+  - a "..." (more) icon in the search box that did nothing.
+- The duplicate / interaction check is no longer skipped silently. If the medicines the profile takes cannot be read, a dialog says so (en / es / fr / ar / hi) and the person chooses: Try again, Continue without check, or Cancel. Before, the check was quietly dropped and the medicine could be added with no warning. Medicines that were discontinued are no longer part of the check (they could cause a false warning).
+- Search: only the newest search may show its answer (a slow old one used to overwrite the newer result); a failed search shows a plain message and Try again (it was unhandled); the Search button puts the cursor in the box when it is empty (it did nothing).
+- Screen readers and tapping: back is a real button with a tooltip; the three buttons, the scan button, the clear button and each result are buttons with names; targets are at least 44 px; the whole result card selects it (the small "Select >" text pill that overflowed on a narrow phone is now a chevron); the tip card follows right-to-left.
+- Removed the dead file `add_medication_data.dart` (a made-up medicine list nothing used) and 20 translation keys only it or the removed badges used. The Roman-Urdu / TODO comments are gone. The screen stays one file, as decided.
+- Also fixed: the footer line "Your safety always comes first" on the warning screen could overflow on a narrow phone (found by the new tests).
+- Tests (31): results without invented labels, the newest search wins, no results, failed search + retry, clear, choosing a result (clean, duplicate, interaction, unreadable medicines with Cancel / Try again / Continue), and the screen in 5 languages x 320 / 390 / 768 plus the translated dialog.
+- Noted for Step 4 (interaction warning): the warning screen is English only, shows the form "Oral Tablet" for every medicine, and the interaction list matches exact lowercase names ("warfarin-aspirin"), so a catalog name like "Warfarin 5 MG Oral Tablet" matches nothing.
