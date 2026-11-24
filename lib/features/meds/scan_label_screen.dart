@@ -13,16 +13,31 @@ import '../../models/drug.dart';
 import '../../repositories/drug_repository.dart';
 import '../../models/medication_scan_result.dart';
 
+/// Scan a label: point the camera at a medicine box, label or prescription (or
+/// pick a photo from the gallery); the text on it is read on the phone and the
+/// medicines found are listed. Choosing one gives its details back to Add
+/// Medication, which opens the form filled in for the person to check and
+/// correct: nothing is saved from a scan without that review. "Enter manually"
+/// gives back an empty result.
+///
+/// The text that is read stays on the phone and is never logged. A photo taken
+/// for a scan is deleted when the screen is closed or the photo is replaced.
 class ScanLabelScreen extends StatefulWidget {
-  const ScanLabelScreen({super.key});
+  const ScanLabelScreen({super.key, this.camera, this.ocr});
+
+  /// Test seams (null = the real camera and text reader).
+  @visibleForTesting
+  final CameraService? camera;
+  @visibleForTesting
+  final OcrService? ocr;
 
   @override
   State<ScanLabelScreen> createState() => _ScanLabelScreenState();
 }
 
 class _ScanLabelScreenState extends State<ScanLabelScreen> {
-  final CameraService _camera = CameraService();
-  final OcrService _ocr = OcrService();
+  late final CameraService _camera = widget.camera ?? CameraService();
+  late final OcrService _ocr = widget.ocr ?? OcrService();
 
   bool _cameraReady = false;
   bool _cameraFailed = false;
@@ -223,9 +238,33 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
 
   @override
   void dispose() {
+    _discardPhoto(_capturedPhoto);
     _camera.dispose();
     _ocr.dispose();
     super.dispose();
+  }
+
+  /// Letter spacing for small capitals: none in Arabic and Hindi, where
+  /// spacing breaks the letters apart.
+  static double _spacing(BuildContext context, double value) {
+    final code = Localizations.localeOf(context).languageCode;
+    return code == 'ar' || code == 'hi' ? 0 : value;
+  }
+
+  /// Deletes a photo the camera or the gallery picker left in the phone's
+  /// temporary folder (a prescription or label must not stay there). Files
+  /// outside that folder are never touched.
+  static void _discardPhoto(XFile? photo) {
+    if (photo == null) return;
+    try {
+      final file = File(photo.path);
+      if (file.path.startsWith(Directory.systemTemp.path) &&
+          file.existsSync()) {
+        file.deleteSync();
+      }
+    } catch (e) {
+      debugPrint('Scan: could not delete the photo — $e');
+    }
   }
 
   // ============================================================
@@ -268,6 +307,8 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
         _capturedPhoto = photo;
         _detectedMedicines = [];
         _medicineInFrame = false;
+        // The picture is taken: from here it is "reading", not "capturing".
+        _isCapturing = false;
       });
 
       await _processPhoto(photo);
@@ -357,12 +398,6 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
     try {
       final String text = await _ocr.readText(File(photo.path));
 
-      debugPrint('');
-      debugPrint('========== OCR TEXT ==========');
-      debugPrint(text);
-      debugPrint('==============================');
-      debugPrint('');
-
       final List<DetectedMedicine> medicines = text.trim().isNotEmpty
           ? _ocr.detectMedicines(text)
           : <DetectedMedicine>[];
@@ -407,9 +442,8 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
             ),
           );
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       debugPrint('OCR processing error: $e');
-      debugPrint('$stackTrace');
 
       if (!mounted) return;
 
@@ -434,6 +468,7 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
   Future<void> _retryCapture() async {
     if (_isProcessing || _isCapturing) return;
 
+    _discardPhoto(_capturedPhoto);
     setState(() {
       _capturedPhoto = null;
       _detectedMedicines = [];
@@ -594,14 +629,14 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
           const SizedBox(height: 7),
 
           TextButton.icon(
+            key: const Key('scan-manual'),
             onPressed: _enterManually,
             icon: const Icon(Icons.edit_outlined, size: 15),
             label: Text(l10n.scanEnterManually),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.formAccent,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              minimumSize: const Size(0, 34),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(0, 48),
               textStyle: const TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
@@ -616,6 +651,7 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
             const SizedBox(height: 4),
 
             OutlinedButton.icon(
+              key: const Key('scan-retake'),
               onPressed: _isProcessing ? null : _retryCapture,
               icon: const Icon(Icons.refresh_rounded, size: 16),
               label: Text(l10n.scanRetakePhoto),
@@ -753,7 +789,7 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
               right: 0,
               bottom: 0,
               child: Container(
-                height: 38,
+                height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 color: AppColors.headerDark.withValues(alpha: 0.94),
                 child: Row(
@@ -773,14 +809,14 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.headerSubtext,
-                          fontSize: 10,
+                          fontSize: 11,
                         ),
                       ),
                     ),
 
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 250),
-                      height: 22,
+                      height: 24,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
@@ -796,11 +832,12 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
 
                           Text(
                             _statusChipText(l10n),
-                            style: const TextStyle(
+                            key: const Key('scan-status'),
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 8,
+                              fontSize: 10,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: 0.5,
+                              letterSpacing: _spacing(context, 0.5),
                             ),
                           ),
                         ],
@@ -920,6 +957,7 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
               // =================================================
 
               _CameraAction(
+                key: const Key('scan-flash'),
                 icon: _camera.flashOn
                     ? Icons.flash_on_rounded
                     : Icons.flash_off_rounded,
@@ -934,55 +972,67 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  GestureDetector(
-                    onTap:
+                  Semantics(
+                    button: true,
+                    enabled:
                         _capturedPhoto == null &&
-                            !_isProcessing &&
-                            !_isCapturing
-                        ? _captureImage
-                        : null,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: 72,
-                      height: 72,
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.formAccent,
-                          width: 3,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.formAccent.withValues(alpha: 0.22),
-                            blurRadius: 12,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Container(
-                        alignment: Alignment.center,
+                        !_isProcessing &&
+                        !_isCapturing,
+                    label: l10n.scanShutter,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      key: const Key('scan-shutter'),
+                      onTap:
+                          _capturedPhoto == null &&
+                              !_isProcessing &&
+                              !_isCapturing
+                          ? _captureImage
+                          : null,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: 72,
+                        height: 72,
+                        padding: const EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                          color: _capturedPhoto != null
-                              ? AppColors.fieldHint
-                              : AppColors.formAccent,
+                          color: AppColors.surface,
                           shape: BoxShape.circle,
-                        ),
-                        child: _isCapturing || _isProcessing
-                            ? const SizedBox(
-                                width: 25,
-                                height: 25,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2.5,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.photo_camera_rounded,
-                                color: Colors.white,
-                                size: 30,
+                          border: Border.all(
+                            color: AppColors.formAccent,
+                            width: 3,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.formAccent.withValues(
+                                alpha: 0.22,
                               ),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: _capturedPhoto != null
+                                ? AppColors.fieldHint
+                                : AppColors.formAccent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: _isCapturing || _isProcessing
+                              ? const SizedBox(
+                                  width: 25,
+                                  height: 25,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.photo_camera_rounded,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
+                        ),
                       ),
                     ),
                   ),
@@ -1004,6 +1054,7 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
               // GALLERY
               // =================================================
               _CameraAction(
+                key: const Key('scan-gallery'),
                 icon: Icons.photo_library_outlined,
                 label: l10n.scanGallery,
                 onTap: _pickFromGallery,
@@ -1048,6 +1099,7 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
                 const SizedBox(height: 12),
 
                 FilledButton(
+                  key: const Key('scan-camera-retry'),
                   onPressed: () {
                     setState(() {
                       _cameraFailed = false;
@@ -1101,10 +1153,10 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
                   _detectedMedicines.length > 1
                       ? l10n.scanMedicineBadgeNumber(index + 1)
                       : l10n.scanMedicineBadgeSingular,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
+                    letterSpacing: _spacing(context, 0.6),
                     color: AppColors.success,
                   ),
                 ),
@@ -1172,6 +1224,7 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
             width: double.infinity,
             height: 46,
             child: FilledButton(
+              key: Key('scan-confirm-$index'),
               onPressed: () => _confirmMedicine(medicine),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.formAccent,
@@ -1233,16 +1286,14 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  behavior: HitTestBehavior.opaque,
-                  child: const Padding(
-                    padding: EdgeInsets.all(5),
-                    child: Icon(
-                      Icons.arrow_back_rounded,
-                      color: Colors.white,
-                      size: 23,
-                    ),
+                IconButton(
+                  key: const Key('scan-back'),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: Colors.white,
+                    size: 23,
                   ),
                 ),
 
@@ -1251,6 +1302,8 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
                 Expanded(
                   child: Text(
                     l10n.addMedTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 15,
@@ -1279,6 +1332,7 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
 
 class _CameraAction extends StatelessWidget {
   const _CameraAction({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -1292,41 +1346,48 @@ class _CameraAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      excludeSemantics: true,
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 72,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: active
-                    ? AppColors.formAccent.withValues(alpha: 0.12)
-                    : AppColors.background,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: active ? AppColors.formAccent : AppColors.outline,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 72,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: active
+                      ? AppColors.formAccent.withValues(alpha: 0.12)
+                      : AppColors.background,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: active ? AppColors.formAccent : AppColors.outline,
+                  ),
+                ),
+                child: Icon(icon, color: AppColors.formAccent, size: 23),
+              ),
+
+              const SizedBox(height: 5),
+
+              Text(
+                label,
+                style: TextStyle(
+                  color: active ? AppColors.formAccent : AppColors.textPrimary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              child: Icon(icon, color: AppColors.formAccent, size: 23),
-            ),
-
-            const SizedBox(height: 5),
-
-            Text(
-              label,
-              style: TextStyle(
-                color: active ? AppColors.formAccent : AppColors.textPrimary,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
