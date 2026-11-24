@@ -9019,6 +9019,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go Back'**
   String get warnGoBack;
+
+  /// No description provided for @medDetActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get medDetActive;
+
+  /// No description provided for @medDetArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get medDetArchived;
+
+  /// No description provided for @medDetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get medDetEdit;
+
+  /// No description provided for @medDetSecMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get medDetSecMedicine;
+
+  /// No description provided for @medDetSecSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get medDetSecSchedule;
+
+  /// No description provided for @medDetSecSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get medDetSecSafety;
+
+  /// No description provided for @medDetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get medDetName;
+
+  /// No description provided for @medDetStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get medDetStrength;
+
+  /// No description provided for @medDetForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get medDetForm;
+
+  /// No description provided for @medDetDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get medDetDose;
+
+  /// No description provided for @medDetInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get medDetInstructions;
+
+  /// No description provided for @medDetSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by'**
+  String get medDetSource;
+
+  /// No description provided for @medDetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get medDetType;
+
+  /// No description provided for @medDetSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get medDetSummary;
+
+  /// No description provided for @medDetMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get medDetMeal;
+
+  /// No description provided for @medDetStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get medDetStarts;
+
+  /// No description provided for @medDetEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get medDetEnds;
+
+  /// No description provided for @medDetNextDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Next dose'**
+  String get medDetNextDose;
+
+  /// No description provided for @medDetNextToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {time}'**
+  String medDetNextToday(String time);
+
+  /// No description provided for @medDetNextPrn.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken only when needed'**
+  String get medDetNextPrn;
+
+  /// No description provided for @medDetNextNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No dose in the next 5 weeks'**
+  String get medDetNextNone;
+
+  /// No description provided for @medDetSafetyAllergyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergy on file'**
+  String get medDetSafetyAllergyTitle;
+
+  /// No description provided for @medDetSafetyAllergyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on this person\'s allergy list.'**
+  String medDetSafetyAllergyBody(String name);
+
+  /// No description provided for @medDetSafetyInteractionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible interaction'**
+  String get medDetSafetyInteractionTitle;
+
+  /// No description provided for @medDetSafetyInteractionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} may interact with: {others}.'**
+  String medDetSafetyInteractionBody(String name, String others);
+
+  /// No description provided for @medDetSafetyLowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get medDetSafetyLowTitle;
+
+  /// No description provided for @medDetSafetyLowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The supply is running low. Plan a refill.'**
+  String get medDetSafetyLowBody;
+
+  /// No description provided for @medDetSafetyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No allergy, interaction or low stock found.'**
+  String get medDetSafetyNone;
+
+  /// No description provided for @medDetSafetyFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety check unavailable'**
+  String get medDetSafetyFailedTitle;
+
+  /// No description provided for @medDetSafetyFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies and other medicines could not be read. Check your connection and try again.'**
+  String get medDetSafetyFailedBody;
+
+  /// No description provided for @medDetNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine not found'**
+  String get medDetNotFoundTitle;
+
+  /// No description provided for @medDetNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This medicine may have been removed, or you may not have access to it.'**
+  String get medDetNotFoundBody;
 }
 
 class _AppLocalizationsDelegate

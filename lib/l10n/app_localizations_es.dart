@@ -5278,4 +5278,111 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get warnGoBack => 'Volver';
+
+  @override
+  String get medDetActive => 'Activo';
+
+  @override
+  String get medDetArchived => 'Archivado';
+
+  @override
+  String get medDetEdit => 'Editar';
+
+  @override
+  String get medDetSecMedicine => 'Medicamento';
+
+  @override
+  String get medDetSecSchedule => 'Horario';
+
+  @override
+  String get medDetSecSafety => 'Seguridad';
+
+  @override
+  String get medDetName => 'Nombre';
+
+  @override
+  String get medDetStrength => 'Concentración';
+
+  @override
+  String get medDetForm => 'Forma';
+
+  @override
+  String get medDetDose => 'Dosis';
+
+  @override
+  String get medDetInstructions => 'Instrucciones';
+
+  @override
+  String get medDetSource => 'Añadido por';
+
+  @override
+  String get medDetType => 'Tipo';
+
+  @override
+  String get medDetSummary => 'Resumen';
+
+  @override
+  String get medDetMeal => 'Comidas';
+
+  @override
+  String get medDetStarts => 'Comienza';
+
+  @override
+  String get medDetEnds => 'Termina';
+
+  @override
+  String get medDetNextDose => 'Próxima dosis';
+
+  @override
+  String medDetNextToday(String time) {
+    return 'Hoy $time';
+  }
+
+  @override
+  String get medDetNextPrn => 'Se toma solo cuando hace falta';
+
+  @override
+  String get medDetNextNone => 'Ninguna dosis en las próximas 5 semanas';
+
+  @override
+  String get medDetSafetyAllergyTitle => 'Alergia registrada';
+
+  @override
+  String medDetSafetyAllergyBody(String name) {
+    return '$name está en la lista de alergias de esta persona.';
+  }
+
+  @override
+  String get medDetSafetyInteractionTitle => 'Posible interacción';
+
+  @override
+  String medDetSafetyInteractionBody(String name, String others) {
+    return '$name puede interactuar con: $others.';
+  }
+
+  @override
+  String get medDetSafetyLowTitle => 'Existencias bajas';
+
+  @override
+  String get medDetSafetyLowBody =>
+      'La reserva se está acabando. Planifica una recarga.';
+
+  @override
+  String get medDetSafetyNone =>
+      'No se encontró ninguna alergia, interacción ni existencias bajas.';
+
+  @override
+  String get medDetSafetyFailedTitle =>
+      'Comprobación de seguridad no disponible';
+
+  @override
+  String get medDetSafetyFailedBody =>
+      'No se pudieron leer las alergias ni los demás medicamentos. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get medDetNotFoundTitle => 'Medicamento no encontrado';
+
+  @override
+  String get medDetNotFoundBody =>
+      'Es posible que este medicamento se haya eliminado o que no tengas acceso a él.';
 }

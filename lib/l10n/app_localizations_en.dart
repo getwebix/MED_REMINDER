@@ -5239,4 +5239,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get warnGoBack => 'Go Back';
+
+  @override
+  String get medDetActive => 'Active';
+
+  @override
+  String get medDetArchived => 'Archived';
+
+  @override
+  String get medDetEdit => 'Edit';
+
+  @override
+  String get medDetSecMedicine => 'Medicine';
+
+  @override
+  String get medDetSecSchedule => 'Schedule';
+
+  @override
+  String get medDetSecSafety => 'Safety';
+
+  @override
+  String get medDetName => 'Name';
+
+  @override
+  String get medDetStrength => 'Strength';
+
+  @override
+  String get medDetForm => 'Form';
+
+  @override
+  String get medDetDose => 'Dose';
+
+  @override
+  String get medDetInstructions => 'Instructions';
+
+  @override
+  String get medDetSource => 'Added by';
+
+  @override
+  String get medDetType => 'Type';
+
+  @override
+  String get medDetSummary => 'Summary';
+
+  @override
+  String get medDetMeal => 'Meals';
+
+  @override
+  String get medDetStarts => 'Starts';
+
+  @override
+  String get medDetEnds => 'Ends';
+
+  @override
+  String get medDetNextDose => 'Next dose';
+
+  @override
+  String medDetNextToday(String time) {
+    return 'Today $time';
+  }
+
+  @override
+  String get medDetNextPrn => 'Taken only when needed';
+
+  @override
+  String get medDetNextNone => 'No dose in the next 5 weeks';
+
+  @override
+  String get medDetSafetyAllergyTitle => 'Allergy on file';
+
+  @override
+  String medDetSafetyAllergyBody(String name) {
+    return '$name is on this person\'s allergy list.';
+  }
+
+  @override
+  String get medDetSafetyInteractionTitle => 'Possible interaction';
+
+  @override
+  String medDetSafetyInteractionBody(String name, String others) {
+    return '$name may interact with: $others.';
+  }
+
+  @override
+  String get medDetSafetyLowTitle => 'Low stock';
+
+  @override
+  String get medDetSafetyLowBody => 'The supply is running low. Plan a refill.';
+
+  @override
+  String get medDetSafetyNone => 'No allergy, interaction or low stock found.';
+
+  @override
+  String get medDetSafetyFailedTitle => 'Safety check unavailable';
+
+  @override
+  String get medDetSafetyFailedBody =>
+      'Allergies and other medicines could not be read. Check your connection and try again.';
+
+  @override
+  String get medDetNotFoundTitle => 'Medicine not found';
+
+  @override
+  String get medDetNotFoundBody =>
+      'This medicine may have been removed, or you may not have access to it.';
 }

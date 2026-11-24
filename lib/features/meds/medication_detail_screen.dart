@@ -1,147 +1,305 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
-import '../../core/constants/app_colors.dart';
+import 'package:flutter/material.dart';
+import 'package:timezone/timezone.dart' as tz;
+
 import '../../core/app_error_text.dart';
 import '../../core/app_exception.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/dose_time.dart';
 import '../../core/queued_write.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/medication.dart';
+import '../../models/schedule.dart';
+import '../../repositories/allergy_repository.dart';
+import '../../repositories/medication_repository.dart';
 import '../../widgets/error_retry_view.dart';
 import '../../widgets/skeleton.dart';
-import '../../models/medication.dart';
-import '../../repositories/auth_repository.dart';
-import '../../repositories/medication_repository.dart';
-import '../../repositories/allergy_repository.dart';
 import 'edit_medication_screen.dart';
+import 'interaction_checker.dart';
+import 'inventory_data.dart';
+import 'inventory_source.dart';
+import 'med_card_info.dart';
+import 'medicine_safety_check.dart';
+import 'meds_source.dart';
+import 'schedule_label.dart';
 
-/// Medication Detail Screen (M5)
+/// Whether the profile is allergic to a medicine (the default reads Firestore).
+typedef AllergyCheck = Future<bool> Function(String profileId, String name);
+
+/// The live document of one medicine (null when it does not exist).
+typedef MedicationWatcher =
+    Stream<Medication?> Function(String profileId, String medicationId);
+
+/// The details of one medicine: what it is, when it is taken, the next dose,
+/// and a safety section worked out on the phone from facts: an allergy on file,
+/// a known interaction with another medicine of the profile, low stock.
 ///
-/// Shows full details of a medication:
-///   • Drug info (name, strength, form, dose, instructions, rxcui)
-///   • Schedule details (type, times, weekdays/cyclical/taper, meal relation, dates)
-///   • Flags (lowStock, interaction — empty in Phase A)
-///   • Next 3 doses (empty in Phase A — no M6 trigger)
-///   • 30-day dose history (empty in Phase A)
-///
-/// Actions:
-///   • Edit (Step 9 — TODO)
-///   • Archive/Discontinue (with reason dialog)
-///
-/// Uses real-time stream for medication document updates.
+/// The actions are Edit and Discontinue (the same dialog and the same archive
+/// reason as the Meds list). The document is live: an edit shows at once.
 class MedicationDetailScreen extends StatefulWidget {
-  final String profileId;
-  final String medicationId;
-
   const MedicationDetailScreen({
     super.key,
     required this.profileId,
     required this.medicationId,
+    this.watchMedication,
+    this.hasAllergy,
+    this.activeMedicineNames,
+    this.medsSource,
+    this.inventorySource,
+    this.clock,
   });
+
+  final String profileId;
+  final String medicationId;
+
+  /// Where the zone, the archive and the stock come from (null = Firebase).
+  /// The Meds list passes its own, so both screens read the same source.
+  /// The rest are test seams.
+  @visibleForTesting
+  final MedicationWatcher? watchMedication;
+  @visibleForTesting
+  final AllergyCheck? hasAllergy;
+  @visibleForTesting
+  final ActiveMedicineNames? activeMedicineNames;
+  final MedsSource? medsSource;
+  final InventorySource? inventorySource;
+  @visibleForTesting
+  final DateTime Function()? clock;
 
   @override
   State<MedicationDetailScreen> createState() => _MedicationDetailScreenState();
 }
 
+/// What the safety check found for one medicine.
+class _Safety {
+  const _Safety({
+    this.allergy = false,
+    this.interacting = const [],
+    this.failed = false,
+  });
+
+  final bool allergy;
+  final List<String> interacting;
+
+  /// The allergies or the other medicines could not be read: the section then
+  /// says so instead of claiming there is nothing.
+  final bool failed;
+}
+
 class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
+  late final MedsSource _meds = widget.medsSource ?? FirebaseMedsSource();
+  late final InventorySource _inventory =
+      widget.inventorySource ?? FirebaseInventorySource();
+
+  late Stream<Medication?> _stream;
+  StreamSubscription<List<InventoryItem>>? _stockSubscription;
+  List<InventoryItem> _stock = const [];
+  tz.Location? _zone;
+
+  Future<_Safety>? _safety;
+  String? _safetyName;
+
   bool _isArchiving = false;
 
-  // ============================================================
-  // ARCHIVE
-  // ============================================================
+  DateTime get _now => (widget.clock ?? DateTime.now)();
 
-  Future<void> _showArchiveDialog() async {
-    final reasonController = TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+    _stream = _open();
+    _loadZone();
+    _watchStock();
+  }
 
-    final shouldArchive = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Discontinue Medication'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'This medication will be archived. '
-              'You can still view it in the archived list, '
-              'but it will no longer appear in your active medications.',
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: reasonController,
-              maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Reason (optional)',
-                hintText: 'e.g., Switched to alternative, Course completed',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Archive'),
-          ),
-        ],
-      ),
-    );
+  @override
+  void dispose() {
+    _stockSubscription?.cancel();
+    super.dispose();
+  }
 
-    if (shouldArchive != true) return;
-
-    setState(() => _isArchiving = true);
-
+  Stream<Medication?> _open() {
+    // A failure to even start reading is shown like a failed read (with Try
+    // again), not as a crash.
     try {
-      final userId = AuthRepository.instance.currentUid ?? 'unknown';
-      await queuedWrite(
-        () => MedicationRepository.instance.archiveMedication(
-          profileId: widget.profileId,
-          medicationId: widget.medicationId,
-          reason: reasonController.text.trim().isEmpty
-              ? Medication.discontinuedByUserCode
-              : reasonController.text.trim(),
-          archivedBy: userId,
-        ),
-      );
-
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Medication archived.')));
-        Navigator.of(context).pop();
-      }
-    } on AppException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppErrorText.of(AppLocalizations.of(context), e)),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
+      final watcher =
+          widget.watchMedication ??
+          (String profileId, String medicationId) =>
+              MedicationRepository.instance.watchMedication(
+                profileId: profileId,
+                medicationId: medicationId,
+              );
+      return watcher(widget.profileId, widget.medicationId);
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppErrorText.of(AppLocalizations.of(context), e)),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isArchiving = false);
-      }
+      return Stream<Medication?>.error(e);
+    }
+  }
+
+  /// The profile's time zone, for the next dose. When it cannot be read the
+  /// next-dose line is left out (nothing is guessed).
+  Future<void> _loadZone() async {
+    try {
+      final zone = await _meds.zoneOf(widget.profileId);
+      if (mounted) setState(() => _zone = zone);
+    } catch (e) {
+      debugPrint('Medicine details: could not read the time zone — $e');
+    }
+  }
+
+  /// The stock, for the low-stock notice. When it cannot be read there is no
+  /// notice (stock that is not known is never reported as low).
+  void _watchStock() {
+    try {
+      _stockSubscription = _inventory
+          .watch(widget.profileId)
+          .listen(
+            (items) {
+              if (mounted) setState(() => _stock = items);
+            },
+            onError: (Object e) {
+              debugPrint('Medicine details: could not read the stock — $e');
+            },
+          );
+    } catch (e) {
+      debugPrint('Medicine details: could not read the stock — $e');
     }
   }
 
   // ============================================================
-  // EDIT (Step 9 — TODO)
+  // SAFETY (worked out on the phone)
   // ============================================================
 
-  void _navigateToEdit() {
+  Future<_Safety> _checkSafety(Medication med) async {
+    try {
+      final allergic =
+          await (widget.hasAllergy ?? AllergyRepository.instance.hasAllergyTo)(
+            widget.profileId,
+            med.name,
+          );
+      final names =
+          await (widget.activeMedicineNames ?? activeMedicineNamesFromFirestore)(
+            widget.profileId,
+          );
+      // The other medicines: this one is in the list too (once).
+      final others = [...names];
+      others.remove(med.name);
+      return _Safety(
+        allergy: allergic,
+        interacting: InteractionChecker.checkInteractions(med.name, others),
+      );
+    } catch (e) {
+      debugPrint('Medicine details: safety check failed — $e');
+      return const _Safety(failed: true);
+    }
+  }
+
+  Future<_Safety> _safetyFor(Medication med) {
+    if (_safety == null || _safetyName != med.name) {
+      _safetyName = med.name;
+      _safety = _checkSafety(med);
+    }
+    return _safety!;
+  }
+
+  void _retrySafety() {
+    setState(() {
+      _safety = null;
+      _safetyName = null;
+    });
+  }
+
+  // ============================================================
+  // DISCONTINUE
+  // ============================================================
+
+  Future<void> _discontinue(Medication med) async {
+    final l10n = AppLocalizations.of(context);
+    final reason = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.medsDiscontinueTitle(med.name)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.medsDiscontinueBody),
+              const SizedBox(height: 16),
+              TextField(
+                key: const Key('discontinue-reason'),
+                controller: reason,
+                maxLines: 2,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  labelText: l10n.medsDiscontinueReasonLabel,
+                  hintText: l10n.medsDiscontinueReasonHint,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('discontinue-cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('discontinue-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: Text(l10n.medsDiscontinue),
+          ),
+        ],
+      ),
+    );
+    // Not disposed here: the dialog is still animating out and would read it.
+    final text = reason.text.trim();
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isArchiving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      final outcome = await queuedWrite(
+        () => _meds.archive(
+          profileId: widget.profileId,
+          medicationId: widget.medicationId,
+          reason: text.isEmpty ? Medication.discontinuedByUserCode : text,
+        ),
+      );
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            outcome == SaveOutcome.queued
+                ? l10n.savedQueuedNotice
+                : l10n.medsMovedToArchived(med.name),
+          ),
+        ),
+      );
+      if (mounted) navigator.pop();
+    } on AppException catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(AppErrorText.of(l10n, e)),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.medsDiscontinueError),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isArchiving = false);
+    }
+  }
+
+  void _edit() {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -160,12 +318,22 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<Medication?>(
-      stream: MedicationRepository.instance.watchMedication(
-        profileId: widget.profileId,
-        medicationId: widget.medicationId,
-      ),
+      stream: _stream,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.hasError) {
+          return Scaffold(
+            backgroundColor: AppColors.background,
+            appBar: AppBar(),
+            body: ErrorRetryView(
+              error: AppException.fromAny(snapshot.error!),
+              retryKey: const Key('med-detail-retry'),
+              onRetry: () => setState(() => _stream = _open()),
+            ),
+          );
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return Scaffold(
             backgroundColor: AppColors.background,
             appBar: AppBar(),
@@ -176,305 +344,481 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
           );
         }
 
-        if (snapshot.hasError) {
-          return Scaffold(
-            backgroundColor: AppColors.background,
-            appBar: AppBar(),
-            body: ErrorRetryView(
-              error: AppException.fromAny(snapshot.error!),
-              retryKey: const Key('med-detail-retry'),
-              onRetry: () => setState(() {}),
-            ),
-          );
-        }
-
         final medication = snapshot.data;
-
         if (medication == null) {
           return Scaffold(
             backgroundColor: AppColors.background,
             appBar: AppBar(),
-            body: _buildNotFoundState(),
+            body: _buildNotFound(context),
           );
         }
-
-        return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            title: Text(
-              medication.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.textPrimary,
-            elevation: 0,
-            actions: [
-              IconButton(
-                onPressed: _isArchiving ? null : _navigateToEdit,
-                icon: const Icon(Icons.edit_outlined),
-                tooltip: 'Edit',
-              ),
-              IconButton(
-                onPressed: _isArchiving ? null : _showArchiveDialog,
-                icon: _isArchiving
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.archive_outlined),
-                tooltip: 'Discontinue',
-              ),
-            ],
-          ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildStatusBadge(medication),
-                const SizedBox(height: 16),
-                _buildDrugSection(medication),
-                const SizedBox(height: 20),
-                _buildScheduleSection(medication),
-                const SizedBox(height: 20),
-                _buildFlagsSection(medication),
-                const SizedBox(height: 20),
-                _buildSafetySection(medication),
-                const SizedBox(height: 20),
-                _buildDosesSection(),
-                const SizedBox(height: 32),
-              ],
-            ),
-          ),
-        );
+        return _buildDetails(context, medication);
       },
     );
   }
 
+  Widget _buildDetails(BuildContext context, Medication med) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(med.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.textPrimary,
+        elevation: 0,
+        actions: [
+          IconButton(
+            key: const Key('med-detail-edit'),
+            onPressed: _isArchiving ? null : _edit,
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: l10n.medDetEdit,
+          ),
+          if (med.isActive)
+            IconButton(
+              key: const Key('med-detail-discontinue'),
+              onPressed: _isArchiving ? null : () => _discontinue(med),
+              icon: _isArchiving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.archive_outlined),
+              tooltip: l10n.medsDiscontinue,
+            ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildStatus(context, med),
+            const SizedBox(height: 16),
+            _buildMedicine(context, med),
+            const SizedBox(height: 20),
+            _buildSchedule(context, med),
+            if (med.isActive) ...[
+              const SizedBox(height: 20),
+              _buildSafety(context, med),
+            ],
+            const SizedBox(height: 32),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ============================================================
-  // STATUS BADGE
+  // STATUS
   // ============================================================
 
-  Widget _buildStatusBadge(Medication med) {
-    final isActive = med.isActive;
+  Widget _buildStatus(BuildContext context, Medication med) {
+    final l10n = AppLocalizations.of(context);
+    final active = med.isActive;
+    final color = active ? AppColors.formAccent : Colors.grey;
+    final reason = med.archivedReason;
     return Container(
+      key: const Key('med-detail-status'),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isActive
-            ? AppColors.formAccent.withValues(alpha: 0.08)
-            : Colors.grey.withValues(alpha: 0.1),
+        color: color.withValues(alpha: active ? 0.08 : 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
-          Icon(
-            isActive ? Icons.check_circle : Icons.archive,
-            size: 16,
-            color: isActive ? AppColors.formAccent : Colors.grey,
-          ),
+          Icon(active ? Icons.check_circle : Icons.archive, size: 16, color: color),
           const SizedBox(width: 8),
           Text(
-            isActive ? 'Active' : 'Archived',
+            active ? l10n.medDetActive : l10n.medDetArchived,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: isActive ? AppColors.formAccent : Colors.grey,
+              color: color,
             ),
           ),
-          const Spacer(),
-          if (med.isArchived && med.archivedReason != null)
+          if (med.isArchived && reason != null && reason.isNotEmpty) ...[
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                Medication.isDefaultArchiveReason(med.archivedReason!)
-                    ? AppLocalizations.of(context).medsDiscontinuedByUser
-                    : med.archivedReason!,
+                Medication.isDefaultArchiveReason(reason)
+                    ? l10n.medsDiscontinuedByUser
+                    : reason,
                 style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
                 ),
                 textAlign: TextAlign.end,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+          ],
         ],
       ),
     );
   }
 
   // ============================================================
-  // DRUG SECTION
+  // MEDICINE
   // ============================================================
 
-  Widget _buildDrugSection(Medication med) {
-    return _buildSectionCard(
-      title: 'Drug',
+  Widget _buildMedicine(BuildContext context, Medication med) {
+    final l10n = AppLocalizations.of(context);
+    final dose = med.doseAmount == null
+        ? null
+        : '${med.doseAmount} ${med.doseUnit ?? ''}'.trim();
+    final instructions = med.instructions;
+    return _SectionCard(
+      title: l10n.medDetSecMedicine,
       icon: Icons.medication_rounded,
       children: [
-        _buildInfoRow('Name', med.name),
-        if (med.strength != null) _buildInfoRow('Strength', med.strength!),
-        if (med.form != null) _buildInfoRow('Form', med.form!),
-        if (med.doseAmount != null)
-          _buildInfoRow(
-            'Dose Amount',
-            '${med.doseAmount} ${med.doseUnit ?? ''}'.trim(),
-          ),
-        if (med.instructions != null && med.instructions!.isNotEmpty)
-          _buildInfoRow('Instructions', med.instructions!),
-        if (med.hasRxcui) _buildInfoRow('RxNorm ID', med.rxcui!),
-        _buildInfoRow('Source', med.source.label),
+        _InfoRow(l10n.medDetName, med.name),
+        if (med.strength != null && med.strength!.isNotEmpty)
+          _InfoRow(l10n.medDetStrength, med.strength!),
+        if (med.form != null && med.form!.isNotEmpty)
+          _InfoRow(l10n.medDetForm, med.form!),
+        if (dose != null) _InfoRow(l10n.medDetDose, dose),
+        if (instructions != null && instructions.isNotEmpty)
+          _InfoRow(l10n.medDetInstructions, instructions),
+        _InfoRow(l10n.medDetSource, _sourceText(l10n, med.source)),
       ],
     );
   }
 
+  static String _sourceText(AppLocalizations l10n, MedicationSource source) {
+    return switch (source) {
+      MedicationSource.search => l10n.medFormSourceSearch,
+      MedicationSource.scan => l10n.medFormSourceScan,
+      MedicationSource.manual => l10n.addMedManualEntry,
+    };
+  }
+
   // ============================================================
-  // SCHEDULE SECTION
+  // SCHEDULE
   // ============================================================
 
-  Widget _buildScheduleSection(Medication med) {
+  Widget _buildSchedule(BuildContext context, Medication med) {
+    final l10n = AppLocalizations.of(context);
     final s = med.schedule;
-    return _buildSectionCard(
-      title: 'Schedule',
+    final summary = ScheduleWords.summary(context, l10n, s);
+    final next = med.isActive ? _nextDose(context, med) : null;
+    return _SectionCard(
+      title: l10n.medDetSecSchedule,
       icon: Icons.schedule_rounded,
       children: [
-        _buildInfoRow('Type', s.type.label),
-        _buildInfoRow('Summary', s.description),
-        if (s.times.isNotEmpty) _buildInfoRow('Times', s.times.join(', ')),
-        if (s.weekdays.isNotEmpty)
-          _buildInfoRow('Weekdays', s.weekdays.map(_weekdayName).join(', ')),
-        if (s.cycleOn != null && s.cycleOff != null)
-          _buildInfoRow(
-            'Cycle',
-            '${s.cycleOn} days on, ${s.cycleOff} days off',
-          ),
-        if (s.taperSteps.isNotEmpty)
-          _buildInfoRow('Taper Steps', '${s.taperSteps.length} step(s)'),
-        _buildInfoRow('Meal Relation', s.mealRelation.label),
-        _buildInfoRow('Start Date', _formatDate(s.startDate)),
+        _InfoRow(l10n.medDetType, ScheduleWords.typeLabel(l10n, s.type)),
+        if (summary.isNotEmpty) _InfoRow(l10n.medDetSummary, summary),
+        if (next != null) _InfoRow(l10n.medDetNextDose, next, valueKey: 'next-dose'),
+        if (s.mealRelation != MealRelation.noRelation)
+          _InfoRow(l10n.medDetMeal, ScheduleWords.mealLabel(l10n, s.mealRelation)),
+        _InfoRow(l10n.medDetStarts, ScheduleWords.date(context, s.startDate)),
         if (s.endDate != null)
-          _buildInfoRow('End Date', _formatDate(s.endDate!)),
+          _InfoRow(l10n.medDetEnds, ScheduleWords.date(context, s.endDate!)),
       ],
     );
   }
 
+  /// The next dose in words: from the schedule, in the profile's zone. Null
+  /// when the zone is not known yet (nothing is guessed).
+  String? _nextDose(BuildContext context, Medication med) {
+    final l10n = AppLocalizations.of(context);
+    if (med.schedule.type == ScheduleType.prn) return l10n.medDetNextPrn;
+    final zone = _zone;
+    if (zone == null) return null;
+
+    final now = _now;
+    final info = MedCardInfo.build(medication: med, zone: zone, now: now);
+    final at = info.nextDoseAt;
+    final offset = info.localDayOffset(now);
+    if (at == null || offset == null) return l10n.medDetNextNone;
+
+    final time = formatDoseTime(context, at);
+    if (offset <= 0) return l10n.medDetNextToday(time);
+    if (offset == 1) return l10n.medsNextDoseTomorrow(time);
+    return l10n.medsNextDoseWeekday(ScheduleWords.weekdayOf(context, at), time);
+  }
+
   // ============================================================
-  // FLAGS SECTION (empty in Phase A — no M9/M10)
+  // SAFETY
   // ============================================================
 
-  Widget _buildFlagsSection(Medication med) {
-    final hasFlags = med.hasLowStockFlag || med.hasInteractionFlag;
-    return _buildSectionCard(
-      title: 'Safety Flags',
-      icon: Icons.flag_outlined,
+  Widget _buildSafety(BuildContext context, Medication med) {
+    final l10n = AppLocalizations.of(context);
+    return _SectionCard(
+      title: l10n.medDetSecSafety,
+      icon: Icons.health_and_safety_outlined,
       children: [
-        if (!hasFlags)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              'No active warnings.',
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.fieldHint,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          )
-        else ...[
-          if (med.hasInteractionFlag)
-            _buildFlagRow(
-              'Drug Interaction',
-              'This medication may interact with another active medication.',
-              Icons.warning,
-              Colors.orange,
-            ),
-          if (med.hasLowStockFlag)
-            _buildFlagRow(
-              'Low Stock',
-              'Running low on supply. Consider refilling soon.',
-              Icons.inventory_2,
-              AppColors.error,
-            ),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          'Phase A: Flags are auto-maintained by Cloud Functions (M9, M10). '
-          'Available when Blaze plan is enabled.',
-          style: TextStyle(fontSize: 11, color: AppColors.fieldHint),
+        FutureBuilder<_Safety>(
+          future: _safetyFor(med),
+          builder: (context, snapshot) {
+            final safety = snapshot.data;
+            if (safety == null) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              );
+            }
+            return _buildSafetyBody(context, med, safety);
+          },
         ),
       ],
     );
   }
 
-  // ============================================================
-  // SAFETY SECTION (M10 — Allergy + Interaction Checks)
-  // ============================================================
+  Widget _buildSafetyBody(BuildContext context, Medication med, _Safety safety) {
+    final l10n = AppLocalizations.of(context);
+    final low = _isLowStock(med);
+    final rows = <Widget>[];
 
-  Widget _buildSafetySection(Medication med) {
-    return FutureBuilder<bool>(
-      future: AllergyRepository.instance.hasAllergyTo(
-        widget.profileId,
-        med.name,
-      ),
-      builder: (context, snapshot) {
-        final isAllergic = snapshot.data ?? false;
-        final hasInteraction = med.hasInteractionFlag;
-
-        final hasSafetyIssue = isAllergic || hasInteraction;
-
-        return _buildSectionCard(
-          title: 'Safety Check',
-          icon: Icons.health_and_safety_outlined,
-          children: [
-            if (isAllergic)
-              _buildSafetyRow(
-                '⚠️ Allergy Alert',
-                'You are allergic to this medication. Consult your doctor before taking.',
-                Colors.redAccent,
-                Icons.warning_amber_rounded,
-              ),
-            if (hasInteraction)
-              _buildSafetyRow(
-                '⚠️ Interaction Warning',
-                'This medication may interact with another active medication.',
-                Colors.orangeAccent,
-                Icons.warning_rounded,
-              ),
-            if (!hasSafetyIssue)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.check_circle,
-                      size: 16,
-                      color: AppColors.formAccent,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'No known safety issues.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.fieldHint,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+    if (safety.failed) {
+      rows.add(
+        _SafetyRow(
+          key: const Key('safety-failed'),
+          title: l10n.medDetSafetyFailedTitle,
+          message: l10n.medDetSafetyFailedBody,
+          color: AppColors.textSecondary,
+          icon: Icons.cloud_off_outlined,
+          action: TextButton(
+            key: const Key('safety-retry'),
+            onPressed: _retrySafety,
+            child: Text(l10n.appErrorRetry),
+          ),
+        ),
+      );
+    } else {
+      if (safety.allergy) {
+        rows.add(
+          _SafetyRow(
+            key: const Key('safety-allergy'),
+            title: l10n.medDetSafetyAllergyTitle,
+            message: l10n.medDetSafetyAllergyBody(med.name),
+            color: AppColors.error,
+            icon: Icons.warning_amber_rounded,
+          ),
         );
-      },
+      }
+      if (safety.interacting.isNotEmpty) {
+        rows.add(
+          _SafetyRow(
+            key: const Key('safety-interaction'),
+            title: l10n.medDetSafetyInteractionTitle,
+            message: l10n.medDetSafetyInteractionBody(
+              med.name,
+              safety.interacting.join(', '),
+            ),
+            color: AppColors.error,
+            icon: Icons.sync_problem_rounded,
+          ),
+        );
+      }
+    }
+
+    if (low) {
+      rows.add(
+        _SafetyRow(
+          key: const Key('safety-low-stock'),
+          title: l10n.medDetSafetyLowTitle,
+          message: l10n.medDetSafetyLowBody,
+          color: AppColors.interactionWarningAmber,
+          icon: Icons.inventory_2_outlined,
+        ),
+      );
+    }
+
+    if (!safety.failed && rows.isEmpty) {
+      rows.add(
+        _SafetyRow(
+          key: const Key('safety-none'),
+          title: l10n.medDetSafetyNone,
+          message: null,
+          color: AppColors.formAccent,
+          icon: Icons.check_circle_outline,
+        ),
+      );
+    }
+
+    rows.add(
+      Text(
+        l10n.warnDisclaimer,
+        key: const Key('safety-disclaimer'),
+        style: const TextStyle(
+          fontSize: 11,
+          height: 1.4,
+          color: AppColors.fieldHint,
+        ),
+      ),
     );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
   }
 
-  Widget _buildSafetyRow(
-    String title,
-    String message,
-    Color color,
-    IconData icon,
-  ) {
+  /// Low stock from the real count (never from a server flag).
+  bool _isLowStock(Medication med) {
+    for (final item in _stock) {
+      if (item.medicationId == med.id) return item.isLowStock;
+    }
+    return false;
+  }
+
+  // ============================================================
+  // NOT FOUND
+  // ============================================================
+
+  Widget _buildNotFound(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.search_off, size: 64, color: AppColors.fieldHint),
+            const SizedBox(height: 16),
+            Text(
+              l10n.medDetNotFoundTitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.medDetNotFoundBody,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// SMALL WIDGETS
+// ============================================================
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({
+    required this.title,
+    required this.icon,
+    required this.children,
+  });
+
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.outline, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: AppColors.formAccent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+/// A label and its value. The label takes a share of the width (not a fixed
+/// one) so long words in other languages and large text still fit.
+class _InfoRow extends StatelessWidget {
+  const _InfoRow(this.label, this.value, {this.valueKey});
+
+  final String label;
+  final String value;
+  final String? valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              key: valueKey == null ? null : Key('med-detail-$valueKey'),
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SafetyRow extends StatelessWidget {
+  const _SafetyRow({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.color,
+    required this.icon,
+    this.action,
+  });
+
+  final String title;
+  final String? message;
+  final Color color;
+  final IconData icon;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
@@ -485,6 +829,7 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
           border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: 20, color: color),
             const SizedBox(width: 12),
@@ -500,14 +845,17 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
                       color: color,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    message,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
+                  if (message != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      message!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
+                  ],
+                  ?action,
                 ],
               ),
             ),
@@ -515,188 +863,5 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
         ),
       ),
     );
-  }
-
-  Widget _buildFlagRow(
-    String title,
-    String message,
-    IconData icon,
-    Color color,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                    fontSize: 13,
-                  ),
-                ),
-                Text(
-                  message,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // DOSES SECTION (empty in Phase A — no M6 trigger)
-  // ============================================================
-
-  Widget _buildDosesSection() {
-    return _buildSectionCard(
-      title: 'Doses',
-      icon: Icons.event_note_outlined,
-      children: [
-        const Text(
-          'No doses generated yet.',
-          style: TextStyle(
-            fontSize: 13,
-            color: AppColors.fieldHint,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Phase A: Doses are generated by M6 Cloud Function (Blaze plan). '
-          'When enabled, next 3 doses and 30-day history will appear here.',
-          style: TextStyle(fontSize: 11, color: AppColors.fieldHint),
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
-  // STATES
-  // ============================================================
-
-  Widget _buildNotFoundState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.search_off, size: 64, color: AppColors.fieldHint),
-            const SizedBox(height: 16),
-            const Text(
-              'Medication Not Found',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'This medication may have been deleted or you may not have access.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // REUSABLE WIDGETS
-  // ============================================================
-
-  Widget _buildSectionCard({
-    required String title,
-    required IconData icon,
-    required List<Widget> children,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.outline, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.formAccent),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...children,
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 100,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // HELPERS
-  // ============================================================
-
-  static String _weekdayName(int day) {
-    const names = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return names[day];
-  }
-
-  static String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
   }
 }

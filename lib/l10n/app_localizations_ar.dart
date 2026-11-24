@@ -5210,4 +5210,109 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get warnGoBack => 'رجوع';
+
+  @override
+  String get medDetActive => 'نشط';
+
+  @override
+  String get medDetArchived => 'مؤرشف';
+
+  @override
+  String get medDetEdit => 'تعديل';
+
+  @override
+  String get medDetSecMedicine => 'الدواء';
+
+  @override
+  String get medDetSecSchedule => 'الجدول';
+
+  @override
+  String get medDetSecSafety => 'السلامة';
+
+  @override
+  String get medDetName => 'الاسم';
+
+  @override
+  String get medDetStrength => 'التركيز';
+
+  @override
+  String get medDetForm => 'الشكل';
+
+  @override
+  String get medDetDose => 'الجرعة';
+
+  @override
+  String get medDetInstructions => 'التعليمات';
+
+  @override
+  String get medDetSource => 'طريقة الإضافة';
+
+  @override
+  String get medDetType => 'النوع';
+
+  @override
+  String get medDetSummary => 'الملخص';
+
+  @override
+  String get medDetMeal => 'الوجبات';
+
+  @override
+  String get medDetStarts => 'تاريخ البدء';
+
+  @override
+  String get medDetEnds => 'تاريخ الانتهاء';
+
+  @override
+  String get medDetNextDose => 'الجرعة القادمة';
+
+  @override
+  String medDetNextToday(String time) {
+    return 'اليوم $time';
+  }
+
+  @override
+  String get medDetNextPrn => 'يؤخذ عند الحاجة فقط';
+
+  @override
+  String get medDetNextNone => 'لا توجد جرعة خلال الأسابيع الخمسة القادمة';
+
+  @override
+  String get medDetSafetyAllergyTitle => 'حساسية مسجلة';
+
+  @override
+  String medDetSafetyAllergyBody(String name) {
+    return '$name موجود في قائمة حساسية هذا الشخص.';
+  }
+
+  @override
+  String get medDetSafetyInteractionTitle => 'تداخل محتمل';
+
+  @override
+  String medDetSafetyInteractionBody(String name, String others) {
+    return 'قد يتداخل $name مع: $others.';
+  }
+
+  @override
+  String get medDetSafetyLowTitle => 'مخزون منخفض';
+
+  @override
+  String get medDetSafetyLowBody =>
+      'الكمية المتبقية قليلة. خطّط لإعادة التعبئة.';
+
+  @override
+  String get medDetSafetyNone => 'لم يُعثر على حساسية أو تداخل أو مخزون منخفض.';
+
+  @override
+  String get medDetSafetyFailedTitle => 'فحص السلامة غير متاح';
+
+  @override
+  String get medDetSafetyFailedBody =>
+      'تعذّرت قراءة الحساسية والأدوية الأخرى. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get medDetNotFoundTitle => 'الدواء غير موجود';
+
+  @override
+  String get medDetNotFoundBody =>
+      'ربما أُزيل هذا الدواء أو ليس لديك صلاحية الوصول إليه.';
 }

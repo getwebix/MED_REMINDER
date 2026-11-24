@@ -99,6 +99,11 @@ class ScheduleWords {
     return DateFormat.E(_locale(context)).format(DateTime(2024, 1, day));
   }
 
+  /// The weekday of an instant, as the phone shows it.
+  static String weekdayOf(BuildContext context, DateTime at) {
+    return DateFormat.E(_locale(context)).format(at.toLocal());
+  }
+
   static String date(BuildContext context, DateTime value) {
     return DateFormat.yMMMd(_locale(context)).format(value);
   }

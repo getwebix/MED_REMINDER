@@ -2567,5 +2567,53 @@
   "warnDisclaimer": "This is not medical advice, and this check covers only some known interactions: no warning does not mean there is no risk. Ask your doctor or pharmacist before changing how you take your medicines.",
   "warnProceed": "I Understand, Proceed Anyway",
   "warnProceedDuplicate": "Add It Anyway",
-  "warnGoBack": "Go Back"
+  "warnGoBack": "Go Back",
+  "medDetActive": "Active",
+  "medDetArchived": "Archived",
+  "medDetEdit": "Edit",
+  "medDetSecMedicine": "Medicine",
+  "medDetSecSchedule": "Schedule",
+  "medDetSecSafety": "Safety",
+  "medDetName": "Name",
+  "medDetStrength": "Strength",
+  "medDetForm": "Form",
+  "medDetDose": "Dose",
+  "medDetInstructions": "Instructions",
+  "medDetSource": "Added by",
+  "medDetType": "Type",
+  "medDetSummary": "Summary",
+  "medDetMeal": "Meals",
+  "medDetStarts": "Starts",
+  "medDetEnds": "Ends",
+  "medDetNextDose": "Next dose",
+  "medDetNextToday": "Today {time}",
+  "@medDetNextToday": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "medDetNextPrn": "Taken only when needed",
+  "medDetNextNone": "No dose in the next 5 weeks",
+  "medDetSafetyAllergyTitle": "Allergy on file",
+  "medDetSafetyAllergyBody": "{name} is on this person's allergy list.",
+  "@medDetSafetyAllergyBody": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "medDetSafetyInteractionTitle": "Possible interaction",
+  "medDetSafetyInteractionBody": "{name} may interact with: {others}.",
+  "@medDetSafetyInteractionBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "others": {"type": "String"}
+    }
+  },
+  "medDetSafetyLowTitle": "Low stock",
+  "medDetSafetyLowBody": "The supply is running low. Plan a refill.",
+  "medDetSafetyNone": "No allergy, interaction or low stock found.",
+  "medDetSafetyFailedTitle": "Safety check unavailable",
+  "medDetSafetyFailedBody": "Allergies and other medicines could not be read. Check your connection and try again.",
+  "medDetNotFoundTitle": "Medicine not found",
+  "medDetNotFoundBody": "This medicine may have been removed, or you may not have access to it."
 }

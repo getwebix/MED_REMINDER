@@ -5229,4 +5229,109 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get warnGoBack => 'वापस जाएँ';
+
+  @override
+  String get medDetActive => 'सक्रिय';
+
+  @override
+  String get medDetArchived => 'संग्रहीत';
+
+  @override
+  String get medDetEdit => 'संपादित करें';
+
+  @override
+  String get medDetSecMedicine => 'दवा';
+
+  @override
+  String get medDetSecSchedule => 'समय-सारणी';
+
+  @override
+  String get medDetSecSafety => 'सुरक्षा';
+
+  @override
+  String get medDetName => 'नाम';
+
+  @override
+  String get medDetStrength => 'मात्रा-शक्ति';
+
+  @override
+  String get medDetForm => 'रूप';
+
+  @override
+  String get medDetDose => 'खुराक';
+
+  @override
+  String get medDetInstructions => 'निर्देश';
+
+  @override
+  String get medDetSource => 'जोड़ने का तरीका';
+
+  @override
+  String get medDetType => 'प्रकार';
+
+  @override
+  String get medDetSummary => 'सारांश';
+
+  @override
+  String get medDetMeal => 'भोजन';
+
+  @override
+  String get medDetStarts => 'शुरू';
+
+  @override
+  String get medDetEnds => 'समाप्त';
+
+  @override
+  String get medDetNextDose => 'अगली खुराक';
+
+  @override
+  String medDetNextToday(String time) {
+    return 'आज $time';
+  }
+
+  @override
+  String get medDetNextPrn => 'केवल ज़रूरत पड़ने पर लें';
+
+  @override
+  String get medDetNextNone => 'अगले 5 हफ़्तों में कोई खुराक नहीं';
+
+  @override
+  String get medDetSafetyAllergyTitle => 'दर्ज एलर्जी';
+
+  @override
+  String medDetSafetyAllergyBody(String name) {
+    return '$name इस व्यक्ति की एलर्जी सूची में है।';
+  }
+
+  @override
+  String get medDetSafetyInteractionTitle => 'संभावित इंटरैक्शन';
+
+  @override
+  String medDetSafetyInteractionBody(String name, String others) {
+    return '$name का इनके साथ इंटरैक्शन हो सकता है: $others।';
+  }
+
+  @override
+  String get medDetSafetyLowTitle => 'स्टॉक कम है';
+
+  @override
+  String get medDetSafetyLowBody =>
+      'आपूर्ति कम हो रही है। रीफ़िल की योजना बनाएँ।';
+
+  @override
+  String get medDetSafetyNone => 'कोई एलर्जी, इंटरैक्शन या कम स्टॉक नहीं मिला।';
+
+  @override
+  String get medDetSafetyFailedTitle => 'सुरक्षा जाँच उपलब्ध नहीं';
+
+  @override
+  String get medDetSafetyFailedBody =>
+      'एलर्जी और अन्य दवाएँ पढ़ी नहीं जा सकीं। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get medDetNotFoundTitle => 'दवा नहीं मिली';
+
+  @override
+  String get medDetNotFoundBody =>
+      'हो सकता है यह दवा हटा दी गई हो, या आपके पास इसकी पहुँच न हो।';
 }

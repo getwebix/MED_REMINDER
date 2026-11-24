@@ -988,8 +988,9 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 100));
       expect(find.byType(MedicationDetailScreen), findsOneWidget);
-      // The Detail screen has no test seam yet and needs Firebase to draw.
-      t.takeException();
+      // Without Firebase the Detail screen shows its retry state; its own
+      // behaviour is tested in medication_detail_screen_test.dart.
+      while (t.takeException() != null) {}
     });
 
     testWidgets('tapping an opened card closes it instead of opening it', (

@@ -342,7 +342,12 @@ class _MedsScreenState extends State<MedsScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) =>
-            MedicationDetailScreen(profileId: memberId, medicationId: med.id),
+            MedicationDetailScreen(
+              profileId: memberId,
+              medicationId: med.id,
+              medsSource: _source,
+              inventorySource: _inventorySource,
+            ),
       ),
     );
   }
