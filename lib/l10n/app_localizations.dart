@@ -8767,6 +8767,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This schedule is not valid.'**
   String get schedErrInvalid;
+
+  /// No description provided for @medFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Medication'**
+  String get medFormEditTitle;
+
+  /// No description provided for @medFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get medFormSave;
+
+  /// No description provided for @medFormDrug.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get medFormDrug;
+
+  /// No description provided for @medFormDrugName.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine name *'**
+  String get medFormDrugName;
+
+  /// No description provided for @medFormStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get medFormStrength;
+
+  /// No description provided for @medFormForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get medFormForm;
+
+  /// No description provided for @medFormDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get medFormDose;
+
+  /// No description provided for @medFormAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get medFormAmount;
+
+  /// No description provided for @medFormUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get medFormUnit;
+
+  /// No description provided for @medFormInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get medFormInstructions;
+
+  /// No description provided for @medFormDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get medFormDirections;
+
+  /// No description provided for @medFormDirectionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Take with food, twice daily'**
+  String get medFormDirectionsHint;
+
+  /// No description provided for @medFormExampleForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get medFormExampleForm;
+
+  /// No description provided for @medFormExampleUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'tablet'**
+  String get medFormExampleUnit;
+
+  /// No description provided for @medFormSetSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to set schedule'**
+  String get medFormSetSchedule;
+
+  /// No description provided for @medFormSearchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the medicine catalog'**
+  String get medFormSearchTooltip;
+
+  /// No description provided for @medFormSourceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'From the medicine catalog'**
+  String get medFormSourceSearch;
+
+  /// No description provided for @medFormSourceScan.
+  ///
+  /// In en, this message translates to:
+  /// **'From a label scan'**
+  String get medFormSourceScan;
+
+  /// No description provided for @medFormNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the medicine name.'**
+  String get medFormNameRequired;
+
+  /// No description provided for @medFormScheduleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a schedule before saving.'**
+  String get medFormScheduleRequired;
+
+  /// No description provided for @medFormAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the dose amount as a number, like 1 or 0.5.'**
+  String get medFormAmountInvalid;
+
+  /// No description provided for @medFormSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication saved.'**
+  String get medFormSaved;
+
+  /// No description provided for @medFormUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication updated.'**
+  String get medFormUpdated;
+
+  /// No description provided for @medFormNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This medication was not found.'**
+  String get medFormNotFound;
+
+  /// No description provided for @medFormEditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To change which medicine this is, discontinue it and add a new one.'**
+  String get medFormEditNote;
+
+  /// No description provided for @schedSumCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'{on} days on, {off} days off'**
+  String schedSumCycle(int on, int off);
+
+  /// No description provided for @schedSumTaper.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String schedSumTaper(int count);
+
+  /// No description provided for @medSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Medication'**
+  String get medSearchTitle;
+
+  /// No description provided for @medSearchStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing a medicine name to see results'**
+  String get medSearchStart;
+
+  /// No description provided for @medSearchTryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different name or spelling'**
+  String get medSearchTryOther;
 }
 
 class _AppLocalizationsDelegate

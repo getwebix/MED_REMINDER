@@ -2503,5 +2503,46 @@
   "schedErrStepDose": "Each taper step needs a dose above zero.",
   "schedErrStepTime": "Each taper step needs at least one time.",
   "schedErrEndBeforeStart": "The end date cannot be before the start date.",
-  "schedErrInvalid": "This schedule is not valid."
+  "schedErrInvalid": "This schedule is not valid.",
+  "medFormEditTitle": "Edit Medication",
+  "medFormSave": "Save",
+  "medFormDrug": "Medicine",
+  "medFormDrugName": "Medicine name *",
+  "medFormStrength": "Strength",
+  "medFormForm": "Form",
+  "medFormDose": "Dose",
+  "medFormAmount": "Amount",
+  "medFormUnit": "Unit",
+  "medFormInstructions": "Instructions",
+  "medFormDirections": "Directions",
+  "medFormDirectionsHint": "e.g., Take with food, twice daily",
+  "medFormExampleForm": "Tablet",
+  "medFormExampleUnit": "tablet",
+  "medFormSetSchedule": "Tap to set schedule",
+  "medFormSearchTooltip": "Search the medicine catalog",
+  "medFormSourceSearch": "From the medicine catalog",
+  "medFormSourceScan": "From a label scan",
+  "medFormNameRequired": "Enter the medicine name.",
+  "medFormScheduleRequired": "Set a schedule before saving.",
+  "medFormAmountInvalid": "Enter the dose amount as a number, like 1 or 0.5.",
+  "medFormSaved": "Medication saved.",
+  "medFormUpdated": "Medication updated.",
+  "medFormNotFound": "This medication was not found.",
+  "medFormEditNote": "To change which medicine this is, discontinue it and add a new one.",
+  "schedSumCycle": "{on} days on, {off} days off",
+  "@schedSumCycle": {
+    "placeholders": {
+      "on": {"type": "int"},
+      "off": {"type": "int"}
+    }
+  },
+  "schedSumTaper": "{count, plural, =1{1 step} other{{count} steps}}",
+  "@schedSumTaper": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "medSearchTitle": "Search Medication",
+  "medSearchStart": "Start typing a medicine name to see results",
+  "medSearchTryOther": "Try a different name or spelling"
 }

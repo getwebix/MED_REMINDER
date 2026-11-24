@@ -251,6 +251,47 @@ class Medication {
   // COPY WITH
   // ────────────────────────────────────────────────────────────
 
+  /// This medicine after the person edited it: the editable fields are set
+  /// exactly as given (null clears one; [copyWith] cannot, it keeps the old
+  /// value for null), everything else stays.
+  Medication edited({
+    required String name,
+    required String? strength,
+    required String? form,
+    required double? doseAmount,
+    required String? doseUnit,
+    required String? instructions,
+    required Schedule schedule,
+    required DateTime updatedAt,
+    required String updatedBy,
+  }) {
+    return Medication(
+      id: id,
+      profileId: profileId,
+      name: name,
+      strength: strength,
+      form: form,
+      doseAmount: doseAmount,
+      doseUnit: doseUnit,
+      instructions: instructions,
+      rxcui: rxcui,
+      prescriberId: prescriberId,
+      pharmacyId: pharmacyId,
+      status: status,
+      archivedReason: archivedReason,
+      quantityOnHand: quantityOnHand,
+      lowStockDays: lowStockDays,
+      daysOfSupply: daysOfSupply,
+      source: source,
+      flags: flags,
+      schedule: schedule,
+      createdAt: createdAt,
+      createdBy: createdBy,
+      updatedAt: updatedAt,
+      updatedBy: updatedBy,
+    );
+  }
+
   Medication copyWith({
     String? id,
     String? profileId,

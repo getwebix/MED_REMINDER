@@ -5096,4 +5096,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get schedErrInvalid => 'This schedule is not valid.';
+
+  @override
+  String get medFormEditTitle => 'Edit Medication';
+
+  @override
+  String get medFormSave => 'Save';
+
+  @override
+  String get medFormDrug => 'Medicine';
+
+  @override
+  String get medFormDrugName => 'Medicine name *';
+
+  @override
+  String get medFormStrength => 'Strength';
+
+  @override
+  String get medFormForm => 'Form';
+
+  @override
+  String get medFormDose => 'Dose';
+
+  @override
+  String get medFormAmount => 'Amount';
+
+  @override
+  String get medFormUnit => 'Unit';
+
+  @override
+  String get medFormInstructions => 'Instructions';
+
+  @override
+  String get medFormDirections => 'Directions';
+
+  @override
+  String get medFormDirectionsHint => 'e.g., Take with food, twice daily';
+
+  @override
+  String get medFormExampleForm => 'Tablet';
+
+  @override
+  String get medFormExampleUnit => 'tablet';
+
+  @override
+  String get medFormSetSchedule => 'Tap to set schedule';
+
+  @override
+  String get medFormSearchTooltip => 'Search the medicine catalog';
+
+  @override
+  String get medFormSourceSearch => 'From the medicine catalog';
+
+  @override
+  String get medFormSourceScan => 'From a label scan';
+
+  @override
+  String get medFormNameRequired => 'Enter the medicine name.';
+
+  @override
+  String get medFormScheduleRequired => 'Set a schedule before saving.';
+
+  @override
+  String get medFormAmountInvalid =>
+      'Enter the dose amount as a number, like 1 or 0.5.';
+
+  @override
+  String get medFormSaved => 'Medication saved.';
+
+  @override
+  String get medFormUpdated => 'Medication updated.';
+
+  @override
+  String get medFormNotFound => 'This medication was not found.';
+
+  @override
+  String get medFormEditNote =>
+      'To change which medicine this is, discontinue it and add a new one.';
+
+  @override
+  String schedSumCycle(int on, int off) {
+    return '$on days on, $off days off';
+  }
+
+  @override
+  String schedSumTaper(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '1 step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medSearchTitle => 'Search Medication';
+
+  @override
+  String get medSearchStart => 'Start typing a medicine name to see results';
+
+  @override
+  String get medSearchTryOther => 'Try a different name or spelling';
 }

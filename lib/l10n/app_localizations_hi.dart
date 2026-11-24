@@ -5086,4 +5086,106 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get schedErrInvalid => 'यह समय-सारणी मान्य नहीं है।';
+
+  @override
+  String get medFormEditTitle => 'दवा बदलें';
+
+  @override
+  String get medFormSave => 'सहेजें';
+
+  @override
+  String get medFormDrug => 'दवा';
+
+  @override
+  String get medFormDrugName => 'दवा का नाम *';
+
+  @override
+  String get medFormStrength => 'ताकत';
+
+  @override
+  String get medFormForm => 'रूप';
+
+  @override
+  String get medFormDose => 'खुराक';
+
+  @override
+  String get medFormAmount => 'मात्रा';
+
+  @override
+  String get medFormUnit => 'इकाई';
+
+  @override
+  String get medFormInstructions => 'निर्देश';
+
+  @override
+  String get medFormDirections => 'लेने का तरीका';
+
+  @override
+  String get medFormDirectionsHint => 'जैसे: खाने के साथ, दिन में दो बार';
+
+  @override
+  String get medFormExampleForm => 'टैबलेट';
+
+  @override
+  String get medFormExampleUnit => 'टैबलेट';
+
+  @override
+  String get medFormSetSchedule => 'समय-सारणी तय करने के लिए छुएँ';
+
+  @override
+  String get medFormSearchTooltip => 'दवा सूची में खोजें';
+
+  @override
+  String get medFormSourceSearch => 'दवा सूची से';
+
+  @override
+  String get medFormSourceScan => 'लेबल स्कैन से';
+
+  @override
+  String get medFormNameRequired => 'दवा का नाम भरें।';
+
+  @override
+  String get medFormScheduleRequired => 'सहेजने से पहले समय-सारणी तय करें।';
+
+  @override
+  String get medFormAmountInvalid =>
+      'खुराक की मात्रा संख्या में भरें, जैसे 1 या 0.5।';
+
+  @override
+  String get medFormSaved => 'दवा सहेजी गई।';
+
+  @override
+  String get medFormUpdated => 'दवा अपडेट की गई।';
+
+  @override
+  String get medFormNotFound => 'यह दवा नहीं मिली।';
+
+  @override
+  String get medFormEditNote =>
+      'दवा बदलने के लिए इसे बंद करें और नई दवा जोड़ें।';
+
+  @override
+  String schedSumCycle(int on, int off) {
+    return '$on दिन लेना, $off दिन छोड़ना';
+  }
+
+  @override
+  String schedSumTaper(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count चरण',
+      one: '1 चरण',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medSearchTitle => 'दवा खोजें';
+
+  @override
+  String get medSearchStart => 'नतीजे देखने के लिए दवा का नाम लिखना शुरू करें';
+
+  @override
+  String get medSearchTryOther => 'कोई दूसरा नाम या वर्तनी आज़माएँ';
 }

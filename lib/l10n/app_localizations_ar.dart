@@ -5066,4 +5066,107 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get schedErrInvalid => 'هذا الجدول غير صالح.';
+
+  @override
+  String get medFormEditTitle => 'تعديل الدواء';
+
+  @override
+  String get medFormSave => 'حفظ';
+
+  @override
+  String get medFormDrug => 'الدواء';
+
+  @override
+  String get medFormDrugName => 'اسم الدواء *';
+
+  @override
+  String get medFormStrength => 'التركيز';
+
+  @override
+  String get medFormForm => 'الشكل';
+
+  @override
+  String get medFormDose => 'الجرعة';
+
+  @override
+  String get medFormAmount => 'الكمية';
+
+  @override
+  String get medFormUnit => 'الوحدة';
+
+  @override
+  String get medFormInstructions => 'الإرشادات';
+
+  @override
+  String get medFormDirections => 'طريقة الاستخدام';
+
+  @override
+  String get medFormDirectionsHint => 'مثال: يُؤخذ مع الطعام مرتين يوميًا';
+
+  @override
+  String get medFormExampleForm => 'قرص';
+
+  @override
+  String get medFormExampleUnit => 'قرص';
+
+  @override
+  String get medFormSetSchedule => 'اضغط لتحديد الجدول';
+
+  @override
+  String get medFormSearchTooltip => 'البحث في كتالوج الأدوية';
+
+  @override
+  String get medFormSourceSearch => 'من كتالوج الأدوية';
+
+  @override
+  String get medFormSourceScan => 'من مسح ملصق';
+
+  @override
+  String get medFormNameRequired => 'أدخل اسم الدواء.';
+
+  @override
+  String get medFormScheduleRequired => 'حدّد جدولًا قبل الحفظ.';
+
+  @override
+  String get medFormAmountInvalid => 'أدخل الكمية كرقم، مثل 1 أو 0.5.';
+
+  @override
+  String get medFormSaved => 'تم حفظ الدواء.';
+
+  @override
+  String get medFormUpdated => 'تم تحديث الدواء.';
+
+  @override
+  String get medFormNotFound => 'لم يُعثر على هذا الدواء.';
+
+  @override
+  String get medFormEditNote =>
+      'لتغيير الدواء، أوقف هذا الدواء وأضف دواءً جديدًا.';
+
+  @override
+  String schedSumCycle(int on, int off) {
+    return '$on أيام تناول، $off أيام راحة';
+  }
+
+  @override
+  String schedSumTaper(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرحلة',
+      few: '$count مراحل',
+      two: 'مرحلتان',
+      one: 'مرحلة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medSearchTitle => 'البحث عن دواء';
+
+  @override
+  String get medSearchStart => 'ابدأ بكتابة اسم الدواء لعرض النتائج';
+
+  @override
+  String get medSearchTryOther => 'جرّب اسمًا أو تهجئة أخرى';
 }

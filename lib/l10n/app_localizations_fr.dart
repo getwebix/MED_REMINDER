@@ -5160,4 +5160,110 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get schedErrInvalid => 'Ce planning n\'est pas valide.';
+
+  @override
+  String get medFormEditTitle => 'Modifier le médicament';
+
+  @override
+  String get medFormSave => 'Enregistrer';
+
+  @override
+  String get medFormDrug => 'Médicament';
+
+  @override
+  String get medFormDrugName => 'Nom du médicament *';
+
+  @override
+  String get medFormStrength => 'Dosage';
+
+  @override
+  String get medFormForm => 'Forme';
+
+  @override
+  String get medFormDose => 'Dose';
+
+  @override
+  String get medFormAmount => 'Quantité';
+
+  @override
+  String get medFormUnit => 'Unité';
+
+  @override
+  String get medFormInstructions => 'Consignes';
+
+  @override
+  String get medFormDirections => 'Mode d\'emploi';
+
+  @override
+  String get medFormDirectionsHint =>
+      'ex. : À prendre pendant le repas, deux fois par jour';
+
+  @override
+  String get medFormExampleForm => 'Comprimé';
+
+  @override
+  String get medFormExampleUnit => 'comprimé';
+
+  @override
+  String get medFormSetSchedule => 'Touchez pour définir le planning';
+
+  @override
+  String get medFormSearchTooltip =>
+      'Rechercher dans le catalogue de médicaments';
+
+  @override
+  String get medFormSourceSearch => 'Du catalogue de médicaments';
+
+  @override
+  String get medFormSourceScan => 'D\'un scan d\'étiquette';
+
+  @override
+  String get medFormNameRequired => 'Saisissez le nom du médicament.';
+
+  @override
+  String get medFormScheduleRequired =>
+      'Définissez un planning avant d\'enregistrer.';
+
+  @override
+  String get medFormAmountInvalid =>
+      'Saisissez la quantité sous forme de nombre, par exemple 1 ou 0,5.';
+
+  @override
+  String get medFormSaved => 'Médicament enregistré.';
+
+  @override
+  String get medFormUpdated => 'Médicament mis à jour.';
+
+  @override
+  String get medFormNotFound => 'Ce médicament est introuvable.';
+
+  @override
+  String get medFormEditNote =>
+      'Pour changer de médicament, arrêtez celui-ci et ajoutez-en un nouveau.';
+
+  @override
+  String schedSumCycle(int on, int off) {
+    return '$on jours avec prise, $off sans prise';
+  }
+
+  @override
+  String schedSumTaper(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étapes',
+      one: '1 étape',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medSearchTitle => 'Rechercher un médicament';
+
+  @override
+  String get medSearchStart => 'Commencez à saisir le nom d\'un médicament';
+
+  @override
+  String get medSearchTryOther =>
+      'Essayez un autre nom ou une autre orthographe';
 }

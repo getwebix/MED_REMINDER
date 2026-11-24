@@ -70,7 +70,7 @@ void main() {
     );
     await t.tap(find.text('Save'));
     await t.pump();
-    expect(find.text('Drug name is required'), findsOneWidget);
+    expect(find.text('Enter the medicine name.'), findsOneWidget);
     expect(created, 0);
     expect(closed, isFalse);
   });
@@ -87,7 +87,7 @@ void main() {
     await t.enterText(find.byType(TextField).first, 'Metformin');
     await t.tap(find.text('Save'));
     await t.pump();
-    expect(find.text('Please set a schedule before saving'), findsOneWidget);
+    expect(find.text('Set a schedule before saving.'), findsOneWidget);
     expect(created, 0);
   });
 
@@ -96,7 +96,7 @@ void main() {
     await t.enterText(find.byType(TextField).first, '   ');
     await t.tap(find.text('Save'));
     await t.pump();
-    expect(find.text('Drug name is required'), findsOneWidget);
+    expect(find.text('Enter the medicine name.'), findsOneWidget);
   });
 
   testWidgets('valid form creates the medicine and returns its id', (t) async {

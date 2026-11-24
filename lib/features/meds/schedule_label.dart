@@ -102,4 +102,36 @@ class ScheduleWords {
   static String date(BuildContext context, DateTime value) {
     return DateFormat.yMMMd(_locale(context)).format(value);
   }
+
+  /// A short line about a schedule: the days (or the cycle, or the number of
+  /// steps) and the times, in the person's language.
+  static String summary(
+    BuildContext context,
+    AppLocalizations l10n,
+    Schedule schedule,
+  ) {
+    final times = [
+      for (final time in schedule.times) ScheduleWords.time(context, time),
+    ].join(', ');
+
+    switch (schedule.type) {
+      case ScheduleType.daily:
+        return times;
+      case ScheduleType.weekdays:
+        final days = [
+          for (final day in schedule.weekdays) weekday(context, day),
+        ].join(', ');
+        return times.isEmpty ? days : '$days · $times';
+      case ScheduleType.cyclical:
+        final cycle = l10n.schedSumCycle(
+          schedule.cycleOn ?? 0,
+          schedule.cycleOff ?? 0,
+        );
+        return times.isEmpty ? cycle : '$cycle · $times';
+      case ScheduleType.prn:
+        return l10n.schedDescPrn;
+      case ScheduleType.taper:
+        return l10n.schedSumTaper(schedule.taperSteps.length);
+    }
+  }
 }

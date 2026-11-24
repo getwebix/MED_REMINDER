@@ -1,43 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../l10n/app_localizations.dart';
-import '../../core/queued_write.dart';
 import '../../core/app_error_text.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/queued_write.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/drug.dart';
 import '../../models/medication.dart';
-import '../../models/schedule.dart';
-import '../../repositories/medication_repository.dart';
-import '../../repositories/firebase_inventory_repository.dart';
-import '../../repositories/auth_repository.dart';
 import '../../models/medication_scan_result.dart';
-import 'scan_label_screen.dart';
+import '../../models/schedule.dart';
+import '../../repositories/auth_repository.dart';
+import '../../repositories/firebase_inventory_repository.dart';
+import '../../repositories/medication_repository.dart';
 import 'add_medication_search_screen.dart';
+import 'medication_form.dart';
+import 'scan_label_screen.dart';
 import 'schedule_picker_screen.dart';
 
-/// Add Medication – Manual Screen (M5)
+/// Add Medication, the details form: name, strength and form, the dose, how
+/// many the person has, directions and the schedule.
 ///
-/// Integration screen that combines:
-///   • M4 Drug Search / Label Scan (pre-filled drug data)
-///   • M5 Schedule Picker (schedule configuration)
-///   • Manual entry fields (dose, instructions, etc.)
+/// It can start empty (typing the medicine in), or filled from a catalog
+/// search ([preselectedDrug]) or a label scan ([scanResult]); the search and
+/// scan icons beside "Medicine" fill it again. The medicine is saved with the
+/// catalog id (`rxcui`) only while the name is still the one that was picked;
+/// if the name is changed by hand it is saved as a manual entry.
 ///
-/// Accepts optional pre-filled data from M4:
-///   • preselectedDrug (from AddMedicationSearchScreen)
-///   • scanResult (from AddMedicationScanScreen)
-///
-/// If neither is provided, starts empty (pure manual entry).
-///
-/// On save, creates a Medication via MedicationRepository and pops
-/// with the new medication ID.
+/// On save the medicine is created (and its first stock count, if one was
+/// given) and the screen closes with the new medicine's id.
 class AddMedicationManualScreen extends StatefulWidget {
   final String profileId;
 
-  /// Pre-selected drug from M4 Search screen (optional)
+  /// A medicine picked from the catalog search (optional).
   final Drug? preselectedDrug;
 
-  /// Scan result from M4 Scan screen (optional)
+  /// The result of a label scan (optional).
   final MedicationScanResult? scanResult;
 
   const AddMedicationManualScreen({
@@ -52,12 +49,16 @@ class AddMedicationManualScreen extends StatefulWidget {
   });
 
   /// Test seams (null = the real schedule picker, repository and auth).
+  @visibleForTesting
   final Schedule? initialSchedule;
+  @visibleForTesting
   final Future<String> Function(Medication medication)? onCreate;
+  @visibleForTesting
   final String? Function()? uidProvider;
 
   /// Saves the first stock count of the new medicine (profile, medicine,
   /// count). Null = the real inventory repository.
+  @visibleForTesting
   final Future<void> Function(String profileId, String medicationId, int count)?
   onSetStock;
 
@@ -70,68 +71,58 @@ class AddMedicationManualScreen extends StatefulWidget {
 }
 
 class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
-  final _nameController = TextEditingController();
-  final _strengthController = TextEditingController();
-  final _formController = TextEditingController();
-  final _doseAmountController = TextEditingController();
-  final _doseUnitController = TextEditingController();
-  final _instructionsController = TextEditingController();
-  final _stockController = TextEditingController();
+  final _fields = MedicationFormControllers();
+  final _stock = TextEditingController();
 
   Schedule? _schedule;
-  bool _isLoading = false;
-  bool _hasInitialized = false;
+  bool _saving = false;
 
-  late MedicationSource _source;
+  MedicationSource _source = MedicationSource.manual;
+
+  /// The catalog id of the medicine that was picked, and the name it had when
+  /// it was picked (the id is only kept while the name is unchanged).
+  String? _rxcui;
+  String? _pickedName;
 
   @override
   void initState() {
     super.initState();
-    _source = MedicationSource.manual;
     _schedule = widget.initialSchedule;
-  }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_hasInitialized) {
-      _initializeFields();
-      _hasInitialized = true;
-    }
-  }
-
-  void _initializeFields() {
-    if (widget.preselectedDrug != null) {
-      final drug = widget.preselectedDrug!;
-      _nameController.text = drug.name;
-      _strengthController.text = drug.strength ?? '';
-      _formController.text = drug.doseForm ?? '';
-      _source = MedicationSource.search;
-    } else if (widget.scanResult != null) {
-      final scan = widget.scanResult!;
-      _nameController.text = scan.drugName;
-      _strengthController.text = scan.strength;
-      _formController.text = scan.doseForm;
-      _instructionsController.text = scan.directions;
-      _source = MedicationSource.scan;
+    final drug = widget.preselectedDrug;
+    final scan = widget.scanResult;
+    if (drug != null) {
+      _fillFromDrug(drug);
+    } else if (scan != null) {
+      _fillFromScan(scan);
     }
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _strengthController.dispose();
-    _formController.dispose();
-    _doseAmountController.dispose();
-    _doseUnitController.dispose();
-    _instructionsController.dispose();
-    _stockController.dispose();
+    _fields.dispose();
+    _stock.dispose();
     super.dispose();
   }
 
-  // ============================================================
-  // SCHEDULE PICKER
-  // ============================================================
+  void _fillFromDrug(Drug drug) {
+    _fields.name.text = drug.name;
+    _fields.strength.text = drug.strength ?? '';
+    _fields.form.text = drug.doseForm ?? '';
+    _source = MedicationSource.search;
+    _rxcui = drug.rxcui;
+    _pickedName = drug.name;
+  }
+
+  void _fillFromScan(MedicationScanResult scan) {
+    _fields.name.text = scan.drugName;
+    _fields.strength.text = scan.strength;
+    _fields.form.text = scan.doseForm;
+    _fields.instructions.text = scan.directions;
+    _source = MedicationSource.scan;
+    _rxcui = scan.matchedDrug?.rxcui;
+    _pickedName = scan.drugName;
+  }
 
   Future<void> _pickSchedule() async {
     final result = await Navigator.push<Schedule>(
@@ -140,51 +131,23 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
         builder: (_) => SchedulePickerScreen(initialSchedule: _schedule),
       ),
     );
-
-    if (result != null) {
-      setState(() => _schedule = result);
-    }
+    if (result != null) setState(() => _schedule = result);
   }
-
-  // ============================================================
-  // SEARCH (for changing drug)
-  // ============================================================
 
   Future<void> _searchDrug() async {
     final drug = await Navigator.push<Drug>(
       context,
       MaterialPageRoute(builder: (_) => const AddMedicationSearchScreen()),
     );
-
-    if (drug != null) {
-      setState(() {
-        _nameController.text = drug.name;
-        _strengthController.text = drug.strength ?? '';
-        _formController.text = drug.doseForm ?? '';
-        _source = MedicationSource.search;
-      });
-    }
+    if (drug != null) setState(() => _fillFromDrug(drug));
   }
-
-  // ============================================================
-  // SCAN (for changing drug via label scan)
-  // ============================================================
 
   Future<void> _scanLabel() async {
     final result = await Navigator.push<MedicationScanResult>(
       context,
       MaterialPageRoute(builder: (_) => const ScanLabelScreen()),
     );
-
-    if (result != null) {
-      setState(() {
-        _nameController.text = result.drugName;
-        _strengthController.text = result.strength;
-        _formController.text = result.doseForm;
-        _instructionsController.text = result.directions;
-        _source = MedicationSource.scan;
-      });
-    }
+    if (result != null) setState(() => _fillFromScan(result));
   }
 
   // ============================================================
@@ -192,26 +155,31 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
   // ============================================================
 
   Future<void> _saveMedication() async {
-    // Validate required fields
-    if (_nameController.text.trim().isEmpty) {
-      _showError('Drug name is required');
+    final l10n = AppLocalizations.of(context);
+    final name = _fields.name.text.trim();
+
+    if (name.isEmpty) {
+      _showError(l10n.medFormNameRequired);
       return;
     }
-
     if (_schedule == null) {
-      _showError('Please set a schedule before saving');
+      _showError(l10n.medFormScheduleRequired);
+      return;
+    }
+    if (_fields.doseAmountInvalid) {
+      _showError(l10n.medFormAmountInvalid);
       return;
     }
 
     // In stock (optional): empty means "not told", 0 means "I have none".
-    final stockText = _stockController.text.trim();
+    final stockText = _stock.text.trim();
     final stock = stockText.isEmpty ? null : int.tryParse(stockText);
     if (stock != null && stock > AddMedicationManualScreen.maxStock) {
-      _showError(AppLocalizations.of(context).addMedStockTooBig);
+      _showError(l10n.addMedStockTooBig);
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() => _saving = true);
 
     try {
       final userId =
@@ -220,39 +188,26 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
           'unknown';
       final now = DateTime.now();
 
-      // Parse doseAmount (nullable)
-      final doseAmountStr = _doseAmountController.text.trim();
-      final doseAmount = double.tryParse(doseAmountStr);
-
-      // Get rxcui from preselected drug (if any)
-      String? rxcui;
-      if (widget.preselectedDrug != null) {
-        rxcui = widget.preselectedDrug!.rxcui;
-      } else if (widget.scanResult?.matchedDrug != null) {
-        rxcui = widget.scanResult!.matchedDrug!.rxcui;
-      }
+      // Still the medicine that was picked? Then it keeps its catalog id.
+      final fromCatalog = _rxcui != null && name == _pickedName;
 
       final medication = Medication(
         id: '',
         profileId: widget.profileId,
-        name: _nameController.text.trim(),
-        strength: _strengthController.text.trim().isEmpty
-            ? null
-            : _strengthController.text.trim(),
-        form: _formController.text.trim().isEmpty
-            ? null
-            : _formController.text.trim(),
-        doseAmount: doseAmount,
-        doseUnit: _doseUnitController.text.trim().isEmpty
-            ? null
-            : _doseUnitController.text.trim(),
-        instructions: _instructionsController.text.trim().isEmpty
-            ? null
-            : _instructionsController.text.trim(),
-        rxcui: rxcui,
+        name: name,
+        strength: MedicationFormControllers.textOrNull(_fields.strength),
+        form: MedicationFormControllers.textOrNull(_fields.form),
+        doseAmount: _fields.doseAmountValue,
+        doseUnit: MedicationFormControllers.textOrNull(_fields.doseUnit),
+        instructions: MedicationFormControllers.textOrNull(
+          _fields.instructions,
+        ),
+        rxcui: fromCatalog ? _rxcui : null,
         status: MedicationStatus.active,
         lowStockDays: 7,
-        source: _source,
+        source: fromCatalog || _source == MedicationSource.scan
+            ? _source
+            : MedicationSource.manual,
         schedule: _schedule!,
         createdAt: now,
         createdBy: userId,
@@ -287,29 +242,19 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
       });
 
       if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        final notice = l10n.savedQueuedNotice;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              stockFailed
-                  ? l10n.addMedStockSaveFailed
-                  : outcome == SaveOutcome.queued
-                  ? 'Medication saved.\n$notice'
-                  : 'Medication saved successfully!',
-            ),
-          ),
-        );
+        final text = stockFailed
+            ? l10n.addMedStockSaveFailed
+            : outcome == SaveOutcome.queued
+            ? '${l10n.medFormSaved}\n${l10n.savedQueuedNotice}'
+            : l10n.medFormSaved;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(text)));
         Navigator.of(context).pop(medId);
       }
     } catch (e) {
-      if (mounted) {
-        _showError(AppErrorText.of(AppLocalizations.of(context), e));
-      }
+      if (mounted) _showError(AppErrorText.of(l10n, e));
     } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -327,9 +272,11 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.error),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: AppColors.error),
+      );
   }
 
   // ============================================================
@@ -338,15 +285,17 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Add Medication'),
+        title: Text(l10n.addMedTitle),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         actions: [
-          if (_isLoading)
+          if (_saving)
             const Padding(
               padding: EdgeInsets.all(14),
               child: SizedBox(
@@ -357,10 +306,11 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
             )
           else
             TextButton(
+              key: const Key('med-form-save'),
               onPressed: _saveMedication,
-              child: const Text(
-                'Save',
-                style: TextStyle(
+              child: Text(
+                l10n.medFormSave,
+                style: const TextStyle(
                   color: AppColors.formAccent,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
@@ -369,191 +319,51 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
             ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildSourceBadge(),
-            const SizedBox(height: 16),
-            _buildDrugSection(),
-            const SizedBox(height: 20),
-            _buildDoseSection(),
-            const SizedBox(height: 20),
-            _buildStockSection(),
-            const SizedBox(height: 20),
-            _buildInstructionsSection(),
-            const SizedBox(height: 20),
-            _buildScheduleSection(),
-            const SizedBox(height: 32),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // SOURCE BADGE
-  // ============================================================
-
-  Widget _buildSourceBadge() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.formAccent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Icon(_source.icon, size: 16, color: AppColors.formAccent),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              _source.label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.formAccent,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // DRUG SECTION
-  // ============================================================
-
-  Widget _buildDrugSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Drug',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            Row(
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                IconButton(
-                  onPressed: _searchDrug,
-                  icon: const Icon(Icons.search, size: 20),
-                  color: AppColors.formAccent,
-                  tooltip: 'Search drug catalog',
+                MedicationSourceBadge(source: _source),
+                const SizedBox(height: 16),
+                MedicationDrugSection(
+                  controllers: _fields,
+                  onSearch: _searchDrug,
+                  onScan: _scanLabel,
                 ),
-                IconButton(
-                  onPressed: _scanLabel,
-                  icon: const Icon(Icons.document_scanner, size: 20),
-                  color: AppColors.formAccent,
-                  tooltip: 'Scan label',
+                const SizedBox(height: 20),
+                MedicationDoseSection(controllers: _fields),
+                const SizedBox(height: 20),
+                _stockSection(l10n),
+                const SizedBox(height: 20),
+                MedicationInstructionsSection(controllers: _fields),
+                const SizedBox(height: 20),
+                MedicationScheduleSection(
+                  schedule: _schedule,
+                  onTap: _pickSchedule,
                 ),
+                const SizedBox(height: 32),
               ],
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 8),
-        _buildTextField(
-          controller: _nameController,
-          label: 'Drug Name *',
-          hint: 'e.g., Metformin 500 MG',
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildTextField(
-                controller: _strengthController,
-                label: 'Strength',
-                hint: 'e.g., 500 MG',
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildTextField(
-                controller: _formController,
-                label: 'Form',
-                hint: 'e.g., Tablet',
-              ),
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 
-  // ============================================================
-  // DOSE SECTION
-  // ============================================================
-
-  Widget _buildDoseSection() {
+  Widget _stockSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Dose',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        MedicationFormHeading(l10n.addMedStockTitle),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: _buildTextField(
-                controller: _doseAmountController,
-                label: 'Amount',
-                hint: 'e.g., 1',
-                keyboardType: TextInputType.number,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 3,
-              child: _buildTextField(
-                controller: _doseUnitController,
-                label: 'Unit',
-                hint: 'e.g., tablet',
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
-  // IN STOCK SECTION
-  // ============================================================
-
-  Widget _buildStockSection() {
-    final l10n = AppLocalizations.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.addMedStockTitle,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        _buildTextField(
+        MedicationTextField(
           fieldKey: const Key('add-med-stock'),
-          controller: _stockController,
+          controller: _stock,
           label: l10n.addMedStockLabel,
           hint: l10n.addMedStockHint,
           keyboardType: TextInputType.number,
@@ -573,190 +383,5 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
         ),
       ],
     );
-  }
-
-  // ============================================================
-  // INSTRUCTIONS SECTION
-  // ============================================================
-
-  Widget _buildInstructionsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Instructions',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        _buildTextField(
-          controller: _instructionsController,
-          label: 'Directions',
-          hint: 'e.g., Take with food, twice daily',
-          maxLines: 3,
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
-  // SCHEDULE SECTION
-  // ============================================================
-
-  Widget _buildScheduleSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Schedule',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          onTap: _pickSchedule,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: _schedule != null
-                    ? AppColors.formAccent
-                    : AppColors.outline,
-                width: 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  _schedule != null ? Icons.event_available : Icons.schedule,
-                  color: _schedule != null
-                      ? AppColors.formAccent
-                      : AppColors.fieldHint,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (_schedule != null) ...[
-                        Text(
-                          _schedule!.type.label,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _schedule!.description,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ] else
-                        const Text(
-                          'Tap to set schedule',
-                          style: TextStyle(color: AppColors.fieldHint),
-                        ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.fieldHint),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
-  // REUSABLE TEXT FIELD
-  // ============================================================
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    String? hint,
-    int maxLines = 1,
-    TextInputType? keyboardType,
-    List<TextInputFormatter>? inputFormatters,
-    Key? fieldKey,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextField(
-          key: fieldKey,
-          controller: controller,
-          maxLines: maxLines,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(color: AppColors.fieldHint),
-            filled: true,
-            fillColor: AppColors.surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.outline),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.outline),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: AppColors.formAccent,
-                width: 1.5,
-              ),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 12,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ============================================================
-// EXTENSION: MedicationSource icon
-// ============================================================
-
-extension MedicationSourceIcon on MedicationSource {
-  IconData get icon {
-    switch (this) {
-      case MedicationSource.search:
-        return Icons.search;
-      case MedicationSource.scan:
-        return Icons.document_scanner;
-      case MedicationSource.manual:
-        return Icons.edit;
-    }
   }
 }

@@ -3,34 +3,29 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/drug.dart';
 import '../../repositories/drug_repository.dart';
+import 'add_medication_screen.dart' show DrugSearch;
 
-/// Add Medication – Search Screen (M4)
+/// A search to pick one medicine from the catalog, used by the details form to
+/// change the medicine. Tapping a result closes the screen with that [Drug].
 ///
-/// Lets the user search for a medication by name with live autocomplete.
-/// On tap, the selected Drug is returned via Navigator.pop(context, drug).
-///
-/// Data source (Spark / Phase A):
-///   • assets/data/drugs.json loaded via DrugRepository
-///   • Prefix search on name + synonyms
-///
-/// Usage from MedsScreen:
-///   final selected = await Navigator.push<Drug>(
-///     context,
-///     MaterialPageRoute(
-///       builder: (_) => const AddMedicationSearchScreen(),
-///     ),
-///   );
-///   if (selected != null) {
-///     // proceed to "Add Medication – Details" screen
-///   }
+/// The search starts 300 ms after typing stops, and only the newest search
+/// shows its answer.
 class AddMedicationSearchScreen extends StatefulWidget {
-  /// Optional callback fired when the user picks a drug.
-  /// If null, the screen simply pops with the selected Drug as result.
+  /// Called when a medicine is picked (the screen also closes with it).
   final void Function(Drug)? onDrugSelected;
 
-  const AddMedicationSearchScreen({super.key, this.onDrugSelected});
+  const AddMedicationSearchScreen({
+    super.key,
+    this.onDrugSelected,
+    this.searchDrugs,
+  });
+
+  /// Test seam: the search (null = the bundled catalog).
+  @visibleForTesting
+  final DrugSearch? searchDrugs;
 
   @override
   State<AddMedicationSearchScreen> createState() =>
@@ -44,6 +39,8 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
   List<Drug> _results = [];
   bool _isLoading = false;
   bool _hasSearched = false;
+  bool _failed = false;
+  int _token = 0;
 
   @override
   void initState() {
@@ -59,24 +56,25 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
     super.dispose();
   }
 
-  // ──────────────────────────────────────────────────────────────
-  // SEARCH (with debounce — 300ms after user stops typing)
-  // ──────────────────────────────────────────────────────────────
   void _onSearchChanged() {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
       _performSearch(_searchController.text);
     });
+    // The clear button follows the text.
+    setState(() {});
   }
 
   Future<void> _performSearch(String query) async {
     final trimmed = query.trim();
+    final token = ++_token;
 
     if (trimmed.isEmpty) {
       setState(() {
         _results = [];
         _isLoading = false;
         _hasSearched = false;
+        _failed = false;
       });
       return;
     }
@@ -84,83 +82,92 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
     setState(() {
       _isLoading = true;
       _hasSearched = true;
+      _failed = false;
     });
 
     try {
-      final results = await DrugRepository.instance.searchDrugs(trimmed);
-      if (mounted) {
-        setState(() {
-          _results = results;
-          _isLoading = false;
-        });
-      }
+      final search = widget.searchDrugs ?? DrugRepository.instance.searchDrugs;
+      final results = await search(trimmed);
+      if (!mounted || token != _token) return;
+      setState(() {
+        _results = results;
+        _isLoading = false;
+      });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _results = [];
-        });
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Search failed: $e')));
-      }
+      debugPrint('Medicine search failed — $e');
+      if (!mounted || token != _token) return;
+      setState(() {
+        _results = [];
+        _isLoading = false;
+        _failed = true;
+      });
     }
   }
 
   void _onDrugTap(Drug drug) {
-    if (widget.onDrugSelected != null) {
-      widget.onDrugSelected!(drug);
-    }
+    widget.onDrugSelected?.call(drug);
     Navigator.of(context).pop(drug);
   }
 
   void _clearSearch() {
     _searchController.clear();
-    setState(() {
-      _results = [];
-      _hasSearched = false;
-    });
+    _performSearch('');
   }
 
-  // ──────────────────────────────────────────────────────────────
-  // BUILD
-  // ──────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildHeader(),
-            Expanded(child: _buildBody()),
-          ],
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(),
+                Expanded(child: _buildBody()),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
+  OutlineInputBorder _border(Color color, double width) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
+    );
+  }
+
   Widget _buildHeader() {
+    final l10n = AppLocalizations.of(context);
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top row: Back + Title
           Row(
             children: [
               IconButton(
-                onPressed: () => Navigator.of(context).pop(),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Search Medication',
-                  style: TextStyle(
+                  l10n.medSearchTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
@@ -170,45 +177,29 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
             ],
           ),
           const SizedBox(height: 16),
-
-          // Search field
           TextField(
+            key: const Key('med-search-field'),
             controller: _searchController,
             autofocus: true,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Type drug name (e.g., Metformin)',
+              hintText: l10n.medsSearchHint,
               hintStyle: const TextStyle(color: AppColors.fieldHint),
               prefixIcon: const Icon(Icons.search, color: AppColors.fieldHint),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
+                      key: const Key('med-search-clear'),
+                      tooltip: MaterialLocalizations.of(context)
+                          .deleteButtonTooltip,
                       icon: const Icon(Icons.clear, color: AppColors.fieldHint),
                       onPressed: _clearSearch,
                     )
                   : null,
               filled: true,
               fillColor: AppColors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  color: AppColors.outline,
-                  width: 1.2,
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  color: AppColors.outline,
-                  width: 1.2,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(
-                  color: AppColors.formAccent,
-                  width: 1.6,
-                ),
-              ),
+              border: _border(AppColors.outline, 1.2),
+              enabledBorder: _border(AppColors.outline, 1.2),
+              focusedBorder: _border(AppColors.formAccent, 1.6),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -224,10 +215,10 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-
-    if (_results.isEmpty) {
-      return _buildEmptyState();
+    if (_failed) {
+      return _message(Icons.error_outline_rounded, null, retry: true);
     }
+    if (_results.isEmpty) return _buildEmptyState();
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -236,187 +227,149 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
-    if (!_hasSearched) {
-      return Center(
+  Widget _buildEmptyState() => _message(
+    _hasSearched ? Icons.search_off_rounded : Icons.medication_rounded,
+    _hasSearched,
+  );
+
+  /// The centred message of the empty, no-result and failed states. [found]
+  /// false = nothing typed yet; true = nothing found; null = the search failed.
+  Widget _message(IconData icon, bool? found, {bool retry = false}) {
+    final l10n = AppLocalizations.of(context);
+    final title = found == null
+        ? l10n.addMedSearchFailed
+        : found
+        ? l10n.addMedNoResultsTitle
+        : l10n.addMedEmptyTitle;
+    final subtitle = found == null
+        ? null
+        : found
+        ? l10n.medSearchTryOther
+        : l10n.medSearchStart;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.medication_rounded,
-              size: 80,
-              color: AppColors.fieldHint,
-            ),
+            Icon(icon, size: 80, color: AppColors.fieldHint),
             const SizedBox(height: 16),
-            const Text(
-              'Search for medications',
-              style: TextStyle(
+            Text(
+              title,
+              key: Key(
+                found == null
+                    ? 'med-search-failed'
+                    : found
+                    ? 'med-search-none'
+                    : 'med-search-start',
+              ),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Start typing a drug name to see results',
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
+            if (subtitle != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
+            ],
+            if (retry) ...[
+              const SizedBox(height: 12),
+              TextButton(
+                key: const Key('med-search-retry'),
+                onPressed: () => _performSearch(_searchController.text),
+                child: Text(l10n.appErrorRetry),
+              ),
+            ],
           ],
         ),
-      );
-    }
-
-    // Searched but no results
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.search_off_rounded,
-            size: 80,
-            color: AppColors.fieldHint,
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'No drugs found',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Try a different name or spelling',
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
       ),
     );
   }
 
   Widget _buildDrugItem(Drug drug) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.outline, width: 1),
-      ),
-      child: InkWell(
-        onTap: () => _onDrugTap(drug),
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              // Pill icon
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.formAccent.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.medication_rounded,
-                  color: AppColors.formAccent,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
+    final details = [
+      if (drug.hasStrength) drug.strength!,
+      if (drug.hasDoseForm) drug.doseForm!,
+    ].join(' • ');
 
-              // Drug info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      drug.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+    return Semantics(
+      button: true,
+      label: details.isEmpty ? drug.name : '${drug.name}, $details',
+      excludeSemantics: true,
+      onTap: () => _onDrugTap(drug),
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 8),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: AppColors.outline, width: 1),
+        ),
+        child: InkWell(
+          key: Key('med-search-result-${drug.rxcui}'),
+          onTap: () => _onDrugTap(drug),
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.formAccent.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
                     ),
-                    if (drug.hasStrength || drug.hasDoseForm) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        [
-                          if (drug.hasStrength) drug.strength!,
-                          if (drug.hasDoseForm) drug.doseForm!,
-                        ].join(' • '),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                    if (drug.classIds.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: drug.classIds
-                            .take(3)
-                            .map((c) => _buildClassChip(c))
-                            .toList(),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-
-              // Pakistani badge
-              if (drug.isPakistani) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.formAccent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    'PK',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+                    child: const Icon(
+                      Icons.medication_rounded,
                       color: AppColors.formAccent,
+                      size: 24,
                     ),
                   ),
-                ),
-              ],
-            ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          drug.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        if (details.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            details,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildClassChip(String className) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.outline, width: 0.5),
-      ),
-      child: Text(
-        className,
-        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
       ),
     );
   }
