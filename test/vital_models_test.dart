@@ -87,15 +87,35 @@ void main() {
     });
 
     test('unreadable documents give null instead of throwing', () {
-      expect(VitalReading.fromMap('x', {'type': 'oxygen', 'value': 1, 'measuredAt': DateTime.utc(2026)}), isNull);
-      expect(VitalReading.fromMap('x', {'type': 'weight', 'value': 'a', 'measuredAt': DateTime.utc(2026)}), isNull);
-      expect(VitalReading.fromMap('x', {'type': 'weight', 'value': 70}), isNull);
+      expect(
+        VitalReading.fromMap('x', {
+          'type': 'oxygen',
+          'value': 1,
+          'measuredAt': DateTime.utc(2026),
+        }),
+        isNull,
+      );
+      expect(
+        VitalReading.fromMap('x', {
+          'type': 'weight',
+          'value': 'a',
+          'measuredAt': DateTime.utc(2026),
+        }),
+        isNull,
+      );
+      expect(
+        VitalReading.fromMap('x', {'type': 'weight', 'value': 70}),
+        isNull,
+      );
       expect(VitalReading.fromMap('x', {}), isNull);
     });
 
     test('unknown source falls back to manual', () {
       final r = VitalReading.fromMap('x', {
-        'type': 'weight', 'value': 70, 'measuredAt': DateTime.utc(2026), 'source': 'fitbit',
+        'type': 'weight',
+        'value': 70,
+        'measuredAt': DateTime.utc(2026),
+        'source': 'fitbit',
       })!;
       expect(r.source, VitalSource.manual);
     });
@@ -103,21 +123,28 @@ void main() {
 
   group('VitalSyncPlanner', () {
     test('new readings get the deterministic id and are written', () {
-      final plan = VitalSyncPlanner.plan([sync('A1'), sync('A2')], {}, now: _now);
+      final plan = VitalSyncPlanner.plan(
+        [sync('A1'), sync('A2')],
+        {},
+        now: _now,
+      );
       expect(plan.toWrite.map((r) => r.id), ['healthkit_A1', 'healthkit_A2']);
       expect(plan.skippedExisting, 0);
       expect(plan.rejected, isEmpty);
     });
 
-    test('ids that already exist are skipped (rules forbid rewriting them)', () {
-      final plan = VitalSyncPlanner.plan(
-        [sync('A1'), sync('A2')],
-        {'healthkit_A1'},
-        now: _now,
-      );
-      expect(plan.toWrite.map((r) => r.id), ['healthkit_A2']);
-      expect(plan.skippedExisting, 1);
-    });
+    test(
+      'ids that already exist are skipped (rules forbid rewriting them)',
+      () {
+        final plan = VitalSyncPlanner.plan(
+          [sync('A1'), sync('A2')],
+          {'healthkit_A1'},
+          now: _now,
+        );
+        expect(plan.toWrite.map((r) => r.id), ['healthkit_A2']);
+        expect(plan.skippedExisting, 1);
+      },
+    );
 
     test('syncing the same data twice writes nothing the second time', () {
       final batch = [sync('A1'), sync('A2'), sync('A3')];
@@ -130,33 +157,53 @@ void main() {
     });
 
     test('the same reading twice inside one batch is written once', () {
-      final plan = VitalSyncPlanner.plan([sync('A1'), sync('A1')], {}, now: _now);
+      final plan = VitalSyncPlanner.plan(
+        [sync('A1'), sync('A1')],
+        {},
+        now: _now,
+      );
       expect(plan.toWrite.length, 1);
       expect(plan.duplicatesInBatch, 1);
     });
 
     test('the same external id from two sources is two different readings', () {
-      final plan = VitalSyncPlanner.plan([
-        sync('1'),
-        sync('1', source: VitalSource.healthConnect),
-      ], {}, now: _now);
+      final plan = VitalSyncPlanner.plan(
+        [sync('1'), sync('1', source: VitalSource.healthConnect)],
+        {},
+        now: _now,
+      );
       expect(plan.toWrite.length, 2);
     });
 
-    test('invalid values are rejected with a reason, valid ones still go through', () {
-      final plan = VitalSyncPlanner.plan([
-        sync('ok'),
-        sync('bad', value: 5000),
-        sync('bp', kind: VitalKind.bloodPressure, value: 120), // diastolic missing
-        sync('future', at: _now.add(const Duration(days: 1))),
-      ], {}, now: _now);
-      expect(plan.toWrite.map((r) => r.id), ['healthkit_ok']);
-      expect(plan.rejected.length, 3);
-      expect(plan.rejected.first.reason, contains('outOfRange'));
-    });
+    test(
+      'invalid values are rejected with a reason, valid ones still go through',
+      () {
+        final plan = VitalSyncPlanner.plan(
+          [
+            sync('ok'),
+            sync('bad', value: 5000),
+            sync(
+              'bp',
+              kind: VitalKind.bloodPressure,
+              value: 120,
+            ), // diastolic missing
+            sync('future', at: _now.add(const Duration(days: 1))),
+          ],
+          {},
+          now: _now,
+        );
+        expect(plan.toWrite.map((r) => r.id), ['healthkit_ok']);
+        expect(plan.rejected.length, 3);
+        expect(plan.rejected.first.reason, contains('outOfRange'));
+      },
+    );
 
     test('manual readings and missing external ids are rejected', () {
-      final manual = VitalReading(kind: VitalKind.weight, value: 70, measuredAt: _now);
+      final manual = VitalReading(
+        kind: VitalKind.weight,
+        value: 70,
+        measuredAt: _now,
+      );
       final noExt = VitalReading(
         kind: VitalKind.weight,
         value: 70,
@@ -172,12 +219,16 @@ void main() {
       final a = DateTime(2026, 11, 14, 8);
       final b = DateTime(2026, 11, 14, 20);
       final c = DateTime(2026, 11, 13, 9);
-      final plan = VitalSyncPlanner.plan([
-        sync('1', at: a),
-        sync('2', at: b),
-        sync('3', at: c),
-        sync('4', kind: VitalKind.weight, value: 70, at: a),
-      ], {}, now: DateTime(2026, 11, 15));
+      final plan = VitalSyncPlanner.plan(
+        [
+          sync('1', at: a),
+          sync('2', at: b),
+          sync('3', at: c),
+          sync('4', kind: VitalKind.weight, value: 70, at: a),
+        ],
+        {},
+        now: DateTime(2026, 11, 15),
+      );
       expect(plan.affectedDays, {
         'glucose|2026-11-14',
         'glucose|2026-11-13',
@@ -196,8 +247,10 @@ void main() {
 
     test('ids match VitalUnits.documentId', () {
       final plan = VitalSyncPlanner.plan([sync('a/b')], {}, now: _now);
-      expect(plan.toWrite.single.id,
-          VitalUnits.documentId(VitalSource.healthKit, 'a/b'));
+      expect(
+        plan.toWrite.single.id,
+        VitalUnits.documentId(VitalSource.healthKit, 'a/b'),
+      );
     });
   });
 
@@ -259,8 +312,21 @@ void main() {
       expect(e.id, 's1');
       expect(e.severity, 4);
       expect(e.medicationId, 'med1');
-      expect(SymptomEntry.fromMap('x', {'symptom': 'a', 'severity': 'high', 'occurredAt': DateTime.utc(2026)}), isNull);
-      expect(SymptomEntry.fromMap('x', {'severity': 3, 'occurredAt': DateTime.utc(2026)}), isNull);
+      expect(
+        SymptomEntry.fromMap('x', {
+          'symptom': 'a',
+          'severity': 'high',
+          'occurredAt': DateTime.utc(2026),
+        }),
+        isNull,
+      );
+      expect(
+        SymptomEntry.fromMap('x', {
+          'severity': 3,
+          'occurredAt': DateTime.utc(2026),
+        }),
+        isNull,
+      );
       expect(SymptomEntry.fromMap('x', {}), isNull);
     });
   });

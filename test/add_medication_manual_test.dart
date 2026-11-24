@@ -40,6 +40,7 @@ Future<void> open(
                     profileId: 'p1',
                     initialSchedule: initial,
                     uidProvider: () => 'u1',
+                    activeMedicineNames: (_) async => const [],
                     onCreate: onCreate ?? (_) async => 'med1',
                     onSetStock: onSetStock ?? (_, _, _) async {},
                   ),

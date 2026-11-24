@@ -5188,4 +5188,45 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get medSearchTryOther => 'कोई दूसरा नाम या वर्तनी आज़माएँ';
+
+  @override
+  String get warnTitleInteraction => 'इंटरैक्शन चेतावनी';
+
+  @override
+  String get warnTitleDuplicate => 'पहले से जुड़ी है';
+
+  @override
+  String get warnCardInteraction => 'संभावित दवा इंटरैक्शन';
+
+  @override
+  String get warnCardDuplicate => 'यह दवा पहले से आपकी सूची में है';
+
+  @override
+  String get warnSeverityModerate => 'मध्यम इंटरैक्शन';
+
+  @override
+  String get warnSeveritySevere => 'गंभीर इंटरैक्शन';
+
+  @override
+  String warnExplainInteraction(String drug, String others) {
+    return '$drug का $others के साथ इंटरैक्शन हो सकता है। इन्हें साथ लेने से अनपेक्षित दुष्प्रभाव हो सकते हैं।';
+  }
+
+  @override
+  String warnExplainDuplicate(String drug) {
+    return '$drug पहले से इस प्रोफ़ाइल में है। दोबारा जोड़ने से यह दो बार ली जा सकती है।';
+  }
+
+  @override
+  String get warnDisclaimer =>
+      'यह चिकित्सकीय सलाह नहीं है, और यह जाँच केवल कुछ ज्ञात इंटरैक्शन को ही देखती है: चेतावनी न दिखने का मतलब यह नहीं कि जोखिम नहीं है। दवाएँ लेने का तरीका बदलने से पहले अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।';
+
+  @override
+  String get warnProceed => 'मैं समझता हूँ, फिर भी आगे बढ़ें';
+
+  @override
+  String get warnProceedDuplicate => 'फिर भी जोड़ें';
+
+  @override
+  String get warnGoBack => 'वापस जाएँ';
 }

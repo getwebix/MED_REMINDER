@@ -12,7 +12,7 @@ void main() {
             'id': 'a',
             'q': {'en': 'Q en', 'hi': 'Q hi'},
             'a': {'en': 'A en', 'hi': 'A hi'},
-          }
+          },
         ]),
         'hi',
       );
@@ -27,7 +27,7 @@ void main() {
             'id': 'a',
             'q': {'en': 'Q en', 'hi': 'Q hi'},
             'a': {'en': 'A en'}, // no hi answer
-          }
+          },
         ]),
         'hi',
       );
@@ -38,7 +38,7 @@ void main() {
     test('plain strings apply to every language', () {
       final r = FaqItem.parseDoc(
         doc([
-          {'id': 'a', 'q': 'Q?', 'a': 'A.'}
+          {'id': 'a', 'q': 'Q?', 'a': 'A.'},
         ]),
         'fr',
       );
@@ -52,7 +52,11 @@ void main() {
           {'id': 'noA', 'q': 'Q?'},
           {'id': 'noQ', 'a': 'A.'},
           {'id': 'blank', 'q': '  ', 'a': 'A.'},
-          {'id': 'wrongLang', 'q': {'es': 'Q'}, 'a': {'es': 'A'}}, // no en
+          {
+            'id': 'wrongLang',
+            'q': {'es': 'Q'},
+            'a': {'es': 'A'},
+          }, // no en
           'not a map',
           null,
           {'id': 'ok', 'q': 'Q?', 'a': 'A.'},
@@ -78,7 +82,7 @@ void main() {
     test('missing id gets a generated one', () {
       final r = FaqItem.parseDoc(
         doc([
-          {'q': 'q', 'a': 'a'}
+          {'q': 'q', 'a': 'a'},
         ]),
         'en',
       );
@@ -95,7 +99,7 @@ void main() {
     test('trims whitespace', () {
       final r = FaqItem.parseDoc(
         doc([
-          {'q': '  Q?  ', 'a': '\nA.\n'}
+          {'q': '  Q?  ', 'a': '\nA.\n'},
         ]),
         'en',
       );

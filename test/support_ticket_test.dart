@@ -96,13 +96,14 @@ void main() {
 
   group('SubmitRequestScreen', () {
     Widget host() => MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const SubmitRequestScreen(),
-        );
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const SubmitRequestScreen(),
+    );
 
-    testWidgets('shows form and validates empty fields before sending',
-        (tester) async {
+    testWidgets('shows form and validates empty fields before sending', (
+      tester,
+    ) async {
       await tester.pumpWidget(host());
       await tester.pumpAndSettle();
 

@@ -26,10 +26,10 @@ void main() {
       ExportFile(name: 'a.json', content: '[]'),
     ]);
     final out = ZipDecoder().decodeBytes(bytes);
-    final csv = out.files.firstWhere((f) => f.name == 'a.csv').content
-        as List<int>;
-    final json = out.files.firstWhere((f) => f.name == 'a.json').content
-        as List<int>;
+    final csv =
+        out.files.firstWhere((f) => f.name == 'a.csv').content as List<int>;
+    final json =
+        out.files.firstWhere((f) => f.name == 'a.json').content as List<int>;
     expect(csv.take(3), [0xEF, 0xBB, 0xBF]);
     expect(json.first, isNot(0xEF));
   });

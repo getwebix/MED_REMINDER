@@ -5237,4 +5237,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get medSearchTryOther => 'Prueba con otro nombre u otra ortografía';
+
+  @override
+  String get warnTitleInteraction => 'Aviso de interacción';
+
+  @override
+  String get warnTitleDuplicate => 'Ya añadido';
+
+  @override
+  String get warnCardInteraction => 'Posible interacción entre medicamentos';
+
+  @override
+  String get warnCardDuplicate => 'Este medicamento ya está en tu lista';
+
+  @override
+  String get warnSeverityModerate => 'Interacción moderada';
+
+  @override
+  String get warnSeveritySevere => 'Interacción grave';
+
+  @override
+  String warnExplainInteraction(String drug, String others) {
+    return '$drug puede interactuar con $others. Tomarlos juntos podría causar efectos secundarios inesperados.';
+  }
+
+  @override
+  String warnExplainDuplicate(String drug) {
+    return '$drug ya está en este perfil. Añadirlo de nuevo podría llevar a tomarlo dos veces.';
+  }
+
+  @override
+  String get warnDisclaimer =>
+      'Esto no es un consejo médico, y esta comprobación solo cubre algunas interacciones conocidas: que no haya aviso no significa que no haya riesgo. Consulta a tu médico o farmacéutico antes de cambiar cómo tomas tus medicamentos.';
+
+  @override
+  String get warnProceed => 'Lo entiendo, continuar de todos modos';
+
+  @override
+  String get warnProceedDuplicate => 'Añadir de todos modos';
+
+  @override
+  String get warnGoBack => 'Volver';
 }

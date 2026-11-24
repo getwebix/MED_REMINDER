@@ -2544,5 +2544,28 @@
   },
   "medSearchTitle": "Search Medication",
   "medSearchStart": "Start typing a medicine name to see results",
-  "medSearchTryOther": "Try a different name or spelling"
+  "medSearchTryOther": "Try a different name or spelling",
+  "warnTitleInteraction": "Interaction Warning",
+  "warnTitleDuplicate": "Already Added",
+  "warnCardInteraction": "Possible Drug Interaction",
+  "warnCardDuplicate": "This medicine is already in your list",
+  "warnSeverityModerate": "Moderate interaction",
+  "warnSeveritySevere": "Severe interaction",
+  "warnExplainInteraction": "{drug} may interact with {others}. Taking them together could cause unexpected side effects.",
+  "@warnExplainInteraction": {
+    "placeholders": {
+      "drug": {"type": "String"},
+      "others": {"type": "String"}
+    }
+  },
+  "warnExplainDuplicate": "{drug} is already in this profile. Adding it again may lead to taking it twice.",
+  "@warnExplainDuplicate": {
+    "placeholders": {
+      "drug": {"type": "String"}
+    }
+  },
+  "warnDisclaimer": "This is not medical advice, and this check covers only some known interactions: no warning does not mean there is no risk. Ask your doctor or pharmacist before changing how you take your medicines.",
+  "warnProceed": "I Understand, Proceed Anyway",
+  "warnProceedDuplicate": "Add It Anyway",
+  "warnGoBack": "Go Back"
 }

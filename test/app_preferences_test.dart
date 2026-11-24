@@ -48,9 +48,10 @@ void main() {
     });
 
     test('blank language is not set; double index is truncated', () {
-      final p = AppPreferences.fromSettingsMap(
-        {'language': '  ', 'textSizeIndex': 2.0},
-      );
+      final p = AppPreferences.fromSettingsMap({
+        'language': '  ',
+        'textSizeIndex': 2.0,
+      });
       expect(p.language, isNull);
       expect(p.textSizeIndex, 2);
     });

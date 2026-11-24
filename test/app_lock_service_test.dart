@@ -34,10 +34,10 @@ void main() {
   late bool signedIn;
 
   AppLockService make() => AppLockService(
-        authenticator: auth,
-        clock: () => now,
-        isSignedIn: () => signedIn,
-      );
+    authenticator: auth,
+    clock: () => now,
+    isSignedIn: () => signedIn,
+  );
 
   Future<bool> storedEnabled() async =>
       (await SharedPreferences.getInstance()).getBool('app_lock_enabled') ??
@@ -179,16 +179,18 @@ void main() {
       expect(s.locked, isTrue);
     });
 
-    test('time counts from the FIRST background event (paused then hidden)',
-        () async {
-      final s = await enabledService();
-      s.didChangeAppLifecycleState(AppLifecycleState.paused);
-      now = now.add(const Duration(seconds: 25));
-      s.didChangeAppLifecycleState(AppLifecycleState.hidden);
-      now = now.add(const Duration(seconds: 10));
-      s.didChangeAppLifecycleState(AppLifecycleState.resumed);
-      expect(s.locked, isTrue); // 35 s since the first event
-    });
+    test(
+      'time counts from the FIRST background event (paused then hidden)',
+      () async {
+        final s = await enabledService();
+        s.didChangeAppLifecycleState(AppLifecycleState.paused);
+        now = now.add(const Duration(seconds: 25));
+        s.didChangeAppLifecycleState(AppLifecycleState.hidden);
+        now = now.add(const Duration(seconds: 10));
+        s.didChangeAppLifecycleState(AppLifecycleState.resumed);
+        expect(s.locked, isTrue); // 35 s since the first event
+      },
+    );
 
     test('inactive alone (e.g. system dialog) never locks', () async {
       final s = await enabledService();
@@ -256,13 +258,13 @@ void main() {
 
   group('AppLockGate widget', () {
     Widget host(AppLockService s) => MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: AppLockGate(
-            service: s,
-            child: const Scaffold(body: Center(child: Text('APP CONTENT'))),
-          ),
-        );
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: AppLockGate(
+        service: s,
+        child: const Scaffold(body: Center(child: Text('APP CONTENT'))),
+      ),
+    );
 
     testWidgets('unlocked: only the app content is shown', (tester) async {
       final s = make();
@@ -273,27 +275,30 @@ void main() {
       expect(find.text('MedRemind is locked'), findsNothing);
     });
 
-    testWidgets('locked: lock screen covers the app and prompts automatically',
-        (tester) async {
-      SharedPreferences.setMockInitialValues({'app_lock_enabled': true});
-      auth.authResult = false; // user cancels the prompt
-      final s = make();
-      await s.initialize();
+    testWidgets(
+      'locked: lock screen covers the app and prompts automatically',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({'app_lock_enabled': true});
+        auth.authResult = false; // user cancels the prompt
+        final s = make();
+        await s.initialize();
 
-      await tester.pumpWidget(host(s));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(host(s));
+        await tester.pumpAndSettle();
 
-      expect(find.text('MedRemind is locked'), findsOneWidget);
-      expect(auth.authCalls, 1); // auto prompt
-      expect(auth.lastReason, 'Unlock MedRemind');
-      // cancelled -> shows the hint, stays locked
-      expect(find.textContaining('verify'), findsOneWidget);
-      expect(find.text('Unlock'), findsOneWidget);
-      expect(find.text('Sign out'), findsOneWidget);
-    });
+        expect(find.text('MedRemind is locked'), findsOneWidget);
+        expect(auth.authCalls, 1); // auto prompt
+        expect(auth.lastReason, 'Unlock MedRemind');
+        // cancelled -> shows the hint, stays locked
+        expect(find.textContaining('verify'), findsOneWidget);
+        expect(find.text('Unlock'), findsOneWidget);
+        expect(find.text('Sign out'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Unlock button prompts again and removes the lock screen',
-        (tester) async {
+    testWidgets('Unlock button prompts again and removes the lock screen', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({'app_lock_enabled': true});
       auth.authResult = false;
       final s = make();

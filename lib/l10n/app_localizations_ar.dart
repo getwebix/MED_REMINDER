@@ -5169,4 +5169,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get medSearchTryOther => 'جرّب اسمًا أو تهجئة أخرى';
+
+  @override
+  String get warnTitleInteraction => 'تحذير من تداخل دوائي';
+
+  @override
+  String get warnTitleDuplicate => 'مُضاف مسبقًا';
+
+  @override
+  String get warnCardInteraction => 'تداخل دوائي محتمل';
+
+  @override
+  String get warnCardDuplicate => 'هذا الدواء موجود بالفعل في قائمتك';
+
+  @override
+  String get warnSeverityModerate => 'تداخل متوسط';
+
+  @override
+  String get warnSeveritySevere => 'تداخل شديد';
+
+  @override
+  String warnExplainInteraction(String drug, String others) {
+    return 'قد يتداخل $drug مع $others. قد يسبب تناولهما معًا آثارًا جانبية غير متوقعة.';
+  }
+
+  @override
+  String warnExplainDuplicate(String drug) {
+    return '$drug موجود بالفعل في هذا الملف. إضافته مرة أخرى قد تؤدي إلى تناوله مرتين.';
+  }
+
+  @override
+  String get warnDisclaimer =>
+      'هذه ليست نصيحة طبية، وهذا الفحص يغطي بعض التداخلات المعروفة فقط: عدم ظهور تحذير لا يعني انعدام الخطر. استشر طبيبك أو الصيدلي قبل تغيير طريقة تناول أدويتك.';
+
+  @override
+  String get warnProceed => 'فهمت، تابع على أي حال';
+
+  @override
+  String get warnProceedDuplicate => 'أضفه على أي حال';
+
+  @override
+  String get warnGoBack => 'رجوع';
 }

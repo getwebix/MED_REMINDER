@@ -117,17 +117,22 @@ void main() {
       final source = FakeSource(
         collections: {
           'users/u1/chatThreads': [
-            const RawDoc(id: 'c1', data: {'title': 'Metformin', 'profileId': 'p1'}),
+            const RawDoc(
+              id: 'c1',
+              data: {'title': 'Metformin', 'profileId': 'p1'},
+            ),
           ],
           'users/u1/chatThreads/c1/messages': [
             const RawDoc(id: 'm1', data: {'role': 'user', 'text': 'hi'}),
-            const RawDoc(id: 'm2', data: {'role': 'assistant', 'text': 'hello'}),
+            const RawDoc(
+              id: 'm2',
+              data: {'role': 'assistant', 'text': 'hello'},
+            ),
           ],
         },
       );
-      final bundle = await ExportCollector(
-        source,
-      ).collect(uid: 'u1', appVersion: '1.0.0+1');
+      final bundle = await ExportCollector(source)
+          .collect(uid: 'u1', appVersion: '1.0.0+1');
 
       expect(bundle.chats.length, 1);
       expect(bundle.chats.first.path, 'chatThreads/c1');
@@ -137,14 +142,16 @@ void main() {
       expect((messages.first as Map)['text'], 'hi');
     });
 
-    test('a chat that cannot be read is noted, the export still works', () async {
-      final source = FakeSource(failing: {'users/u1/chatThreads'});
-      final bundle = await ExportCollector(
-        source,
-      ).collect(uid: 'u1', appVersion: '1.0.0+1');
-      expect(bundle.chats, isEmpty);
-      expect(bundle.notes.any((n) => n.contains('AI chats')), isTrue);
-    });
+    test(
+      'a chat that cannot be read is noted, the export still works',
+      () async {
+        final source = FakeSource(failing: {'users/u1/chatThreads'});
+        final bundle = await ExportCollector(source)
+            .collect(uid: 'u1', appVersion: '1.0.0+1');
+        expect(bundle.chats, isEmpty);
+        expect(bundle.notes.any((n) => n.contains('AI chats')), isTrue);
+      },
+    );
 
     test('reads nested inventoryEvents per medication', () async {
       final src = FakeSource(
@@ -159,9 +166,8 @@ void main() {
           ],
         },
       );
-      final bundle = await ExportCollector(
-        src,
-      ).collect(uid: 'u1', appVersion: 'v');
+      final bundle = await ExportCollector(src)
+          .collect(uid: 'u1', appVersion: 'v');
       final ev = bundle.profiles.first.collections['inventoryEvents']!;
       expect(ev.length, 1);
       expect(ev.single.path, 'medications/m1/inventoryEvents/e1');
@@ -176,9 +182,8 @@ void main() {
         },
         failing: {'profiles/p1/vitals'},
       );
-      final bundle = await ExportCollector(
-        src,
-      ).collect(uid: 'u1', appVersion: 'v');
+      final bundle = await ExportCollector(src)
+          .collect(uid: 'u1', appVersion: 'v');
       expect(bundle.profiles.first.collections['vitals'], isEmpty);
       expect(bundle.profiles.first.collections['doses'], hasLength(1));
       expect(bundle.notes.single, contains('vitals'));
@@ -198,19 +203,15 @@ void main() {
     });
 
     test('no owned profiles -> empty profile list', () async {
-      final bundle = await ExportCollector(
-        FakeSource(),
-      ).collect(uid: 'u1', appVersion: 'v');
+      final bundle = await ExportCollector(FakeSource())
+          .collect(uid: 'u1', appVersion: 'v');
       expect(bundle.profiles, isEmpty);
     });
 
     test('progress callback reports steps', () async {
       final steps = <String>[];
-      await ExportCollector(FakeSource(profiles: owned)).collect(
-        uid: 'u1',
-        appVersion: 'v',
-        onProgress: steps.add,
-      );
+      await ExportCollector(FakeSource(profiles: owned))
+          .collect(uid: 'u1', appVersion: 'v', onProgress: steps.add);
       expect(steps.first, 'account');
       expect(steps, contains('p1/doses'));
     });

@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,35 +10,11 @@ import '../../repositories/drug_repository.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import 'add_medication_manual_screen.dart';
-import 'interaction_checker.dart';
-import 'interaction_warning_data.dart';
-import 'interaction_warning_screen.dart';
+import 'medicine_safety_check.dart';
 import 'scan_label_screen.dart';
 
 /// Searches the medicine catalog (the default reads the bundled catalog).
 typedef DrugSearch = Future<List<Drug>> Function(String query);
-
-/// The names of the medicines a profile takes now, for the duplicate and
-/// interaction check (the default reads Firestore). Throws when they cannot be
-/// read.
-typedef ActiveMedicineNames = Future<List<String>> Function(String profileId);
-
-Future<List<String>> _activeMedicineNamesFromFirestore(String profileId) async {
-  final snapshot = await FirebaseFirestore.instance
-      .collection('profiles')
-      .doc(profileId)
-      .collection('medications')
-      .get();
-  return [
-    for (final doc in snapshot.docs)
-      if (doc.data()['status'] != 'archived')
-        if (((doc.data()['name'] as String?) ?? '').isNotEmpty)
-          doc.data()['name'] as String,
-  ];
-}
-
-/// What the person chose when the other medicines could not be read.
-enum _CheckChoice { retry, skip }
 
 /// Add Medication: the first step of adding a medicine. Search the catalog,
 /// scan a label, or type it in by hand.
@@ -149,90 +124,22 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
 
   // ================= ACTIONS =================
 
-  /// Reads the medicines the profile takes now. When that fails, asks whether
-  /// to try again or go on without the check; null = the person cancelled.
-  Future<List<String>?> _namesForCheck() async {
-    final read =
-        widget.activeMedicineNames ?? _activeMedicineNamesFromFirestore;
-    while (true) {
-      try {
-        return await read(widget.profileId);
-      } catch (e) {
-        debugPrint('Add medication: could not read medicines — $e');
-        if (!mounted) return null;
-        final choice = await showDialog<_CheckChoice>(
-          context: context,
-          builder: (dialogContext) {
-            final l10n = AppLocalizations.of(dialogContext);
-            return AlertDialog(
-              key: const Key('add-med-check-failed'),
-              title: Text(l10n.addMedCheckFailedTitle),
-              content: Text(l10n.addMedCheckFailedBody),
-              actions: [
-                TextButton(
-                  key: const Key('add-med-check-cancel'),
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: Text(l10n.cancel),
-                ),
-                TextButton(
-                  key: const Key('add-med-check-skip'),
-                  onPressed: () =>
-                      Navigator.pop(dialogContext, _CheckChoice.skip),
-                  child: Text(l10n.addMedCheckSkip),
-                ),
-                TextButton(
-                  key: const Key('add-med-check-retry'),
-                  onPressed: () =>
-                      Navigator.pop(dialogContext, _CheckChoice.retry),
-                  child: Text(l10n.appErrorRetry),
-                ),
-              ],
-            );
-          },
-        );
-        if (choice == _CheckChoice.retry) continue;
-        if (choice == _CheckChoice.skip) return const [];
-        return null;
-      }
-    }
-  }
-
-  /// Shows a warning; true when the person went on anyway.
-  Future<bool> _confirmWarning(InteractionWarningData data) async {
-    final action = await Navigator.of(context).push<InteractionWarningAction>(
-      MaterialPageRoute(builder: (_) => InteractionWarningScreen(data: data)),
-    );
-    return action == InteractionWarningAction.proceed;
-  }
-
   Future<void> _selectMedicine(Drug drug) async {
-    final existing = await _namesForCheck();
-    if (existing == null || !mounted) return;
-
-    if (InteractionChecker.checkDuplicate(drug.name, existing)) {
-      final proceed = await _confirmWarning(
-        InteractionWarningData.duplicateWarning,
-      );
-      if (!proceed || !mounted) return;
-    }
-
-    final interactions = InteractionChecker.checkInteractions(
-      drug.name,
-      existing,
+    final ok = await runMedicineSafetyCheck(
+      context,
+      profileId: widget.profileId,
+      drugName: drug.name,
+      read: widget.activeMedicineNames,
     );
-    final warning = interactions.isEmpty
-        ? null
-        : InteractionChecker.buildWarningData(drug.name, interactions);
-    if (warning != null) {
-      final proceed = await _confirmWarning(warning);
-      if (!proceed || !mounted) return;
-    }
+    if (!ok || !mounted) return;
 
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => AddMedicationManualScreen(
           profileId: widget.profileId,
           preselectedDrug: drug,
+          // This name was just checked: the form does not check it again.
+          activeMedicineNames: widget.activeMedicineNames,
         ),
       ),
     );

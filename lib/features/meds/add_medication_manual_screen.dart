@@ -14,6 +14,7 @@ import '../../repositories/firebase_inventory_repository.dart';
 import '../../repositories/medication_repository.dart';
 import 'add_medication_search_screen.dart';
 import 'medication_form.dart';
+import 'medicine_safety_check.dart';
 import 'scan_label_screen.dart';
 import 'schedule_picker_screen.dart';
 
@@ -46,6 +47,7 @@ class AddMedicationManualScreen extends StatefulWidget {
     this.onCreate,
     this.uidProvider,
     this.onSetStock,
+    this.activeMedicineNames,
   });
 
   /// Test seams (null = the real schedule picker, repository and auth).
@@ -61,6 +63,11 @@ class AddMedicationManualScreen extends StatefulWidget {
   @visibleForTesting
   final Future<void> Function(String profileId, String medicationId, int count)?
   onSetStock;
+
+  /// The medicines the profile takes now, for the safety check (null =
+  /// Firestore).
+  @visibleForTesting
+  final ActiveMedicineNames? activeMedicineNames;
 
   /// The largest count the stock rules accept.
   static const int maxStock = 100000;
@@ -177,6 +184,23 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
     if (stock != null && stock > AddMedicationManualScreen.maxStock) {
       _showError(l10n.addMedStockTooBig);
       return;
+    }
+
+    // A medicine picked from the catalog was checked when it was picked; one
+    // that was scanned or typed (or whose name was changed) is checked now.
+    if (name != widget.preselectedDrug?.name) {
+      setState(() => _saving = true);
+      final ok = await runMedicineSafetyCheck(
+        context,
+        profileId: widget.profileId,
+        drugName: name,
+        read: widget.activeMedicineNames,
+      );
+      if (!mounted) return;
+      if (!ok) {
+        setState(() => _saving = false);
+        return;
+      }
     }
 
     setState(() => _saving = true);

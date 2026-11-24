@@ -47,8 +47,15 @@ void main() {
 
   test('missing or blank name / malformed members do not crash', () {
     final s = DeletionSummary.fromProfiles('u1', [
-      {'ownerUid': 'u1', 'memberUids': ['u1']},
-      {'ownerUid': 'u1', 'memberUids': ['u1'], 'name': '   '},
+      {
+        'ownerUid': 'u1',
+        'memberUids': ['u1'],
+      },
+      {
+        'ownerUid': 'u1',
+        'memberUids': ['u1'],
+        'name': '   ',
+      },
       {'ownerUid': 'u1', 'memberUids': 'oops', 'name': 'Bad'},
     ]);
     expect(s.owned.length, 2);

@@ -6,12 +6,7 @@ import 'package:med_remind_app/l10n/app_localizations.dart';
 
 void main() {
   group('LegalGate.needsAcceptance', () {
-    bool needs({
-      String? t,
-      String? p,
-      String rt = '1.0',
-      String rp = '1.0',
-    }) =>
+    bool needs({String? t, String? p, String rt = '1.0', String rp = '1.0'}) =>
         LegalGate.needsAcceptance(
           acceptedTerms: t,
           acceptedPrivacy: p,
@@ -52,16 +47,17 @@ void main() {
 
   group('LegalReconsentScreen', () {
     Widget host() => MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: LegalReconsentScreen(
-            uid: 'u1',
-            next: (_) => const Scaffold(body: Text('dashboard')),
-          ),
-        );
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: LegalReconsentScreen(
+        uid: 'u1',
+        next: (_) => const Scaffold(body: Text('dashboard')),
+      ),
+    );
 
-    testWidgets('shows text and Accept is disabled until agreed',
-        (tester) async {
+    testWidgets('shows text and Accept is disabled until agreed', (
+      tester,
+    ) async {
       await tester.pumpWidget(host());
       await tester.pumpAndSettle();
 

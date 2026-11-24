@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/features/meds/add_medication_manual_screen.dart';
 import 'package:med_remind_app/features/meds/add_medication_screen.dart';
-import 'package:med_remind_app/features/meds/interaction_warning_data.dart';
+import 'package:med_remind_app/features/meds/medicine_safety_check.dart' show ActiveMedicineNames;
 import 'package:med_remind_app/l10n/app_localizations.dart';
 import 'package:med_remind_app/models/drug.dart';
 
@@ -166,8 +166,8 @@ void main() {
     ) async {
       await open(t, names: (_) async => ['Metformin 500 MG Oral Tablet']);
       await choose(t);
-      expect(find.text(InteractionWarningData.screenTitle), findsOneWidget);
-      await t.tap(find.text(InteractionWarningData.goBackLabel));
+      expect(find.text('Already Added'), findsOneWidget);
+      await t.tap(find.byKey(const Key('warn-back')));
       await t.pumpAndSettle();
       expect(find.byType(AddMedicationManualScreen), findsNothing);
     });
@@ -184,8 +184,8 @@ void main() {
       await t.tap(find.byKey(const Key('add-med-result-2')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 300));
-      expect(find.text(InteractionWarningData.screenTitle), findsOneWidget);
-      await t.tap(find.text(InteractionWarningData.proceedLabel));
+      expect(find.text('Interaction Warning'), findsOneWidget);
+      await t.tap(find.byKey(const Key('warn-proceed')));
       await t.pumpAndSettle();
       expect(find.byType(AddMedicationManualScreen), findsOneWidget);
     });

@@ -1489,5 +1489,17 @@
   "schedSumTaper": "{count, plural, =1{1 paso} other{{count} pasos}}",
   "medSearchTitle": "Buscar medicamento",
   "medSearchStart": "Empieza a escribir el nombre de un medicamento",
-  "medSearchTryOther": "Prueba con otro nombre u otra ortografía"
+  "medSearchTryOther": "Prueba con otro nombre u otra ortografía",
+  "warnTitleInteraction": "Aviso de interacción",
+  "warnTitleDuplicate": "Ya añadido",
+  "warnCardInteraction": "Posible interacción entre medicamentos",
+  "warnCardDuplicate": "Este medicamento ya está en tu lista",
+  "warnSeverityModerate": "Interacción moderada",
+  "warnSeveritySevere": "Interacción grave",
+  "warnExplainInteraction": "{drug} puede interactuar con {others}. Tomarlos juntos podría causar efectos secundarios inesperados.",
+  "warnExplainDuplicate": "{drug} ya está en este perfil. Añadirlo de nuevo podría llevar a tomarlo dos veces.",
+  "warnDisclaimer": "Esto no es un consejo médico, y esta comprobación solo cubre algunas interacciones conocidas: que no haya aviso no significa que no haya riesgo. Consulta a tu médico o farmacéutico antes de cambiar cómo tomas tus medicamentos.",
+  "warnProceed": "Lo entiendo, continuar de todos modos",
+  "warnProceedDuplicate": "Añadir de todos modos",
+  "warnGoBack": "Volver"
 }

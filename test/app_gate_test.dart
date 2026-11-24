@@ -35,7 +35,10 @@ void main() {
     test('ok when current >= min and no maintenance', () {
       expect(
         AppGate.evaluate(
-            currentVersion: '1.0.0', minVersion: '1.0.0', maintenanceMode: false),
+          currentVersion: '1.0.0',
+          minVersion: '1.0.0',
+          maintenanceMode: false,
+        ),
         AppGateStatus.ok,
       );
     });
@@ -43,7 +46,10 @@ void main() {
     test('updateRequired when current < min', () {
       expect(
         AppGate.evaluate(
-            currentVersion: '1.0.0', minVersion: '1.1.0', maintenanceMode: false),
+          currentVersion: '1.0.0',
+          minVersion: '1.1.0',
+          maintenanceMode: false,
+        ),
         AppGateStatus.updateRequired,
       );
     });
@@ -51,7 +57,10 @@ void main() {
     test('maintenance wins over update', () {
       expect(
         AppGate.evaluate(
-            currentVersion: '1.0.0', minVersion: '9.0.0', maintenanceMode: true),
+          currentVersion: '1.0.0',
+          minVersion: '9.0.0',
+          maintenanceMode: true,
+        ),
         AppGateStatus.maintenance,
       );
     });
@@ -59,10 +68,10 @@ void main() {
 
   group('AppBlockedScreen', () {
     Widget host(AppGateStatus s) => MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: AppBlockedScreen(status: s),
-        );
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: AppBlockedScreen(status: s),
+    );
 
     testWidgets('update screen shows update text and button', (tester) async {
       await tester.pumpWidget(host(AppGateStatus.updateRequired));

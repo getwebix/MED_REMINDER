@@ -1489,5 +1489,17 @@
   "schedSumTaper": "{count, plural, =1{مرحلة واحدة} =2{مرحلتان} few{{count} مراحل} other{{count} مرحلة}}",
   "medSearchTitle": "البحث عن دواء",
   "medSearchStart": "ابدأ بكتابة اسم الدواء لعرض النتائج",
-  "medSearchTryOther": "جرّب اسمًا أو تهجئة أخرى"
+  "medSearchTryOther": "جرّب اسمًا أو تهجئة أخرى",
+  "warnTitleInteraction": "تحذير من تداخل دوائي",
+  "warnTitleDuplicate": "مُضاف مسبقًا",
+  "warnCardInteraction": "تداخل دوائي محتمل",
+  "warnCardDuplicate": "هذا الدواء موجود بالفعل في قائمتك",
+  "warnSeverityModerate": "تداخل متوسط",
+  "warnSeveritySevere": "تداخل شديد",
+  "warnExplainInteraction": "قد يتداخل {drug} مع {others}. قد يسبب تناولهما معًا آثارًا جانبية غير متوقعة.",
+  "warnExplainDuplicate": "{drug} موجود بالفعل في هذا الملف. إضافته مرة أخرى قد تؤدي إلى تناوله مرتين.",
+  "warnDisclaimer": "هذه ليست نصيحة طبية، وهذا الفحص يغطي بعض التداخلات المعروفة فقط: عدم ظهور تحذير لا يعني انعدام الخطر. استشر طبيبك أو الصيدلي قبل تغيير طريقة تناول أدويتك.",
+  "warnProceed": "فهمت، تابع على أي حال",
+  "warnProceedDuplicate": "أضفه على أي حال",
+  "warnGoBack": "رجوع"
 }

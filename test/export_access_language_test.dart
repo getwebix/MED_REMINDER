@@ -164,7 +164,10 @@ void main() {
       await AccessibilityController.instance.setTextSizeIndex(1);
       await show(t, const AccessibilityScreen());
       final selected = t.getSemantics(find.byKey(const Key('a11y-size-1')));
-      expect(selected.flagsCollection.isSelected.toString(), contains('isTrue'));
+      expect(
+        selected.flagsCollection.isSelected.toString(),
+        contains('isTrue'),
+      );
     });
 
     for (final i in [0, 1, 2, 3]) {

@@ -8947,6 +8947,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try a different name or spelling'**
   String get medSearchTryOther;
+
+  /// No description provided for @warnTitleInteraction.
+  ///
+  /// In en, this message translates to:
+  /// **'Interaction Warning'**
+  String get warnTitleInteraction;
+
+  /// No description provided for @warnTitleDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Already Added'**
+  String get warnTitleDuplicate;
+
+  /// No description provided for @warnCardInteraction.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible Drug Interaction'**
+  String get warnCardInteraction;
+
+  /// No description provided for @warnCardDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This medicine is already in your list'**
+  String get warnCardDuplicate;
+
+  /// No description provided for @warnSeverityModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate interaction'**
+  String get warnSeverityModerate;
+
+  /// No description provided for @warnSeveritySevere.
+  ///
+  /// In en, this message translates to:
+  /// **'Severe interaction'**
+  String get warnSeveritySevere;
+
+  /// No description provided for @warnExplainInteraction.
+  ///
+  /// In en, this message translates to:
+  /// **'{drug} may interact with {others}. Taking them together could cause unexpected side effects.'**
+  String warnExplainInteraction(String drug, String others);
+
+  /// No description provided for @warnExplainDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'{drug} is already in this profile. Adding it again may lead to taking it twice.'**
+  String warnExplainDuplicate(String drug);
+
+  /// No description provided for @warnDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not medical advice, and this check covers only some known interactions: no warning does not mean there is no risk. Ask your doctor or pharmacist before changing how you take your medicines.'**
+  String get warnDisclaimer;
+
+  /// No description provided for @warnProceed.
+  ///
+  /// In en, this message translates to:
+  /// **'I Understand, Proceed Anyway'**
+  String get warnProceed;
+
+  /// No description provided for @warnProceedDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add It Anyway'**
+  String get warnProceedDuplicate;
+
+  /// No description provided for @warnGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back'**
+  String get warnGoBack;
 }
 
 class _AppLocalizationsDelegate
