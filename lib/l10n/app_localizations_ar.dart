@@ -4899,4 +4899,171 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vitalsAddSave => 'حفظ القراءة';
+
+  @override
+  String get schedTitle => 'الجدول';
+
+  @override
+  String get schedSave => 'حفظ';
+
+  @override
+  String get schedTypeTitle => 'نوع الجدول';
+
+  @override
+  String get schedTypeDaily => 'يومي';
+
+  @override
+  String get schedTypeWeekdays => 'أيام محددة';
+
+  @override
+  String get schedTypeCyclical => 'دوري (أيام تناول وأيام راحة)';
+
+  @override
+  String get schedTypePrn => 'عند الحاجة (PRN)';
+
+  @override
+  String get schedTypeTaper => 'تخفيض تدريجي';
+
+  @override
+  String get schedDescDaily => 'كل يوم في أوقات ثابتة';
+
+  @override
+  String get schedDescWeekdays => 'أيام محددة من الأسبوع';
+
+  @override
+  String get schedDescCyclical => 'أيام تناول ثم أيام راحة';
+
+  @override
+  String get schedDescPrn => 'تُؤخذ عند الحاجة فقط';
+
+  @override
+  String get schedDescTaper => 'تقليل الجرعة تدريجيًا';
+
+  @override
+  String get schedTimes => 'الأوقات';
+
+  @override
+  String get schedAddTime => 'إضافة وقت';
+
+  @override
+  String get schedNoTimes =>
+      'لم تُضف أوقات. اضغط «إضافة وقت» لإضافة وقت للجرعة.';
+
+  @override
+  String get schedPickTimeHelp => 'اختر وقت الجرعة';
+
+  @override
+  String get schedDaysOfWeek => 'أيام الأسبوع';
+
+  @override
+  String get schedCycleTitle => 'إعدادات الدورة';
+
+  @override
+  String get schedDaysOn => 'أيام التناول';
+
+  @override
+  String get schedDaysOff => 'أيام الراحة';
+
+  @override
+  String get schedCycleStart => 'تاريخ بدء الدورة';
+
+  @override
+  String schedExample(String value) {
+    return 'مثال: $value';
+  }
+
+  @override
+  String get schedPrnBody =>
+      'يُؤخذ هذا الدواء عند الحاجة فقط، فلا حاجة لتحديد أوقات. أضف الإرشادات في تفاصيل الدواء.';
+
+  @override
+  String get schedTaperTitle => 'مراحل التخفيض';
+
+  @override
+  String get schedAddStep => 'إضافة مرحلة';
+
+  @override
+  String get schedNoSteps => 'لا توجد مراحل. أضف مراحل لتقليل الجرعة تدريجيًا.';
+
+  @override
+  String schedStepN(int n) {
+    return 'المرحلة $n';
+  }
+
+  @override
+  String get schedStepDays => 'الأيام';
+
+  @override
+  String get schedStepDose => 'كمية الجرعة';
+
+  @override
+  String get schedAddStepTime => '+ وقت';
+
+  @override
+  String schedDeleteStep(int n) {
+    return 'حذف المرحلة $n';
+  }
+
+  @override
+  String get schedMealTitle => 'العلاقة بالطعام';
+
+  @override
+  String get schedMealBefore => 'قبل الأكل';
+
+  @override
+  String get schedMealAfter => 'بعد الأكل';
+
+  @override
+  String get schedMealWith => 'مع الأكل';
+
+  @override
+  String get schedMealNone => 'لا علاقة محددة';
+
+  @override
+  String get schedDuration => 'المدة';
+
+  @override
+  String get schedStartDate => 'تاريخ البدء';
+
+  @override
+  String get schedEndDate => 'تاريخ الانتهاء (اختياري)';
+
+  @override
+  String get schedSelectDate => 'اختر تاريخًا';
+
+  @override
+  String get schedClearDate => 'مسح التاريخ';
+
+  @override
+  String get schedErrNeedTime => 'أضف وقتًا واحدًا للجرعة على الأقل.';
+
+  @override
+  String get schedErrNeedDay => 'اختر يومًا واحدًا على الأقل من الأسبوع.';
+
+  @override
+  String get schedErrNeedCycle =>
+      'أدخل أيام التناول وأيام الراحة وتاريخ بدء الدورة.';
+
+  @override
+  String get schedErrCycleNotPositive =>
+      'يجب أن تكون أيام التناول وأيام الراحة أكبر من صفر.';
+
+  @override
+  String get schedErrNeedStep => 'أضف مرحلة تخفيض واحدة على الأقل.';
+
+  @override
+  String get schedErrStepDays => 'تحتاج كل مرحلة إلى أكثر من صفر يوم.';
+
+  @override
+  String get schedErrStepDose => 'تحتاج كل مرحلة إلى جرعة أكبر من صفر.';
+
+  @override
+  String get schedErrStepTime => 'تحتاج كل مرحلة إلى وقت واحد على الأقل.';
+
+  @override
+  String get schedErrEndBeforeStart =>
+      'لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء.';
+
+  @override
+  String get schedErrInvalid => 'هذا الجدول غير صالح.';
 }

@@ -4928,4 +4928,172 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vitalsAddSave => 'Save Entry';
+
+  @override
+  String get schedTitle => 'Schedule';
+
+  @override
+  String get schedSave => 'Save';
+
+  @override
+  String get schedTypeTitle => 'Schedule Type';
+
+  @override
+  String get schedTypeDaily => 'Daily';
+
+  @override
+  String get schedTypeWeekdays => 'Specific Days';
+
+  @override
+  String get schedTypeCyclical => 'Cyclical (On/Off)';
+
+  @override
+  String get schedTypePrn => 'As Needed (PRN)';
+
+  @override
+  String get schedTypeTaper => 'Tapering';
+
+  @override
+  String get schedDescDaily => 'Every day at fixed times';
+
+  @override
+  String get schedDescWeekdays => 'Specific days of the week';
+
+  @override
+  String get schedDescCyclical => 'Some days on, some days off';
+
+  @override
+  String get schedDescPrn => 'Take only when needed';
+
+  @override
+  String get schedDescTaper => 'Gradually decrease the dose';
+
+  @override
+  String get schedTimes => 'Times';
+
+  @override
+  String get schedAddTime => 'Add Time';
+
+  @override
+  String get schedNoTimes =>
+      'No times added. Tap \"Add Time\" to add a dosing time.';
+
+  @override
+  String get schedPickTimeHelp => 'Select dosing time';
+
+  @override
+  String get schedDaysOfWeek => 'Days of Week';
+
+  @override
+  String get schedCycleTitle => 'Cycle Settings';
+
+  @override
+  String get schedDaysOn => 'Days On';
+
+  @override
+  String get schedDaysOff => 'Days Off';
+
+  @override
+  String get schedCycleStart => 'Cycle Start Date';
+
+  @override
+  String schedExample(String value) {
+    return 'e.g., $value';
+  }
+
+  @override
+  String get schedPrnBody =>
+      'This medicine is taken only when needed, so no times are needed. Add directions in the medication details.';
+
+  @override
+  String get schedTaperTitle => 'Taper Steps';
+
+  @override
+  String get schedAddStep => 'Add Step';
+
+  @override
+  String get schedNoSteps =>
+      'No taper steps. Add steps to gradually decrease the dose.';
+
+  @override
+  String schedStepN(int n) {
+    return 'Step $n';
+  }
+
+  @override
+  String get schedStepDays => 'Days';
+
+  @override
+  String get schedStepDose => 'Dose Amount';
+
+  @override
+  String get schedAddStepTime => '+ Time';
+
+  @override
+  String schedDeleteStep(int n) {
+    return 'Delete step $n';
+  }
+
+  @override
+  String get schedMealTitle => 'Meal Relation';
+
+  @override
+  String get schedMealBefore => 'Before meal';
+
+  @override
+  String get schedMealAfter => 'After meal';
+
+  @override
+  String get schedMealWith => 'With meal';
+
+  @override
+  String get schedMealNone => 'No specific relation';
+
+  @override
+  String get schedDuration => 'Duration';
+
+  @override
+  String get schedStartDate => 'Start Date';
+
+  @override
+  String get schedEndDate => 'End Date (optional)';
+
+  @override
+  String get schedSelectDate => 'Select date';
+
+  @override
+  String get schedClearDate => 'Clear date';
+
+  @override
+  String get schedErrNeedTime => 'Add at least one dosing time.';
+
+  @override
+  String get schedErrNeedDay => 'Choose at least one day of the week.';
+
+  @override
+  String get schedErrNeedCycle =>
+      'Enter the days on, the days off and the cycle start date.';
+
+  @override
+  String get schedErrCycleNotPositive =>
+      'Days on and days off must be more than zero.';
+
+  @override
+  String get schedErrNeedStep => 'Add at least one taper step.';
+
+  @override
+  String get schedErrStepDays => 'Each taper step needs more than zero days.';
+
+  @override
+  String get schedErrStepDose => 'Each taper step needs a dose above zero.';
+
+  @override
+  String get schedErrStepTime => 'Each taper step needs at least one time.';
+
+  @override
+  String get schedErrEndBeforeStart =>
+      'The end date cannot be before the start date.';
+
+  @override
+  String get schedErrInvalid => 'This schedule is not valid.';
 }

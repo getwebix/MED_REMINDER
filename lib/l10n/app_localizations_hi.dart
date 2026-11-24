@@ -4917,4 +4917,173 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get vitalsAddSave => 'रीडिंग सहेजें';
+
+  @override
+  String get schedTitle => 'समय-सारणी';
+
+  @override
+  String get schedSave => 'सहेजें';
+
+  @override
+  String get schedTypeTitle => 'समय-सारणी का प्रकार';
+
+  @override
+  String get schedTypeDaily => 'रोज़ाना';
+
+  @override
+  String get schedTypeWeekdays => 'कुछ ख़ास दिन';
+
+  @override
+  String get schedTypeCyclical => 'चक्रीय (लेना/छोड़ना)';
+
+  @override
+  String get schedTypePrn => 'ज़रूरत पड़ने पर (PRN)';
+
+  @override
+  String get schedTypeTaper => 'धीरे-धीरे घटाना';
+
+  @override
+  String get schedDescDaily => 'रोज़ तय समय पर';
+
+  @override
+  String get schedDescWeekdays => 'हफ़्ते के कुछ ख़ास दिन';
+
+  @override
+  String get schedDescCyclical => 'कुछ दिन लेना, कुछ दिन छोड़ना';
+
+  @override
+  String get schedDescPrn => 'सिर्फ़ ज़रूरत पड़ने पर लें';
+
+  @override
+  String get schedDescTaper => 'खुराक धीरे-धीरे घटाएँ';
+
+  @override
+  String get schedTimes => 'समय';
+
+  @override
+  String get schedAddTime => 'समय जोड़ें';
+
+  @override
+  String get schedNoTimes =>
+      'कोई समय नहीं जोड़ा गया। खुराक का समय जोड़ने के लिए \"समय जोड़ें\" दबाएँ।';
+
+  @override
+  String get schedPickTimeHelp => 'खुराक का समय चुनें';
+
+  @override
+  String get schedDaysOfWeek => 'हफ़्ते के दिन';
+
+  @override
+  String get schedCycleTitle => 'चक्र की सेटिंग';
+
+  @override
+  String get schedDaysOn => 'लेने के दिन';
+
+  @override
+  String get schedDaysOff => 'छोड़ने के दिन';
+
+  @override
+  String get schedCycleStart => 'चक्र की शुरुआत की तारीख़';
+
+  @override
+  String schedExample(String value) {
+    return 'जैसे: $value';
+  }
+
+  @override
+  String get schedPrnBody =>
+      'यह दवा सिर्फ़ ज़रूरत पड़ने पर ली जाती है, इसलिए समय की ज़रूरत नहीं। निर्देश दवा के विवरण में जोड़ें।';
+
+  @override
+  String get schedTaperTitle => 'घटाने के चरण';
+
+  @override
+  String get schedAddStep => 'चरण जोड़ें';
+
+  @override
+  String get schedNoSteps =>
+      'कोई चरण नहीं। खुराक धीरे-धीरे घटाने के लिए चरण जोड़ें।';
+
+  @override
+  String schedStepN(int n) {
+    return 'चरण $n';
+  }
+
+  @override
+  String get schedStepDays => 'दिन';
+
+  @override
+  String get schedStepDose => 'खुराक की मात्रा';
+
+  @override
+  String get schedAddStepTime => '+ समय';
+
+  @override
+  String schedDeleteStep(int n) {
+    return 'चरण $n हटाएँ';
+  }
+
+  @override
+  String get schedMealTitle => 'भोजन से संबंध';
+
+  @override
+  String get schedMealBefore => 'खाने से पहले';
+
+  @override
+  String get schedMealAfter => 'खाने के बाद';
+
+  @override
+  String get schedMealWith => 'खाने के साथ';
+
+  @override
+  String get schedMealNone => 'कोई ख़ास संबंध नहीं';
+
+  @override
+  String get schedDuration => 'अवधि';
+
+  @override
+  String get schedStartDate => 'शुरू की तारीख़';
+
+  @override
+  String get schedEndDate => 'समाप्ति की तारीख़ (वैकल्पिक)';
+
+  @override
+  String get schedSelectDate => 'तारीख़ चुनें';
+
+  @override
+  String get schedClearDate => 'तारीख़ हटाएँ';
+
+  @override
+  String get schedErrNeedTime => 'कम से कम एक खुराक का समय जोड़ें।';
+
+  @override
+  String get schedErrNeedDay => 'हफ़्ते का कम से कम एक दिन चुनें।';
+
+  @override
+  String get schedErrNeedCycle =>
+      'लेने के दिन, छोड़ने के दिन और चक्र की शुरुआत की तारीख़ भरें।';
+
+  @override
+  String get schedErrCycleNotPositive =>
+      'लेने और छोड़ने के दिन शून्य से ज़्यादा होने चाहिए।';
+
+  @override
+  String get schedErrNeedStep => 'कम से कम एक चरण जोड़ें।';
+
+  @override
+  String get schedErrStepDays => 'हर चरण में शून्य से ज़्यादा दिन होने चाहिए।';
+
+  @override
+  String get schedErrStepDose =>
+      'हर चरण में खुराक शून्य से ज़्यादा होनी चाहिए।';
+
+  @override
+  String get schedErrStepTime => 'हर चरण में कम से कम एक समय होना चाहिए।';
+
+  @override
+  String get schedErrEndBeforeStart =>
+      'समाप्ति की तारीख़ शुरू की तारीख़ से पहले नहीं हो सकती।';
+
+  @override
+  String get schedErrInvalid => 'यह समय-सारणी मान्य नहीं है।';
 }

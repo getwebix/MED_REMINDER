@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/schedule.dart';
+import 'schedule_label.dart';
 
-/// Schedule Picker Screen (M5)
+/// The screen where a medicine's schedule is set. It returns a [Schedule]
+/// with `Navigator.pop` when the person taps Save (null when they leave).
 ///
-/// Lets the user configure a medication schedule.
-/// Supports all 5 PRD schedule types:
-///   1. daily      — Every day at specified times
-///   2. weekdays   — Specific days of week
-///   3. cyclical   — N days on, N days off
-///   4. prn        — As needed (no fixed times)
-///   5. taper      — Gradually decreasing dose
+/// The five kinds of schedule:
+///  * daily: every day at the chosen times;
+///  * weekdays: chosen days of the week, at the chosen times;
+///  * cyclical: some days on, some days off, from a start date;
+///  * as needed (PRN): no times;
+///  * taper: steps that last some days each, with their own dose and times.
 ///
-/// Returns a Schedule object via Navigator.pop(context, schedule).
-///
-/// Usage: Call via Navigator.push, returns a Schedule object on save.
+/// Only what belongs to the chosen kind is saved: switching from one kind to
+/// another does not leave the first kind's days, cycle or steps in the result.
+/// A taper has no times of its own, so the times of its steps are saved as the
+/// schedule's times (the rules ask every schedule except as-needed for times).
 class SchedulePickerScreen extends StatefulWidget {
-  /// Optional initial schedule (for editing existing medication's schedule)
+  /// The schedule to change (null = a new one).
   final Schedule? initialSchedule;
 
   const SchedulePickerScreen({super.key, this.initialSchedule});
@@ -34,6 +38,11 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
   int? _cycleOff;
   DateTime? _cycleStart;
   List<TaperStep> _taperSteps = [];
+
+  /// One key per taper step, so a step keeps its typed numbers when another
+  /// step is removed.
+  List<Key> _stepKeys = [];
+
   MealRelation _mealRelation = MealRelation.noRelation;
   late DateTime _startDate;
   DateTime? _endDate;
@@ -41,16 +50,16 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
   @override
   void initState() {
     super.initState();
-    // Initialize from existing schedule (if editing)
-    if (widget.initialSchedule != null) {
-      final s = widget.initialSchedule!;
+    final s = widget.initialSchedule;
+    if (s != null) {
       _selectedType = s.type;
-      _times = List.from(s.times);
+      _times = _sortedUnique(s.times);
       _weekdays = List.from(s.weekdays);
       _cycleOn = s.cycleOn;
       _cycleOff = s.cycleOff;
       _cycleStart = s.cycleStart;
       _taperSteps = List.from(s.taperSteps);
+      _stepKeys = [for (final _ in _taperSteps) UniqueKey()];
       _mealRelation = s.mealRelation;
       _startDate = s.startDate;
       _endDate = s.endDate;
@@ -59,34 +68,73 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
     }
   }
 
+  static List<String> _sortedUnique(Iterable<String> times) {
+    return times.toSet().toList()..sort();
+  }
+
+  static String _hhmm(TimeOfDay time) {
+    return '${time.hour.toString().padLeft(2, '0')}:'
+        '${time.minute.toString().padLeft(2, '0')}';
+  }
+
   // ============================================================
   // SAVE
   // ============================================================
 
-  void _save() {
-    final schedule = Schedule(
-      type: _selectedType,
-      times: _times,
-      weekdays: _weekdays,
-      cycleOn: _cycleOn,
-      cycleOff: _cycleOff,
-      cycleStart: _cycleStart,
-      taperSteps: _taperSteps,
+  /// The schedule with only what belongs to the chosen kind.
+  Schedule _build() {
+    final type = _selectedType;
+    final usesTimes =
+        type == ScheduleType.daily ||
+        type == ScheduleType.weekdays ||
+        type == ScheduleType.cyclical;
+    final stepTimes = _sortedUnique([
+      for (final step in _taperSteps) ...step.times,
+    ]);
+
+    return Schedule(
+      type: type,
+      times: usesTimes
+          ? _times
+          : type == ScheduleType.taper
+          ? stepTimes
+          : const [],
+      weekdays: type == ScheduleType.weekdays ? _weekdays : const [],
+      cycleOn: type == ScheduleType.cyclical ? _cycleOn : null,
+      cycleOff: type == ScheduleType.cyclical ? _cycleOff : null,
+      cycleStart: type == ScheduleType.cyclical ? _cycleStart : null,
+      taperSteps: type == ScheduleType.taper ? _taperSteps : const [],
       mealRelation: _mealRelation,
       startDate: _startDate,
       endDate: _endDate,
     );
+  }
 
-    // Validate
-    final error = schedule.validate();
-    if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error), backgroundColor: AppColors.error),
-      );
+  void _save() {
+    final schedule = _build();
+    final problem = schedule.problem;
+    if (problem != null) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(ScheduleWords.problemText(l10n, problem)),
+            backgroundColor: AppColors.error,
+          ),
+        );
       return;
     }
-
     Navigator.of(context).pop(schedule);
+  }
+
+  void _selectType(ScheduleType type) {
+    setState(() {
+      _selectedType = type;
+      // A cycle needs a start date: begin it on the start date of the
+      // schedule (shown in the field, and changeable).
+      if (type == ScheduleType.cyclical) _cycleStart ??= _startDate;
+    });
   }
 
   // ============================================================
@@ -95,19 +143,22 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Schedule'),
+        title: Text(l10n.schedTitle),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         actions: [
           TextButton(
+            key: const Key('sched-save'),
             onPressed: _save,
-            child: const Text(
-              'Save',
-              style: TextStyle(
+            child: Text(
+              l10n.schedSave,
+              style: const TextStyle(
                 color: AppColors.formAccent,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
@@ -116,311 +167,353 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildTypeSelector(),
-            const SizedBox(height: 20),
-            ..._buildTypeSpecificFields(),
-            const SizedBox(height: 20),
-            _buildMealRelationSection(),
-            const SizedBox(height: 20),
-            _buildDateRangeSection(),
-            const SizedBox(height: 32),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // TYPE SELECTOR
-  // ============================================================
-
-  Widget _buildTypeSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Schedule Type',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        ...ScheduleType.values.map((type) => _buildTypeCard(type)),
-      ],
-    );
-  }
-
-  Widget _buildTypeCard(ScheduleType type) {
-    final isSelected = type == _selectedType;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        onTap: () => setState(() => _selectedType = type),
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.formAccent.withValues(alpha: 0.08)
-                : AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? AppColors.formAccent : AppColors.outline,
-              width: isSelected ? 1.5 : 1,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _heading(l10n.schedTypeTitle),
+                const SizedBox(height: 12),
+                for (final type in ScheduleType.values) _typeCard(type, l10n),
+                const SizedBox(height: 12),
+                ..._typeFields(l10n),
+                const SizedBox(height: 20),
+                _heading(l10n.schedMealTitle),
+                const SizedBox(height: 12),
+                _mealDropdown(l10n),
+                const SizedBox(height: 20),
+                _heading(l10n.schedDuration),
+                const SizedBox(height: 12),
+                _dateField(
+                  fieldKey: const Key('sched-start'),
+                  label: l10n.schedStartDate,
+                  value: _startDate,
+                  onPicked: (date) => setState(() => _startDate = date),
+                ),
+                const SizedBox(height: 12),
+                _dateField(
+                  fieldKey: const Key('sched-end'),
+                  label: l10n.schedEndDate,
+                  value: _endDate,
+                  onPicked: (date) => setState(() => _endDate = date),
+                  onCleared: () => setState(() => _endDate = null),
+                ),
+                const SizedBox(height: 32),
+              ],
             ),
           ),
-          child: Row(
-            children: [
-              Icon(
-                isSelected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                color: isSelected ? AppColors.formAccent : AppColors.fieldHint,
-                size: 22,
+        ),
+      ),
+    );
+  }
+
+  Widget _heading(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+
+  // ============================================================
+  // KIND OF SCHEDULE
+  // ============================================================
+
+  Widget _typeCard(ScheduleType type, AppLocalizations l10n) {
+    final isSelected = type == _selectedType;
+    final label = ScheduleWords.typeLabel(l10n, type);
+    final description = ScheduleWords.typeDescription(l10n, type);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: '$label. $description',
+        excludeSemantics: true,
+        onTap: () => _selectType(type),
+        child: InkWell(
+          key: Key('sched-type-${type.name}'),
+          onTap: () => _selectType(type),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? AppColors.formAccent.withValues(alpha: 0.08)
+                  : AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isSelected ? AppColors.formAccent : AppColors.outline,
+                width: isSelected ? 1.5 : 1,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      type.label,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? AppColors.formAccent
-                            : AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      type.description,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isSelected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: isSelected
+                      ? AppColors.formAccent
+                      : AppColors.fieldHint,
+                  size: 22,
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: isSelected
+                              ? AppColors.formAccent
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        description,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  // ============================================================
-  // TYPE-SPECIFIC FIELDS
-  // ============================================================
-
-  List<Widget> _buildTypeSpecificFields() {
+  List<Widget> _typeFields(AppLocalizations l10n) {
     switch (_selectedType) {
       case ScheduleType.daily:
-        return [_buildTimesSection()];
+        return [_timesSection(l10n)];
       case ScheduleType.weekdays:
         return [
-          _buildWeekdaysSection(),
+          _weekdaysSection(l10n),
           const SizedBox(height: 16),
-          _buildTimesSection(),
+          _timesSection(l10n),
         ];
       case ScheduleType.cyclical:
         return [
-          _buildCyclicalSection(),
+          _cycleSection(l10n),
           const SizedBox(height: 16),
-          _buildTimesSection(),
+          _timesSection(l10n),
         ];
       case ScheduleType.prn:
-        return [_buildPrnInfoCard()];
+        return [_prnCard(l10n)];
       case ScheduleType.taper:
-        return [_buildTaperSection()];
+        return [_taperSection(l10n)];
     }
   }
 
   // ============================================================
-  // TIMES SECTION (for daily, weekdays, cyclical, taper)
+  // TIMES
   // ============================================================
 
-  Widget _buildTimesSection() {
+  Widget _sectionHeader(String title, String action, VoidCallback onAction) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(child: _heading(title)),
+        // Flexible: a long label shortens instead of overflowing.
+        Flexible(
+          child: TextButton.icon(
+            onPressed: onAction,
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(action, maxLines: 1, overflow: TextOverflow.ellipsis),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.formAccent,
+              minimumSize: const Size(48, 48),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _emptyBox(String text, Key key) {
+    return Container(
+      key: key,
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(color: AppColors.fieldHint, fontSize: 13),
+      ),
+    );
+  }
+
+  Widget _timeChip(String hhmm, VoidCallback onDelete, {double size = 14}) {
+    return Chip(
+      key: Key('sched-time-$hhmm'),
+      label: Text(
+        ScheduleWords.time(context, hhmm),
+        style: TextStyle(fontSize: size),
+      ),
+      backgroundColor: AppColors.surface,
+      side: const BorderSide(color: AppColors.outline),
+      deleteIcon: const Icon(Icons.close, size: 18),
+      deleteButtonTooltipMessage: MaterialLocalizations.of(context)
+          .deleteButtonTooltip,
+      onDeleted: onDelete,
+    );
+  }
+
+  Widget _timesSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Times',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            TextButton.icon(
-              onPressed: _addTime,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Time'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.formAccent,
-              ),
-            ),
-          ],
-        ),
+        _sectionHeader(l10n.schedTimes, l10n.schedAddTime, _addTime),
         const SizedBox(height: 8),
         if (_times.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.outline),
-            ),
-            child: const Text(
-              'No times added. Tap "Add Time" to add a dosing time.',
-              style: TextStyle(color: AppColors.fieldHint, fontSize: 13),
-            ),
-          )
+          _emptyBox(l10n.schedNoTimes, const Key('sched-no-times'))
         else
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: _times.asMap().entries.map((entry) {
-              return Chip(
-                label: Text(entry.value),
-                backgroundColor: AppColors.surface,
-                side: const BorderSide(color: AppColors.outline),
-                deleteIcon: const Icon(Icons.close, size: 18),
-                onDeleted: () => setState(() => _times.removeAt(entry.key)),
-              );
-            }).toList(),
+            children: [
+              for (final time in _times)
+                _timeChip(time, () => setState(() => _times.remove(time))),
+            ],
           ),
       ],
     );
   }
 
-  Future<void> _addTime() async {
-    final TimeOfDay? picked = await showTimePicker(
+  Future<String?> _pickTime() async {
+    final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
-      helpText: 'Select dosing time',
+      helpText: AppLocalizations.of(context).schedPickTimeHelp,
     );
-    if (picked != null) {
-      final timeStr =
-          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-      setState(() => _times.add(timeStr));
-    }
+    return picked == null ? null : _hhmm(picked);
+  }
+
+  Future<void> _addTime() async {
+    final time = await _pickTime();
+    if (time == null || !mounted) return;
+    setState(() => _times = _sortedUnique([..._times, time]));
   }
 
   // ============================================================
-  // WEEKDAYS SECTION
+  // DAYS OF THE WEEK
   // ============================================================
 
-  Widget _buildWeekdaysSection() {
-    const dayLabels = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  Widget _weekdaysSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Days of Week',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        _heading(l10n.schedDaysOfWeek),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: List.generate(7, (i) {
-            final day = i + 1;
-            final isSelected = _weekdays.contains(day);
-            return ChoiceChip(
-              label: Text(dayLabels[day]),
-              selected: isSelected,
-              selectedColor: AppColors.formAccent,
-              labelStyle: TextStyle(
-                color: isSelected ? Colors.white : AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
+          children: [
+            for (var day = 1; day <= 7; day++)
+              ChoiceChip(
+                key: Key('sched-day-$day'),
+                label: Text(ScheduleWords.weekday(context, day)),
+                selected: _weekdays.contains(day),
+                selectedColor: AppColors.formAccent,
+                showCheckmark: false,
+                labelStyle: TextStyle(
+                  color: _weekdays.contains(day)
+                      ? Colors.white
+                      : AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (selected) {
+                  setState(() {
+                    if (selected) {
+                      _weekdays
+                        ..add(day)
+                        ..sort();
+                    } else {
+                      _weekdays.remove(day);
+                    }
+                  });
+                },
               ),
-              onSelected: (selected) {
-                setState(() {
-                  if (selected) {
-                    _weekdays.add(day);
-                    _weekdays.sort();
-                  } else {
-                    _weekdays.remove(day);
-                  }
-                });
-              },
-            );
-          }),
+          ],
         ),
       ],
     );
   }
 
   // ============================================================
-  // CYCLICAL SECTION
+  // CYCLE
   // ============================================================
 
-  Widget _buildCyclicalSection() {
+  Widget _cycleSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Cycle Settings',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        _heading(l10n.schedCycleTitle),
         const SizedBox(height: 12),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: _buildNumberField(
-                label: 'Days On',
-                value: _cycleOn,
-                onChanged: (v) => setState(() => _cycleOn = v),
-                hint: 'e.g., 21',
+              child: _numberField(
+                fieldKey: const Key('sched-cycle-on'),
+                label: l10n.schedDaysOn,
+                text: _cycleOn?.toString() ?? '',
+                hint: l10n.schedExample('21'),
+                onChanged: (text) => _cycleOn = int.tryParse(text),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildNumberField(
-                label: 'Days Off',
-                value: _cycleOff,
-                onChanged: (v) => setState(() => _cycleOff = v),
-                hint: 'e.g., 7',
+              child: _numberField(
+                fieldKey: const Key('sched-cycle-off'),
+                label: l10n.schedDaysOff,
+                text: _cycleOff?.toString() ?? '',
+                hint: l10n.schedExample('7'),
+                onChanged: (text) => _cycleOff = int.tryParse(text),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        _buildDateField(
-          label: 'Cycle Start Date',
+        _dateField(
+          fieldKey: const Key('sched-cycle-start'),
+          label: l10n.schedCycleStart,
           value: _cycleStart,
-          onChanged: (date) => setState(() => _cycleStart = date),
+          onPicked: (date) => setState(() => _cycleStart = date),
         ),
       ],
     );
   }
 
   // ============================================================
-  // PRN INFO CARD
+  // AS NEEDED
   // ============================================================
 
-  Widget _buildPrnInfoCard() {
+  Widget _prnCard(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -429,26 +522,26 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
         border: Border.all(color: AppColors.formAccent.withValues(alpha: 0.3)),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.info_outline, color: AppColors.formAccent),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
-                  'As Needed (PRN)',
-                  style: TextStyle(
+                  l10n.schedTypePrn,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppColors.formAccent,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
-                  'This medication will be taken as needed. '
-                  'No specific times are required. '
-                  'Add instructions in the medication details.',
-                  style: TextStyle(
+                  l10n.schedPrnBody,
+                  key: const Key('sched-prn-body'),
+                  style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
@@ -462,58 +555,27 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
   }
 
   // ============================================================
-  // TAPER SECTION
+  // TAPER
   // ============================================================
 
-  Widget _buildTaperSection() {
+  Widget _taperSection(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Taper Steps',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            TextButton.icon(
-              onPressed: _addTaperStep,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add Step'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.formAccent,
-              ),
-            ),
-          ],
-        ),
+        _sectionHeader(l10n.schedTaperTitle, l10n.schedAddStep, _addTaperStep),
         const SizedBox(height: 8),
         if (_taperSteps.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.outline),
-            ),
-            child: const Text(
-              'No taper steps. Add steps to gradually decrease the dose.',
-              style: TextStyle(color: AppColors.fieldHint, fontSize: 13),
-            ),
-          )
+          _emptyBox(l10n.schedNoSteps, const Key('sched-no-steps'))
         else
-          ..._taperSteps.asMap().entries.map((entry) {
-            return _buildTaperStepCard(entry.key, entry.value);
-          }),
+          for (var i = 0; i < _taperSteps.length; i++)
+            _taperStepCard(i, _taperSteps[i], l10n),
       ],
     );
   }
 
-  Widget _buildTaperStepCard(int index, TaperStep step) {
+  Widget _taperStepCard(int index, TaperStep step, AppLocalizations l10n) {
     return Card(
+      key: _stepKeys[index],
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -521,71 +583,90 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Step ${index + 1}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                Expanded(
+                  child: Text(
+                    l10n.schedStepN(index + 1),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, size: 20),
+                  key: Key('sched-step-delete-$index'),
+                  tooltip: l10n.schedDeleteStep(index + 1),
+                  icon: const Icon(Icons.delete_outline, size: 22),
                   color: AppColors.error,
-                  onPressed: () => setState(() => _taperSteps.removeAt(index)),
+                  onPressed: () => setState(() {
+                    _taperSteps.removeAt(index);
+                    _stepKeys.removeAt(index);
+                  }),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: _buildNumberField(
-                    label: 'Days',
-                    value: step.days,
-                    onChanged: (v) =>
-                        _updateTaperStep(index, step.copyWith(days: v ?? 0)),
-                    hint: 'e.g., 7',
+                  child: _numberField(
+                    fieldKey: Key('sched-step-days-$index'),
+                    label: l10n.schedStepDays,
+                    text: step.days.toString(),
+                    hint: l10n.schedExample('7'),
+                    onChanged: (text) => _updateStep(
+                      index,
+                      _taperSteps[index].copyWith(
+                        days: int.tryParse(text) ?? 0,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _buildNumberField(
-                    label: 'Dose Amount',
-                    value: step.doseAmount.toInt(),
-                    onChanged: (v) => _updateTaperStep(
+                  child: _numberField(
+                    fieldKey: Key('sched-step-dose-$index'),
+                    label: l10n.schedStepDose,
+                    text: _formatDose(step.doseAmount),
+                    hint: l10n.schedExample('2.5'),
+                    decimal: true,
+                    onChanged: (text) => _updateStep(
                       index,
-                      step.copyWith(doseAmount: v?.toDouble() ?? 0),
+                      _taperSteps[index].copyWith(
+                        doseAmount:
+                            double.tryParse(text.replaceAll(',', '.')) ?? 0,
+                      ),
                     ),
-                    hint: 'e.g., 5',
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            // Times for this taper step
             Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                ...step.times.map(
-                  (time) => Chip(
-                    label: Text(time, style: const TextStyle(fontSize: 12)),
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.outline),
-                    deleteIcon: const Icon(Icons.close, size: 16),
-                    onDeleted: () => _updateTaperStep(
+                for (final time in step.times)
+                  _timeChip(
+                    time,
+                    () => _updateStep(
                       index,
                       step.copyWith(
                         times: step.times.where((t) => t != time).toList(),
                       ),
+                      rebuild: true,
                     ),
+                    size: 12,
                   ),
-                ),
                 ActionChip(
-                  label: const Text('+ Time', style: TextStyle(fontSize: 12)),
-                  onPressed: () => _addTimeToTaperStep(index),
+                  key: Key('sched-step-addtime-$index'),
+                  label: Text(
+                    l10n.schedAddStepTime,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onPressed: () => _addTimeToStep(index),
                 ),
               ],
             ),
@@ -595,138 +676,114 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
     );
   }
 
+  static String _formatDose(double dose) {
+    if (dose == dose.truncateToDouble()) return dose.toInt().toString();
+    return dose.toString();
+  }
+
   void _addTaperStep() {
     setState(() {
       _taperSteps.add(
         const TaperStep(days: 7, doseAmount: 1, times: ['08:00']),
       );
+      _stepKeys.add(UniqueKey());
     });
   }
 
-  void _updateTaperStep(int index, TaperStep updated) {
-    setState(() {
+  /// Saves a changed step. The number fields keep their own text, so typing
+  /// does not rebuild them; [rebuild] is for changes the screen must show.
+  void _updateStep(int index, TaperStep updated, {bool rebuild = false}) {
+    if (rebuild) {
+      setState(() => _taperSteps[index] = updated);
+    } else {
       _taperSteps[index] = updated;
-    });
-  }
-
-  Future<void> _addTimeToTaperStep(int index) async {
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (picked != null) {
-      final timeStr =
-          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-      final step = _taperSteps[index];
-      _updateTaperStep(index, step.copyWith(times: [...step.times, timeStr]));
     }
   }
 
-  // ============================================================
-  // MEAL RELATION SECTION
-  // ============================================================
-
-  Widget _buildMealRelationSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Meal Relation',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<MealRelation>(
-          initialValue: _mealRelation,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: AppColors.surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.outline),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
-            ),
-          ),
-          items: MealRelation.values.map((relation) {
-            return DropdownMenuItem(
-              value: relation,
-              child: Text(relation.label),
-            );
-          }).toList(),
-          onChanged: (value) {
-            if (value != null) {
-              setState(() => _mealRelation = value);
-            }
-          },
-        ),
-      ],
+  Future<void> _addTimeToStep(int index) async {
+    final time = await _pickTime();
+    if (time == null || !mounted) return;
+    final step = _taperSteps[index];
+    _updateStep(
+      index,
+      step.copyWith(times: _sortedUnique([...step.times, time])),
+      rebuild: true,
     );
   }
 
   // ============================================================
-  // DATE RANGE SECTION
+  // MEAL RELATION
   // ============================================================
 
-  Widget _buildDateRangeSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Duration',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+  Widget _mealDropdown(AppLocalizations l10n) {
+    return DropdownButtonFormField<MealRelation>(
+      key: const Key('sched-meal'),
+      initialValue: _mealRelation,
+      isExpanded: true,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: AppColors.surface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.outline),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
+      ),
+      items: [
+        for (final relation in MealRelation.values)
+          DropdownMenuItem(
+            value: relation,
+            child: Text(ScheduleWords.mealLabel(l10n, relation)),
           ),
-        ),
-        const SizedBox(height: 12),
-        _buildDateField(
-          label: 'Start Date',
-          value: _startDate,
-          onChanged: (date) => setState(() => _startDate = date),
-        ),
-        const SizedBox(height: 12),
-        _buildDateField(
-          label: 'End Date (optional)',
-          value: _endDate,
-          onChanged: (date) => setState(() => _endDate = date),
-          clearable: true,
-        ),
       ],
+      onChanged: (value) {
+        if (value != null) setState(() => _mealRelation = value);
+      },
     );
   }
 
   // ============================================================
-  // REUSABLE FIELD WIDGETS
+  // FIELDS
   // ============================================================
 
-  Widget _buildNumberField({
+  Widget _label(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textSecondary,
+      ),
+    );
+  }
+
+  /// A field for a whole number (or a decimal one). It keeps its own text; the
+  /// number is handed to [onChanged] as typed, without rebuilding the screen.
+  Widget _numberField({
+    required Key fieldKey,
     required String label,
-    required int? value,
-    required ValueChanged<int?> onChanged,
+    required String text,
+    required ValueChanged<String> onChanged,
     String? hint,
+    bool decimal = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-          ),
-        ),
+        _label(label),
         const SizedBox(height: 6),
         TextFormField(
-          initialValue: value?.toString() ?? '',
-          keyboardType: TextInputType.number,
+          key: fieldKey,
+          initialValue: text,
+          keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(
+              decimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]'),
+            ),
+          ],
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(color: AppColors.fieldHint),
@@ -738,85 +795,88 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
-              vertical: 10,
+              vertical: 12,
             ),
           ),
-          onChanged: (text) {
-            final parsed = int.tryParse(text);
-            onChanged(parsed);
-          },
+          onChanged: onChanged,
         ),
       ],
     );
   }
 
-  Widget _buildDateField({
+  Widget _dateField({
+    required Key fieldKey,
     required String label,
     required DateTime? value,
-    required ValueChanged<DateTime> onChanged,
-    bool clearable = false,
+    required ValueChanged<DateTime> onPicked,
+    VoidCallback? onCleared,
   }) {
+    final l10n = AppLocalizations.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-          ),
-        ),
+        _label(label),
         const SizedBox(height: 6),
-        InkWell(
-          onTap: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: value ?? DateTime.now(),
-              firstDate: DateTime(2020),
-              lastDate: DateTime(2100),
-            );
-            if (picked != null) {
-              onChanged(picked);
-            }
-          },
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.outline),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.calendar_today,
-                  size: 18,
-                  color: AppColors.fieldHint,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    value != null
-                        ? '${value.day}/${value.month}/${value.year}'
-                        : 'Select date',
-                    style: TextStyle(
-                      color: value != null
-                          ? AppColors.textPrimary
-                          : AppColors.fieldHint,
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.outline),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  key: fieldKey,
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: value ?? DateTime.now(),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) onPicked(picked);
+                  },
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today,
+                            size: 18,
+                            color: AppColors.fieldHint,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              value != null
+                                  ? ScheduleWords.date(context, value)
+                                  : l10n.schedSelectDate,
+                              style: TextStyle(
+                                color: value != null
+                                    ? AppColors.textPrimary
+                                    : AppColors.fieldHint,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-                if (clearable && value != null)
-                  IconButton(
-                    icon: const Icon(Icons.clear, size: 18),
-                    onPressed: () => setState(() {}),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-              ],
-            ),
+              ),
+              if (onCleared != null && value != null)
+                IconButton(
+                  key: Key('${(fieldKey as ValueKey).value}-clear'),
+                  tooltip: l10n.schedClearDate,
+                  icon: const Icon(Icons.clear, size: 20),
+                  onPressed: onCleared,
+                ),
+            ],
           ),
         ),
       ],

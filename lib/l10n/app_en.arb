@@ -2436,5 +2436,72 @@
   "vitalsAddTimeNote": "Starts at the current time on your phone",
   "vitalsAddTip": "Measure at about the same time each day so your readings are easy to compare.",
   "vitalsAddTipBp": "For blood pressure, sit and rest for about 5 minutes before measuring.",
-  "vitalsAddSave": "Save Entry"
+  "vitalsAddSave": "Save Entry",
+  "schedTitle": "Schedule",
+  "schedSave": "Save",
+  "schedTypeTitle": "Schedule Type",
+  "schedTypeDaily": "Daily",
+  "schedTypeWeekdays": "Specific Days",
+  "schedTypeCyclical": "Cyclical (On/Off)",
+  "schedTypePrn": "As Needed (PRN)",
+  "schedTypeTaper": "Tapering",
+  "schedDescDaily": "Every day at fixed times",
+  "schedDescWeekdays": "Specific days of the week",
+  "schedDescCyclical": "Some days on, some days off",
+  "schedDescPrn": "Take only when needed",
+  "schedDescTaper": "Gradually decrease the dose",
+  "schedTimes": "Times",
+  "schedAddTime": "Add Time",
+  "schedNoTimes": "No times added. Tap \"Add Time\" to add a dosing time.",
+  "schedPickTimeHelp": "Select dosing time",
+  "schedDaysOfWeek": "Days of Week",
+  "schedCycleTitle": "Cycle Settings",
+  "schedDaysOn": "Days On",
+  "schedDaysOff": "Days Off",
+  "schedCycleStart": "Cycle Start Date",
+  "schedExample": "e.g., {value}",
+  "@schedExample": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "schedPrnBody": "This medicine is taken only when needed, so no times are needed. Add directions in the medication details.",
+  "schedTaperTitle": "Taper Steps",
+  "schedAddStep": "Add Step",
+  "schedNoSteps": "No taper steps. Add steps to gradually decrease the dose.",
+  "schedStepN": "Step {n}",
+  "@schedStepN": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "schedStepDays": "Days",
+  "schedStepDose": "Dose Amount",
+  "schedAddStepTime": "+ Time",
+  "schedDeleteStep": "Delete step {n}",
+  "@schedDeleteStep": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "schedMealTitle": "Meal Relation",
+  "schedMealBefore": "Before meal",
+  "schedMealAfter": "After meal",
+  "schedMealWith": "With meal",
+  "schedMealNone": "No specific relation",
+  "schedDuration": "Duration",
+  "schedStartDate": "Start Date",
+  "schedEndDate": "End Date (optional)",
+  "schedSelectDate": "Select date",
+  "schedClearDate": "Clear date",
+  "schedErrNeedTime": "Add at least one dosing time.",
+  "schedErrNeedDay": "Choose at least one day of the week.",
+  "schedErrNeedCycle": "Enter the days on, the days off and the cycle start date.",
+  "schedErrCycleNotPositive": "Days on and days off must be more than zero.",
+  "schedErrNeedStep": "Add at least one taper step.",
+  "schedErrStepDays": "Each taper step needs more than zero days.",
+  "schedErrStepDose": "Each taper step needs a dose above zero.",
+  "schedErrStepTime": "Each taper step needs at least one time.",
+  "schedErrEndBeforeStart": "The end date cannot be before the start date.",
+  "schedErrInvalid": "This schedule is not valid."
 }

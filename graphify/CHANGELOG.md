@@ -514,3 +514,16 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Also fixed: the footer line "Your safety always comes first" on the warning screen could overflow on a narrow phone (found by the new tests).
 - Tests (31): results without invented labels, the newest search wins, no results, failed search + retry, clear, choosing a result (clean, duplicate, interaction, unreadable medicines with Cancel / Try again / Continue), and the screen in 5 languages x 320 / 390 / 768 plus the translated dialog.
 - Noted for Step 4 (interaction warning): the warning screen is English only, shows the form "Oral Tablet" for every medicine, and the interaction list matches exact lowercase names ("warfarin-aspirin"), so a catalog name like "Warfarin 5 MG Oral Tablet" matches nothing.
+
+## Meds - step 3b (Schedule picker)
+- The whole screen is in the app language (en / es / fr / ar / hi): title, the five kinds with their descriptions, times, days of the week, cycle fields, as-needed text, taper steps, meal relation, duration and every message. Times follow the language ("8:00 PM" or "20:00"), weekday names and dates too (dates were written "24/11/2026"; now "Nov 24, 2026" / "24 nov 2026" ...). The error messages come from the model as codes (`Schedule.problem`) and are written by the screen in the app language; the English `validate()` text stays for logs and tests.
+- Bugs found while reading the screen and fixed:
+  - **A taper schedule could never be saved**: the rules (and the model) want times on every schedule except as-needed, but the taper screen has no times of its own. The times of the steps are now saved as the schedule's times.
+  - **Taper doses lost their decimals** (2.5 became 2, so a 0.5 dose became 0 and was refused). The dose field now takes decimals ("2.5" or "2,5").
+  - **The end date could not be cleared** (the clear button did nothing). It works now.
+  - **Leftovers of another kind were saved**: switching from "specific days" to "daily" kept the days, cycle and taper steps in the saved schedule. Only what belongs to the chosen kind is saved.
+  - **Removing a taper step showed the next step's numbers in the wrong card** (the fields were not keyed). Each step keeps its own numbers now.
+  - Times can no longer be added twice and are kept in order; an end date before the start date is refused in words; choosing "cyclical" fills the cycle start with the schedule's start date (shown, and changeable).
+- Screen readers and tapping: the five kinds are announced as selectable buttons with their description; chips and the delete / add buttons are 48 px; the screen stays a readable column on a tablet. The screen stays one file, as decided.
+- Tests (45): save paths for every kind, only-relevant-fields, messages, adding / removing / de-duplicating times, cycle, taper (decimals, step times, removing a step), end date clear and order, dates not as d/m/y, and every kind in 5 languages x 320 / 390 / 768 plus the translated message. Checked on the emulator (English).
+- Not changed here (next, 3c): the Manual add and Edit screens still show the English kind name ("Daily") under "Schedule" and use their own English messages; the medicine screen's English "Type" / "Meal Relation" rows are Step 4.

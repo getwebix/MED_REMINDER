@@ -8455,6 +8455,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Entry'**
   String get vitalsAddSave;
+
+  /// No description provided for @schedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get schedTitle;
+
+  /// No description provided for @schedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get schedSave;
+
+  /// No description provided for @schedTypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Type'**
+  String get schedTypeTitle;
+
+  /// No description provided for @schedTypeDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get schedTypeDaily;
+
+  /// No description provided for @schedTypeWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific Days'**
+  String get schedTypeWeekdays;
+
+  /// No description provided for @schedTypeCyclical.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyclical (On/Off)'**
+  String get schedTypeCyclical;
+
+  /// No description provided for @schedTypePrn.
+  ///
+  /// In en, this message translates to:
+  /// **'As Needed (PRN)'**
+  String get schedTypePrn;
+
+  /// No description provided for @schedTypeTaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Tapering'**
+  String get schedTypeTaper;
+
+  /// No description provided for @schedDescDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at fixed times'**
+  String get schedDescDaily;
+
+  /// No description provided for @schedDescWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific days of the week'**
+  String get schedDescWeekdays;
+
+  /// No description provided for @schedDescCyclical.
+  ///
+  /// In en, this message translates to:
+  /// **'Some days on, some days off'**
+  String get schedDescCyclical;
+
+  /// No description provided for @schedDescPrn.
+  ///
+  /// In en, this message translates to:
+  /// **'Take only when needed'**
+  String get schedDescPrn;
+
+  /// No description provided for @schedDescTaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradually decrease the dose'**
+  String get schedDescTaper;
+
+  /// No description provided for @schedTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Times'**
+  String get schedTimes;
+
+  /// No description provided for @schedAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Time'**
+  String get schedAddTime;
+
+  /// No description provided for @schedNoTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'No times added. Tap \"Add Time\" to add a dosing time.'**
+  String get schedNoTimes;
+
+  /// No description provided for @schedPickTimeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Select dosing time'**
+  String get schedPickTimeHelp;
+
+  /// No description provided for @schedDaysOfWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of Week'**
+  String get schedDaysOfWeek;
+
+  /// No description provided for @schedCycleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle Settings'**
+  String get schedCycleTitle;
+
+  /// No description provided for @schedDaysOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Days On'**
+  String get schedDaysOn;
+
+  /// No description provided for @schedDaysOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Days Off'**
+  String get schedDaysOff;
+
+  /// No description provided for @schedCycleStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle Start Date'**
+  String get schedCycleStart;
+
+  /// No description provided for @schedExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., {value}'**
+  String schedExample(String value);
+
+  /// No description provided for @schedPrnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This medicine is taken only when needed, so no times are needed. Add directions in the medication details.'**
+  String get schedPrnBody;
+
+  /// No description provided for @schedTaperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper Steps'**
+  String get schedTaperTitle;
+
+  /// No description provided for @schedAddStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Step'**
+  String get schedAddStep;
+
+  /// No description provided for @schedNoSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'No taper steps. Add steps to gradually decrease the dose.'**
+  String get schedNoSteps;
+
+  /// No description provided for @schedStepN.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n}'**
+  String schedStepN(int n);
+
+  /// No description provided for @schedStepDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get schedStepDays;
+
+  /// No description provided for @schedStepDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose Amount'**
+  String get schedStepDose;
+
+  /// No description provided for @schedAddStepTime.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Time'**
+  String get schedAddStepTime;
+
+  /// No description provided for @schedDeleteStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete step {n}'**
+  String schedDeleteStep(int n);
+
+  /// No description provided for @schedMealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal Relation'**
+  String get schedMealTitle;
+
+  /// No description provided for @schedMealBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before meal'**
+  String get schedMealBefore;
+
+  /// No description provided for @schedMealAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After meal'**
+  String get schedMealAfter;
+
+  /// No description provided for @schedMealWith.
+  ///
+  /// In en, this message translates to:
+  /// **'With meal'**
+  String get schedMealWith;
+
+  /// No description provided for @schedMealNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No specific relation'**
+  String get schedMealNone;
+
+  /// No description provided for @schedDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get schedDuration;
+
+  /// No description provided for @schedStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get schedStartDate;
+
+  /// No description provided for @schedEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End Date (optional)'**
+  String get schedEndDate;
+
+  /// No description provided for @schedSelectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get schedSelectDate;
+
+  /// No description provided for @schedClearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get schedClearDate;
+
+  /// No description provided for @schedErrNeedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one dosing time.'**
+  String get schedErrNeedTime;
+
+  /// No description provided for @schedErrNeedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day of the week.'**
+  String get schedErrNeedDay;
+
+  /// No description provided for @schedErrNeedCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the days on, the days off and the cycle start date.'**
+  String get schedErrNeedCycle;
+
+  /// No description provided for @schedErrCycleNotPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Days on and days off must be more than zero.'**
+  String get schedErrCycleNotPositive;
+
+  /// No description provided for @schedErrNeedStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one taper step.'**
+  String get schedErrNeedStep;
+
+  /// No description provided for @schedErrStepDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Each taper step needs more than zero days.'**
+  String get schedErrStepDays;
+
+  /// No description provided for @schedErrStepDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Each taper step needs a dose above zero.'**
+  String get schedErrStepDose;
+
+  /// No description provided for @schedErrStepTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Each taper step needs at least one time.'**
+  String get schedErrStepTime;
+
+  /// No description provided for @schedErrEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date cannot be before the start date.'**
+  String get schedErrEndBeforeStart;
+
+  /// No description provided for @schedErrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This schedule is not valid.'**
+  String get schedErrInvalid;
 }
 
 class _AppLocalizationsDelegate

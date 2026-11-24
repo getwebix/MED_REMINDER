@@ -4966,4 +4966,172 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get vitalsAddSave => 'Guardar registro';
+
+  @override
+  String get schedTitle => 'Horario';
+
+  @override
+  String get schedSave => 'Guardar';
+
+  @override
+  String get schedTypeTitle => 'Tipo de horario';
+
+  @override
+  String get schedTypeDaily => 'Diario';
+
+  @override
+  String get schedTypeWeekdays => 'Días concretos';
+
+  @override
+  String get schedTypeCyclical => 'Cíclico (días con y sin toma)';
+
+  @override
+  String get schedTypePrn => 'Según necesidad (PRN)';
+
+  @override
+  String get schedTypeTaper => 'Reducción gradual';
+
+  @override
+  String get schedDescDaily => 'Todos los días a horas fijas';
+
+  @override
+  String get schedDescWeekdays => 'Días concretos de la semana';
+
+  @override
+  String get schedDescCyclical => 'Unos días sí y otros no';
+
+  @override
+  String get schedDescPrn => 'Tomar solo cuando haga falta';
+
+  @override
+  String get schedDescTaper => 'Reducir la dosis poco a poco';
+
+  @override
+  String get schedTimes => 'Horas';
+
+  @override
+  String get schedAddTime => 'Añadir hora';
+
+  @override
+  String get schedNoTimes =>
+      'Aún no hay horas. Toca «Añadir hora» para agregar una.';
+
+  @override
+  String get schedPickTimeHelp => 'Elige la hora de la dosis';
+
+  @override
+  String get schedDaysOfWeek => 'Días de la semana';
+
+  @override
+  String get schedCycleTitle => 'Ajustes del ciclo';
+
+  @override
+  String get schedDaysOn => 'Días con toma';
+
+  @override
+  String get schedDaysOff => 'Días sin toma';
+
+  @override
+  String get schedCycleStart => 'Inicio del ciclo';
+
+  @override
+  String schedExample(String value) {
+    return 'p. ej., $value';
+  }
+
+  @override
+  String get schedPrnBody =>
+      'Este medicamento se toma solo cuando hace falta, así que no necesita horas. Añade las indicaciones en los detalles del medicamento.';
+
+  @override
+  String get schedTaperTitle => 'Pasos de la reducción';
+
+  @override
+  String get schedAddStep => 'Añadir paso';
+
+  @override
+  String get schedNoSteps =>
+      'Sin pasos. Añade pasos para reducir la dosis poco a poco.';
+
+  @override
+  String schedStepN(int n) {
+    return 'Paso $n';
+  }
+
+  @override
+  String get schedStepDays => 'Días';
+
+  @override
+  String get schedStepDose => 'Cantidad por dosis';
+
+  @override
+  String get schedAddStepTime => '+ Hora';
+
+  @override
+  String schedDeleteStep(int n) {
+    return 'Eliminar el paso $n';
+  }
+
+  @override
+  String get schedMealTitle => 'Relación con las comidas';
+
+  @override
+  String get schedMealBefore => 'Antes de comer';
+
+  @override
+  String get schedMealAfter => 'Después de comer';
+
+  @override
+  String get schedMealWith => 'Con la comida';
+
+  @override
+  String get schedMealNone => 'Sin relación concreta';
+
+  @override
+  String get schedDuration => 'Duración';
+
+  @override
+  String get schedStartDate => 'Fecha de inicio';
+
+  @override
+  String get schedEndDate => 'Fecha de fin (opcional)';
+
+  @override
+  String get schedSelectDate => 'Elige una fecha';
+
+  @override
+  String get schedClearDate => 'Borrar la fecha';
+
+  @override
+  String get schedErrNeedTime => 'Añade al menos una hora de dosis.';
+
+  @override
+  String get schedErrNeedDay => 'Elige al menos un día de la semana.';
+
+  @override
+  String get schedErrNeedCycle =>
+      'Indica los días con toma, los días sin toma y el inicio del ciclo.';
+
+  @override
+  String get schedErrCycleNotPositive =>
+      'Los días con y sin toma deben ser más de cero.';
+
+  @override
+  String get schedErrNeedStep => 'Añade al menos un paso.';
+
+  @override
+  String get schedErrStepDays => 'Cada paso necesita más de cero días.';
+
+  @override
+  String get schedErrStepDose => 'Cada paso necesita una dosis mayor que cero.';
+
+  @override
+  String get schedErrStepTime => 'Cada paso necesita al menos una hora.';
+
+  @override
+  String get schedErrEndBeforeStart =>
+      'La fecha de fin no puede ser anterior a la de inicio.';
+
+  @override
+  String get schedErrInvalid => 'Este horario no es válido.';
 }

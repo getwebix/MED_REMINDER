@@ -142,72 +142,89 @@ class Schedule {
     );
   }
 
-  /// Helper: validate schedule shape (matches firestore.rules logic)
-  /// Returns null if valid, error message if invalid.
-  String? validate() {
+  /// What is wrong with this schedule, or null when it is valid (the same
+  /// checks as firestore.rules). The screens turn the problem into words in the
+  /// app language.
+  ScheduleProblem? get problem {
     // PRN type: no times required
-    if (type == ScheduleType.prn) {
-      return null;
-    }
+    if (type == ScheduleType.prn) return null;
 
-    // All other types require at least one time
+    // All other types (the taper too) need at least one time.
     if (times.isEmpty) {
-      return 'Schedule must have at least one time (HH:mm)';
+      return type == ScheduleType.taper
+          ? ScheduleProblem.taperStepTime
+          : ScheduleProblem.noTime;
     }
 
-    // Weekdays type: must have at least one weekday
     if (type == ScheduleType.weekdays && weekdays.isEmpty) {
-      return 'Weekdays schedule must specify at least one day';
+      return ScheduleProblem.noWeekday;
     }
 
-    // Cyclical type: must have cycleOn + cycleOff + cycleStart
     if (type == ScheduleType.cyclical) {
       if (cycleOn == null || cycleOff == null || cycleStart == null) {
-        return 'Cyclical schedule requires cycleOn, cycleOff, and cycleStart';
+        return ScheduleProblem.cycleIncomplete;
       }
       if (cycleOn! <= 0 || cycleOff! <= 0) {
-        return 'cycleOn and cycleOff must be positive integers';
+        return ScheduleProblem.cycleNotPositive;
       }
     }
 
-    // Taper type: must have at least one taper step
     if (type == ScheduleType.taper) {
-      if (taperSteps.isEmpty) {
-        return 'Taper schedule must have at least one step';
-      }
+      if (taperSteps.isEmpty) return ScheduleProblem.noTaperStep;
       for (final step in taperSteps) {
-        if (step.days <= 0) {
-          return 'Each taper step must have days > 0';
-        }
-        if (step.doseAmount <= 0) {
-          return 'Each taper step must have doseAmount > 0';
-        }
-        if (step.times.isEmpty) {
-          return 'Each taper step must have at least one time';
-        }
+        if (step.days <= 0) return ScheduleProblem.taperStepDays;
+        if (step.doseAmount <= 0) return ScheduleProblem.taperStepDose;
+        if (step.times.isEmpty) return ScheduleProblem.taperStepTime;
       }
     }
 
-    // Validate times format (HH:mm, 24-hour)
+    // Times in HH:mm, 24-hour.
     for (final time in times) {
       if (!RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$').hasMatch(time)) {
-        return 'Invalid time format: $time. Expected HH:mm (24-hour)';
+        return ScheduleProblem.badTime;
       }
     }
 
-    // Validate weekdays range (1-7)
     for (final day in weekdays) {
-      if (day < 1 || day > 7) {
-        return 'Invalid weekday: $day. Must be 1 (Mon) to 7 (Sun)';
-      }
+      if (day < 1 || day > 7) return ScheduleProblem.badWeekday;
     }
 
-    // EndDate >= startDate
     if (endDate != null && endDate!.isBefore(startDate)) {
-      return 'endDate must be on or after startDate';
+      return ScheduleProblem.endBeforeStart;
     }
 
-    return null; // Valid
+    return null;
+  }
+
+  /// English text of [problem] (for logs and tests; screens use the app
+  /// language), or null when the schedule is valid.
+  String? validate() {
+    switch (problem) {
+      case null:
+        return null;
+      case ScheduleProblem.noTime:
+        return 'Schedule must have at least one time (HH:mm)';
+      case ScheduleProblem.noWeekday:
+        return 'Weekdays schedule must specify at least one day';
+      case ScheduleProblem.cycleIncomplete:
+        return 'Cyclical schedule requires cycleOn, cycleOff, and cycleStart';
+      case ScheduleProblem.cycleNotPositive:
+        return 'cycleOn and cycleOff must be positive integers';
+      case ScheduleProblem.noTaperStep:
+        return 'Taper schedule must have at least one step';
+      case ScheduleProblem.taperStepDays:
+        return 'Each taper step must have days > 0';
+      case ScheduleProblem.taperStepDose:
+        return 'Each taper step must have doseAmount > 0';
+      case ScheduleProblem.taperStepTime:
+        return 'Each taper step must have at least one time';
+      case ScheduleProblem.badTime:
+        return 'Invalid time format. Expected HH:mm (24-hour)';
+      case ScheduleProblem.badWeekday:
+        return 'Invalid weekday. Must be 1 (Mon) to 7 (Sun)';
+      case ScheduleProblem.endBeforeStart:
+        return 'endDate must be on or after startDate';
+    }
   }
 
   /// Helper: human-readable description of the schedule
@@ -281,6 +298,21 @@ class TaperStep {
   @override
   String toString() =>
       'TaperStep(days: $days, doseAmount: $doseAmount, times: $times)';
+}
+
+/// What can be wrong with a [Schedule] (see [Schedule.problem]).
+enum ScheduleProblem {
+  noTime,
+  noWeekday,
+  cycleIncomplete,
+  cycleNotPositive,
+  noTaperStep,
+  taperStepDays,
+  taperStepDose,
+  taperStepTime,
+  badTime,
+  badWeekday,
+  endBeforeStart,
 }
 
 /// Schedule type enum — corresponds to PRD's 5 schedule types.

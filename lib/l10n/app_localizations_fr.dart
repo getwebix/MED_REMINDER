@@ -4990,4 +4990,174 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vitalsAddSave => 'Enregistrer';
+
+  @override
+  String get schedTitle => 'Planning';
+
+  @override
+  String get schedSave => 'Enregistrer';
+
+  @override
+  String get schedTypeTitle => 'Type de planning';
+
+  @override
+  String get schedTypeDaily => 'Quotidien';
+
+  @override
+  String get schedTypeWeekdays => 'Jours précis';
+
+  @override
+  String get schedTypeCyclical => 'Cyclique (jours avec et sans prise)';
+
+  @override
+  String get schedTypePrn => 'Si besoin (PRN)';
+
+  @override
+  String get schedTypeTaper => 'Diminution progressive';
+
+  @override
+  String get schedDescDaily => 'Tous les jours à heures fixes';
+
+  @override
+  String get schedDescWeekdays => 'Certains jours de la semaine';
+
+  @override
+  String get schedDescCyclical =>
+      'Quelques jours avec, puis quelques jours sans';
+
+  @override
+  String get schedDescPrn => 'À prendre seulement si besoin';
+
+  @override
+  String get schedDescTaper => 'Diminuer la dose progressivement';
+
+  @override
+  String get schedTimes => 'Heures';
+
+  @override
+  String get schedAddTime => 'Ajouter une heure';
+
+  @override
+  String get schedNoTimes =>
+      'Aucune heure ajoutée. Touchez « Ajouter une heure » pour en ajouter une.';
+
+  @override
+  String get schedPickTimeHelp => 'Choisissez l\'heure de la prise';
+
+  @override
+  String get schedDaysOfWeek => 'Jours de la semaine';
+
+  @override
+  String get schedCycleTitle => 'Réglages du cycle';
+
+  @override
+  String get schedDaysOn => 'Jours avec prise';
+
+  @override
+  String get schedDaysOff => 'Jours sans prise';
+
+  @override
+  String get schedCycleStart => 'Début du cycle';
+
+  @override
+  String schedExample(String value) {
+    return 'ex. : $value';
+  }
+
+  @override
+  String get schedPrnBody =>
+      'Ce médicament se prend seulement si besoin, aucune heure n\'est donc nécessaire. Ajoutez les consignes dans les détails du médicament.';
+
+  @override
+  String get schedTaperTitle => 'Étapes de la diminution';
+
+  @override
+  String get schedAddStep => 'Ajouter une étape';
+
+  @override
+  String get schedNoSteps =>
+      'Aucune étape. Ajoutez des étapes pour diminuer la dose progressivement.';
+
+  @override
+  String schedStepN(int n) {
+    return 'Étape $n';
+  }
+
+  @override
+  String get schedStepDays => 'Jours';
+
+  @override
+  String get schedStepDose => 'Quantité par prise';
+
+  @override
+  String get schedAddStepTime => '+ Heure';
+
+  @override
+  String schedDeleteStep(int n) {
+    return 'Supprimer l\'étape $n';
+  }
+
+  @override
+  String get schedMealTitle => 'Rapport aux repas';
+
+  @override
+  String get schedMealBefore => 'Avant le repas';
+
+  @override
+  String get schedMealAfter => 'Après le repas';
+
+  @override
+  String get schedMealWith => 'Pendant le repas';
+
+  @override
+  String get schedMealNone => 'Aucun rapport précis';
+
+  @override
+  String get schedDuration => 'Durée';
+
+  @override
+  String get schedStartDate => 'Date de début';
+
+  @override
+  String get schedEndDate => 'Date de fin (facultatif)';
+
+  @override
+  String get schedSelectDate => 'Choisissez une date';
+
+  @override
+  String get schedClearDate => 'Effacer la date';
+
+  @override
+  String get schedErrNeedTime => 'Ajoutez au moins une heure de prise.';
+
+  @override
+  String get schedErrNeedDay => 'Choisissez au moins un jour de la semaine.';
+
+  @override
+  String get schedErrNeedCycle =>
+      'Indiquez les jours avec prise, les jours sans prise et le début du cycle.';
+
+  @override
+  String get schedErrCycleNotPositive =>
+      'Les jours avec et sans prise doivent être supérieurs à zéro.';
+
+  @override
+  String get schedErrNeedStep => 'Ajoutez au moins une étape.';
+
+  @override
+  String get schedErrStepDays => 'Chaque étape doit durer plus de zéro jour.';
+
+  @override
+  String get schedErrStepDose =>
+      'Chaque étape doit avoir une dose supérieure à zéro.';
+
+  @override
+  String get schedErrStepTime => 'Chaque étape doit avoir au moins une heure.';
+
+  @override
+  String get schedErrEndBeforeStart =>
+      'La date de fin ne peut pas précéder la date de début.';
+
+  @override
+  String get schedErrInvalid => 'Ce planning n\'est pas valide.';
 }
