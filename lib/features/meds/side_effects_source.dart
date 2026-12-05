@@ -14,6 +14,13 @@ abstract class SideEffectsSource {
   /// are only labels: if they cannot be read the entries still come back,
   /// just without the medicine line.
   Future<List<SideEffectEntry>> load(String profileId);
+
+  /// Removes one entry (only its creator or the profile owner may).
+  Future<void> delete(String profileId, String id);
+
+  /// Changes the note of one entry (null or empty removes it). Only the note
+  /// of a saved entry can change.
+  Future<void> updateNote(String profileId, String id, String? note);
 }
 
 /// The real source: `profiles/{profileId}/symptoms` and the medications.
@@ -36,5 +43,15 @@ class FirebaseSideEffectsSource implements SideEffectsSource {
     }
 
     return SideEffectsData.fromSymptoms(symptoms, labels);
+  }
+
+  @override
+  Future<void> delete(String profileId, String id) {
+    return FirebaseSymptomRepository.instance.delete(profileId, id);
+  }
+
+  @override
+  Future<void> updateNote(String profileId, String id, String? note) {
+    return FirebaseSymptomRepository.instance.updateNotes(profileId, id, note);
   }
 }

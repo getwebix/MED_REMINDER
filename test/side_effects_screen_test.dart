@@ -28,6 +28,12 @@ class FakeSideEffects implements SideEffectsSource {
     if (error != null) throw error!;
     return byProfile[profileId] ?? const [];
   }
+
+  @override
+  Future<void> delete(String profileId, String id) async {}
+
+  @override
+  Future<void> updateNote(String profileId, String id, String? note) async {}
 }
 
 SideEffectEntry entry(

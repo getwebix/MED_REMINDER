@@ -1587,5 +1587,15 @@
   "warnCardAllergy": "Este medicamento coincide con una alergia registrada",
   "warnExplainAllergy": "{drug} coincide con una alergia registrada: {allergens}. Tomarlo podría provocar una reacción alérgica.",
   "warnDisclaimerAllergy": "Esta comprobación solo compara nombres. No conoce medicamentos relacionados, así que la ausencia de aviso no significa que no haya riesgo. Consulta a tu médico o farmacéutico.",
-  "addAllergyDuplicate": "{name} ya está en tu lista de alergias."
+  "addAllergyDuplicate": "{name} ya está en tu lista de alergias.",
+  "sideEffectsMedicineUnknown": "No se encuentra el medicamento vinculado",
+  "sideEffectsDelete": "Eliminar entrada",
+  "sideEffectsDeleteTitle": "¿Eliminar {symptom}?",
+  "sideEffectsDeleteBody": "Se elimina de los efectos secundarios de este perfil y no aparecerá en los informes que se hagan después.",
+  "sideEffectsDeleteConfirm": "Eliminar",
+  "sideEffectsDeleted": "Entrada eliminada",
+  "sideEffectsEditNote": "Editar nota",
+  "sideEffectsNoteHint": "Añade una nota (opcional)",
+  "sideEffectsSaveNote": "Guardar nota",
+  "sideEffectsNoteSaved": "Nota guardada"
 }

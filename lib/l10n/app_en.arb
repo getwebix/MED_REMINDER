@@ -2716,5 +2716,20 @@
     "placeholders": {
       "name": {"type": "String"}
     }
-  }
+  },
+  "sideEffectsMedicineUnknown": "Linked medicine not found",
+  "sideEffectsDelete": "Delete entry",
+  "sideEffectsDeleteTitle": "Delete {symptom}?",
+  "@sideEffectsDeleteTitle": {
+    "placeholders": {
+      "symptom": {"type": "String"}
+    }
+  },
+  "sideEffectsDeleteBody": "It is removed from this profile's side effects, and will not be in reports made later.",
+  "sideEffectsDeleteConfirm": "Delete",
+  "sideEffectsDeleted": "Entry deleted",
+  "sideEffectsEditNote": "Edit note",
+  "sideEffectsNoteHint": "Add a note (optional)",
+  "sideEffectsSaveNote": "Save note",
+  "sideEffectsNoteSaved": "Note saved"
 }

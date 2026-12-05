@@ -9535,6 +9535,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is already on your allergy list.'**
   String addAllergyDuplicate(String name);
+
+  /// No description provided for @sideEffectsMedicineUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked medicine not found'**
+  String get sideEffectsMedicineUnknown;
+
+  /// No description provided for @sideEffectsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get sideEffectsDelete;
+
+  /// No description provided for @sideEffectsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {symptom}?'**
+  String sideEffectsDeleteTitle(String symptom);
+
+  /// No description provided for @sideEffectsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is removed from this profile\'s side effects, and will not be in reports made later.'**
+  String get sideEffectsDeleteBody;
+
+  /// No description provided for @sideEffectsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get sideEffectsDeleteConfirm;
+
+  /// No description provided for @sideEffectsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted'**
+  String get sideEffectsDeleted;
+
+  /// No description provided for @sideEffectsEditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get sideEffectsEditNote;
+
+  /// No description provided for @sideEffectsNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note (optional)'**
+  String get sideEffectsNoteHint;
+
+  /// No description provided for @sideEffectsSaveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get sideEffectsSaveNote;
+
+  /// No description provided for @sideEffectsNoteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved'**
+  String get sideEffectsNoteSaved;
 }
 
 class _AppLocalizationsDelegate

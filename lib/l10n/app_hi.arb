@@ -1613,5 +1613,15 @@
   "warnCardAllergy": "यह दवा दर्ज एलर्जी से मेल खाती है",
   "warnExplainAllergy": "{drug} दर्ज एलर्जी से मेल खाती है: {allergens}। इसे लेने से एलर्जी की प्रतिक्रिया हो सकती है।",
   "warnDisclaimerAllergy": "यह जाँच केवल नाम मिलाती है। यह संबंधित दवाएँ नहीं जानती, इसलिए चेतावनी न दिखने का मतलब यह नहीं कि जोखिम नहीं है। अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।",
-  "addAllergyDuplicate": "{name} पहले से आपकी एलर्जी सूची में है।"
+  "addAllergyDuplicate": "{name} पहले से आपकी एलर्जी सूची में है।",
+  "sideEffectsMedicineUnknown": "जुड़ी हुई दवा नहीं मिली",
+  "sideEffectsDelete": "प्रविष्टि हटाएँ",
+  "sideEffectsDeleteTitle": "{symptom} हटाएँ?",
+  "sideEffectsDeleteBody": "यह इस प्रोफ़ाइल के दुष्प्रभावों से हट जाती है और बाद में बनी रिपोर्ट में नहीं होगी।",
+  "sideEffectsDeleteConfirm": "हटाएँ",
+  "sideEffectsDeleted": "प्रविष्टि हटा दी गई",
+  "sideEffectsEditNote": "नोट बदलें",
+  "sideEffectsNoteHint": "नोट जोड़ें (वैकल्पिक)",
+  "sideEffectsSaveNote": "नोट सहेजें",
+  "sideEffectsNoteSaved": "नोट सहेजा गया"
 }

@@ -640,3 +640,12 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - 1 new key, 2 changed, 3 removed, x 5 languages. Tests: `add_allergy_test.dart` (27: empty name, clean spaces, saved choices, spinner, duplicates, unreadable list, suggestions, buttons and note, 5 languages x 320 / 390 / 768, large text). Full suite 2,874 pass.
 - Checked on the emulator: "Warfarin 5 mg" refused as a duplicate of "Warfarin"; "Peanuts" (Food, High) saved, stored with category `food`, and shown in the list.
 - Known / later: the default severity is High (safer, but it is stored as chosen); allergy to a medicine FAMILY is not recognised (the screens say so).
+
+## Meds - step 6c: Side Effects list (2026-12-05)
+- **A mistaken entry could never be removed or corrected:** the details sheet was read only, although the repository (and the rules) already allow deleting an entry and changing its note. The sheet now has "Edit note" (up to 500 characters, an emptied note is removed) and "Delete entry" (asks first, naming the entry). Both save through the same "saved on this phone" path as the other screens, tell a refusal in plain words (a caregiver cannot delete someone else's entry) and read the list again.
+- **A false statement fixed:** an entry linked to a medicine that was deleted said "No medication linked". It now says "Linked medicine not found"; only a truly unlinked entry says "No medication linked".
+- The "+" button now opens Add Symptom for the SAME profile the list shows (it used the selected profile even when the list was opened for another one).
+- Back, "+", cards and Export are real buttons (names, 44 px minimum); the details sheet moves above the keyboard while a note is typed.
+- 10 new keys x 5 languages. Tests: `side_effects_manage_test.dart` (26: medicine line, note edit / empty / cancel, delete confirm / cancel / refusal / slow, buttons and profile, 5 languages x 320 / 390 / 768, large text) + the old fake given the two new methods. Full suite 2,900 pass.
+- Checked on the emulator: 3 seeded entries (linked, linked to a deleted medicine, unlinked) with the right lines; a note saved to Firestore; "Dizziness" deleted (confirm dialog, "Entry deleted", count 3 -> 2, document gone).
+- Not done: the list is read once and after each change (not live); only the newest 200 entries are read. Step 6d: Add Symptom.

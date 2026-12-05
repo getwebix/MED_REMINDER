@@ -1587,5 +1587,15 @@
   "warnCardAllergy": "هذا الدواء يطابق حساسية مسجلة",
   "warnExplainAllergy": "{drug} يطابق حساسية مسجلة: {allergens}. قد يسبب تناوله ردّ فعل تحسسيًا.",
   "warnDisclaimerAllergy": "هذا الفحص يقارن الأسماء فقط ولا يعرف الأدوية المرتبطة، لذا عدم ظهور تحذير لا يعني انعدام الخطر. استشر طبيبك أو الصيدلي.",
-  "addAllergyDuplicate": "{name} موجود بالفعل في قائمة الحساسية لديك."
+  "addAllergyDuplicate": "{name} موجود بالفعل في قائمة الحساسية لديك.",
+  "sideEffectsMedicineUnknown": "الدواء المرتبط غير موجود",
+  "sideEffectsDelete": "حذف السجل",
+  "sideEffectsDeleteTitle": "حذف {symptom}؟",
+  "sideEffectsDeleteBody": "تُزال من الآثار الجانبية لهذا الملف ولن تظهر في التقارير التي تُنشأ لاحقًا.",
+  "sideEffectsDeleteConfirm": "حذف",
+  "sideEffectsDeleted": "تم حذف السجل",
+  "sideEffectsEditNote": "تعديل الملاحظة",
+  "sideEffectsNoteHint": "أضف ملاحظة (اختياري)",
+  "sideEffectsSaveNote": "حفظ الملاحظة",
+  "sideEffectsNoteSaved": "تم حفظ الملاحظة"
 }

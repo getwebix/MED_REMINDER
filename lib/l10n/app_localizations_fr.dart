@@ -5613,4 +5613,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String addAllergyDuplicate(String name) {
     return '$name figure déjà dans votre liste d\'allergies.';
   }
+
+  @override
+  String get sideEffectsMedicineUnknown => 'Médicament associé introuvable';
+
+  @override
+  String get sideEffectsDelete => 'Supprimer l\'entrée';
+
+  @override
+  String sideEffectsDeleteTitle(String symptom) {
+    return 'Supprimer $symptom ?';
+  }
+
+  @override
+  String get sideEffectsDeleteBody =>
+      'Elle est retirée des effets indésirables de ce profil et ne figurera pas dans les rapports faits ensuite.';
+
+  @override
+  String get sideEffectsDeleteConfirm => 'Supprimer';
+
+  @override
+  String get sideEffectsDeleted => 'Entrée supprimée';
+
+  @override
+  String get sideEffectsEditNote => 'Modifier la note';
+
+  @override
+  String get sideEffectsNoteHint => 'Ajoutez une note (facultatif)';
+
+  @override
+  String get sideEffectsSaveNote => 'Enregistrer la note';
+
+  @override
+  String get sideEffectsNoteSaved => 'Note enregistrée';
 }

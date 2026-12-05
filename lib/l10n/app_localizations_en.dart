@@ -5539,4 +5539,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String addAllergyDuplicate(String name) {
     return '$name is already on your allergy list.';
   }
+
+  @override
+  String get sideEffectsMedicineUnknown => 'Linked medicine not found';
+
+  @override
+  String get sideEffectsDelete => 'Delete entry';
+
+  @override
+  String sideEffectsDeleteTitle(String symptom) {
+    return 'Delete $symptom?';
+  }
+
+  @override
+  String get sideEffectsDeleteBody =>
+      'It is removed from this profile\'s side effects, and will not be in reports made later.';
+
+  @override
+  String get sideEffectsDeleteConfirm => 'Delete';
+
+  @override
+  String get sideEffectsDeleted => 'Entry deleted';
+
+  @override
+  String get sideEffectsEditNote => 'Edit note';
+
+  @override
+  String get sideEffectsNoteHint => 'Add a note (optional)';
+
+  @override
+  String get sideEffectsSaveNote => 'Save note';
+
+  @override
+  String get sideEffectsNoteSaved => 'Note saved';
 }

@@ -5525,4 +5525,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String addAllergyDuplicate(String name) {
     return '$name موجود بالفعل في قائمة الحساسية لديك.';
   }
+
+  @override
+  String get sideEffectsMedicineUnknown => 'الدواء المرتبط غير موجود';
+
+  @override
+  String get sideEffectsDelete => 'حذف السجل';
+
+  @override
+  String sideEffectsDeleteTitle(String symptom) {
+    return 'حذف $symptom؟';
+  }
+
+  @override
+  String get sideEffectsDeleteBody =>
+      'تُزال من الآثار الجانبية لهذا الملف ولن تظهر في التقارير التي تُنشأ لاحقًا.';
+
+  @override
+  String get sideEffectsDeleteConfirm => 'حذف';
+
+  @override
+  String get sideEffectsDeleted => 'تم حذف السجل';
+
+  @override
+  String get sideEffectsEditNote => 'تعديل الملاحظة';
+
+  @override
+  String get sideEffectsNoteHint => 'أضف ملاحظة (اختياري)';
+
+  @override
+  String get sideEffectsSaveNote => 'حفظ الملاحظة';
+
+  @override
+  String get sideEffectsNoteSaved => 'تم حفظ الملاحظة';
 }

@@ -5531,4 +5531,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String addAllergyDuplicate(String name) {
     return '$name पहले से आपकी एलर्जी सूची में है।';
   }
+
+  @override
+  String get sideEffectsMedicineUnknown => 'जुड़ी हुई दवा नहीं मिली';
+
+  @override
+  String get sideEffectsDelete => 'प्रविष्टि हटाएँ';
+
+  @override
+  String sideEffectsDeleteTitle(String symptom) {
+    return '$symptom हटाएँ?';
+  }
+
+  @override
+  String get sideEffectsDeleteBody =>
+      'यह इस प्रोफ़ाइल के दुष्प्रभावों से हट जाती है और बाद में बनी रिपोर्ट में नहीं होगी।';
+
+  @override
+  String get sideEffectsDeleteConfirm => 'हटाएँ';
+
+  @override
+  String get sideEffectsDeleted => 'प्रविष्टि हटा दी गई';
+
+  @override
+  String get sideEffectsEditNote => 'नोट बदलें';
+
+  @override
+  String get sideEffectsNoteHint => 'नोट जोड़ें (वैकल्पिक)';
+
+  @override
+  String get sideEffectsSaveNote => 'नोट सहेजें';
+
+  @override
+  String get sideEffectsNoteSaved => 'नोट सहेजा गया';
 }
