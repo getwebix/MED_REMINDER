@@ -5582,4 +5582,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get apptRemindersPassed =>
       'تم حفظ الموعد. أوقات التذكير التي اخترتها انقضت بالفعل، لذا لم يُضبط أي تذكير.';
+
+  @override
+  String get notesDeleteFailed => 'تعذّر الحذف. تحقق من اتصالك وحاول مرة أخرى.';
 }

@@ -1603,5 +1603,6 @@
   "doctorsAppointmentsUnknown": "Abre la lista para ver tus citas",
   "apptRemindersOff": "Cita guardada, pero las notificaciones están desactivadas en este teléfono, así que sus recordatorios no sonarán. Actívalas en los ajustes del teléfono.",
   "apptRemindersFailed": "Cita guardada, pero no se pudieron programar sus recordatorios en este teléfono.",
-  "apptRemindersPassed": "Cita guardada. Las horas de recordatorio elegidas ya pasaron, así que no se programó ningún recordatorio."
+  "apptRemindersPassed": "Cita guardada. Las horas de recordatorio elegidas ya pasaron, así que no se programó ningún recordatorio.",
+  "notesDeleteFailed": "No se pudo eliminar. Revisa tu conexión e inténtalo de nuevo."
 }

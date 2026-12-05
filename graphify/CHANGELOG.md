@@ -698,3 +698,16 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Not changed: a new appointment still starts with the first doctor selected (it is shown on the row; change it to "No doctor" if wanted); Back/Cancel do not ask before discarding.
 - 3 new keys x 5 languages. Tests: `add_appointment_form_test.dart` (31: defaults, chips, passed time, edit past, edit keeps doctor and reminders, doctor none, plan dialog, unreadable plan, failed save + retry, offline, reminder problem, slow save, delete + reminders cancelled, failed delete, unreadable doctors, 5 languages x 320 / 390 / 768, large text). Full suite passes.
 - NOT checked on the emulator: real notifications firing, and the new messages inside the list (only the form is tested; the list's message choice is not covered by a test).
+
+## Meds - step 7e: Notes for Doctor (2026-12-05)
+- **Clearing discussed notes could hang offline:** "Clear discussed" waited for the server with no limit, so the screen stayed on its spinner while offline. It now follows the same rule as the other saves (a few seconds, then "Saved on this phone").
+- **Honest offline messages:** adding, ticking, editing and deleting a note offline now say "Saved on this phone. It will sync when you are back online."
+- **Wrong error text:** a failed delete or clear said "Could not save the note". It now says "Could not delete..." (1 new key x 5 languages).
+- **Editing to an empty note did nothing:** the Save button silently ignored it. The dialog now stays open and says "Please enter a question or note." An empty note when adding shows the same error under the field (before: a snackbar).
+- **Hard to tap:** the tick box was 26 px and the delete icon about 23 px. They are now 44-48 px targets; the tick is announced as a checkbox with the note text and its state; delete has a name ("Delete"). Editing needed a long press that nobody could discover: tapping the note text opens it (and a screen reader announces it as a button). The "link to next appointment" row is one 48 px toggle.
+- **List jumped after every change:** each tick / add / delete replaced the list with a spinner and lost the scroll position. It now refreshes in place; the skeleton is only for the first load. If a refresh fails the notes stay on screen with a message instead of an error page.
+- If the plan cannot be read the screen still opens and tries the save (the server rules decide). "Clear discussed" summary no longer overflows in French or at large text. Text sizes under 12 raised; Roman-Urdu / dev comments removed.
+- Data now goes through `DoctorNotesSource` (Firestore by default) so the screen can be tested.
+- Tests: `doctor_notes_screen_test.dart` (36: list, empty, load failure + retry, linked tag, failed refresh, add errors, trim, link switch, failed add, offline, read-only plan, tick / untick, checkbox semantics and sizes, edit, empty edit, cancel, delete confirm, delete failure wording, clear, refresh in place, 5 languages x 320 / 390 / 768, large text). Full suite 3,077 pass.
+- Not checked on the emulator. Known limit: the newest 500 notes are read; the open-question count on the Appointments screen counts all open notes.
+- Step 7 (Doctors + Appointments + Notes) is complete.

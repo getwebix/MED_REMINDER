@@ -9631,6 +9631,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appointment saved. The reminder times you chose have already passed, so no reminder was set.'**
   String get apptRemindersPassed;
+
+  /// No description provided for @notesDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete. Check your connection and try again.'**
+  String get notesDeleteFailed;
 }
 
 class _AppLocalizationsDelegate

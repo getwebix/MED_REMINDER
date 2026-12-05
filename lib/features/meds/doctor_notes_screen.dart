@@ -3,73 +3,76 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/queued_write.dart';
 import '../../core/doctors/appointment_models.dart';
 import '../../core/doctors/doctor_note_models.dart';
 import '../../core/doctors/doctor_note_validator.dart';
 import '../../core/doctors/note_day.dart';
 import '../../core/profile/profile_controller.dart';
+import '../../core/queued_write.dart';
 import '../../core/services/appointment_reminders.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
-import '../../repositories/firebase_appointment_repository.dart';
-import '../../repositories/firebase_doctor_note_repository.dart';
-import '../../repositories/firebase_prescriber_repository.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import '../../widgets/pro_gate_widgets.dart';
-import '../../core/services/pro_access.dart';
+import '../../widgets/skeleton.dart';
 import 'appointment_screen.dart';
+import 'doctor_notes_source.dart';
 
-/// ============================================================
-/// NOTES FOR DOCTOR — M16 step 6
+/// Notes for Doctor: a running list of questions and notes to bring to the
+/// next visit. A note stays "open" until it is ticked off after being
+/// discussed, so it carries from one visit to the next.
 ///
-/// PURPOSE:
-/// Running list of questions/notes to bring to the next visit. Notes stay
-/// "open" until they are ticked off after being discussed, so they carry
-/// from one visit to the next.
+/// A note can be linked to the next appointment, ticked / unticked, edited
+/// (tap its text), deleted, and the discussed ones can be cleared.
 ///
-/// DATA:
-/// FirebaseDoctorNoteRepository (profiles/{pid}/doctorNotes:
-/// body, createdAt, doneAt, appointmentId?). Open = `doneAt == null`.
-/// Next appointment / links: FirebaseAppointmentRepository.
-///
-/// USER ACTIONS:
-/// • Add a note (optionally linked to the next appointment)
-/// • Tick / untick (discussed)
-/// • Edit (tap the text or long press), delete
-/// • Clear discussed notes
-/// • Next Appointment → AppointmentsScreen
-///
-/// MEMBER ISOLATION:
-/// ProfileController.memberId — each profile has its own notes.
-/// ============================================================
+/// The data comes from [DoctorNotesSource] (Firestore unless a test gives
+/// another) for ONE profile: [profileId], or the profile selected in the app.
+/// The newest 500 notes are read.
 class NotesForDoctorScreen extends StatefulWidget {
-  const NotesForDoctorScreen({super.key});
+  const NotesForDoctorScreen({
+    super.key,
+    this.source,
+    this.profileId,
+    this.clock,
+  });
+
+  /// Where the notes come from (null = Firestore).
+  final DoctorNotesSource? source;
+
+  /// The profile to show (null = the selected profile).
+  final String? profileId;
+
+  /// "Now" for "Today" / "Yesterday" (null = the real time).
+  final DateTime Function()? clock;
 
   @override
   State<NotesForDoctorScreen> createState() => _NotesForDoctorScreenState();
 }
 
 class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
+  late final DoctorNotesSource _source =
+      widget.source ?? FirebaseDoctorNotesSource();
+
   final TextEditingController _noteController = TextEditingController();
 
-  List<DoctorNote> _notes = const [];
-  List<Appointment> _upcoming = const [];
-  String? _nextDoctorName;
-
+  DoctorNotesSnapshot? _data;
   bool _loading = true;
   bool _failed = false;
   bool _busy = false;
   bool _linkToNext = false;
-  bool _pro = true;
+  String? _addError;
+
+  DateTime get _now => widget.clock?.call() ?? DateTime.now();
 
   String? get _memberId {
-    final id = ProfileController.instance.memberId;
+    final id = widget.profileId ?? ProfileController.instance.memberId;
     return (id == null || id.isEmpty) ? null : id;
   }
 
-  Appointment? get _next => _upcoming.isEmpty ? null : _upcoming.first;
+  List<DoctorNote> get _notes => _data?.notes ?? const [];
+  Appointment? get _next => _data?.nextAppointment;
+  bool get _canWrite => _data?.canWrite ?? true;
 
   @override
   void initState() {
@@ -87,56 +90,42 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   // DATA
   // ============================================================
 
+  /// Reads the notes. After a change the list is refreshed in place (no
+  /// skeleton, no jump); the skeleton is only for the first read.
   Future<void> _load() async {
     final memberId = _memberId;
     if (memberId == null) {
-      setState(() => _loading = false);
+      setState(() {
+        _loading = false;
+        _data = const DoctorNotesSnapshot(notes: []);
+      });
       return;
     }
 
     setState(() {
-      _loading = true;
+      _loading = _data == null;
       _failed = false;
     });
 
     try {
-      final notes = await FirebaseDoctorNoteRepository.instance.list(memberId);
-      final pro = await ProAccess.gate.canWrite(memberId);
-
-      // Appointments only add the "next appointment" card and link tags, so
-      // a failure here must not hide the notes.
-      var upcoming = <Appointment>[];
-      String? doctor;
-      try {
-        upcoming = await FirebaseAppointmentRepository.instance.list(
-          memberId,
-          from: DateTime.now(),
-          limit: 50,
-        );
-        final doctorId = upcoming.isEmpty ? null : upcoming.first.prescriberId;
-        if (doctorId != null) {
-          doctor = (await FirebasePrescriberRepository.instance.get(
-            memberId,
-            doctorId,
-          ))?.name;
-        }
-      } catch (_) {}
-
+      final data = await _source.load(memberId);
       if (!mounted) return;
       setState(() {
-        _notes = notes;
-        _pro = pro;
-        _upcoming = upcoming;
-        _nextDoctorName = doctor;
-        if (upcoming.isEmpty) _linkToNext = false;
+        _data = data;
         _loading = false;
+        if (data.nextAppointment == null) _linkToNext = false;
       });
-    } catch (_) {
+    } catch (e) {
+      debugPrint('DoctorNotes: could not load — $e');
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _failed = true;
+        // The notes already on screen stay; a message says they may be old.
+        _failed = _data == null;
       });
+      if (_data != null) {
+        _showMessage(AppLocalizations.of(context).notesLoadFailed);
+      }
     }
   }
 
@@ -146,15 +135,11 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   Appointment? _appointmentFor(DoctorNote note) {
     final id = note.appointmentId;
     if (id == null) return null;
-    for (final a in _upcoming) {
+    for (final a in _data?.upcoming ?? const <Appointment>[]) {
       if (a.id == id) return a;
     }
     return null;
   }
-
-  // ============================================================
-  // MESSAGES
-  // ============================================================
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -171,10 +156,6 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
     return null;
   }
 
-  // ============================================================
-  // BOTTOM NAVIGATION
-  // ============================================================
-
   void _onBottomNavigationTap(int index) {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MedRemindShell(initialIndex: index)),
@@ -183,141 +164,108 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   // ============================================================
-  // ADD NOTE
+  // WRITES
   // ============================================================
+
+  /// Runs one change: plan check (when [needsPlan]), spinner, error message,
+  /// "saved on this phone" notice, then refreshes the list. Returns true when
+  /// the change went through.
+  Future<bool> _change(
+    Future<SaveOutcome> Function(String profileId) action, {
+    required String failedMessage,
+    String? doneMessage,
+    bool needsPlan = true,
+  }) async {
+    final memberId = _memberId;
+    if (memberId == null || _busy) return false;
+    final l10n = AppLocalizations.of(context);
+
+    if (needsPlan && !_canWrite) {
+      await showProRequiredDialog(context);
+      return false;
+    }
+
+    setState(() => _busy = true);
+    SaveOutcome outcome;
+    try {
+      outcome = await action(memberId);
+    } catch (e) {
+      debugPrint('DoctorNotes: change failed — $e');
+      if (!mounted) return false;
+      setState(() => _busy = false);
+      if (isProDenied(e)) {
+        await showProRequiredDialog(context);
+      } else {
+        _showMessage(failedMessage);
+      }
+      return false;
+    }
+    if (!mounted) return true;
+    setState(() => _busy = false);
+    if (outcome == SaveOutcome.queued) {
+      _showMessage(l10n.savedQueuedNotice);
+    } else if (doneMessage != null) {
+      _showMessage(doneMessage);
+    }
+    await _load();
+    return true;
+  }
 
   Future<void> _addNote() async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final text = _noteController.text.trim();
 
-    final memberId = _memberId;
-    if (memberId == null) {
+    if (_memberId == null) {
       _showMessage(l10n.vitalsErrNoProfile);
       return;
     }
 
     final problem = _noteError(text, l10n);
-    if (problem != null) {
-      _showMessage(problem);
-      return;
-    }
+    setState(() => _addError = problem);
+    if (problem != null) return;
 
-    if (!await ensureProForWrite(context, memberId)) return;
-    if (!mounted) return;
-
-    setState(() => _busy = true);
-    try {
-      await queuedWrite(
-        () => FirebaseDoctorNoteRepository.instance.add(
-          memberId,
-          text,
-          appointmentId: _linkToNext ? _next?.id : null,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      if (isProDenied(e)) {
-        await showProRequiredDialog(context);
-      } else {
-        _showMessage(l10n.notesSaveFailed);
-      }
-      return;
-    }
-
-    if (!mounted) return;
+    final appointmentId = _linkToNext ? _next?.id : null;
+    final ok = await _change(
+      (id) => _source.add(id, text, appointmentId: appointmentId),
+      failedMessage: l10n.notesSaveFailed,
+    );
+    if (!ok || !mounted) return;
     _noteController.clear();
     FocusScope.of(context).unfocus();
-    setState(() {
-      _busy = false;
-      _linkToNext = false;
-    });
-    await _load();
+    setState(() => _linkToNext = false);
   }
 
-  // ============================================================
-  // CHECK / UNCHECK
-  // ============================================================
-
-  Future<void> _toggleDiscussed(DoctorNote note) async {
-    final memberId = _memberId;
-    if (memberId == null || _busy) return;
+  Future<void> _toggleDiscussed(DoctorNote note) {
     final l10n = AppLocalizations.of(context);
-
-    if (!await ensureProForWrite(context, memberId)) return;
-    if (!mounted) return;
-
-    setState(() => _busy = true);
-    try {
-      final repo = FirebaseDoctorNoteRepository.instance;
-      if (note.isOpen) {
-        await queuedWrite(() => repo.markDone(memberId, note.id));
-      } else {
-        await queuedWrite(() => repo.reopen(memberId, note.id));
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      if (isProDenied(e)) {
-        await showProRequiredDialog(context);
-      } else {
-        _showMessage(l10n.notesSaveFailed);
-      }
-      return;
-    }
-    if (!mounted) return;
-    setState(() => _busy = false);
-    await _load();
+    return _change(
+      (id) => note.isOpen
+          ? _source.markDone(id, note.id)
+          : _source.reopen(id, note.id),
+      failedMessage: l10n.notesSaveFailed,
+    );
   }
-
-  // ============================================================
-  // EDIT NOTE
-  // ============================================================
 
   Future<void> _editNote(DoctorNote note) async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
 
-    final gateId = _memberId;
-    if (gateId != null && !await ensureProForWrite(context, gateId)) return;
-    if (!mounted) return;
+    if (!_canWrite) {
+      await showProRequiredDialog(context);
+      return;
+    }
 
     final updatedText = await showDialog<String>(
       context: context,
       builder: (dialogContext) => _EditNoteDialog(initial: note.body),
     );
+    if (updatedText == null || !mounted || updatedText == note.body) return;
 
-    final memberId = _memberId;
-    if (updatedText == null || memberId == null || !mounted) return;
-    if (updatedText == note.body) return;
-
-    setState(() => _busy = true);
-    try {
-      await queuedWrite(
-        () => FirebaseDoctorNoteRepository.instance.editBody(
-          memberId,
-          note.id,
-          updatedText,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      if (isProDenied(e)) {
-        await showProRequiredDialog(context);
-      } else {
-        _showMessage(l10n.notesSaveFailed);
-      }
-      return;
-    }
-    if (!mounted) return;
-    setState(() => _busy = false);
-    await _load();
+    await _change(
+      (id) => _source.editBody(id, note.id, updatedText),
+      failedMessage: l10n.notesSaveFailed,
+    );
   }
-
-  // ============================================================
-  // DELETE / CLEAR
-  // ============================================================
 
   Future<bool> _confirm({
     required String title,
@@ -332,10 +280,14 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
         content: body == null ? null : Text(body),
         actions: [
           TextButton(
+            key: const Key('notes-confirm-cancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.cancel),
           ),
           TextButton(
+            key: const Key('notes-confirm-ok'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(action, style: const TextStyle(color: AppColors.error)),
           ),
@@ -346,10 +298,8 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   Future<void> _deleteNote(DoctorNote note) async {
-    final memberId = _memberId;
-    if (memberId == null || _busy) return;
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
-
     if (!await _confirm(
       title: l10n.notesDeleteTitle,
       action: l10n.notesDeleteAction,
@@ -357,29 +307,17 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
       return;
     }
     if (!mounted) return;
-
-    setState(() => _busy = true);
-    try {
-      await queuedWrite(
-        () => FirebaseDoctorNoteRepository.instance.delete(memberId, note.id),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      _showMessage(l10n.notesSaveFailed);
-      return;
-    }
-    if (!mounted) return;
-    setState(() => _busy = false);
-    _showMessage(l10n.notesDeleted);
-    await _load();
+    await _change(
+      (id) => _source.delete(id, note.id),
+      failedMessage: l10n.notesDeleteFailed,
+      doneMessage: l10n.notesDeleted,
+      needsPlan: false,
+    );
   }
 
   Future<void> _clearDiscussed() async {
-    final memberId = _memberId;
-    if (memberId == null || _discussedCount == 0 || _busy) return;
+    if (_discussedCount == 0 || _busy) return;
     final l10n = AppLocalizations.of(context);
-
     if (!await _confirm(
       title: l10n.notesClearTitle,
       body: l10n.notesClearBody(_discussedCount),
@@ -388,20 +326,12 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
       return;
     }
     if (!mounted) return;
-
-    setState(() => _busy = true);
-    try {
-      await FirebaseDoctorNoteRepository.instance.clearDone(memberId);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      _showMessage(l10n.notesSaveFailed);
-      return;
-    }
-    if (!mounted) return;
-    setState(() => _busy = false);
-    _showMessage(l10n.notesCleared);
-    await _load();
+    await _change(
+      (id) => _source.clearDone(id),
+      failedMessage: l10n.notesDeleteFailed,
+      doneMessage: l10n.notesCleared,
+      needsPlan: false,
+    );
   }
 
   // ============================================================
@@ -410,6 +340,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The status bar style is set for this screen only and reverts on pop.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: AppColors.headerDark,
@@ -421,7 +352,6 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
         body: Column(
           children: [
             _buildHeader(),
-
             Expanded(
               child: Align(
                 alignment: Alignment.topCenter,
@@ -438,7 +368,6 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
             ),
           ],
         ),
-
         bottomNavigationBar: AppBottomNavigation(
           currentIndex: 0,
           onTap: _onBottomNavigationTap,
@@ -446,10 +375,6 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
       ),
     );
   }
-
-  // ============================================================
-  // HEADER
-  // ============================================================
 
   Widget _buildHeader() {
     return Container(
@@ -462,18 +387,16 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
           child: Row(
             children: [
               IconButton(
-                onPressed: () {
-                  Navigator.of(context).maybePop();
-                },
+                key: const Key('notes-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.surface,
                   size: 24,
                 ),
               ),
-
               const SizedBox(width: 2),
-
               Expanded(
                 child: Text(
                   AppLocalizations.of(context).notesTitle,
@@ -484,7 +407,6 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
                   ),
                 ),
               ),
-
               const AppAvatar(
                 size: 35,
                 ringColor: AppColors.surface,
@@ -497,32 +419,19 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
     );
   }
 
-  // ============================================================
-  // CONTENT
-  // ============================================================
-
   Widget _buildContent() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!_loading && !_pro) const ProReadOnlyBanner(),
-
+        if (!_loading && !_failed && !_canWrite) const ProReadOnlyBanner(),
         _buildInfoBanner(),
-
         const SizedBox(height: 12),
-
         _buildAddNoteRow(),
-
         if (_next != null) _buildLinkSwitch(),
-
         const SizedBox(height: 12),
-
-        if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (_failed)
+        if (_loading && _data == null)
+          const SkeletonList(count: 3)
+        else if (_failed && _data == null)
           _buildErrorState()
         else if (_notes.isEmpty)
           _buildEmptyState()
@@ -531,21 +440,13 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
             _buildNoteCard(note),
             const SizedBox(height: 10),
           ],
-
         const SizedBox(height: 4),
-
-        if (!_loading && !_failed) _buildSummaryRow(),
-
+        if (_data != null) _buildSummaryRow(),
         const SizedBox(height: 14),
-
         _buildNextAppointmentCard(),
       ],
     );
   }
-
-  // ============================================================
-  // INFO BANNER
-  // ============================================================
 
   Widget _buildInfoBanner() {
     return Container(
@@ -563,15 +464,13 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
             color: AppColors.textTeal,
             size: 18,
           ),
-
           const SizedBox(width: 10),
-
           Expanded(
             child: Text(
               AppLocalizations.of(context).notesBanner,
               style: const TextStyle(
                 color: AppColors.textTeal,
-                fontSize: 11.5,
+                fontSize: 12,
                 height: 1.4,
               ),
             ),
@@ -582,81 +481,111 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   // ============================================================
-  // ADD NOTE ROW
+  // ADD NOTE
   // ============================================================
 
   Widget _buildAddNoteRow() {
-    return Row(
+    final l10n = AppLocalizations.of(context);
+    final hasError = _addError != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SizedBox(
-            height: 56,
-            child: TextField(
-              controller: _noteController,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _addNote(),
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(DoctorNoteLimits.bodyMax),
-              ],
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 14,
-              ),
-              decoration: InputDecoration(
-                hintText: AppLocalizations.of(context).notesAddHint,
-                hintStyle: const TextStyle(
-                  color: AppColors.fieldHint,
-                  fontSize: 13,
-                ),
-                filled: true,
-                fillColor: AppColors.surface,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 14,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.textTeal),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
-                    width: 1.3,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: TextField(
+                  key: const Key('notes-input'),
+                  controller: _noteController,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _addNote(),
+                  onChanged: (_) {
+                    if (_addError != null) setState(() => _addError = null);
+                  },
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(DoctorNoteLimits.bodyMax),
+                  ],
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: l10n.notesAddHint,
+                    hintStyle: const TextStyle(
+                      color: AppColors.fieldHint,
+                      fontSize: 13,
+                    ),
+                    filled: true,
+                    fillColor: AppColors.surface,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 16,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(
+                        color: hasError ? AppColors.error : AppColors.textTeal,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(
+                        color: hasError ? AppColors.error : AppColors.primary,
+                        width: 1.3,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
-
-        const SizedBox(width: 8),
-
-        Material(
-          color: AppColors.primaryDark,
-          shape: const CircleBorder(),
-          child: InkWell(
-            onTap: _busy ? null : _addNote,
-            customBorder: const CircleBorder(),
-            child: SizedBox(
-              width: 56,
-              height: 56,
-              child: _busy
-                  ? const Padding(
-                      padding: EdgeInsets.all(17),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        color: AppColors.surface,
-                      ),
-                    )
-                  : const Icon(
-                      Icons.add_rounded,
-                      color: AppColors.surface,
-                      size: 30,
+            const SizedBox(width: 8),
+            Tooltip(
+              message: l10n.notesAddHint,
+              child: Semantics(
+                button: true,
+                label: l10n.notesAddHint,
+                excludeSemantics: true,
+                child: Material(
+                  color: AppColors.primaryDark,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    key: const Key('notes-add'),
+                    onTap: _busy ? null : _addNote,
+                    customBorder: const CircleBorder(),
+                    child: SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: _busy
+                          ? const Padding(
+                              padding: EdgeInsets.all(17),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.4,
+                                color: AppColors.surface,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.add_rounded,
+                              color: AppColors.surface,
+                              size: 30,
+                            ),
                     ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (hasError)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, left: 4),
+            child: Text(
+              _addError!,
+              key: const Key('notes-input-error'),
+              style: const TextStyle(color: AppColors.error, fontSize: 12),
             ),
           ),
-        ),
       ],
     );
   }
@@ -664,27 +593,46 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   /// "Link to next appointment (Fri, Nov 20)": only when one exists.
   Widget _buildLinkSwitch() {
     final l10n = AppLocalizations.of(context);
-    final next = _next!;
+    final label = l10n.notesLinkSwitch(_shortDate(_next!.startsAt));
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.notesLinkSwitch(_shortDate(next.startsAt)),
-              style: const TextStyle(color: AppColors.textTeal, fontSize: 11.5),
+    void toggle(bool v) => setState(() => _linkToNext = v);
+
+    return Semantics(
+      container: true,
+      toggled: _linkToNext,
+      label: label,
+      onTap: _busy ? null : () => toggle(!_linkToNext),
+      child: ExcludeSemantics(
+        child: InkWell(
+          key: const Key('notes-link'),
+          onTap: _busy ? null : () => toggle(!_linkToNext),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: AppColors.textTeal,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                Switch(
+                  key: const Key('notes-link-switch'),
+                  value: _linkToNext,
+                  onChanged: _busy ? null : toggle,
+                  activeThumbColor: AppColors.surface,
+                  activeTrackColor: AppColors.primaryDark,
+                  inactiveThumbColor: AppColors.surface,
+                  inactiveTrackColor: AppColors.divider,
+                ),
+              ],
             ),
           ),
-          Switch(
-            value: _linkToNext,
-            onChanged: _busy ? null : (v) => setState(() => _linkToNext = v),
-            activeThumbColor: AppColors.surface,
-            activeTrackColor: AppColors.primaryDark,
-            inactiveThumbColor: AppColors.surface,
-            inactiveTrackColor: AppColors.divider,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -698,84 +646,93 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
     final discussed = !note.isOpen;
     final linked = _appointmentFor(note);
 
-    return GestureDetector(
-      onLongPress: () => _editNote(note),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Checkbox: green once discussed
-            InkWell(
-              onTap: () => _toggleDiscussed(note),
-              borderRadius: BorderRadius.circular(7),
-              child: Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: discussed ? AppColors.primary : AppColors.surface,
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(
-                    color: discussed ? AppColors.primary : AppColors.divider,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Checkbox: green once discussed. 48 px to touch, 26 px to see.
+          Semantics(
+            checked: discussed,
+            label: note.body,
+            onTap: _busy ? null : () => _toggleDiscussed(note),
+            excludeSemantics: true,
+            child: InkWell(
+              key: Key('note-check-${note.id}'),
+              onTap: _busy ? null : () => _toggleDiscussed(note),
+              borderRadius: BorderRadius.circular(24),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: discussed ? AppColors.primary : AppColors.surface,
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(
+                        color: discussed
+                            ? AppColors.primary
+                            : AppColors.textTeal,
+                      ),
+                    ),
+                    child: discussed
+                        ? const Icon(
+                            Icons.check_rounded,
+                            size: 18,
+                            color: AppColors.surface,
+                          )
+                        : null,
                   ),
                 ),
-                child: discussed
-                    ? const Icon(
-                        Icons.check_rounded,
-                        size: 18,
-                        color: AppColors.surface,
-                      )
-                    : null,
               ),
             ),
-
-            const SizedBox(width: 12),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InkWell(
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  button: true,
+                  child: InkWell(
+                    key: Key('note-text-${note.id}'),
+                    borderRadius: BorderRadius.circular(6),
                     onTap: () => _editNote(note),
-                    child: Text(
-                      note.body,
-                      style: TextStyle(
-                        color: discussed
-                            ? AppColors.textSecondary
-                            : AppColors.textPrimary,
-                        fontSize: 14,
-                        height: 1.35,
-                        decoration: discussed
-                            ? TextDecoration.lineThrough
-                            : null,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      child: Text(
+                        note.body,
+                        style: TextStyle(
+                          color: discussed
+                              ? AppColors.textSecondary
+                              : AppColors.textPrimary,
+                          fontSize: 14,
+                          height: 1.35,
+                          decoration: discussed
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
                       ),
                     ),
                   ),
-
-                  const SizedBox(height: 10),
-
-                  if (discussed)
-                    _buildTag(l10n.notesDiscussed, discussed: true)
-                  else if (linked != null)
-                    _buildTag(
-                      l10n.notesLinkedTag(_shortDate(linked.startsAt)),
-                      discussed: false,
-                    ),
-
-                  if (discussed || linked != null) const SizedBox(height: 8),
-
-                  Row(
-                    children: [
-                      const Spacer(),
-
-                      const SizedBox(width: 8),
-
-                      Text(
+                ),
+                if (discussed)
+                  _buildTag(l10n.notesDiscussed, discussed: true)
+                else if (linked != null)
+                  _buildTag(
+                    l10n.notesLinkedTag(_shortDate(linked.startsAt)),
+                    discussed: false,
+                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
                         _formatTimestamp(
                           discussed && note.doneAt != null
                               ? note.doneAt!
@@ -783,31 +740,29 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
                         ),
                         style: const TextStyle(
                           color: AppColors.textTeal,
-                          fontSize: 11,
+                          fontSize: 12,
                         ),
                       ),
-
-                      const SizedBox(width: 8),
-
-                      InkWell(
-                        onTap: () => _deleteNote(note),
-                        borderRadius: BorderRadius.circular(6),
-                        child: const Padding(
-                          padding: EdgeInsets.all(3),
-                          child: Icon(
-                            Icons.delete_outline_rounded,
-                            size: 17,
-                            color: AppColors.fieldHint,
-                          ),
-                        ),
+                    ),
+                    IconButton(
+                      key: Key('note-delete-${note.id}'),
+                      tooltip: l10n.notesDeleteAction,
+                      onPressed: _busy ? null : () => _deleteNote(note),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(44, 44),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        size: 20,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -826,20 +781,18 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
           children: [
             Icon(
               discussed ? Icons.check_rounded : Icons.event_outlined,
-              size: 11,
+              size: 12,
               color: AppColors.textTeal,
             ),
-
             const SizedBox(width: 5),
-
             Flexible(
               child: Text(
                 label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: AppColors.textTeal,
-                  fontSize: 10.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -857,30 +810,31 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   Widget _buildSummaryRow() {
     final l10n = AppLocalizations.of(context);
 
-    return Row(
+    // A Wrap, so a long translation or large text puts the button on its own
+    // line instead of overflowing.
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Expanded(
-          child: Text(
-            l10n.notesSummary(_openCount, _discussedCount),
-            style: const TextStyle(
-              color: AppColors.textTeal,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
+        Text(
+          l10n.notesSummary(_openCount, _discussedCount),
+          key: const Key('notes-summary'),
+          style: const TextStyle(
+            color: AppColors.textTeal,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
         ),
-
         TextButton(
+          key: const Key('notes-clear'),
           onPressed: (_discussedCount == 0 || _busy) ? null : _clearDiscussed,
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(0, 36),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
           child: Text(
             l10n.notesClearDiscussed,
-            style: const TextStyle(
-              color: AppColors.primary,
+            style: TextStyle(
+              color: _discussedCount == 0
+                  ? AppColors.fieldHint
+                  : AppColors.primary,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -891,7 +845,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   // ============================================================
-  // NEXT APPOINTMENT — live data, tap → Appointments
+  // NEXT APPOINTMENT — tap opens Appointments
   // ============================================================
 
   Widget _buildNextAppointmentCard() {
@@ -900,69 +854,71 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
 
     final l10n = AppLocalizations.of(context);
     final who =
-        _nextDoctorName ?? AppointmentTexts.typeLabel(l10n, appointment.type);
+        _data?.nextDoctorName ??
+        AppointmentTexts.typeLabel(l10n, appointment.type);
 
-    return GestureDetector(
-      onTap: _openAppointments,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.upcomingBackground,
-                borderRadius: BorderRadius.circular(9),
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: const Key('notes-next'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: _openAppointments,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.upcomingBackground,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: const Icon(
+                  Icons.calendar_month_outlined,
+                  color: AppColors.textTeal,
+                  size: 20,
+                ),
               ),
-              child: const Icon(
-                Icons.calendar_month_outlined,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.notesNextAppointment,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '$who · ${_shortDate(appointment.startsAt)}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textTeal,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
                 color: AppColors.textTeal,
                 size: 20,
               ),
-            ),
-
-            const SizedBox(width: 12),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.notesNextAppointment,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-
-                  const SizedBox(height: 3),
-
-                  Text(
-                    '$who · ${_shortDate(appointment.startsAt)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textTeal,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textTeal,
-              size: 20,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -975,6 +931,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   Widget _buildErrorState() {
     final l10n = AppLocalizations.of(context);
     return Padding(
+      key: const Key('notes-error'),
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
         children: [
@@ -989,11 +946,16 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 12,
+              fontSize: 13,
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(onPressed: _load, child: Text(l10n.notesRetry)),
+          TextButton(
+            key: const Key('notes-retry'),
+            onPressed: _load,
+            style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+            child: Text(l10n.notesRetry),
+          ),
         ],
       ),
     );
@@ -1002,6 +964,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   Widget _buildEmptyState() {
     final l10n = AppLocalizations.of(context);
     return Container(
+      key: const Key('notes-empty'),
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -1015,20 +978,17 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
             color: AppColors.textTeal,
             size: 34,
           ),
-
           const SizedBox(height: 10),
-
           Text(
             l10n.notesEmptyTitle,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),
-
           const SizedBox(height: 5),
-
           Text(
             l10n.notesEmptySubtitle,
             textAlign: TextAlign.center,
@@ -1038,10 +998,6 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
       ),
     );
   }
-
-  // ============================================================
-  // NAVIGATION
-  // ============================================================
 
   void _openAppointments() {
     Navigator.of(context)
@@ -1061,7 +1017,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
     final local = date.toLocal();
     final time = DateFormat.jm(locale).format(local);
 
-    switch (NoteDayResolver.of(local)) {
+    switch (NoteDayResolver.of(local, now: _now)) {
       case NoteDay.today:
         return l10n.notesToday(time);
       case NoteDay.yesterday:
@@ -1087,11 +1043,23 @@ class _EditNoteDialogState extends State<_EditNoteDialog> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initial,
   );
+  String? _error;
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _save() {
+    final l10n = AppLocalizations.of(context);
+    final value = _controller.text.trim();
+    // An empty note is not saved: the dialog stays open and says why.
+    if (value.isEmpty) {
+      setState(() => _error = l10n.notesErrEmpty);
+      return;
+    }
+    Navigator.of(context).pop(value);
   }
 
   @override
@@ -1109,15 +1077,20 @@ class _EditNoteDialogState extends State<_EditNoteDialog> {
         ),
       ),
       content: TextField(
+        key: const Key('notes-edit-input'),
         controller: _controller,
         autofocus: true,
         minLines: 2,
         maxLines: 5,
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
         inputFormatters: [
           LengthLimitingTextInputFormatter(DoctorNoteLimits.bodyMax),
         ],
         decoration: InputDecoration(
           hintText: l10n.notesEditHint,
+          errorText: _error,
           filled: true,
           fillColor: AppColors.background,
           enabledBorder: OutlineInputBorder(
@@ -1132,15 +1105,15 @@ class _EditNoteDialogState extends State<_EditNoteDialog> {
       ),
       actions: [
         TextButton(
+          key: const Key('notes-edit-cancel'),
+          style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
         TextButton(
-          onPressed: () {
-            final value = _controller.text.trim();
-            if (value.isEmpty) return;
-            Navigator.of(context).pop(value);
-          },
+          key: const Key('notes-edit-save'),
+          style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+          onPressed: _save,
           child: Text(l10n.notesSave),
         ),
       ],

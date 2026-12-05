@@ -5671,4 +5671,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get apptRemindersPassed =>
       'Rendez-vous enregistré. Les heures de rappel choisies sont déjà passées : aucun rappel n\'a été programmé.';
+
+  @override
+  String get notesDeleteFailed =>
+      'Impossible de supprimer. Vérifiez votre connexion et réessayez.';
 }

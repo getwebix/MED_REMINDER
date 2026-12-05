@@ -5597,4 +5597,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apptRemindersPassed =>
       'Appointment saved. The reminder times you chose have already passed, so no reminder was set.';
+
+  @override
+  String get notesDeleteFailed =>
+      'Could not delete. Check your connection and try again.';
 }

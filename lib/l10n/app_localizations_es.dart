@@ -5647,4 +5647,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get apptRemindersPassed =>
       'Cita guardada. Las horas de recordatorio elegidas ya pasaron, así que no se programó ningún recordatorio.';
+
+  @override
+  String get notesDeleteFailed =>
+      'No se pudo eliminar. Revisa tu conexión e inténtalo de nuevo.';
 }

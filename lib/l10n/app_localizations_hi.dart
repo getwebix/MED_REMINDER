@@ -5589,4 +5589,8 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get apptRemindersPassed =>
       'अपॉइंटमेंट सहेजी गई। आपके चुने रिमाइंडर के समय बीत चुके हैं, इसलिए कोई रिमाइंडर सेट नहीं हुआ।';
+
+  @override
+  String get notesDeleteFailed =>
+      'हटाया नहीं जा सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
 }
