@@ -147,6 +147,14 @@ class _CommunityProfileScreenState extends State<CommunityProfileScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _privacyNote(l10n.communityPrivacyNote),
+                        if (!_editing) ...[
+                          const SizedBox(height: 10),
+                          _privacyNote(
+                            l10n.communityRulesNote,
+                            icon: Icons.rule_rounded,
+                            key: const Key('community-rules'),
+                          ),
+                        ],
                         const SizedBox(height: 20),
                         Center(
                           child: CommunityAvatar(avatarKey: _avatar, size: 72),
@@ -256,26 +264,37 @@ class _CommunityProfileScreenState extends State<CommunityProfileScreen> {
   }
 
   Widget _avatarPicker() {
+    final l10n = AppLocalizations.of(context);
+    final keys = CommunityAvatars.keys;
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: 6,
+      runSpacing: 6,
       children: [
-        for (final key in CommunityAvatars.keys)
-          GestureDetector(
-            key: Key('community-avatar-$key'),
-            onTap: _saving ? null : () => setState(() => _avatar = key),
-            child: Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  width: 2,
-                  color: key == _avatar
-                      ? AppColors.permissionsGreen
-                      : Colors.transparent,
+        for (var i = 0; i < keys.length; i++)
+          Semantics(
+            button: true,
+            selected: keys[i] == _avatar,
+            label: l10n.communityAvatarOption(i + 1),
+            excludeSemantics: true,
+            child: InkWell(
+              key: Key('community-avatar-${keys[i]}'),
+              customBorder: const CircleBorder(),
+              onTap: _saving ? null : () => setState(() => _avatar = keys[i]),
+              child: Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    width: 2,
+                    color: keys[i] == _avatar
+                        ? AppColors.permissionsGreen
+                        : Colors.transparent,
+                  ),
                 ),
+                child: CommunityAvatar(avatarKey: keys[i], size: 40),
               ),
-              child: CommunityAvatar(avatarKey: key, size: 40),
             ),
           ),
       ],
@@ -304,8 +323,13 @@ class _CommunityProfileScreenState extends State<CommunityProfileScreen> {
     ),
   );
 
-  Widget _privacyNote(String text) {
+  Widget _privacyNote(
+    String text, {
+    IconData icon = Icons.shield_outlined,
+    Key? key,
+  }) {
     return Container(
+      key: key,
       padding: const EdgeInsets.all(14),
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -314,11 +338,7 @@ class _CommunityProfileScreenState extends State<CommunityProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.shield_outlined,
-            size: 22,
-            color: AppColors.permissionsGreen,
-          ),
+          Icon(icon, size: 22, color: AppColors.permissionsGreen),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

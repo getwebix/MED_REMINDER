@@ -27,6 +27,7 @@ import 'config/remote_config_service.dart';
 // EXISTING CONTROLLERS
 // ──────────────────────────────────────────────────────────────
 import 'core/safe_log.dart';
+import 'core/services/community_session.dart';
 import 'core/services/app_check_setup.dart';
 import 'core/services/app_guards.dart';
 import 'core/accessibility/accessibility_controller.dart';
@@ -251,9 +252,16 @@ Future<void> main() async {
     () => FirebaseAuth.instance.currentUser != null,
   );
   await AppLockService.instance.initialize();
-  FirebaseAuth.instance.authStateChanges().listen(
-    (user) => AppLockService.instance.handleAuthChanged(user != null),
-  );
+  String? lastUid = FirebaseAuth.instance.currentUser?.uid;
+  FirebaseAuth.instance.authStateChanges().listen((user) {
+    AppLockService.instance.handleAuthChanged(user != null);
+    // Another account (or none): the community profile and block list of the
+    // previous one are forgotten.
+    if (user?.uid != lastUid) {
+      lastUid = user?.uid;
+      CommunitySession.clear();
+    }
+  });
 
   // ───────────────────────────────────────────────────────────
   // STEP 6: M8 — local dose reminders (Spark: no server involved)

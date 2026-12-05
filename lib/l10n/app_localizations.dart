@@ -10591,6 +10591,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish setup'**
   String get fsFinish;
+
+  /// No description provided for @communityAvatarOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar {n}'**
+  String communityAvatarOption(int n);
+
+  /// No description provided for @communityRulesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Be kind. Do not give or ask for medical advice. Posts can be reported, and moderators may remove what breaks these rules.'**
+  String get communityRulesNote;
 }
 
 class _AppLocalizationsDelegate

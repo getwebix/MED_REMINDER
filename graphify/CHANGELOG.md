@@ -815,3 +815,12 @@ Run on the Android emulator against the Firebase emulators (Auth + Firestore wit
 3. *The relationship chips on the Invite screen stretched to the full width of the row, one under the other* (a layout detail the widget tests did not show). They are compact again and wrap.
 
 Not covered here: "Remove access" by the owner (rules + widget tests only), a reminder ringing, offline mode, other languages on the device. Note (not changed): the Home greeting names the profile being looked at ("Good Evening, Owner One" for the member), which is how Home worked before.
+
+## Community - step 9a: Gate, Profile, Avatar (2026-12-05)
+Community was already translated, tested at logic level and covered by server rules; this part is an audit plus the gaps it found.
+- **The previous account's community data could stay in memory:** the community profile and the block list live in app-wide singletons and were never cleared at sign-out. The block list is only re-read when the community opens, and a failed read "leaves the list as it was", so a second account on the same phone could briefly be filtered by (or post as) the first one's data. Both are now cleared whenever the signed-in account changes or signs out (`CommunitySession.clear`, wired in `main.dart`).
+- **No rules were shown when joining:** the create form only said the name is public. It now also shows the community rules (be kind, no medical advice, posts can be reported, moderators may remove what breaks the rules); 2 new keys x 5 languages.
+- **Avatar picker:** the 12 avatars were plain taps (46 px, not announced). They are now 52 px buttons that say "Avatar 3" and whether they are selected.
+- Failures to open the community or to check for moderator rights are now logged (never shown raw; the screen already showed a plain message with Try again).
+- Tests: `community_gate_profile_screens_test.dart` (the rules note, no repeat when editing, avatar semantics and size, failed save keeps the text, cannot-open message, the sign-out clearing, 5 languages x 320 / 390 / 768, large text); the 24 existing profile tests still pass. Full suite passes.
+- Not checked on the emulator in this part; the whole community will be run with two accounts in 9d.

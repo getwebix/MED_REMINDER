@@ -6165,4 +6165,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get fsFinish => 'सेटअप पूरा करें';
+
+  @override
+  String communityAvatarOption(int n) {
+    return 'अवतार $n';
+  }
+
+  @override
+  String get communityRulesNote =>
+      'विनम्र रहें। चिकित्सा सलाह न दें और न माँगें। पोस्ट की रिपोर्ट की जा सकती है, और जो इन नियमों को तोड़े उसे मॉडरेटर हटा सकते हैं।';
 }

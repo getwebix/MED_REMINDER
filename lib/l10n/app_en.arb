@@ -3052,5 +3052,12 @@
   "fsSubtitle": "Share your medicines with a family member or caregiver, or join someone else's profile. You can also do this later from Profiles.",
   "fsInviteTitle": "Invite a caregiver or family member",
   "fsInviteSub": "You get a code to give them. They enter it on their own phone",
-  "fsFinish": "Finish setup"
+  "fsFinish": "Finish setup",
+  "communityAvatarOption": "Avatar {n}",
+  "@communityAvatarOption": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "communityRulesNote": "Be kind. Do not give or ask for medical advice. Posts can be reported, and moderators may remove what breaks these rules."
 }

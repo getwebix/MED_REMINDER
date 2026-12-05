@@ -6225,4 +6225,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fsFinish => 'Terminar la configuración';
+
+  @override
+  String communityAvatarOption(int n) {
+    return 'Avatar $n';
+  }
+
+  @override
+  String get communityRulesNote =>
+      'Sé amable. No des ni pidas consejo médico. Las publicaciones se pueden denunciar y los moderadores pueden eliminar lo que incumpla estas normas.';
 }

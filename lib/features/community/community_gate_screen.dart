@@ -79,7 +79,8 @@ class _CommunityGateScreenState extends State<CommunityGateScreen> {
         _profile = p;
         _phase = p == null ? _Phase.needsProfile : _Phase.ready;
       });
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Community: could not open — $e');
       if (mounted) setState(() => _phase = _Phase.failed);
     }
   }
@@ -91,7 +92,8 @@ class _CommunityGateScreenState extends State<CommunityGateScreen> {
           await (widget.moderatorCheck ??
               CommunityModerationService.isModerator)();
       if (mounted && yes != _isModerator) setState(() => _isModerator = yes);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Community: moderator check failed — $e');
       if (mounted && _isModerator) setState(() => _isModerator = false);
     }
   }

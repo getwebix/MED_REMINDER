@@ -6155,4 +6155,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fsFinish => 'إنهاء الإعداد';
+
+  @override
+  String communityAvatarOption(int n) {
+    return 'الصورة الرمزية $n';
+  }
+
+  @override
+  String get communityRulesNote =>
+      'كن لطيفًا. لا تقدّم نصيحة طبية ولا تطلبها. يمكن الإبلاغ عن المنشورات، وقد يزيل المشرفون ما يخالف هذه القواعد.';
 }
