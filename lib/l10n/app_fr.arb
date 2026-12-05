@@ -1536,5 +1536,14 @@
   "inventoryReasonCorrection": "Quantité corrigée",
   "inventoryReasonLost": "Perdu ou abîmé",
   "inventoryEnoughFor": "Suffisant pour {days}",
-  "inventoryNoEstimate": "Impossible de calculer les jours restants : l'usage quotidien est inconnu."
+  "inventoryNoEstimate": "Impossible de calculer les jours restants : l'usage quotidien est inconnu.",
+  "refillTitle": "Détail de l'alerte de réapprovisionnement",
+  "refillUnitsRemaining": "{unit} restant(e)s",
+  "refillRunsOut": "Fin estimée le",
+  "refillRunOutUnknown": "Impossible à calculer : l'usage quotidien est inconnu",
+  "refillStatusLow": "Le stock diminue",
+  "refillStatusOk": "Stock disponible",
+  "refillYourPharmacy": "Votre pharmacie",
+  "refillMarkRefilled": "Marquer comme renouvelé",
+  "refillCallPharmacy": "Appeler la pharmacie"
 }

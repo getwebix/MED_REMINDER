@@ -9229,6 +9229,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Days left can\'t be worked out: no daily use is known.'**
   String get inventoryNoEstimate;
+
+  /// No description provided for @refillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill Alert Detail'**
+  String get refillTitle;
+
+  /// No description provided for @refillUnitsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} remaining'**
+  String refillUnitsRemaining(String unit);
+
+  /// No description provided for @refillRunsOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated to run out on'**
+  String get refillRunsOut;
+
+  /// No description provided for @refillRunOutUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be worked out: no daily use is known'**
+  String get refillRunOutUnknown;
+
+  /// No description provided for @refillStatusLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low on supply'**
+  String get refillStatusLow;
+
+  /// No description provided for @refillStatusOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply available'**
+  String get refillStatusOk;
+
+  /// No description provided for @refillYourPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pharmacy'**
+  String get refillYourPharmacy;
+
+  /// No description provided for @refillMarkRefilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Refilled'**
+  String get refillMarkRefilled;
+
+  /// No description provided for @refillCallPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Pharmacy'**
+  String get refillCallPharmacy;
 }
 
 class _AppLocalizationsDelegate

@@ -5353,4 +5353,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inventoryNoEstimate =>
       'Days left can\'t be worked out: no daily use is known.';
+
+  @override
+  String get refillTitle => 'Refill Alert Detail';
+
+  @override
+  String refillUnitsRemaining(String unit) {
+    return '$unit remaining';
+  }
+
+  @override
+  String get refillRunsOut => 'Estimated to run out on';
+
+  @override
+  String get refillRunOutUnknown =>
+      'Can\'t be worked out: no daily use is known';
+
+  @override
+  String get refillStatusLow => 'Running low on supply';
+
+  @override
+  String get refillStatusOk => 'Supply available';
+
+  @override
+  String get refillYourPharmacy => 'Your pharmacy';
+
+  @override
+  String get refillMarkRefilled => 'Mark as Refilled';
+
+  @override
+  String get refillCallPharmacy => 'Call Pharmacy';
 }

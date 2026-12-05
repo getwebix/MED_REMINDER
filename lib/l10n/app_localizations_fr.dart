@@ -5419,4 +5419,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get inventoryNoEstimate =>
       'Impossible de calculer les jours restants : l\'usage quotidien est inconnu.';
+
+  @override
+  String get refillTitle => 'Détail de l\'alerte de réapprovisionnement';
+
+  @override
+  String refillUnitsRemaining(String unit) {
+    return '$unit restant(e)s';
+  }
+
+  @override
+  String get refillRunsOut => 'Fin estimée le';
+
+  @override
+  String get refillRunOutUnknown =>
+      'Impossible à calculer : l\'usage quotidien est inconnu';
+
+  @override
+  String get refillStatusLow => 'Le stock diminue';
+
+  @override
+  String get refillStatusOk => 'Stock disponible';
+
+  @override
+  String get refillYourPharmacy => 'Votre pharmacie';
+
+  @override
+  String get refillMarkRefilled => 'Marquer comme renouvelé';
+
+  @override
+  String get refillCallPharmacy => 'Appeler la pharmacie';
 }

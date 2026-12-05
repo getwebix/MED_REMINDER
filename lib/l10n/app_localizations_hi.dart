@@ -5345,4 +5345,34 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get inventoryNoEstimate =>
       'बचे दिन नहीं निकाले जा सकते: रोज़ का उपयोग पता नहीं है।';
+
+  @override
+  String get refillTitle => 'रीफ़िल अलर्ट का विवरण';
+
+  @override
+  String refillUnitsRemaining(String unit) {
+    return '$unit बचे हैं';
+  }
+
+  @override
+  String get refillRunsOut => 'अनुमानित रूप से खत्म होगी';
+
+  @override
+  String get refillRunOutUnknown =>
+      'नहीं निकाला जा सकता: रोज़ का उपयोग पता नहीं';
+
+  @override
+  String get refillStatusLow => 'आपूर्ति कम हो रही है';
+
+  @override
+  String get refillStatusOk => 'आपूर्ति उपलब्ध है';
+
+  @override
+  String get refillYourPharmacy => 'आपकी फ़ार्मेसी';
+
+  @override
+  String get refillMarkRefilled => 'रीफ़िल किया हुआ चिह्नित करें';
+
+  @override
+  String get refillCallPharmacy => 'फ़ार्मेसी को कॉल करें';
 }

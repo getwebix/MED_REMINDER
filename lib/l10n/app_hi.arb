@@ -1562,5 +1562,14 @@
   "inventoryReasonCorrection": "संख्या सुधारी",
   "inventoryReasonLost": "खो गई या खराब हुई",
   "inventoryEnoughFor": "{days} के लिए पर्याप्त",
-  "inventoryNoEstimate": "बचे दिन नहीं निकाले जा सकते: रोज़ का उपयोग पता नहीं है।"
+  "inventoryNoEstimate": "बचे दिन नहीं निकाले जा सकते: रोज़ का उपयोग पता नहीं है।",
+  "refillTitle": "रीफ़िल अलर्ट का विवरण",
+  "refillUnitsRemaining": "{unit} बचे हैं",
+  "refillRunsOut": "अनुमानित रूप से खत्म होगी",
+  "refillRunOutUnknown": "नहीं निकाला जा सकता: रोज़ का उपयोग पता नहीं",
+  "refillStatusLow": "आपूर्ति कम हो रही है",
+  "refillStatusOk": "आपूर्ति उपलब्ध है",
+  "refillYourPharmacy": "आपकी फ़ार्मेसी",
+  "refillMarkRefilled": "रीफ़िल किया हुआ चिह्नित करें",
+  "refillCallPharmacy": "फ़ार्मेसी को कॉल करें"
 }

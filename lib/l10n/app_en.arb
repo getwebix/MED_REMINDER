@@ -2623,5 +2623,19 @@
       "days": {"type": "String"}
     }
   },
-  "inventoryNoEstimate": "Days left can't be worked out: no daily use is known."
+  "inventoryNoEstimate": "Days left can't be worked out: no daily use is known.",
+  "refillTitle": "Refill Alert Detail",
+  "refillUnitsRemaining": "{unit} remaining",
+  "@refillUnitsRemaining": {
+    "placeholders": {
+      "unit": {"type": "String"}
+    }
+  },
+  "refillRunsOut": "Estimated to run out on",
+  "refillRunOutUnknown": "Can't be worked out: no daily use is known",
+  "refillStatusLow": "Running low on supply",
+  "refillStatusOk": "Supply available",
+  "refillYourPharmacy": "Your pharmacy",
+  "refillMarkRefilled": "Mark as Refilled",
+  "refillCallPharmacy": "Call Pharmacy"
 }

@@ -585,3 +585,13 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Tests: `inventory_adjust_test.dart` (30: typing, +/-, reasons, same count, never-set count, latest count, slow save, list claims, 5 languages x 320 / 390 / 768, large text). Full suite 2,718 pass.
 - Checked on the emulator: Inventory list (low / OK / count not set), Adjust Count sheet, After refill -> saved with reason `refill` and delta 28, list updated live.
 - Not checked on the emulator: Set count for a never-counted medicine and the other languages (widget tests cover them).
+
+## Meds - step 5b: Refill Alert Detail (2026-12-05)
+- **Fixed a false claim:** the "Runs out on" day was always shown, even when the daily use is not known, where it said the medicine runs out today. It is now "Estimated to run out on" and shows a day only when it can really be worked out; otherwise it says it can't be worked out.
+- A count that was never set is shown as "-" and "Count not set" (it showed 0).
+- Mark as Refilled used to "save" the same number when the package size is not known or not larger than the count, and then said it was refilled. Now, in that case it opens the count sheet (reason Refilled already chosen) and asks for the new count; the same count saves nothing. A slow/offline save says "saved on this phone".
+- The stock is live on this screen (it showed a stale copy from when it opened). Run-out day is worked from today's date; date in the phone's language and format.
+- All text in 5 languages (9 new keys: title, "{unit} remaining", run-out lines, status lines, pharmacy heading, Mark as Refilled, Call Pharmacy); real back button with tooltip; call icon has a name for screen readers and a 44 px tap area; stale "Snooze" doc line and Roman-Urdu / TODO comments removed; the data class no longer holds English weekday / month names.
+- Tests: `refill_alert_test.dart` (25: what it shows, no estimate, never-set count, live stock, refill with a known package, package not larger -> asks, cancel, slow save, 5 languages x 320 / 390 / 768, large text). Full suite 2,743 pass.
+- Checked on the emulator: Inventory -> Refill -> detail (3 tablets, run-out 8 Dec), Mark as Refilled -> saved with reason `refill` (3 -> 30), Inventory updated live.
+- Not checked on the emulator: the pharmacy card with a saved pharmacy / Call button (Step 5c) and the "ask for the count" path (widget tests cover them).

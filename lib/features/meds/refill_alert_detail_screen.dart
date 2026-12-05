@@ -1,45 +1,34 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/app_error_text.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/medicine_type.dart';
 import '../../core/profile/profile_controller.dart';
+import '../../core/queued_write.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../repositories/pharmacy_repository.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
+import 'adjust_inventory_count_data.dart';
+import 'adjust_inventory_count_sheet.dart';
 import 'inventory_data.dart';
 import 'inventory_source.dart';
 import 'pharmacy_info_screen.dart';
 import 'pharmacy_source.dart';
 import 'refill_alert_detail_data.dart';
 
-/// ============================================================
-/// REFILL ALERT DETAIL
+/// Refill Alert Detail: what is known about a medicine whose supply is running
+/// low, and what can be done about it.
 ///
-/// PURPOSE:
-/// Low-stock medication ki refill information aur actions.
-///
-/// Dynamic values:
-/// • Medication name / strength
-/// • Remaining quantity
-/// • Supply progress
-/// • Estimated run-out date
-/// • Pharmacy information
-///
-/// USER ACTIONS:
-/// • Mark as Refilled
-/// • Call Pharmacy
-/// • Snooze alert for 3 days
-///
-/// Data: the stock comes from the Inventory screen; the pharmacy is the one
-/// that supplies this medicine (else the primary one), live. "Mark as
-/// refilled" saves the new count with a record of the refill.
-/// ============================================================
+/// Shows the medicine, the count left, the estimated run-out day (only when it
+/// can be worked out), and the pharmacy that supplies it (else the primary
+/// one). Actions: Mark as Refilled (a full package is back; saved with the
+/// reason "refill") and Call Pharmacy. The stock is live.
 class RefillAlertDetailScreen extends StatefulWidget {
   const RefillAlertDetailScreen({
     super.key,
@@ -48,6 +37,7 @@ class RefillAlertDetailScreen extends StatefulWidget {
     this.inventorySource,
     this.pharmacySource,
     this.openUri,
+    this.clock,
   });
 
   final InventoryItem inventoryItem;
@@ -61,13 +51,19 @@ class RefillAlertDetailScreen extends StatefulWidget {
   /// Opens a link (phone dialer). Real launcher unless a test gives one.
   final Future<bool> Function(Uri uri)? openUri;
 
+  /// Today, for the run-out day (the real clock unless a test gives one).
+  final DateTime Function()? clock;
+
   @override
   State<RefillAlertDetailScreen> createState() =>
       _RefillAlertDetailScreenState();
 }
 
 class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
-  late final RefillAlertDetailData _data;
+  /// The latest stock of this medicine (the one the screen was opened with
+  /// until the live stock arrives).
+  late InventoryItem _item = widget.inventoryItem;
+  StreamSubscription<List<InventoryItem>>? _stockSub;
 
   late final InventorySource _inventorySource =
       widget.inventorySource ?? FirebaseInventorySource();
@@ -88,10 +84,22 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   void initState() {
     super.initState();
 
-    _data = RefillAlertDetailData.fromInventoryItem(widget.inventoryItem);
-
     final profileId = _profileId;
     if (profileId != null && profileId.isNotEmpty) {
+      // The stock is live: a count changed elsewhere shows here at once.
+      _stockSub = _inventorySource.watch(profileId).listen(
+        (items) {
+          if (!mounted) return;
+          for (final i in items) {
+            if (i.medicationId == widget.inventoryItem.medicationId) {
+              setState(() => _item = i);
+              return;
+            }
+          }
+        },
+        // Without it the screen shows the stock it was opened with.
+        onError: (Object _, StackTrace _) {},
+      );
       _pharmacySub = _pharmacySource.watch(profileId).listen(
         (list) {
           if (!mounted) return;
@@ -120,6 +128,7 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   @override
   void dispose() {
     _pharmacySub?.cancel();
+    _stockSub?.cancel();
     super.dispose();
   }
 
@@ -131,25 +140,54 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
     final profileId = _profileId;
     if (profileId == null || _saving) return;
 
+    final item = _item;
+    var newQuantity = item.packageQuantity;
+    var reason = InventoryReason.refill;
+
+    // A full package is only a refill when it is more than what is left. When
+    // the package size is not known (or the count is already above it), ask
+    // for the new count instead of "saving" the same number.
+    final packageKnownAndHigher =
+        item.packageQuantity > 0 &&
+        (!item.countKnown || item.packageQuantity > item.remainingQuantity);
+    if (!packageKnownAndHigher) {
+      final result = await showAdjustInventoryCountSheet(
+        context,
+        item: item,
+        initialReason: InventoryReason.refill,
+      );
+      if (!mounted || result == null) return;
+      if (result.medicationId != item.medicationId) return;
+      newQuantity = result.remainingQuantity;
+      reason = result.reason;
+      if (item.countKnown && newQuantity == item.remainingQuantity) return;
+    }
+
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final item = widget.inventoryItem;
 
     setState(() => _saving = true);
     try {
-      // A full package is back on the shelf; saved with the reason "refill".
-      await _inventorySource.setCount(
-        profileId: profileId,
-        item: item,
-        newQuantity: item.packageQuantity,
-        reason: 'refill',
+      final outcome = await queuedWrite(
+        () => _inventorySource.setCount(
+          profileId: profileId,
+          item: item,
+          newQuantity: newQuantity,
+          reason: reason,
+        ),
       );
       if (!mounted) return;
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(l10n.refillMarked(item.medicineName))),
+          SnackBar(
+            content: Text(
+              outcome == SaveOutcome.queued
+                  ? l10n.savedQueuedNotice
+                  : l10n.refillMarked(item.medicineName),
+            ),
+          ),
         );
       navigator.pop(true);
     } catch (e) {
@@ -212,8 +250,8 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   // ============================================================
 
   void _onBottomNavigationTap(int index) {
-    // Refill Alert Detail Meds feature ka child screen hai.
-    // Shared bottom bar se clicked main tab directly open hoga.
+    // This screen is a child of the Meds tab: a tap on the shared bottom bar
+    // opens that main tab directly.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MedRemindShell(initialIndex: index)),
       (route) => false,
@@ -270,8 +308,7 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
         ],
       ),
 
-      // Shared app-wide bottom navigation.
-      // Refill flow Meds feature ka part hai.
+      // The shared bottom navigation of the app.
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: 1,
         onTap: _onBottomNavigationTap,
@@ -293,27 +330,23 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
           padding: const EdgeInsets.fromLTRB(18, 11, 18, 14),
           child: Row(
             children: [
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).pop();
-                },
-                borderRadius: BorderRadius.circular(22),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(
-                    Icons.arrow_back_rounded,
-                    color: AppColors.surface,
-                    size: 24,
-                  ),
+              IconButton(
+                key: const Key('refill-back'),
+                onPressed: () => Navigator.of(context).pop(),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppColors.surface,
+                  size: 24,
                 ),
               ),
 
-              const SizedBox(width: 10),
+              const SizedBox(width: 4),
 
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Refill Alert Detail',
-                  style: TextStyle(
+                  AppLocalizations.of(context).refillTitle,
+                  style: const TextStyle(
                     color: AppColors.surface,
                     fontSize: 19,
                     fontWeight: FontWeight.w600,
@@ -321,9 +354,7 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
                 ),
               ),
 
-              // TODO Backend/Auth:
-              // Current signed-in user's actual profile image
-              // Home ke same profile source se load karni hai.
+              // Shows the selected profile's picture.
               const AppAvatar(
                 size: 34,
                 ringColor: AppColors.surface,
@@ -341,7 +372,8 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   // ============================================================
 
   Widget _buildMedicationCard() {
-    final item = widget.inventoryItem;
+    final item = _item;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       width: double.infinity,
@@ -370,7 +402,7 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _data.medicineDisplayName,
+                      item.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -383,7 +415,12 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
                     const SizedBox(height: 5),
 
                     Text(
-                      _data.supplyStatusLabel,
+                      !item.countKnown
+                          ? l10n.inventoryCountNotSet
+                          : item.isLowStock
+                          ? l10n.refillStatusLow
+                          : l10n.refillStatusOk,
+                      key: const Key('refill-status'),
                       style: const TextStyle(
                         color: AppColors.formAccent,
                         fontSize: 12,
@@ -399,7 +436,9 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
           const SizedBox(height: 18),
 
           Text(
-            _data.remainingCount,
+            // A count that was never set is not "0".
+            item.countKnown ? '${item.remainingQuantity}' : '—',
+            key: const Key('refill-count'),
             style: const TextStyle(
               color: AppColors.formAccent,
               fontSize: 29,
@@ -411,7 +450,10 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
           const SizedBox(height: 7),
 
           Text(
-            '${_data.remainingUnit} remaining',
+            l10n.refillUnitsRemaining(
+              inventoryUnitLabel(l10n, item.remainingQuantity, item.unitLabel),
+            ),
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.formAccent,
               fontSize: 12,
@@ -424,11 +466,11 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: LinearProgressIndicator(
-              value: _data.supplyProgress,
+              value: item.supplyProgress,
               minHeight: 6,
               backgroundColor: AppColors.inventoryProgressTrack,
               valueColor: AlwaysStoppedAnimation<Color>(
-                _data.isLowStock
+                item.isLowStock
                     ? AppColors.inventoryLow
                     : AppColors.inventoryOk,
               ),
@@ -444,6 +486,12 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   // ============================================================
 
   Widget _buildRunOutCard() {
+    final l10n = AppLocalizations.of(context);
+    final data = RefillAlertDetailData.fromInventoryItem(
+      _item,
+      now: (widget.clock ?? DateTime.now)(),
+    );
+    final runOut = data.estimatedRunOutDate;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 18),
@@ -468,10 +516,10 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
 
           const SizedBox(width: 11),
 
-          const Expanded(
+          Expanded(
             child: Text(
-              'Runs out on',
-              style: TextStyle(
+              l10n.refillRunsOut,
+              style: const TextStyle(
                 color: AppColors.formAccent,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
@@ -483,8 +531,14 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
 
           Flexible(
             child: Text(
-              _data.estimatedRunOutDateLabel,
-              textAlign: TextAlign.right,
+              // Only a day that can really be worked out is shown.
+              runOut == null
+                  ? l10n.refillRunOutUnknown
+                  : DateFormat.yMMMEd(
+                      Localizations.localeOf(context).toString(),
+                    ).format(runOut),
+              key: const Key('refill-run-out'),
+              textAlign: TextAlign.end,
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 13,
@@ -526,9 +580,9 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'YOUR PHARMACY',
-                style: TextStyle(
+              Text(
+                l10n.refillYourPharmacy.toUpperCase(),
+                style: const TextStyle(
                   color: AppColors.formSubtitle,
                   fontSize: 12,
                   letterSpacing: 0.8,
@@ -598,20 +652,24 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
                   const SizedBox(width: 6),
 
                   if (pharmacy?.phoneNumber != null)
-                    InkWell(
-                      onTap: _callPharmacy,
-                      borderRadius: BorderRadius.circular(22),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          color: AppColors.inventoryOkBackground,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.phone_outlined,
-                          color: AppColors.inventoryOk,
-                          size: 20,
+                    Tooltip(
+                      message: l10n.refillCallPharmacy,
+                      child: InkWell(
+                        key: const Key('refill-call-icon'),
+                        onTap: _callPharmacy,
+                        borderRadius: BorderRadius.circular(24),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                            color: AppColors.inventoryOkBackground,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.phone_outlined,
+                            color: AppColors.inventoryOk,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
@@ -629,10 +687,12 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   // ============================================================
 
   Widget _buildMarkRefilledButton() {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       width: double.infinity,
       height: 48,
       child: FilledButton.icon(
+        key: const Key('refill-mark'),
         onPressed: _saving ? null : _markAsRefilled,
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.inventoryOk,
@@ -643,19 +703,22 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
           ),
         ),
         icon: const Icon(Icons.check_circle_outline_rounded, size: 19),
-        label: const Text(
-          'Mark as Refilled',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        label: Text(
+          l10n.refillMarkRefilled,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
     );
   }
 
   Widget _buildCallPharmacyButton() {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       width: double.infinity,
       height: 48,
       child: FilledButton.icon(
+        key: const Key('refill-call'),
         onPressed: _callPharmacy,
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.inventoryAdjustBackground,
@@ -666,9 +729,10 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
           ),
         ),
         icon: const Icon(Icons.phone_in_talk_outlined, size: 19),
-        label: const Text(
-          'Call Pharmacy',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        label: Text(
+          l10n.refillCallPharmacy,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -705,8 +769,6 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   IconData _medicineTypeIcon(MedicineType type) {
     switch (type) {
       case MedicineType.tablet:
-        return Icons.medication_outlined;
-
       case MedicineType.capsule:
         return Icons.medication_outlined;
 

@@ -5393,4 +5393,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get inventoryNoEstimate =>
       'No se pueden calcular los días restantes: no se conoce el uso diario.';
+
+  @override
+  String get refillTitle => 'Detalle del aviso de recarga';
+
+  @override
+  String refillUnitsRemaining(String unit) {
+    return '$unit restantes';
+  }
+
+  @override
+  String get refillRunsOut => 'Se estima que se acabará el';
+
+  @override
+  String get refillRunOutUnknown =>
+      'No se puede calcular: no se conoce el uso diario';
+
+  @override
+  String get refillStatusLow => 'La reserva se está acabando';
+
+  @override
+  String get refillStatusOk => 'Hay reserva disponible';
+
+  @override
+  String get refillYourPharmacy => 'Tu farmacia';
+
+  @override
+  String get refillMarkRefilled => 'Marcar como recargado';
+
+  @override
+  String get refillCallPharmacy => 'Llamar a la farmacia';
 }

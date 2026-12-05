@@ -5325,4 +5325,33 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get inventoryNoEstimate =>
       'تعذّر حساب الأيام المتبقية: الاستخدام اليومي غير معروف.';
+
+  @override
+  String get refillTitle => 'تفاصيل تنبيه إعادة التعبئة';
+
+  @override
+  String refillUnitsRemaining(String unit) {
+    return '$unit متبقية';
+  }
+
+  @override
+  String get refillRunsOut => 'يُقدَّر نفاده في';
+
+  @override
+  String get refillRunOutUnknown => 'تعذّر الحساب: الاستخدام اليومي غير معروف';
+
+  @override
+  String get refillStatusLow => 'الكمية المتبقية قليلة';
+
+  @override
+  String get refillStatusOk => 'الكمية متوفرة';
+
+  @override
+  String get refillYourPharmacy => 'صيدليتك';
+
+  @override
+  String get refillMarkRefilled => 'تحديد كمُعاد تعبئته';
+
+  @override
+  String get refillCallPharmacy => 'اتصل بالصيدلية';
 }

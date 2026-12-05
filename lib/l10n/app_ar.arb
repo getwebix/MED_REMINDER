@@ -1536,5 +1536,14 @@
   "inventoryReasonCorrection": "تصحيح الكمية",
   "inventoryReasonLost": "فُقد أو تلف",
   "inventoryEnoughFor": "تكفي لمدة {days}",
-  "inventoryNoEstimate": "تعذّر حساب الأيام المتبقية: الاستخدام اليومي غير معروف."
+  "inventoryNoEstimate": "تعذّر حساب الأيام المتبقية: الاستخدام اليومي غير معروف.",
+  "refillTitle": "تفاصيل تنبيه إعادة التعبئة",
+  "refillUnitsRemaining": "{unit} متبقية",
+  "refillRunsOut": "يُقدَّر نفاده في",
+  "refillRunOutUnknown": "تعذّر الحساب: الاستخدام اليومي غير معروف",
+  "refillStatusLow": "الكمية المتبقية قليلة",
+  "refillStatusOk": "الكمية متوفرة",
+  "refillYourPharmacy": "صيدليتك",
+  "refillMarkRefilled": "تحديد كمُعاد تعبئته",
+  "refillCallPharmacy": "اتصل بالصيدلية"
 }

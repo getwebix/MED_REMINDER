@@ -1536,5 +1536,14 @@
   "inventoryReasonCorrection": "Corregí la cantidad",
   "inventoryReasonLost": "Perdido o dañado",
   "inventoryEnoughFor": "Suficiente para {days}",
-  "inventoryNoEstimate": "No se pueden calcular los días restantes: no se conoce el uso diario."
+  "inventoryNoEstimate": "No se pueden calcular los días restantes: no se conoce el uso diario.",
+  "refillTitle": "Detalle del aviso de recarga",
+  "refillUnitsRemaining": "{unit} restantes",
+  "refillRunsOut": "Se estima que se acabará el",
+  "refillRunOutUnknown": "No se puede calcular: no se conoce el uso diario",
+  "refillStatusLow": "La reserva se está acabando",
+  "refillStatusOk": "Hay reserva disponible",
+  "refillYourPharmacy": "Tu farmacia",
+  "refillMarkRefilled": "Marcar como recargado",
+  "refillCallPharmacy": "Llamar a la farmacia"
 }

@@ -18,6 +18,7 @@ import 'inventory_data.dart';
 Future<AdjustInventoryCountResult?> showAdjustInventoryCountSheet(
   BuildContext context, {
   required InventoryItem item,
+  String initialReason = InventoryReason.correction,
 }) {
   return showModalBottomSheet<AdjustInventoryCountResult>(
     context: context,
@@ -26,15 +27,22 @@ Future<AdjustInventoryCountResult?> showAdjustInventoryCountSheet(
     backgroundColor: AppColors.transparent,
     barrierColor: AppColors.headerDark.withValues(alpha: 0.38),
     builder: (_) {
-      return _AdjustInventoryCountSheet(item: item);
+      return _AdjustInventoryCountSheet(
+        item: item,
+        initialReason: initialReason,
+      );
     },
   );
 }
 
 class _AdjustInventoryCountSheet extends StatefulWidget {
-  const _AdjustInventoryCountSheet({required this.item});
+  const _AdjustInventoryCountSheet({
+    required this.item,
+    required this.initialReason,
+  });
 
   final InventoryItem item;
+  final String initialReason;
 
   @override
   State<_AdjustInventoryCountSheet> createState() =>
@@ -51,7 +59,7 @@ class _AdjustInventoryCountSheetState
   /// Null while the field is empty (nothing to save yet).
   int? _count;
 
-  String _reason = InventoryReason.correction;
+  late String _reason = widget.initialReason;
 
   @override
   void initState() {
