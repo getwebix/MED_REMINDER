@@ -711,3 +711,10 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Tests: `doctor_notes_screen_test.dart` (36: list, empty, load failure + retry, linked tag, failed refresh, add errors, trim, link switch, failed add, offline, read-only plan, tick / untick, checkbox semantics and sizes, edit, empty edit, cancel, delete confirm, delete failure wording, clear, refresh in place, 5 languages x 320 / 390 / 768, large text). Full suite 3,077 pass.
 - Not checked on the emulator. Known limit: the newest 500 notes are read; the open-question count on the Appointments screen counts all open notes.
 - Step 7 (Doctors + Appointments + Notes) is complete.
+
+## Meds - step 7 emulator check (2026-12-05)
+- Checked on the Android emulator (Firebase emulators, notifications OFF on the phone): Doctors list (doctors, linked medicine, counts), Add Doctor (empty name and bad phone shown under the fields, valid save with a medicine link, list refreshed), Appointments (upcoming / past times and doctor names, counts), Add Appointment, Notes for Doctor (open / discussed, tick, empty-note error).
+- A write to the free plan was refused by the server rules and the app showed the plan dialog (the real "denied" path works end to end).
+- With notifications off, saving an appointment said: "Appointment saved, but notifications are turned off on this phone, so its reminders will not sound..." (new message works). After allowing notifications, the phone's alarm list held the appointment reminders at the right local times (1 day / 2 hours / 1 hour before for the seeded and the new appointment).
+- Found and fixed on screen: the "Add Doctor" button was floating in the middle of the row; it now sits at the end of the row.
+- NOT checked: a reminder actually ringing at its time, offline mode, other languages, large text on the device (covered by widget tests only).

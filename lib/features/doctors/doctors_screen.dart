@@ -266,7 +266,8 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        Flexible(
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 220),
           child: Semantics(
             button: true,
             child: InkWell(
