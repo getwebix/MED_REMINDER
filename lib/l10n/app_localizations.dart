@@ -9283,6 +9283,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Call Pharmacy'**
   String get refillCallPharmacy;
+
+  /// No description provided for @pharmacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy Details'**
+  String get pharmacyTitle;
+
+  /// No description provided for @pharmacyOpenNowBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN NOW'**
+  String get pharmacyOpenNowBadge;
+
+  /// No description provided for @pharmacyClosedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'CLOSED'**
+  String get pharmacyClosedBadge;
+
+  /// No description provided for @pharmacyOpenUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {time}'**
+  String pharmacyOpenUntil(String time);
+
+  /// No description provided for @pharmacyOpenNowText.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get pharmacyOpenNowText;
+
+  /// No description provided for @pharmacyClosedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get pharmacyClosedText;
+
+  /// No description provided for @pharmacyContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get pharmacyContact;
+
+  /// No description provided for @pharmacyPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary pharmacy'**
+  String get pharmacyPrimary;
+
+  /// No description provided for @pharmacyCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get pharmacyCall;
+
+  /// No description provided for @pharmacyDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get pharmacyDirections;
+
+  /// No description provided for @pharmacyLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked medicines'**
+  String get pharmacyLinkedTitle;
+
+  /// No description provided for @pharmacyLinkedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 medicine} other{{count} medicines}}'**
+  String pharmacyLinkedCount(int count);
+
+  /// No description provided for @pharmacyNoneLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'No medicines linked'**
+  String get pharmacyNoneLinked;
+
+  /// No description provided for @pharmacyLowIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs a refill in {count, plural, =1{1 day} other{{count} days}}.'**
+  String pharmacyLowIn(String name, int count);
+
+  /// No description provided for @pharmacyLowNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is running low.'**
+  String pharmacyLowNow(String name);
+
+  /// No description provided for @pharmacyHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours'**
+  String get pharmacyHoursTitle;
+
+  /// No description provided for @pharmacyEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pharmacy details'**
+  String get pharmacyEditDetails;
+
+  /// No description provided for @pharmacyAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another pharmacy'**
+  String get pharmacyAddAnother;
 }
 
 class _AppLocalizationsDelegate

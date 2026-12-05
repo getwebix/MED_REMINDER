@@ -1,15 +1,11 @@
 import '../../repositories/pharmacy_repository.dart';
 import 'inventory_data.dart';
 
-/// ============================================================
-/// PHARMACY INFO DATA
-///
 /// What the Pharmacy Details and Refill screens show about a pharmacy, built
 /// from the real [Pharmacy] with [PharmacyInfoData.fromPharmacy]. Opening
 /// hours are shown (and "open / closed" worked out) only when the pharmacy has
 /// them; the add / edit form does not collect them yet, so a pharmacy never
-/// shows a made-up status.
-/// ============================================================
+/// shows a made-up status. The words are in the screens, not here.
 
 class PharmacyOpeningHours {
   const PharmacyOpeningHours({
@@ -19,18 +15,11 @@ class PharmacyOpeningHours {
     this.isClosed = false,
   });
 
+  /// As stored with the pharmacy, e.g. "Mon–Fri", "Saturday", "Sunday".
   final String label;
   final String openTime;
   final String closeTime;
   final bool isClosed;
-
-  String get hoursLabel {
-    if (isClosed) {
-      return 'Closed';
-    }
-
-    return '$openTime – $closeTime';
-  }
 }
 
 class PharmacyInfoData {
@@ -39,8 +28,6 @@ class PharmacyInfoData {
     required this.name,
     required this.phone,
     this.address,
-    this.distanceLabel,
-    this.landmark,
     required this.isPrimary,
     required this.openingHours,
     required this.linkedMedicationIds,
@@ -50,11 +37,8 @@ class PharmacyInfoData {
   final String name;
   final String phone;
 
-  /// Address optional requirement hai.
+  /// Optional: null when none was saved.
   final String? address;
-
-  final String? distanceLabel;
-  final String? landmark;
 
   final bool isPrimary;
 
@@ -64,6 +48,9 @@ class PharmacyInfoData {
 
   /// Whether the pharmacy has opening hours at all.
   bool get hasOpeningHours => openingHours.isNotEmpty;
+
+  /// Whether a phone number was saved.
+  bool get hasPhone => phone.replaceAll(RegExp(r'[^0-9+]'), '').isNotEmpty;
 
   // ============================================================
   // LINKED MEDICATIONS
@@ -75,19 +62,11 @@ class PharmacyInfoData {
     }).toList();
   }
 
-  int linkedPrescriptionCount(List<InventoryItem> inventoryItems) {
-    return linkedInventoryItems(inventoryItems).length;
-  }
-
   // ============================================================
   // OPEN / CLOSED
   //
-  // Current dummy implementation display schedule se status
-  // calculate karti hai.
-  //
-  // TODO Backend:
-  // Pharmacy timezone + holiday/special opening hours ko support
-  // karna hai.
+  // Worked out from the saved opening hours only. Time zones and holidays are
+  // not known, so this is "open by the saved hours", at the phone's time.
   // ============================================================
 
   bool isOpenAt(DateTime dateTime) {
@@ -98,7 +77,6 @@ class PharmacyInfoData {
     }
 
     final openMinutes = _timeToMinutes(schedule.openTime);
-
     final closeMinutes = _timeToMinutes(schedule.closeTime);
 
     if (openMinutes == null || closeMinutes == null) {
@@ -110,18 +88,11 @@ class PharmacyInfoData {
     return currentMinutes >= openMinutes && currentMinutes < closeMinutes;
   }
 
-  String openStatus(DateTime dateTime) {
-    if (isOpenAt(dateTime)) {
-      final today = _scheduleForDate(dateTime);
-
-      if (today != null) {
-        return 'Open until ${today.closeTime}';
-      }
-
-      return 'Open now';
-    }
-
-    return 'Closed';
+  /// The closing time of today as saved (e.g. "9:00 PM") when the pharmacy is
+  /// open now; null otherwise.
+  String? closesAt(DateTime dateTime) {
+    if (!isOpenAt(dateTime)) return null;
+    return _scheduleForDate(dateTime)?.closeTime;
   }
 
   PharmacyOpeningHours? _scheduleForDate(DateTime date) {
@@ -164,9 +135,7 @@ class PharmacyInfoData {
     }
 
     var hour = int.tryParse(match.group(1) ?? '');
-
     final minute = int.tryParse(match.group(2) ?? '');
-
     final period = match.group(3);
 
     if (hour == null || minute == null) {

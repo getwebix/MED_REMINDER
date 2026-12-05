@@ -5354,4 +5354,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get refillCallPharmacy => 'اتصل بالصيدلية';
+
+  @override
+  String get pharmacyTitle => 'تفاصيل الصيدلية';
+
+  @override
+  String get pharmacyOpenNowBadge => 'مفتوحة الآن';
+
+  @override
+  String get pharmacyClosedBadge => 'مغلقة';
+
+  @override
+  String pharmacyOpenUntil(String time) {
+    return 'مفتوحة حتى $time';
+  }
+
+  @override
+  String get pharmacyOpenNowText => 'مفتوحة الآن';
+
+  @override
+  String get pharmacyClosedText => 'مغلقة';
+
+  @override
+  String get pharmacyContact => 'التواصل';
+
+  @override
+  String get pharmacyPrimary => 'الصيدلية الرئيسية';
+
+  @override
+  String get pharmacyCall => 'اتصال';
+
+  @override
+  String get pharmacyDirections => 'الاتجاهات';
+
+  @override
+  String get pharmacyLinkedTitle => 'الأدوية المرتبطة';
+
+  @override
+  String pharmacyLinkedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دواءً',
+      few: '$count أدوية',
+      two: 'دواءان',
+      one: 'دواء واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pharmacyNoneLinked => 'لا توجد أدوية مرتبطة';
+
+  @override
+  String pharmacyLowIn(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return 'يحتاج $name إلى إعادة تعبئة خلال $_temp0.';
+  }
+
+  @override
+  String pharmacyLowNow(String name) {
+    return '$name على وشك النفاد.';
+  }
+
+  @override
+  String get pharmacyHoursTitle => 'ساعات العمل';
+
+  @override
+  String get pharmacyEditDetails => 'تعديل بيانات الصيدلية';
+
+  @override
+  String get pharmacyAddAnother => 'إضافة صيدلية أخرى';
 }

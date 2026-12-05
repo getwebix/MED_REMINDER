@@ -359,8 +359,11 @@ void main() {
         pharmacy('2', 'Corner Pharmacy', primary: true),
       ]);
       await show(t, screen(p, FakeInventory([])));
-      expect(find.text('Corner Pharmacy'), findsWidgets);
-      expect(find.text('Side Street Chemist'), findsNothing);
+      // The primary one is shown; the other is only a chip to switch to.
+      expect(
+        t.widget<Text>(find.byKey(const Key('pharmacy-name'))).data,
+        'Corner Pharmacy',
+      );
       expect(find.textContaining('Green Cross'), findsNothing);
       expect(find.textContaining('124 Maple'), findsNothing);
     });
@@ -438,17 +441,14 @@ void main() {
       expect(opened.single.queryParameters['query'], 'Corner, 12 Main St');
     });
 
-    testWidgets('Directions without an address explains', (t) async {
-      final opened = <Uri>[];
+    testWidgets('no address: no Directions button that cannot work', (t) async {
       final p = FakePharmacies([
         pharmacy('1', 'Corner', primary: true, address: null),
       ]);
-      await show(t, screen(p, FakeInventory([]), opened: opened));
+      await show(t, screen(p, FakeInventory([])));
 
-      await t.tap(find.text('Directions').first);
-      await t.pump();
-      expect(opened, isEmpty);
-      expect(find.textContaining('no address saved'), findsOneWidget);
+      expect(find.text('Directions'), findsNothing);
+      expect(find.byKey(const Key('pharmacy-call')), findsOneWidget);
     });
 
     testWidgets('a failed read shows Try again', (t) async {

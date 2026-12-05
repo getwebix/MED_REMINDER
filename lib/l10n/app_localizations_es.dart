@@ -5423,4 +5423,78 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get refillCallPharmacy => 'Llamar a la farmacia';
+
+  @override
+  String get pharmacyTitle => 'Detalles de la farmacia';
+
+  @override
+  String get pharmacyOpenNowBadge => 'ABIERTA';
+
+  @override
+  String get pharmacyClosedBadge => 'CERRADA';
+
+  @override
+  String pharmacyOpenUntil(String time) {
+    return 'Abierta hasta las $time';
+  }
+
+  @override
+  String get pharmacyOpenNowText => 'Abierta ahora';
+
+  @override
+  String get pharmacyClosedText => 'Cerrada';
+
+  @override
+  String get pharmacyContact => 'Contacto';
+
+  @override
+  String get pharmacyPrimary => 'Farmacia principal';
+
+  @override
+  String get pharmacyCall => 'Llamar';
+
+  @override
+  String get pharmacyDirections => 'Cómo llegar';
+
+  @override
+  String get pharmacyLinkedTitle => 'Medicamentos vinculados';
+
+  @override
+  String pharmacyLinkedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicamentos',
+      one: '1 medicamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pharmacyNoneLinked => 'Ningún medicamento vinculado';
+
+  @override
+  String pharmacyLowIn(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$name necesita una recarga en $_temp0.';
+  }
+
+  @override
+  String pharmacyLowNow(String name) {
+    return '$name se está acabando.';
+  }
+
+  @override
+  String get pharmacyHoursTitle => 'Horario';
+
+  @override
+  String get pharmacyEditDetails => 'Editar datos de la farmacia';
+
+  @override
+  String get pharmacyAddAnother => 'Añadir otra farmacia';
 }

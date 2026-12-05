@@ -2637,5 +2637,44 @@
   "refillStatusOk": "Supply available",
   "refillYourPharmacy": "Your pharmacy",
   "refillMarkRefilled": "Mark as Refilled",
-  "refillCallPharmacy": "Call Pharmacy"
+  "refillCallPharmacy": "Call Pharmacy",
+  "pharmacyTitle": "Pharmacy Details",
+  "pharmacyOpenNowBadge": "OPEN NOW",
+  "pharmacyClosedBadge": "CLOSED",
+  "pharmacyOpenUntil": "Open until {time}",
+  "@pharmacyOpenUntil": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "pharmacyOpenNowText": "Open now",
+  "pharmacyClosedText": "Closed",
+  "pharmacyContact": "Contact",
+  "pharmacyPrimary": "Primary pharmacy",
+  "pharmacyCall": "Call",
+  "pharmacyDirections": "Directions",
+  "pharmacyLinkedTitle": "Linked medicines",
+  "pharmacyLinkedCount": "{count, plural, =1{1 medicine} other{{count} medicines}}",
+  "@pharmacyLinkedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "pharmacyNoneLinked": "No medicines linked",
+  "pharmacyLowIn": "{name} needs a refill in {count, plural, =1{1 day} other{{count} days}}.",
+  "@pharmacyLowIn": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "pharmacyLowNow": "{name} is running low.",
+  "@pharmacyLowNow": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "pharmacyHoursTitle": "Opening hours",
+  "pharmacyEditDetails": "Edit pharmacy details",
+  "pharmacyAddAnother": "Add another pharmacy"
 }

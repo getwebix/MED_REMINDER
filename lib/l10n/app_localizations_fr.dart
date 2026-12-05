@@ -5449,4 +5449,78 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get refillCallPharmacy => 'Appeler la pharmacie';
+
+  @override
+  String get pharmacyTitle => 'Détails de la pharmacie';
+
+  @override
+  String get pharmacyOpenNowBadge => 'OUVERTE';
+
+  @override
+  String get pharmacyClosedBadge => 'FERMÉE';
+
+  @override
+  String pharmacyOpenUntil(String time) {
+    return 'Ouverte jusqu\'à $time';
+  }
+
+  @override
+  String get pharmacyOpenNowText => 'Ouverte maintenant';
+
+  @override
+  String get pharmacyClosedText => 'Fermée';
+
+  @override
+  String get pharmacyContact => 'Contact';
+
+  @override
+  String get pharmacyPrimary => 'Pharmacie principale';
+
+  @override
+  String get pharmacyCall => 'Appeler';
+
+  @override
+  String get pharmacyDirections => 'Itinéraire';
+
+  @override
+  String get pharmacyLinkedTitle => 'Médicaments associés';
+
+  @override
+  String pharmacyLinkedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médicaments',
+      one: '1 médicament',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pharmacyNoneLinked => 'Aucun médicament associé';
+
+  @override
+  String pharmacyLowIn(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$name doit être renouvelé dans $_temp0.';
+  }
+
+  @override
+  String pharmacyLowNow(String name) {
+    return '$name est presque épuisé.';
+  }
+
+  @override
+  String get pharmacyHoursTitle => 'Horaires d\'ouverture';
+
+  @override
+  String get pharmacyEditDetails => 'Modifier les détails de la pharmacie';
+
+  @override
+  String get pharmacyAddAnother => 'Ajouter une autre pharmacie';
 }

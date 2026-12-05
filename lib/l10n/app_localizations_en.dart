@@ -5383,4 +5383,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refillCallPharmacy => 'Call Pharmacy';
+
+  @override
+  String get pharmacyTitle => 'Pharmacy Details';
+
+  @override
+  String get pharmacyOpenNowBadge => 'OPEN NOW';
+
+  @override
+  String get pharmacyClosedBadge => 'CLOSED';
+
+  @override
+  String pharmacyOpenUntil(String time) {
+    return 'Open until $time';
+  }
+
+  @override
+  String get pharmacyOpenNowText => 'Open now';
+
+  @override
+  String get pharmacyClosedText => 'Closed';
+
+  @override
+  String get pharmacyContact => 'Contact';
+
+  @override
+  String get pharmacyPrimary => 'Primary pharmacy';
+
+  @override
+  String get pharmacyCall => 'Call';
+
+  @override
+  String get pharmacyDirections => 'Directions';
+
+  @override
+  String get pharmacyLinkedTitle => 'Linked medicines';
+
+  @override
+  String pharmacyLinkedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines',
+      one: '1 medicine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pharmacyNoneLinked => 'No medicines linked';
+
+  @override
+  String pharmacyLowIn(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$name needs a refill in $_temp0.';
+  }
+
+  @override
+  String pharmacyLowNow(String name) {
+    return '$name is running low.';
+  }
+
+  @override
+  String get pharmacyHoursTitle => 'Opening hours';
+
+  @override
+  String get pharmacyEditDetails => 'Edit pharmacy details';
+
+  @override
+  String get pharmacyAddAnother => 'Add another pharmacy';
 }

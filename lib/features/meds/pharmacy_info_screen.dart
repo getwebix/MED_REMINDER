@@ -21,31 +21,15 @@ import 'inventory_source.dart';
 import 'pharmacy_info_data.dart';
 import 'pharmacy_source.dart';
 
-/// ============================================================
-/// PHARMACY DETAILS
+/// Pharmacy Details: the person's pharmacy, how to reach it, and which of
+/// their medicines it supplies.
 ///
-/// PURPOSE:
-/// Medication ke saath stored/linked pharmacy details dekhna.
-///
-/// KEY ELEMENTS:
-/// • Pharmacy name
-/// • Phone
-/// • Optional address
-/// • Linked medications
-/// • Opening hours
-///
-/// USER ACTIONS:
-/// • Call
-/// • Directions
-/// • Edit
-///
-/// NAVIGATION:
-/// Edit Pharmacy Details → Add/Edit Pharmacy
-///
-/// Data: the person's real pharmacies and stock, live (through a
-/// [PharmacySource] and an [InventorySource]). Call and Directions open the
-/// phone's dialer and maps.
-/// ============================================================
+/// Shows the pharmacy asked for (else the primary one), its phone and address,
+/// the linked medicines with their stock, and the opening hours when some were
+/// saved. When there are several pharmacies a row of chips switches between
+/// them. Call and Directions open the phone's dialer and maps; Edit and Add
+/// open the form. Data is live, through a [PharmacySource] and an
+/// [InventorySource].
 class PharmacyInfoScreen extends StatefulWidget {
   const PharmacyInfoScreen({
     super.key,
@@ -54,6 +38,7 @@ class PharmacyInfoScreen extends StatefulWidget {
     this.inventorySource,
     this.profileId,
     this.openUri,
+    this.clock,
   });
 
   /// The pharmacy to show; the primary one when null.
@@ -65,6 +50,9 @@ class PharmacyInfoScreen extends StatefulWidget {
 
   /// Opens a link (phone dialer, maps). Real launcher unless a test gives one.
   final Future<bool> Function(Uri uri)? openUri;
+
+  /// The time for open / closed (the real clock unless a test gives one).
+  final DateTime Function()? clock;
 
   @override
   State<PharmacyInfoScreen> createState() => _PharmacyInfoScreenState();
@@ -84,23 +72,22 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
   bool _loading = true;
   Object? _loadError;
 
+  /// The pharmacy chosen with the chips (else the one asked for).
+  String? _selectedId;
+
   String? get _profileId =>
       widget.profileId ?? ProfileController.instance.memberId;
 
   /// The pharmacy being shown; null when the person has none.
   PharmacyInfoData? get _current {
-    final picked = pickPharmacy(_pharmacies, id: widget.pharmacyId);
+    final picked = pickPharmacy(
+      _pharmacies,
+      id: _selectedId ?? widget.pharmacyId,
+    );
     return picked == null ? null : PharmacyInfoData.fromPharmacy(picked);
   }
 
-  /// Only valid where a pharmacy is on screen.
-  PharmacyInfoData get _pharmacy => _current!;
-
-  DateTime get _now => DateTime.now();
-
-  List<InventoryItem> get _linkedMedicines {
-    return _pharmacy.linkedInventoryItems(_inventory);
-  }
+  DateTime get _now => (widget.clock ?? DateTime.now)();
 
   @override
   void initState() {
@@ -177,23 +164,23 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _callPharmacy() async {
+  Future<void> _callPharmacy(PharmacyInfoData pharmacy) async {
     final l10n = AppLocalizations.of(context);
-    final phone = _pharmacy.phone.replaceAll(RegExp(r'[^0-9+]'), '');
+    final phone = pharmacy.phone.replaceAll(RegExp(r'[^0-9+]'), '');
     if (phone.isEmpty) return _tell(l10n.pharmacyCannotOpenPhone);
 
     final ok = await _open(Uri(scheme: 'tel', path: phone));
     if (!ok) await _tell(l10n.pharmacyCannotOpenPhone);
   }
 
-  Future<void> _openDirections() async {
+  Future<void> _openDirections(PharmacyInfoData pharmacy) async {
     final l10n = AppLocalizations.of(context);
-    final address = _pharmacy.address;
+    final address = pharmacy.address;
     if (address == null) return _tell(l10n.pharmacyNoAddress);
 
     final uri = Uri.https('www.google.com', '/maps/search/', {
       'api': '1',
-      'query': '${_pharmacy.name}, $address',
+      'query': '${pharmacy.name}, $address',
     });
     final ok = await _open(uri);
     if (!ok) await _tell(l10n.pharmacyCannotOpenMaps);
@@ -219,19 +206,44 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
     await _tell(l10n.pharmacySaved);
   }
 
-  Future<void> _editPharmacy() => _openForm(existing: _pharmacy);
-
-  // ============================================================
-  // BOTTOM NAVIGATION
-  // ============================================================
-
   void _onBottomNavigationTap(int index) {
-    // Pharmacy Details Meds flow ka part hai.
-    // Agar already Meds selected tab tap ho to bhi user ko
-    // main Meds screen par le jana hai.
+    // A tap on the shared bottom bar opens that main tab directly (also the
+    // Meds tab, which takes the person back to the main Meds screen).
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MedRemindShell(initialIndex: index)),
       (route) => false,
+    );
+  }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          _buildHeader(),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 30),
+                  child: _buildBody(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: AppBottomNavigation(
+        currentIndex: 1,
+        onTap: _onBottomNavigationTap,
+      ),
     );
   }
 
@@ -253,7 +265,8 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
       );
     }
 
-    if (_current == null) {
+    final pharmacy = _current;
+    if (pharmacy == null) {
       return Container(
         key: const Key('pharmacy-empty'),
         width: double.infinity,
@@ -292,62 +305,28 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
       );
     }
 
+    final linked = pharmacy.linkedInventoryItems(_inventory);
+
     return Column(
       children: [
-        _buildPharmacyHero(),
-
+        if (_pharmacies.length > 1) ...[
+          _buildSwitcher(pharmacy),
+          const SizedBox(height: 14),
+        ],
+        _buildPharmacyHero(pharmacy),
         const SizedBox(height: 16),
-
-        _buildContactCard(),
-
+        _buildContactCard(pharmacy),
         const SizedBox(height: 16),
-
-        _buildLinkedMedications(),
-
-        if (_pharmacy.hasOpeningHours) ...[
+        _buildLinkedMedications(linked),
+        if (pharmacy.hasOpeningHours) ...[
           const SizedBox(height: 16),
-
-          _buildOpeningHours(),
+          _buildOpeningHours(pharmacy),
         ],
-
         const SizedBox(height: 18),
-
-        _buildEditButton(),
+        _buildEditButton(pharmacy),
+        const SizedBox(height: 10),
+        _buildAddAnotherButton(),
       ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-
-      body: Column(
-        children: [
-          _buildHeader(),
-
-          Expanded(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 30),
-                  child: _buildBody(),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-
-      // Shared app bottom navigation.
-      // Pharmacy Details Meds feature ka child screen hai,
-      // isliye Meds tab selected rahega.
-      bottomNavigationBar: AppBottomNavigation(
-        currentIndex: 1,
-        onTap: _onBottomNavigationTap,
-      ),
     );
   }
 
@@ -362,40 +341,31 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 15),
+          padding: const EdgeInsets.fromLTRB(14, 8, 18, 12),
           child: Row(
             children: [
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).pop();
-                },
-                borderRadius: BorderRadius.circular(24),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(
-                    Icons.arrow_back_rounded,
-                    color: AppColors.surface,
-                    size: 25,
-                  ),
+              IconButton(
+                key: const Key('pharmacy-back'),
+                onPressed: () => Navigator.of(context).pop(),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppColors.surface,
+                  size: 25,
                 ),
               ),
-
-              const SizedBox(width: 12),
-
-              const Expanded(
+              const SizedBox(width: 6),
+              Expanded(
                 child: Text(
-                  'Pharmacy Details',
-                  style: TextStyle(
+                  AppLocalizations.of(context).pharmacyTitle,
+                  style: const TextStyle(
                     color: AppColors.surface,
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-
-              // TODO Backend/Auth:
-              // Same current-user image source Home/Meds mein
-              // use hone wali profile se load karni hai.
+              // Shows the selected profile's picture.
               const AppAvatar(
                 size: 34,
                 ringColor: AppColors.surface,
@@ -409,15 +379,44 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
   }
 
   // ============================================================
-  // PHARMACY HERO
+  // SWITCHER (several pharmacies)
   // ============================================================
 
-  Widget _buildPharmacyHero() {
-    final isOpen = _pharmacy.isOpenAt(_now);
+  Widget _buildSwitcher(PharmacyInfoData shown) {
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final p in _pharmacies)
+            ChoiceChip(
+              key: Key('pharmacy-chip-${p.id}'),
+              label: Text(
+                p.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13),
+              ),
+              selected: p.id == shown.id,
+              onSelected: (_) => setState(() => _selectedId = p.id),
+              selectedColor: AppColors.inventoryOkBackground,
+              backgroundColor: AppColors.inventoryFilterBackground,
+              checkmarkColor: AppColors.inventoryOk,
+            ),
+        ],
+      ),
+    );
+  }
 
+  // ============================================================
+  // CARD SHELL
+  // ============================================================
+
+  Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
+      padding: padding ?? const EdgeInsets.fromLTRB(15, 15, 15, 16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -429,6 +428,23 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
           ),
         ],
       ),
+      child: child,
+    );
+  }
+
+  // ============================================================
+  // HERO
+  // ============================================================
+
+  Widget _buildPharmacyHero(PharmacyInfoData pharmacy) {
+    final l10n = AppLocalizations.of(context);
+    final now = _now;
+    final isOpen = pharmacy.isOpenAt(now);
+    final closes = pharmacy.closesAt(now);
+    final color = isOpen ? AppColors.inventoryOk : AppColors.inventoryLow;
+
+    return _card(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 17),
       child: Column(
         children: [
           Container(
@@ -444,11 +460,10 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
               size: 27,
             ),
           ),
-
           const SizedBox(height: 12),
-
           Text(
-            _pharmacy.name,
+            pharmacy.name,
+            key: const Key('pharmacy-name'),
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textPrimary,
@@ -457,23 +472,24 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
               height: 1.25,
             ),
           ),
-
-          if (_pharmacy.hasOpeningHours) ...[
+          if (pharmacy.hasOpeningHours) ...[
             const SizedBox(height: 6),
-
             Text(
-              _pharmacy.openStatus(_now),
+              closes != null
+                  ? l10n.pharmacyOpenUntil(closes)
+                  : (isOpen
+                        ? l10n.pharmacyOpenNowText
+                        : l10n.pharmacyClosedText),
+              key: const Key('pharmacy-open-status'),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isOpen ? AppColors.inventoryOk : AppColors.inventoryLow,
+                color: color,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 height: 1.3,
               ),
             ),
-
             const SizedBox(height: 10),
-
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
@@ -489,24 +505,22 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
                     width: 7,
                     height: 7,
                     decoration: BoxDecoration(
-                      color: isOpen
-                          ? AppColors.inventoryOk
-                          : AppColors.inventoryLow,
+                      color: color,
                       shape: BoxShape.circle,
                     ),
                   ),
-
                   const SizedBox(width: 6),
-
-                  Text(
-                    isOpen ? 'OPEN NOW' : 'CLOSED',
-                    style: TextStyle(
-                      color: isOpen
-                          ? AppColors.inventoryOk
-                          : AppColors.inventoryLow,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
+                  Flexible(
+                    child: Text(
+                      isOpen
+                          ? l10n.pharmacyOpenNowBadge
+                          : l10n.pharmacyClosedBadge,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
                     ),
                   ),
                 ],
@@ -522,29 +536,20 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
   // CONTACT
   // ============================================================
 
-  Widget _buildContactCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(15, 15, 15, 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.inventoryCardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+  Widget _buildContactCard(PharmacyInfoData pharmacy) {
+    final l10n = AppLocalizations.of(context);
+    final hasPhone = pharmacy.hasPhone;
+    final address = pharmacy.address;
+
+    return _card(
       child: Column(
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'CONTACT',
-                  style: TextStyle(
+                  l10n.pharmacyContact.toUpperCase(),
+                  style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12,
                     letterSpacing: 1,
@@ -552,129 +557,117 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
                   ),
                 ),
               ),
-
-              if (_pharmacy.isPrimary)
-                const Row(
-                  children: [
-                    Icon(
-                      Icons.verified_outlined,
-                      color: AppColors.inventoryOk,
-                      size: 16,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'Primary Provider',
-                      style: TextStyle(
+              if (pharmacy.isPrimary)
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.verified_outlined,
                         color: AppColors.inventoryOk,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                        size: 16,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          l10n.pharmacyPrimary,
+                          key: const Key('pharmacy-primary'),
+                          style: const TextStyle(
+                            color: AppColors.inventoryOk,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
             ],
           ),
-
-          const SizedBox(height: 16),
-
-          _contactRow(
-            icon: Icons.phone_outlined,
-            title: _pharmacy.phone,
-            subtitle: 'Direct Pharmacy Line',
-            onTap: _callPharmacy,
-          ),
-
-          if (_pharmacy.address != null) ...[
-            const SizedBox(height: 14),
-
+          if (hasPhone || address != null) const SizedBox(height: 16),
+          if (hasPhone)
+            _contactRow(
+              icon: Icons.phone_outlined,
+              title: pharmacy.phone,
+              onTap: () => _callPharmacy(pharmacy),
+            ),
+          if (hasPhone && address != null) const SizedBox(height: 14),
+          if (address != null)
             _contactRow(
               icon: Icons.location_on_outlined,
-              title: _pharmacy.address!,
-              subtitle: _addressSubtitle,
-              onTap: _openDirections,
+              title: address,
+              onTap: () => _openDirections(pharmacy),
+            ),
+          if (hasPhone || address != null) ...[
+            const SizedBox(height: 17),
+            Row(
+              children: [
+                if (hasPhone)
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
+                      child: FilledButton.icon(
+                        key: const Key('pharmacy-call'),
+                        onPressed: () => _callPharmacy(pharmacy),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.inventoryOk,
+                          foregroundColor: AppColors.surface,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        icon: const Icon(Icons.phone_outlined, size: 19),
+                        label: Text(
+                          l10n.pharmacyCall,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (hasPhone && address != null) const SizedBox(width: 10),
+                if (address != null)
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
+                      child: FilledButton.icon(
+                        key: const Key('pharmacy-directions'),
+                        onPressed: () => _openDirections(pharmacy),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.inventoryAdjustBackground,
+                          foregroundColor: AppColors.inventoryOk,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        icon: const Icon(Icons.near_me_outlined, size: 19),
+                        label: Text(
+                          l10n.pharmacyDirections,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ],
-
-          const SizedBox(height: 17),
-
-          Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: FilledButton.icon(
-                    onPressed: _callPharmacy,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.inventoryOk,
-                      foregroundColor: AppColors.surface,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    icon: const Icon(Icons.phone_outlined, size: 19),
-                    label: const Text(
-                      'Call',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 10),
-
-              Expanded(
-                child: SizedBox(
-                  height: 48,
-                  child: FilledButton.icon(
-                    onPressed: _openDirections,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.inventoryAdjustBackground,
-                      foregroundColor: AppColors.inventoryOk,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    icon: const Icon(Icons.near_me_outlined, size: 19),
-                    label: const Text(
-                      'Directions',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
   }
 
-  String get _addressSubtitle {
-    final parts = <String>[];
-
-    if (_pharmacy.distanceLabel != null) {
-      parts.add(_pharmacy.distanceLabel!);
-    }
-
-    if (_pharmacy.landmark != null) {
-      parts.add(_pharmacy.landmark!);
-    }
-
-    return parts.join(' · ');
-  }
-
   Widget _contactRow({
     required IconData icon,
     required String title,
-    required String subtitle,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -693,45 +686,21 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
               ),
               child: Icon(icon, color: AppColors.inventoryOk, size: 20),
             ),
-
             const SizedBox(width: 11),
-
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
-                    ),
-                  ),
-
-                  if (subtitle.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.formAccent,
-                        fontSize: 12,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
-                ],
+              child: Text(
+                title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
+                ),
               ),
             ),
-
             const SizedBox(width: 6),
-
             const Icon(
               Icons.chevron_right_rounded,
               color: AppColors.fieldHint,
@@ -744,32 +713,22 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
   }
 
   // ============================================================
-  // LINKED MEDICATIONS
+  // LINKED MEDICINES
   // ============================================================
 
-  Widget _buildLinkedMedications() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(15, 15, 15, 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.inventoryCardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+  Widget _buildLinkedMedications(List<InventoryItem> linked) {
+    final l10n = AppLocalizations.of(context);
+    final low = linked.where((item) => item.isLowStock).toList();
+
+    return _card(
       child: Column(
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'LINKED MEDICATIONS',
-                  style: TextStyle(
+                  l10n.pharmacyLinkedTitle.toUpperCase(),
+                  style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12,
                     letterSpacing: 0.8,
@@ -777,45 +736,49 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
                   ),
                 ),
               ),
-
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.inventoryFilterBackground,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  '${_linkedMedicines.length} Prescriptions',
-                  style: const TextStyle(
-                    color: AppColors.formSubtitle,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.inventoryFilterBackground,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    l10n.pharmacyLinkedCount(linked.length),
+                    key: const Key('pharmacy-linked-count'),
+                    style: const TextStyle(
+                      color: AppColors.formSubtitle,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
-          if (_linkedMedicines.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
+          if (linked.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'No medications linked',
-                style: TextStyle(color: AppColors.formSubtitle, fontSize: 13),
+                l10n.pharmacyNoneLinked,
+                style: const TextStyle(
+                  color: AppColors.formSubtitle,
+                  fontSize: 13,
+                ),
               ),
             )
           else
-            for (var i = 0; i < _linkedMedicines.length; i++) ...[
-              _linkedMedicationRow(_linkedMedicines[i]),
-
-              if (i != _linkedMedicines.length - 1) const SizedBox(height: 12),
+            for (var i = 0; i < linked.length; i++) ...[
+              _linkedMedicationRow(linked[i]),
+              if (i != linked.length - 1) const SizedBox(height: 12),
             ],
-
-          if (_linkedMedicines.any((item) => item.isLowStock)) ...[
+          if (low.isNotEmpty) ...[
             const SizedBox(height: 14),
-
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -824,12 +787,11 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
                   color: AppColors.inventoryLow,
                   size: 18,
                 ),
-
                 const SizedBox(width: 7),
-
                 Expanded(
                   child: Text(
-                    _lowStockMessage,
+                    _lowStockMessage(l10n, low.first),
+                    key: const Key('pharmacy-low-message'),
                     style: const TextStyle(
                       color: AppColors.formSubtitle,
                       fontSize: 12,
@@ -845,7 +807,16 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
     );
   }
 
+  /// Days are only quoted when they can be worked out.
+  static String _lowStockMessage(AppLocalizations l10n, InventoryItem item) {
+    if (item.hasSupplyEstimate) {
+      return l10n.pharmacyLowIn(item.medicineName, item.estimatedDaysRemaining);
+    }
+    return l10n.pharmacyLowNow(item.medicineName);
+  }
+
   Widget _linkedMedicationRow(InventoryItem item) {
+    final l10n = AppLocalizations.of(context);
     final statusColor = item.isLowStock
         ? AppColors.inventoryLow
         : AppColors.inventoryOk;
@@ -853,9 +824,7 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
     return Row(
       children: [
         _medicineImage(item, statusColor),
-
         const SizedBox(width: 11),
-
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -871,11 +840,9 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
                   height: 1.25,
                 ),
               ),
-
               const SizedBox(height: 4),
-
               Text(
-                item.supplyLabelFor(AppLocalizations.of(context)),
+                item.supplyLabelFor(l10n),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -887,47 +854,32 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
             ],
           ),
         ),
-
-        const SizedBox(width: 8),
-
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: item.isLowStock
-                ? AppColors.inventoryLowBackground
-                : AppColors.inventoryOkBackground,
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: Text(
-            item.isLowStock ? 'LOW' : 'OK',
-            style: TextStyle(
-              color: statusColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+        // A count that was never set is neither LOW nor OK.
+        if (item.countKnown) ...[
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: item.isLowStock
+                  ? AppColors.inventoryLowBackground
+                  : AppColors.inventoryOkBackground,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Text(
+              item.isLowStock
+                  ? l10n.inventoryStatusLow
+                  : l10n.inventoryStatusOk,
+              style: TextStyle(
+                color: statusColor,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
-
-  String get _lowStockMessage {
-    final lowItems = _linkedMedicines.where((item) => item.isLowStock).toList();
-
-    if (lowItems.isEmpty) {
-      return '';
-    }
-
-    final first = lowItems.first;
-    final days = first.estimatedDaysRemaining;
-
-    return '${first.medicineName} needs a refill in '
-        '$days ${days == 1 ? 'day' : 'days'}.';
-  }
-
-  // ============================================================
-  // MEDICINE IMAGE
-  // ============================================================
 
   Widget _medicineImage(InventoryItem item, Color fallbackColor) {
     return Container(
@@ -958,13 +910,10 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
       case MedicineType.tablet:
       case MedicineType.capsule:
         return Icons.medication_outlined;
-
       case MedicineType.liquid:
         return Icons.medication_liquid_outlined;
-
       case MedicineType.drops:
         return Icons.opacity_outlined;
-
       case MedicineType.injection:
         return Icons.vaccines_outlined;
     }
@@ -974,29 +923,18 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
   // OPENING HOURS
   // ============================================================
 
-  Widget _buildOpeningHours() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(15, 15, 15, 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.inventoryCardShadow,
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+  Widget _buildOpeningHours(PharmacyInfoData pharmacy) {
+    final l10n = AppLocalizations.of(context);
+
+    return _card(
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
               Expanded(
                 child: Text(
-                  'OPENING HOURS',
-                  style: TextStyle(
+                  l10n.pharmacyHoursTitle.toUpperCase(),
+                  style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 12,
                     letterSpacing: 0.8,
@@ -1004,32 +942,17 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
                   ),
                 ),
               ),
-
-              Icon(
+              const Icon(
                 Icons.schedule_rounded,
                 color: AppColors.inventoryOk,
                 size: 16,
               ),
-
-              SizedBox(width: 5),
-
-              Text(
-                'Standard Hours',
-                style: TextStyle(
-                  color: AppColors.formSubtitle,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             ],
           ),
-
           const SizedBox(height: 15),
-
-          for (var i = 0; i < _pharmacy.openingHours.length; i++) ...[
-            _openingHourRow(_pharmacy.openingHours[i]),
-
-            if (i != _pharmacy.openingHours.length - 1)
+          for (var i = 0; i < pharmacy.openingHours.length; i++) ...[
+            _openingHourRow(pharmacy.openingHours[i], l10n),
+            if (i != pharmacy.openingHours.length - 1)
               const SizedBox(height: 12),
           ],
         ],
@@ -1037,8 +960,9 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
     );
   }
 
-  Widget _openingHourRow(PharmacyOpeningHours hours) {
+  Widget _openingHourRow(PharmacyOpeningHours hours, AppLocalizations l10n) {
     final closed = hours.isClosed;
+    final color = closed ? AppColors.inventoryLow : AppColors.inventoryOk;
 
     return Row(
       children: [
@@ -1052,54 +976,45 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
             ),
           ),
         ),
-
+        const SizedBox(width: 8),
         if (closed)
-          Row(
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  color: AppColors.inventoryLow,
-                  shape: BoxShape.circle,
-                ),
-              ),
-
-              const SizedBox(width: 6),
-
-              Text(
-                hours.hoursLabel,
-                style: const TextStyle(
-                  color: AppColors.inventoryLow,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          )
-        else
-          Text(
-            hours.hoursLabel,
-            style: const TextStyle(
-              color: AppColors.inventoryOk,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+          Container(
+            width: 7,
+            height: 7,
+            margin: const EdgeInsetsDirectional.only(end: 6),
+            decoration: const BoxDecoration(
+              color: AppColors.inventoryLow,
+              shape: BoxShape.circle,
             ),
           ),
+        Flexible(
+          child: Text(
+            closed
+                ? l10n.pharmacyClosedText
+                : '${hours.openTime} – ${hours.closeTime}',
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              fontWeight: closed ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
       ],
     );
   }
 
   // ============================================================
-  // EDIT
+  // EDIT / ADD
   // ============================================================
 
-  Widget _buildEditButton() {
+  Widget _buildEditButton(PharmacyInfoData pharmacy) {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       width: double.infinity,
       height: 50,
       child: FilledButton.icon(
-        onPressed: _editPharmacy,
+        key: const Key('pharmacy-edit'),
+        onPressed: () => _openForm(existing: pharmacy),
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.inventoryAdjustBackground,
           foregroundColor: AppColors.inventoryOk,
@@ -1109,10 +1024,29 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
           ),
         ),
         icon: const Icon(Icons.edit_outlined, size: 19),
-        label: const Text(
-          'Edit Pharmacy Details',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        label: Text(
+          l10n.pharmacyEditDetails,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
+      ),
+    );
+  }
+
+  Widget _buildAddAnotherButton() {
+    final l10n = AppLocalizations.of(context);
+    return TextButton.icon(
+      key: const Key('pharmacy-add-another'),
+      onPressed: _openForm,
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.inventoryOk,
+        minimumSize: const Size(48, 44),
+      ),
+      icon: const Icon(Icons.add_rounded, size: 19),
+      label: Text(
+        l10n.pharmacyAddAnother,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
     );
   }

@@ -5375,4 +5375,78 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get refillCallPharmacy => 'फ़ार्मेसी को कॉल करें';
+
+  @override
+  String get pharmacyTitle => 'फ़ार्मेसी का विवरण';
+
+  @override
+  String get pharmacyOpenNowBadge => 'अभी खुली है';
+
+  @override
+  String get pharmacyClosedBadge => 'बंद है';
+
+  @override
+  String pharmacyOpenUntil(String time) {
+    return '$time तक खुली';
+  }
+
+  @override
+  String get pharmacyOpenNowText => 'अभी खुली है';
+
+  @override
+  String get pharmacyClosedText => 'बंद';
+
+  @override
+  String get pharmacyContact => 'संपर्क';
+
+  @override
+  String get pharmacyPrimary => 'मुख्य फ़ार्मेसी';
+
+  @override
+  String get pharmacyCall => 'कॉल करें';
+
+  @override
+  String get pharmacyDirections => 'रास्ता';
+
+  @override
+  String get pharmacyLinkedTitle => 'जुड़ी हुई दवाएँ';
+
+  @override
+  String pharmacyLinkedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दवाएँ',
+      one: '1 दवा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pharmacyNoneLinked => 'कोई दवा जुड़ी नहीं है';
+
+  @override
+  String pharmacyLowIn(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिनों',
+      one: '1 दिन',
+    );
+    return '$name को $_temp0 में रीफ़िल चाहिए।';
+  }
+
+  @override
+  String pharmacyLowNow(String name) {
+    return '$name कम हो रही है।';
+  }
+
+  @override
+  String get pharmacyHoursTitle => 'खुलने का समय';
+
+  @override
+  String get pharmacyEditDetails => 'फ़ार्मेसी का विवरण बदलें';
+
+  @override
+  String get pharmacyAddAnother => 'एक और फ़ार्मेसी जोड़ें';
 }

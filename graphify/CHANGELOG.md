@@ -595,3 +595,14 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Tests: `refill_alert_test.dart` (25: what it shows, no estimate, never-set count, live stock, refill with a known package, package not larger -> asks, cancel, slow save, 5 languages x 320 / 390 / 768, large text). Full suite 2,743 pass.
 - Checked on the emulator: Inventory -> Refill -> detail (3 tablets, run-out 8 Dec), Mark as Refilled -> saved with reason `refill` (3 -> 30), Inventory updated live.
 - Not checked on the emulator: the pharmacy card with a saved pharmacy / Call button (Step 5c) and the "ask for the count" path (widget tests cover them).
+
+## Meds - step 5c: Pharmacy Details (2026-12-05)
+- **False texts removed:** "Direct Pharmacy Line" (nothing says it is a direct line), "Standard Hours" and "{n} Prescriptions" (these are medicines, not prescriptions; now "1 medicine / N medicines", plural in every language). The distance and landmark fields were never filled; removed.
+- **Fixed a wrong claim:** a low-stock medicine whose daily use is not known said "needs a refill in 0 days". Days are now quoted only when they can be worked out; otherwise "is running low".
+- A linked medicine whose count was never set no longer gets an "OK" badge.
+- Buttons that cannot work are not shown: no Call (and no phone row) when no phone is saved, no Directions when no address is saved (before, Directions was shown and then explained why it did nothing).
+- **Several pharmacies:** the screen showed only the primary one and there was no way to see or add another. A row of chips now switches between pharmacies, and "Add another pharmacy" opens the form. (Making a new one primary, and deleting one, is not possible yet: Step 5d / the stock rules only allow purge.)
+- All text in 5 languages (18 new keys); open / closed text and badge localized (hours still shown as saved, since the form does not collect them); real back button with tooltip; 44 px+ targets; Roman-Urdu / TODO comments removed; the data class no longer holds English words.
+- Tests: `pharmacy_info_test.dart` (30: removed claims, linked count, low-stock wording, never-counted badge, contact buttons, chips, Add another, open / closed by saved hours, 5 languages x 320 / 390 / 768, large text); two old tests updated to the new behaviour. Full suite 2,773 pass.
+- Checked on the emulator: two seeded pharmacies, chips switch, contact + Call + Directions for the one with an address, only Call for the one without, linked medicines with "Count not set" and no badge.
+- Not checked on the emulator: opening hours / open-closed (no pharmacy there has hours), the Add another form (Step 5d), other languages (widget tests cover them).
