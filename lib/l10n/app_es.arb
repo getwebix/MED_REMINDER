@@ -1597,5 +1597,6 @@
   "sideEffectsEditNote": "Editar nota",
   "sideEffectsNoteHint": "Añade una nota (opcional)",
   "sideEffectsSaveNote": "Guardar nota",
-  "sideEffectsNoteSaved": "Nota guardada"
+  "sideEffectsNoteSaved": "Nota guardada",
+  "addSymptomMedsLoadFailed": "No se pudieron cargar tus medicamentos. Revisa tu conexión e inténtalo de nuevo."
 }

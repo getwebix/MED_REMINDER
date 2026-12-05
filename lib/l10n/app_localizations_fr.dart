@@ -5646,4 +5646,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sideEffectsNoteSaved => 'Note enregistrée';
+
+  @override
+  String get addSymptomMedsLoadFailed =>
+      'Impossible de charger vos médicaments. Vérifiez votre connexion et réessayez.';
 }

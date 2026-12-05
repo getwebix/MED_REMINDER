@@ -1597,5 +1597,6 @@
   "sideEffectsEditNote": "تعديل الملاحظة",
   "sideEffectsNoteHint": "أضف ملاحظة (اختياري)",
   "sideEffectsSaveNote": "حفظ الملاحظة",
-  "sideEffectsNoteSaved": "تم حفظ الملاحظة"
+  "sideEffectsNoteSaved": "تم حفظ الملاحظة",
+  "addSymptomMedsLoadFailed": "تعذّر تحميل أدويتك. تحقق من اتصالك وحاول مرة أخرى."
 }

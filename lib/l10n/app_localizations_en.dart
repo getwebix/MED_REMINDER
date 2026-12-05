@@ -5572,4 +5572,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sideEffectsNoteSaved => 'Note saved';
+
+  @override
+  String get addSymptomMedsLoadFailed =>
+      'Your medicines could not be loaded. Check your connection and try again.';
 }

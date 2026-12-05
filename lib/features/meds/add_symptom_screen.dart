@@ -18,19 +18,24 @@ import '../../widgets/app_bottom_navigation.dart';
 import 'add_symptom_source.dart';
 
 /// Add Symptom: a form to record a side effect of the selected profile: the
-/// symptom (typed or from a suggestion), how strong it was (1 to 5), the
-/// medicine it may be linked to, and an optional note (250 characters).
+/// symptom (typed or from a suggestion), when it happened (now, or a time
+/// before now), how strong it was (1 to 5), the medicine it may be linked to,
+/// and an optional note (250 characters).
 ///
 /// Saving goes through [AddSymptomSource] (Firestore unless a test gives
 /// another) for ONE profile: [profileId], or the profile selected in the app.
 class AddSymptomScreen extends StatefulWidget {
-  const AddSymptomScreen({super.key, this.source, this.profileId});
+  const AddSymptomScreen({super.key, this.source, this.profileId, this.clock});
 
   /// Where the medicines come from and the symptom goes to (null = Firestore).
   final AddSymptomSource? source;
 
   /// The profile it is saved for (null = the selected profile).
   final String? profileId;
+
+  /// Test seam: the current time (null = the real clock).
+  @visibleForTesting
+  final DateTime Function()? clock;
 
   @override
   State<AddSymptomScreen> createState() => _AddSymptomScreenState();
@@ -67,8 +72,17 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
 
   bool _saving = false;
 
-  bool _toastVisible = false;
-  Timer? _toastTimer;
+  /// The medicines could not be read (the link is optional, but the person is
+  /// told instead of seeing "no medications").
+  bool _medsFailed = false;
+
+  /// When the symptom happened; null = at the moment of saving.
+  DateTime? _occurredAt;
+
+  /// The name was left empty when the person tried to save.
+  bool _nameMissing = false;
+
+  DateTime get _now => (widget.clock ?? DateTime.now)();
 
   @override
   void initState() {
@@ -82,8 +96,6 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
 
   @override
   void dispose() {
-    _toastTimer?.cancel();
-
     _symptomController.dispose();
     _notesController.dispose();
 
@@ -153,7 +165,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
   }
 
   // ============================================================
-  // BOTTOM NAVIGATION — shared shell pattern
+  // BOTTOM NAVIGATION
   // ============================================================
 
   void _onBottomNavigationTap(int index) {
@@ -181,31 +193,42 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
       final meds = List.of(await _source.activeMedications(memberId));
       meds.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       if (!mounted) return;
-      setState(() => _medications = meds);
+      setState(() {
+        _medications = meds;
+        _medsFailed = false;
+      });
     } catch (e) {
       // The link is optional: the screen still works without the list.
       debugPrint('Add symptom: could not load medications — $e');
+      if (mounted) setState(() => _medsFailed = true);
     }
   }
 
   Future<void> _saveSymptom() async {
-    if (_saving || _toastVisible) return;
+    if (_saving) return;
     final l10n = AppLocalizations.of(context);
 
-    final symptom = _symptomController.text.trim();
+    final symptom = _symptomController.text.trim().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
     final note = _notesController.text.trim();
-    final occurredAt = DateTime.now();
+    final now = _now;
+    // A time in the future is not possible: the most recent is "now".
+    final chosen = _occurredAt;
+    final occurredAt = chosen == null || chosen.isAfter(now) ? now : chosen;
 
     final check = SymptomValidator.validate(
       name: symptom,
       severity: _severity,
       notes: note,
       occurredAt: occurredAt,
+      now: now,
     );
     if (!check.isValid) {
       switch (check.error!) {
         case SymptomError.nameEmpty:
-          _showMessage(l10n.symptomErrNameEmpty);
+          setState(() => _nameMissing = true);
         case SymptomError.nameTooLong:
           _showMessage(
             l10n.symptomErrNameTooLong(SymptomValidator.maxNameLength),
@@ -227,6 +250,10 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
       return;
     }
 
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final medicine = _selectedMedication;
+
     setState(() => _saving = true);
     try {
       final outcome = await queuedWrite(
@@ -235,18 +262,26 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
           SymptomEntry(
             symptom: symptom,
             severity: _severity,
-            medicationId: _selectedMedication?.id,
+            medicationId: medicine?.id,
             occurredAt: occurredAt,
             notes: note.isEmpty ? null : note,
           ),
         ),
       );
-      if (!mounted) return;
-      if (outcome == SaveOutcome.queued) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.savedQueuedNotice)));
-      }
-      _showToast();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              outcome == SaveOutcome.queued
+                  ? l10n.savedQueuedNotice
+                  : medicine == null
+                  ? l10n.symptomRecorded
+                  : l10n.symptomRecordedFor(medicine.name),
+            ),
+          ),
+        );
+      if (mounted) navigator.pop(true);
     } on AppException catch (e) {
       debugPrint('Add symptom: save failed (${e.type}) — ${e.message}');
       if (mounted) {
@@ -264,16 +299,48 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
     }
   }
 
-  void _showToast() {
-    _toastTimer?.cancel();
+  // ============================================================
+  // WHEN IT HAPPENED
+  // ============================================================
 
-    setState(() => _toastVisible = true);
+  /// "Today, 9:41 AM", "Yesterday, 9:41 AM" or "Mon, Dec 7, 9:41 AM".
+  String _whenText(AppLocalizations l10n, DateTime when) {
+    final locale = Localizations.localeOf(context).toString();
+    final now = _now;
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(when.year, when.month, when.day);
+    final time = DateFormat.jm(locale).format(when);
+    final difference = today.difference(day).inDays;
+    if (difference == 0) return l10n.sideEffectsToday(time);
+    if (difference == 1) return l10n.sideEffectsYesterday(time);
+    return '${DateFormat.MMMEd(locale).format(when)}, $time';
+  }
 
-    _toastTimer = Timer(const Duration(milliseconds: 2500), () {
-      if (!mounted) return;
-
-      Navigator.of(context).pop(true);
-    });
+  /// The day, then the time. Neither can be after now.
+  Future<void> _pickWhen() async {
+    final now = _now;
+    final current = _occurredAt ?? now;
+    final date = await showDatePicker(
+      context: context,
+      initialDate: current.isAfter(now) ? now : current,
+      firstDate: DateTime(now.year - 5),
+      lastDate: now,
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(current),
+    );
+    if (time == null || !mounted) return;
+    var picked = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
+    if (picked.isAfter(now)) picked = now;
+    setState(() => _occurredAt = picked);
   }
 
   // ============================================================
@@ -292,26 +359,19 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
+      body: Column(
         children: [
-          Column(
-            children: [
-              _buildHeader(),
+          _buildHeader(),
 
-              Expanded(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: _buildContent(),
-                  ),
-                ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: _buildContent(),
               ),
-            ],
+            ),
           ),
-
-          // Save feedback toast — design se fixed bottom.
-          _buildToast(),
         ],
       ),
 
@@ -323,7 +383,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
   }
 
   // ============================================================
-  // DARK HEADER — baaki detail screens jaisa
+  // DARK HEADER
   // ============================================================
 
   Widget _buildHeader() {
@@ -337,6 +397,8 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
           child: Row(
             children: [
               IconButton(
+                key: const Key('add-symptom-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () {
                   Navigator.of(context).maybePop();
                 },
@@ -409,22 +471,51 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
   }
 
   // ============================================================
-  // CONTEXT ROW: when it is recorded
+  // WHEN IT HAPPENED
   // ============================================================
 
   Widget _buildContextRow() {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
 
     return Align(
       alignment: AlignmentDirectional.centerEnd,
-      child: Text(
-        l10n.sideEffectsToday(DateFormat.jm(locale).format(DateTime.now())),
-        style: const TextStyle(
-          color: AppColors.textSecondary,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          key: const Key('add-symptom-when'),
+          borderRadius: BorderRadius.circular(10),
+          onTap: _pickWhen,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.schedule_rounded,
+                  size: 16,
+                  color: AppColors.textTeal,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    _whenText(l10n, _occurredAt ?? _now),
+                    key: const Key('add-symptom-when-text'),
+                    style: const TextStyle(
+                      color: AppColors.textTeal,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.edit_outlined,
+                  size: 14,
+                  color: AppColors.textTeal,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -468,6 +559,19 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
 
         _buildSymptomInput(),
 
+        if (_nameMissing)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4),
+            child: Text(
+              AppLocalizations.of(context).symptomErrNameEmpty,
+              key: const Key('add-symptom-name-error'),
+              style: const TextStyle(
+                color: AppColors.symptomSevere,
+                fontSize: 12,
+              ),
+            ),
+          ),
+
         const SizedBox(height: 10),
 
         Wrap(
@@ -490,8 +594,10 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
+        key: const Key('add-symptom-name'),
         controller: _symptomController,
         maxLength: SymptomValidator.maxNameLength,
+        textCapitalization: TextCapitalization.sentences,
         style: const TextStyle(
           color: AppColors.textPrimary,
           fontSize: 15,
@@ -527,9 +633,10 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
         onChanged: (value) {
           final trimmed = value.trim();
 
-          if (trimmed != _selectedChip) {
-            setState(() => _selectedChip = '');
-          }
+          setState(() {
+            _nameMissing = false;
+            if (trimmed != _selectedChip) _selectedChip = '';
+          });
         },
       ),
     );
@@ -538,42 +645,50 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
   Widget _buildSuggestionChip(String label) {
     final selected = _selectedChip == label;
 
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedChip = label;
-          _symptomController.text = label;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.formAccent : AppColors.surface,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (selected) ...[
-              const Icon(
-                Icons.check_rounded,
-                size: 14,
-                color: AppColors.surface,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        key: Key('add-symptom-chip-$label'),
+        borderRadius: BorderRadius.circular(999),
+        onTap: () {
+          setState(() {
+            _selectedChip = label;
+            _nameMissing = false;
+            _symptomController.text = label;
+          });
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.formAccent : AppColors.surface,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                const Icon(
+                  Icons.check_rounded,
+                  size: 15,
+                  color: AppColors.surface,
+                ),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: selected ? AppColors.surface : AppColors.textTeal,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-              const SizedBox(width: 4),
             ],
-
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? AppColors.surface : AppColors.textTeal,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -692,87 +807,103 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
         final width = constraints.maxWidth;
         final thumbCenter = width * _severityFillPercent;
 
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (details) {
-            _handleSliderTouch(details.localPosition.dx, width);
-          },
-          onHorizontalDragUpdate: (details) {
-            _handleSliderTouch(details.localPosition.dx, width);
-          },
-          child: SizedBox(
-            height: 44,
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                // Track
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: AppColors.cardFill,
-                      borderRadius: BorderRadius.circular(999),
+        final l10n = AppLocalizations.of(context);
+        // A screen reader (and the keyboard) can step the value up and down.
+        return Semantics(
+          slider: true,
+          label: l10n.addSymptomSeverityLabel,
+          value: '${l10n.addSymptomLevel(_severity)}, ${_severityName(l10n)}',
+          increasedValue: _severity < 5
+              ? l10n.addSymptomLevel(_severity + 1)
+              : null,
+          decreasedValue: _severity > 1
+              ? l10n.addSymptomLevel(_severity - 1)
+              : null,
+          onIncrease: _severity < 5 ? () => setState(() => _severity++) : null,
+          onDecrease: _severity > 1 ? () => setState(() => _severity--) : null,
+          child: GestureDetector(
+            key: const Key('add-symptom-slider'),
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (details) {
+              _handleSliderTouch(details.localPosition.dx, width);
+            },
+            onHorizontalDragUpdate: (details) {
+              _handleSliderTouch(details.localPosition.dx, width);
+            },
+            child: SizedBox(
+              height: 44,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  // Track
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: AppColors.cardFill,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
                     ),
                   ),
-                ),
 
-                // Fill
-                Positioned(
-                  left: 0,
-                  child: AnimatedContainer(
+                  // Fill
+                  Positioned(
+                    left: 0,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      width: thumbCenter,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: AppColors.formAccent,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+
+                  // Discrete step dots
+                  Positioned(
+                    left: 4,
+                    right: 4,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: const [
+                        _StepDot(),
+                        _StepDot(),
+                        _StepDot(),
+                        _StepDot(),
+                        _StepDot(),
+                      ],
+                    ),
+                  ),
+
+                  // Thumb
+                  AnimatedPositioned(
                     duration: const Duration(milliseconds: 150),
-                    width: thumbCenter,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: AppColors.formAccent,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-
-                // Discrete step dots
-                Positioned(
-                  left: 4,
-                  right: 4,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      _StepDot(),
-                      _StepDot(),
-                      _StepDot(),
-                      _StepDot(),
-                      _StepDot(),
-                    ],
-                  ),
-                ),
-
-                // Thumb
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 150),
-                  left: thumbCenter - 14,
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: const BoxDecoration(
-                      color: AppColors.surface,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: const BoxDecoration(
-                          color: AppColors.headerDark,
-                          shape: BoxShape.circle,
+                    left: thumbCenter - 14,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: const BoxDecoration(
+                        color: AppColors.surface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: 12,
+                          height: 12,
+                          decoration: const BoxDecoration(
+                            color: AppColors.headerDark,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -799,21 +930,26 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
 
             const SizedBox(width: 8),
 
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 180),
-              transitionBuilder: (child, animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(scale: animation, child: child),
-                );
-              },
-              child: Text(
-                _severityName(AppLocalizations.of(context)),
-                key: ValueKey(_severityName(AppLocalizations.of(context))),
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
+            // Flexible: a long name (large text, other languages) wraps instead
+            // of running out of the pill.
+            Flexible(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(scale: animation, child: child),
+                  );
+                },
+                child: Text(
+                  _severityName(AppLocalizations.of(context)),
+                  key: ValueKey(_severityName(AppLocalizations.of(context))),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -863,99 +999,104 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
     final l10n = AppLocalizations.of(context);
     final med = _selectedMedication;
 
-    return GestureDetector(
-      onTap: _openMedicationPicker,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            // Thumbnail pill image
-            Container(
-              width: 40,
-              height: 40,
-              clipBehavior: Clip.antiAlias,
-              decoration: const BoxDecoration(
-                color: AppColors.cardFill,
-                shape: BoxShape.circle,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: const Key('add-symptom-medication'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: _openMedicationPicker,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              // Thumbnail pill image
+              Container(
+                width: 40,
+                height: 40,
+                clipBehavior: Clip.antiAlias,
+                decoration: const BoxDecoration(
+                  color: AppColors.cardFill,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.medication_rounded,
+                  size: 20,
+                  color: AppColors.textTeal,
+                ),
               ),
-              child: const Icon(
-                Icons.medication_rounded,
-                size: 20,
-                color: AppColors.textTeal,
-              ),
-            ),
 
-            const SizedBox(width: 12),
+              const SizedBox(width: 12),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          med == null
-                              ? l10n.symptomNoMedication
-                              : '${med.name} ${med.strength ?? ''}'.trim(),
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            med == null
+                                ? l10n.symptomNoMedication
+                                : '${med.name} ${med.strength ?? ''}'.trim(),
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
 
-                      const SizedBox(width: 6),
+                        const SizedBox(width: 6),
 
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.textTeal,
-                          shape: BoxShape.circle,
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: AppColors.textTeal,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 2),
-
-                  Text(
-                    med == null
-                        ? l10n.symptomSelectMedication
-                        : (med.form ?? ''),
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textTeal,
-                      fontSize: 13,
+                      ],
                     ),
-                  ),
-                ],
-              ),
-            ),
 
-            const SizedBox(width: 8),
+                    const SizedBox(height: 2),
 
-            Container(
-              width: 32,
-              height: 32,
-              decoration: const BoxDecoration(
-                color: AppColors.cardFill,
-                shape: BoxShape.circle,
+                    Text(
+                      med == null
+                          ? l10n.symptomSelectMedication
+                          : (med.form ?? ''),
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textTeal,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: const Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: AppColors.textTeal,
+
+              const SizedBox(width: 8),
+
+              Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                  color: AppColors.cardFill,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: AppColors.textTeal,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1027,12 +1168,29 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
                 if (medicines.isEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                    child: Text(
-                      l10n.symptomNoMedicationsFound,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _medsFailed
+                              ? l10n.addSymptomMedsLoadFailed
+                              : l10n.symptomNoMedicationsFound,
+                          key: const Key('add-symptom-meds-empty'),
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (_medsFailed)
+                          TextButton(
+                            key: const Key('add-symptom-meds-retry'),
+                            onPressed: () {
+                              Navigator.of(sheetContext).pop();
+                              _loadMedications();
+                            },
+                            child: Text(l10n.appErrorRetry),
+                          ),
+                      ],
                     ),
                   ),
 
@@ -1100,6 +1258,7 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
             borderRadius: BorderRadius.circular(12),
           ),
           child: TextField(
+            key: const Key('add-symptom-notes'),
             controller: _notesController,
             maxLines: null,
             minLines: 4,
@@ -1151,48 +1310,65 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GestureDetector(
-          onTap: _saveSymptom,
-          child: Container(
-            height: 52,
-            decoration: BoxDecoration(
-              color: AppColors.formAccent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.check_circle_rounded,
-                  size: 20,
-                  color: AppColors.surface,
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    AppLocalizations.of(context).addSymptomSave,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
+        Semantics(
+          button: true,
+          enabled: !_saving,
+          child: InkWell(
+            key: const Key('add-symptom-save'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: _saving ? null : _saveSymptom,
+            child: Container(
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppColors.formAccent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (_saving)
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.surface,
+                      ),
+                    )
+                  else
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      size: 20,
                       color: AppColors.surface,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                    ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      AppLocalizations.of(context).addSymptomSave,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.surface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
 
         Center(
-          child: GestureDetector(
+          child: InkWell(
+            key: const Key('add-symptom-cancel'),
             onTap: () {
               Navigator.of(context).maybePop();
             },
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Text(
                 AppLocalizations.of(context).cancel,
                 style: const TextStyle(
@@ -1206,62 +1382,6 @@ class _AddSymptomScreenState extends State<AddSymptomScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  // ============================================================
-  // TOAST: save feedback at the bottom, 2.5 seconds
-  // ============================================================
-
-  Widget _buildToast() {
-    return Positioned(
-      left: 16,
-      right: 16,
-      bottom: 16,
-      child: AnimatedSlide(
-        offset: _toastVisible ? Offset.zero : const Offset(0, 1.5),
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-        child: AnimatedOpacity(
-          opacity: _toastVisible ? 1 : 0,
-          duration: const Duration(milliseconds: 300),
-          child: IgnorePointer(
-            ignoring: !_toastVisible,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.toastBackground,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.task_alt,
-                    size: 20,
-                    color: AppColors.toastIcon,
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: Text(
-                      _selectedMedication == null
-                          ? AppLocalizations.of(context).symptomRecorded
-                          : AppLocalizations.of(context)
-                                .symptomRecordedFor(_selectedMedication!.name),
-                      style: const TextStyle(
-                        color: AppColors.surface,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

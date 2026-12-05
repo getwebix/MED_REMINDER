@@ -5623,4 +5623,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sideEffectsNoteSaved => 'Nota guardada';
+
+  @override
+  String get addSymptomMedsLoadFailed =>
+      'No se pudieron cargar tus medicamentos. Revisa tu conexión e inténtalo de nuevo.';
 }

@@ -5558,4 +5558,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sideEffectsNoteSaved => 'تم حفظ الملاحظة';
+
+  @override
+  String get addSymptomMedsLoadFailed =>
+      'تعذّر تحميل أدويتك. تحقق من اتصالك وحاول مرة أخرى.';
 }

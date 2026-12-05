@@ -9595,6 +9595,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note saved'**
   String get sideEffectsNoteSaved;
+
+  /// No description provided for @addSymptomMedsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medicines could not be loaded. Check your connection and try again.'**
+  String get addSymptomMedsLoadFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -5564,4 +5564,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sideEffectsNoteSaved => 'नोट सहेजा गया';
+
+  @override
+  String get addSymptomMedsLoadFailed =>
+      'आपकी दवाएँ लोड नहीं हो सकीं। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
 }

@@ -649,3 +649,14 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - 10 new keys x 5 languages. Tests: `side_effects_manage_test.dart` (26: medicine line, note edit / empty / cancel, delete confirm / cancel / refusal / slow, buttons and profile, 5 languages x 320 / 390 / 768, large text) + the old fake given the two new methods. Full suite 2,900 pass.
 - Checked on the emulator: 3 seeded entries (linked, linked to a deleted medicine, unlinked) with the right lines; a note saved to Firestore; "Dizziness" deleted (confirm dialog, "Entry deleted", count 3 -> 2, document gone).
 - Not done: the list is read once and after each change (not live); only the newest 200 entries are read. Step 6d: Add Symptom.
+
+## Meds - step 6d: Add Symptom (2026-12-05)
+- **The time could not be set:** every symptom was recorded as "now" (a headache from last night had to be logged at the wrong time, and the list and reports sort and group by this time). A "When" row (tap it) now opens the date and time pickers; neither can be after now, and the chosen time is what is saved. The label says Today / Yesterday / the date.
+- **Severity was unreachable without touching the slider:** the custom slider had no accessibility support. It now says what it is and its value, and a screen reader can step it up and down. A long severity name no longer overflows its pill at large text (a real overflow found by the 320 px / large-text test).
+- **Slow waiting removed:** after Save the form stayed for 2.5 seconds behind a custom toast (and showed a second message when saved offline). It now closes at once with one message ("Symptom recorded" / "...for <medicine>", or "saved on this phone"). The Save button shows a spinner and cannot be pressed twice.
+- An empty name shows an error under the field. Extra spaces in the name are cleaned.
+- The medicine picker no longer says "No medications found" when the medicines simply could not be loaded: it says so and offers Try again.
+- Suggestion chips are 44 px high with a larger label; the medicine card, "When", Save, Cancel and Back are real buttons with names; dead toast code and Roman-Urdu comments removed.
+- 1 new key x 5 languages. Tests: `add_symptom_when_test.dart` (27: name error, closes at once with a message, linked medicine message, slow save, the time row and pickers, severity actions and label, chips, medicine list failure and retry, 5 languages x 320 / 390 / 768, large text); the 26 older Add Symptom tests still pass. Full suite 2,929 pass.
+- Checked on the emulator: the new When row and chips; 3 Dec 6:15 PM picked with the pickers (days after today disabled); "Fatigue", severity 4 saved with that time; form closed at once, "Symptom recorded", list updated.
+- Step 6 (Allergies + Side effects) is complete.

@@ -2731,5 +2731,6 @@
   "sideEffectsEditNote": "Edit note",
   "sideEffectsNoteHint": "Add a note (optional)",
   "sideEffectsSaveNote": "Save note",
-  "sideEffectsNoteSaved": "Note saved"
+  "sideEffectsNoteSaved": "Note saved",
+  "addSymptomMedsLoadFailed": "Your medicines could not be loaded. Check your connection and try again."
 }
