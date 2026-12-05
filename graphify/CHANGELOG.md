@@ -678,3 +678,12 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Unreadable plan no longer blocks a save (the server rules decide); a failed save never shows raw error text.
 - Data now goes through `DoctorFormSource` (Firestore by default) so the form can be tested. Not changed: Back/Cancel do not ask before discarding typed text; the bottom bar still leaves the form.
 - Tests: `add_doctor_form_test.dart` (28: field errors, add + links, tap row, unlink, delete confirm, read-only plan, unreadable plan, failed save + retry, offline, slow save, unreadable medicines + retry, screen-reader toggle, 5 languages x 320 / 390 / 768, large text). Not checked on the emulator in this step.
+
+## Meds - step 7c: Appointments list + reminders (2026-12-05)
+- **Upcoming appointments could disappear:** the list read the OLDEST 300 appointments. Someone with a long history would have lost their newest (upcoming) appointments from the screen. It now reads the soonest 300 upcoming and the newest 100 past ones separately. (Only the newest 100 past ones are shown.)
+- **Reminder after the appointment (real bug):** quiet hours delay appointment reminders to the end of the quiet window. A "1 hour before" reminder for a 6:30 AM visit (quiet hours until 7:00) would fire at 7:00, after the visit had started. A delay that would pass the appointment is now not applied: that reminder keeps its own time. Dose reminders are not affected.
+- **Reminders no longer stop when doctors cannot be read:** the sync that sets the phone reminders at app start gave up completely if the doctor list failed. It now sets the reminders without the doctor name.
+- **False counts removed:** if the doctors or the open questions could not be read the cards said "0 doctors on file" and "No open questions". They now leave the count out (questions card shows "Keep a list to ask at your visit"). If the plan cannot be read the list still opens.
+- Upcoming / Past tabs, Add (48 px, named "Add Appointment"), cards and resource cards are real buttons with names; the tabs say which one is selected. Skeleton loading, text sizes raised from 8-10 to 10-13, no overflow at large text. Roman-Urdu comments removed.
+- Data now comes through `AppointmentsSource` (Firestore by default); the repository got `before` and `newestFirst`.
+- Tests: `appointments_list_test.dart` (25), 4 new quiet-hours tests, 1 new reminder test. Not checked on the emulator in this step (reminders are best checked together with step 7d, Add Appointment).

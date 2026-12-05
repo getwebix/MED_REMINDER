@@ -33,6 +33,7 @@ abstract class AppointmentNotificationBackend {
     required String body,
     required DateTime at,
     required String payload,
+    DateTime? appointmentStart,
   });
 
   Future<void> cancel(int id);
@@ -117,6 +118,7 @@ class AppointmentReminderService {
         body: body,
         at: r.fireAt,
         payload: payload,
+        appointmentStart: appointment.startsAt,
       );
       count++;
     }

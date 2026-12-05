@@ -4,6 +4,7 @@ import 'package:med_remind_app/core/doctors/appointment_reminder_service.dart';
 import 'package:med_remind_app/core/doctors/reminder_planner.dart';
 
 class FakeBackend implements AppointmentNotificationBackend {
+  final starts = <int, DateTime?>{};
   final Map<int, ({String title, DateTime at, String payload})> scheduled = {};
   final List<PendingReminder> extraPending = [];
   final List<int> cancelCalls = [];
@@ -15,7 +16,9 @@ class FakeBackend implements AppointmentNotificationBackend {
     required String body,
     required DateTime at,
     required String payload,
+    DateTime? appointmentStart,
   }) async {
+    starts[id] = appointmentStart;
     scheduled[id] = (title: title, at: at, payload: payload);
   }
 
@@ -67,6 +70,12 @@ void main() {
       DateTime(2026, 11, 19, 10, 30),
       DateTime(2026, 11, 20, 8, 30),
     });
+  });
+
+  test('every reminder carries the appointment start', () async {
+    final a = apt('a1');
+    await service.schedule(a, profileId: 'p', title: 'T', body: 'B', now: now);
+    expect(backend.starts.values.toSet(), {a.startsAt});
   });
 
   test('reminders already in the past are skipped', () async {

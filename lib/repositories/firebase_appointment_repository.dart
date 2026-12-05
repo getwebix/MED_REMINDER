@@ -80,10 +80,14 @@ class FirebaseAppointmentRepository {
     }
   }
 
-  /// Soonest first. [from] hides anything earlier (for the "upcoming" list).
+  /// Soonest first. [from] hides anything earlier (for the "upcoming" list);
+  /// [before] hides anything at or after it (for the "past" list). With
+  /// [newestFirst] the [limit] keeps the newest ones, not the oldest.
   Future<List<Appointment>> list(
     String memberId, {
     DateTime? from,
+    DateTime? before,
+    bool newestFirst = false,
     int limit = 300,
   }) async {
     try {
@@ -91,7 +95,13 @@ class FirebaseAppointmentRepository {
       if (from != null) {
         q = q.where('startsAt', isGreaterThanOrEqualTo: from);
       }
-      final snap = await q.orderBy('startsAt').limit(limit).get();
+      if (before != null) {
+        q = q.where('startsAt', isLessThan: before);
+      }
+      final snap = await q
+          .orderBy('startsAt', descending: newestFirst)
+          .limit(limit)
+          .get();
       return snap.docs.map(_fromDoc).toList();
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);

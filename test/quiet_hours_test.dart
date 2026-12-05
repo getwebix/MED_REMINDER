@@ -61,4 +61,38 @@ void main() {
     );
     expect(q.shift(DateTime(2026, 11, 18, 23)), DateTime(2026, 11, 19, 6, 45));
   });
+
+  group('shiftBefore (appointment reminders)', () {
+    const night = QuietHours(
+      enabled: true,
+      startMinutes: 22 * 60,
+      endMinutes: 7 * 60,
+    );
+
+    test(
+      'delays as usual when the delay still ends before the appointment',
+      () {
+        final at = DateTime(2026, 11, 18, 5, 30);
+        final start = DateTime(2026, 11, 18, 9);
+        expect(night.shiftBefore(at, start), DateTime(2026, 11, 18, 7));
+      },
+    );
+
+    test('keeps its own time when the delay would pass the appointment', () {
+      final at = DateTime(2026, 11, 18, 5, 30);
+      final start = DateTime(2026, 11, 18, 6, 30);
+      expect(night.shiftBefore(at, start), at);
+    });
+
+    test('a delay that lands exactly on the start is not used', () {
+      final at = DateTime(2026, 11, 18, 5, 30);
+      final start = DateTime(2026, 11, 18, 7);
+      expect(night.shiftBefore(at, start), at);
+    });
+
+    test('outside quiet hours nothing changes', () {
+      final at = DateTime(2026, 11, 18, 12);
+      expect(night.shiftBefore(at, DateTime(2026, 11, 18, 13)), at);
+    });
+  });
 }

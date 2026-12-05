@@ -51,4 +51,12 @@ class QuietHours {
     final day = endToday ? l.day : l.day + 1;
     return DateTime(l.year, l.month, day, endMinutes ~/ 60, endMinutes % 60);
   }
+
+  /// Like [shift], but never later than [deadline]: an appointment reminder
+  /// that quiet hours would push to after the appointment has started is
+  /// useless, so it keeps its own time instead.
+  DateTime shiftBefore(DateTime at, DateTime deadline) {
+    final shifted = shift(at);
+    return shifted.isBefore(deadline) ? shifted : at;
+  }
 }

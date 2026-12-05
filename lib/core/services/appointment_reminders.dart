@@ -124,6 +124,7 @@ class PluginAppointmentBackend implements AppointmentNotificationBackend {
     required String body,
     required DateTime at,
     required String payload,
+    DateTime? appointmentStart,
   }) async {
     // Same rule as the dose reminders: exact when Android allows it (so a
     // "30 minutes before" reminder is not late), otherwise inexact.
@@ -132,7 +133,10 @@ class PluginAppointmentBackend implements AppointmentNotificationBackend {
       title: title,
       body: body,
       scheduledDate: tz.TZDateTime.from(
-        quietHours.shift(at).toLocal(),
+        (appointmentStart == null
+                ? quietHours.shift(at)
+                : quietHours.shiftBefore(at, appointmentStart))
+            .toLocal(),
         tz.local,
       ),
       notificationDetails: _details(_l10n),
@@ -233,12 +237,18 @@ class AppointmentReminders {
         limit: 50,
       );
 
+      // The doctor name is only part of the text: when the doctors cannot be
+      // read the reminders are still set (without the name).
       final names = <String, String>{};
       if (appointments.any((a) => a.prescriberId != null)) {
-        for (final d in await FirebasePrescriberRepository.instance.list(
-          profileId,
-        )) {
-          names[d.id] = d.name;
+        try {
+          for (final d in await FirebasePrescriberRepository.instance.list(
+            profileId,
+          )) {
+            names[d.id] = d.name;
+          }
+        } catch (e) {
+          debugPrint('AppointmentReminders: doctor names not read: $e');
         }
       }
 
