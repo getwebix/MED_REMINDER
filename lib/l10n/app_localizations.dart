@@ -629,7 +629,7 @@ abstract class AppLocalizations {
   /// No description provided for @addAllergySearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search drug, class, or ingredient...'**
+  /// **'Type an allergen, or search medicines…'**
   String get addAllergySearchHint;
 
   /// No description provided for @addAllergySubBrandGeneric.
@@ -644,29 +644,11 @@ abstract class AppLocalizations {
   /// **'Active ingredient'**
   String get addAllergySubIngredient;
 
-  /// No description provided for @addAllergySubIngredientClass.
-  ///
-  /// In en, this message translates to:
-  /// **'Active ingredient • {className}'**
-  String addAllergySubIngredientClass(String className);
-
   /// No description provided for @addAllergySubMedication.
   ///
   /// In en, this message translates to:
   /// **'Medication'**
   String get addAllergySubMedication;
-
-  /// No description provided for @addAllergySubClass.
-  ///
-  /// In en, this message translates to:
-  /// **'Drug class'**
-  String get addAllergySubClass;
-
-  /// No description provided for @addAllergyPrimaryMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Primary match'**
-  String get addAllergyPrimaryMatch;
 
   /// No description provided for @addAllergyReactionLabel.
   ///
@@ -731,7 +713,7 @@ abstract class AppLocalizations {
   /// No description provided for @addAllergyGuardBody.
   ///
   /// In en, this message translates to:
-  /// **'A medicine is checked against {allergen} when you open it.'**
+  /// **'A medicine is checked against {allergen} by name, when you add it and when you open it.'**
   String addAllergyGuardBody(String allergen);
 
   /// No description provided for @addAllergySave.
@@ -9547,6 +9529,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This check compares names only. It does not know related medicines, so no warning does not mean there is no risk. Ask your doctor or pharmacist.'**
   String get warnDisclaimerAllergy;
+
+  /// No description provided for @addAllergyDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already on your allergy list.'**
+  String addAllergyDuplicate(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -97,15 +97,11 @@
   "addAllergyTitle": "Add Allergy",
   "addAllergyCritical": "Critical safety record",
   "addAllergyRequired": "Required",
-  "addAllergySearchHint": "Search drug, class, or ingredient...",
+  "addAllergySearchHint": "Type an allergen, or search medicines…",
   "addAllergySubBrandGeneric": "Brand • Generic: {generic}",
   "@addAllergySubBrandGeneric": {"placeholders": {"generic": {"type": "String"}}},
   "addAllergySubIngredient": "Active ingredient",
-  "addAllergySubIngredientClass": "Active ingredient • {className}",
-  "@addAllergySubIngredientClass": {"placeholders": {"className": {"type": "String"}}},
   "addAllergySubMedication": "Medication",
-  "addAllergySubClass": "Drug class",
-  "addAllergyPrimaryMatch": "Primary match",
   "addAllergyReactionLabel": "Reaction details",
   "addAllergyOptional": "Optional",
   "addAllergyReactionHint": "Describe symptoms, past occurrences, or onset time...",
@@ -116,7 +112,7 @@
   "allergyCategoryEnvironmental": "Environment",
   "allergyCategoryOther": "Other",
   "addAllergyGuardTitle": "Allergy check",
-  "addAllergyGuardBody": "A medicine is checked against {allergen} when you open it.",
+  "addAllergyGuardBody": "A medicine is checked against {allergen} by name, when you add it and when you open it.",
   "@addAllergyGuardBody": {"placeholders": {"allergen": {"type": "String"}}},
   "addAllergySave": "Save allergy",
   "addAllergyCancel": "Cancel",
@@ -2714,5 +2710,11 @@
       "allergens": {"type": "String"}
     }
   },
-  "warnDisclaimerAllergy": "This check compares names only. It does not know related medicines, so no warning does not mean there is no risk. Ask your doctor or pharmacist."
+  "warnDisclaimerAllergy": "This check compares names only. It does not know related medicines, so no warning does not mean there is no risk. Ask your doctor or pharmacist.",
+  "addAllergyDuplicate": "{name} is already on your allergy list.",
+  "@addAllergyDuplicate": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
 }

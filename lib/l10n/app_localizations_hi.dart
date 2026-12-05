@@ -304,7 +304,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addAllergyRequired => 'आवश्यक';
 
   @override
-  String get addAllergySearchHint => 'दवा, वर्ग या घटक खोजें...';
+  String get addAllergySearchHint => 'कोई एलर्जी-कारक लिखें, या दवाएँ खोजें…';
 
   @override
   String addAllergySubBrandGeneric(String generic) {
@@ -315,18 +315,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addAllergySubIngredient => 'सक्रिय घटक';
 
   @override
-  String addAllergySubIngredientClass(String className) {
-    return 'सक्रिय घटक • $className';
-  }
-
-  @override
   String get addAllergySubMedication => 'दवा';
-
-  @override
-  String get addAllergySubClass => 'दवा वर्ग';
-
-  @override
-  String get addAllergyPrimaryMatch => 'सबसे उपयुक्त';
 
   @override
   String get addAllergyReactionLabel => 'प्रतिक्रिया का विवरण';
@@ -361,7 +350,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String addAllergyGuardBody(String allergen) {
-    return 'दवा खोलने पर उसे $allergen से मिलाकर जाँचा जाता है।';
+    return 'दवा का नाम $allergen से मिलाया जाता है, जब आप उसे जोड़ते हैं और जब खोलते हैं।';
   }
 
   @override
@@ -5537,4 +5526,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get warnDisclaimerAllergy =>
       'यह जाँच केवल नाम मिलाती है। यह संबंधित दवाएँ नहीं जानती, इसलिए चेतावनी न दिखने का मतलब यह नहीं कि जोखिम नहीं है। अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।';
+
+  @override
+  String addAllergyDuplicate(String name) {
+    return '$name पहले से आपकी एलर्जी सूची में है।';
+  }
 }

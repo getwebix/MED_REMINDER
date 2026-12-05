@@ -87,13 +87,10 @@
   "addAllergyTitle": "إضافة حساسية",
   "addAllergyCritical": "سجل سلامة حرج",
   "addAllergyRequired": "مطلوب",
-  "addAllergySearchHint": "ابحث عن دواء أو فئة أو مكوّن...",
+  "addAllergySearchHint": "اكتب مادة مسببة للحساسية أو ابحث عن دواء…",
   "addAllergySubBrandGeneric": "علامة تجارية • الاسم العلمي: {generic}",
   "addAllergySubIngredient": "مادة فعالة",
-  "addAllergySubIngredientClass": "مادة فعالة • {className}",
   "addAllergySubMedication": "دواء",
-  "addAllergySubClass": "فئة دوائية",
-  "addAllergyPrimaryMatch": "أفضل تطابق",
   "addAllergyReactionLabel": "تفاصيل التفاعل",
   "addAllergyOptional": "اختياري",
   "addAllergyReactionHint": "صف الأعراض أو الحالات السابقة أو وقت البداية...",
@@ -104,7 +101,7 @@
   "allergyCategoryEnvironmental": "بيئة",
   "allergyCategoryOther": "أخرى",
   "addAllergyGuardTitle": "فحص الحساسية",
-  "addAllergyGuardBody": "تتم مقارنة الدواء بـ {allergen} عند فتحه.",
+  "addAllergyGuardBody": "تتم مقارنة اسم الدواء مع {allergen} عند إضافته وعند فتحه.",
   "addAllergySave": "حفظ الحساسية",
   "addAllergyCancel": "إلغاء",
   "addAllergySaved": "تم حفظ {name} في قائمة الحساسية",
@@ -1589,5 +1586,6 @@
   "warnTitleAllergy": "تحذير من حساسية",
   "warnCardAllergy": "هذا الدواء يطابق حساسية مسجلة",
   "warnExplainAllergy": "{drug} يطابق حساسية مسجلة: {allergens}. قد يسبب تناوله ردّ فعل تحسسيًا.",
-  "warnDisclaimerAllergy": "هذا الفحص يقارن الأسماء فقط ولا يعرف الأدوية المرتبطة، لذا عدم ظهور تحذير لا يعني انعدام الخطر. استشر طبيبك أو الصيدلي."
+  "warnDisclaimerAllergy": "هذا الفحص يقارن الأسماء فقط ولا يعرف الأدوية المرتبطة، لذا عدم ظهور تحذير لا يعني انعدام الخطر. استشر طبيبك أو الصيدلي.",
+  "addAllergyDuplicate": "{name} موجود بالفعل في قائمة الحساسية لديك."
 }

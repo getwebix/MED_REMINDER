@@ -87,13 +87,10 @@
   "addAllergyTitle": "Ajouter une allergie",
   "addAllergyCritical": "Dossier de sécurité critique",
   "addAllergyRequired": "Obligatoire",
-  "addAllergySearchHint": "Cherchez un médicament, une classe ou un ingrédient...",
+  "addAllergySearchHint": "Saisissez un allergène ou cherchez un médicament…",
   "addAllergySubBrandGeneric": "Marque • Générique : {generic}",
   "addAllergySubIngredient": "Principe actif",
-  "addAllergySubIngredientClass": "Principe actif • {className}",
   "addAllergySubMedication": "Médicament",
-  "addAllergySubClass": "Classe de médicaments",
-  "addAllergyPrimaryMatch": "Meilleure correspondance",
   "addAllergyReactionLabel": "Détails de la réaction",
   "addAllergyOptional": "Facultatif",
   "addAllergyReactionHint": "Décrivez les symptômes, les épisodes passés ou le début...",
@@ -104,7 +101,7 @@
   "allergyCategoryEnvironmental": "Environnement",
   "allergyCategoryOther": "Autre",
   "addAllergyGuardTitle": "Contrôle des allergies",
-  "addAllergyGuardBody": "Un médicament est comparé à {allergen} quand vous l'ouvrez.",
+  "addAllergyGuardBody": "Un médicament est comparé à {allergen} par son nom, lorsque vous l'ajoutez et lorsque vous l'ouvrez.",
   "addAllergySave": "Enregistrer l'allergie",
   "addAllergyCancel": "Annuler",
   "addAllergySaved": "{name} ajoutée à votre liste d'allergies",
@@ -1589,5 +1586,6 @@
   "warnTitleAllergy": "Avertissement d'allergie",
   "warnCardAllergy": "Ce médicament correspond à une allergie enregistrée",
   "warnExplainAllergy": "{drug} correspond à une allergie enregistrée : {allergens}. Le prendre pourrait provoquer une réaction allergique.",
-  "warnDisclaimerAllergy": "Cette vérification compare seulement les noms. Elle ne connaît pas les médicaments apparentés : l'absence d'avertissement ne signifie pas l'absence de risque. Demandez à votre médecin ou pharmacien."
+  "warnDisclaimerAllergy": "Cette vérification compare seulement les noms. Elle ne connaît pas les médicaments apparentés : l'absence d'avertissement ne signifie pas l'absence de risque. Demandez à votre médecin ou pharmacien.",
+  "addAllergyDuplicate": "{name} figure déjà dans votre liste d'allergies."
 }

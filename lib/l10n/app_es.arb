@@ -87,13 +87,10 @@
   "addAllergyTitle": "Añadir alergia",
   "addAllergyCritical": "Registro de seguridad crítico",
   "addAllergyRequired": "Obligatorio",
-  "addAllergySearchHint": "Busca fármaco, clase o ingrediente...",
+  "addAllergySearchHint": "Escribe un alérgeno o busca medicamentos…",
   "addAllergySubBrandGeneric": "Marca • Genérico: {generic}",
   "addAllergySubIngredient": "Principio activo",
-  "addAllergySubIngredientClass": "Principio activo • {className}",
   "addAllergySubMedication": "Medicamento",
-  "addAllergySubClass": "Clase de fármaco",
-  "addAllergyPrimaryMatch": "Mejor coincidencia",
   "addAllergyReactionLabel": "Detalles de la reacción",
   "addAllergyOptional": "Opcional",
   "addAllergyReactionHint": "Describe síntomas, episodios anteriores o cuándo empezó...",
@@ -104,7 +101,7 @@
   "allergyCategoryEnvironmental": "Entorno",
   "allergyCategoryOther": "Otro",
   "addAllergyGuardTitle": "Control de alergias",
-  "addAllergyGuardBody": "Un medicamento se comprueba con {allergen} al abrirlo.",
+  "addAllergyGuardBody": "Un medicamento se compara con {allergen} por su nombre, al añadirlo y al abrirlo.",
   "addAllergySave": "Guardar alergia",
   "addAllergyCancel": "Cancelar",
   "addAllergySaved": "{name} guardada en tu lista de alergias",
@@ -1589,5 +1586,6 @@
   "warnTitleAllergy": "Aviso de alergia",
   "warnCardAllergy": "Este medicamento coincide con una alergia registrada",
   "warnExplainAllergy": "{drug} coincide con una alergia registrada: {allergens}. Tomarlo podría provocar una reacción alérgica.",
-  "warnDisclaimerAllergy": "Esta comprobación solo compara nombres. No conoce medicamentos relacionados, así que la ausencia de aviso no significa que no haya riesgo. Consulta a tu médico o farmacéutico."
+  "warnDisclaimerAllergy": "Esta comprobación solo compara nombres. No conoce medicamentos relacionados, así que la ausencia de aviso no significa que no haya riesgo. Consulta a tu médico o farmacéutico.",
+  "addAllergyDuplicate": "{name} ya está en tu lista de alergias."
 }

@@ -302,7 +302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAllergyRequired => 'Required';
 
   @override
-  String get addAllergySearchHint => 'Search drug, class, or ingredient...';
+  String get addAllergySearchHint => 'Type an allergen, or search medicines…';
 
   @override
   String addAllergySubBrandGeneric(String generic) {
@@ -313,18 +313,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAllergySubIngredient => 'Active ingredient';
 
   @override
-  String addAllergySubIngredientClass(String className) {
-    return 'Active ingredient • $className';
-  }
-
-  @override
   String get addAllergySubMedication => 'Medication';
-
-  @override
-  String get addAllergySubClass => 'Drug class';
-
-  @override
-  String get addAllergyPrimaryMatch => 'Primary match';
 
   @override
   String get addAllergyReactionLabel => 'Reaction details';
@@ -359,7 +348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String addAllergyGuardBody(String allergen) {
-    return 'A medicine is checked against $allergen when you open it.';
+    return 'A medicine is checked against $allergen by name, when you add it and when you open it.';
   }
 
   @override
@@ -5545,4 +5534,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get warnDisclaimerAllergy =>
       'This check compares names only. It does not know related medicines, so no warning does not mean there is no risk. Ask your doctor or pharmacist.';
+
+  @override
+  String addAllergyDuplicate(String name) {
+    return '$name is already on your allergy list.';
+  }
 }

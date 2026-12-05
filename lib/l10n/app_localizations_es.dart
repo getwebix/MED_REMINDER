@@ -304,7 +304,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addAllergyRequired => 'Obligatorio';
 
   @override
-  String get addAllergySearchHint => 'Busca fármaco, clase o ingrediente...';
+  String get addAllergySearchHint =>
+      'Escribe un alérgeno o busca medicamentos…';
 
   @override
   String addAllergySubBrandGeneric(String generic) {
@@ -315,18 +316,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addAllergySubIngredient => 'Principio activo';
 
   @override
-  String addAllergySubIngredientClass(String className) {
-    return 'Principio activo • $className';
-  }
-
-  @override
   String get addAllergySubMedication => 'Medicamento';
-
-  @override
-  String get addAllergySubClass => 'Clase de fármaco';
-
-  @override
-  String get addAllergyPrimaryMatch => 'Mejor coincidencia';
 
   @override
   String get addAllergyReactionLabel => 'Detalles de la reacción';
@@ -361,7 +351,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String addAllergyGuardBody(String allergen) {
-    return 'Un medicamento se comprueba con $allergen al abrirlo.';
+    return 'Un medicamento se compara con $allergen por su nombre, al añadirlo y al abrirlo.';
   }
 
   @override
@@ -5594,4 +5584,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get warnDisclaimerAllergy =>
       'Esta comprobación solo compara nombres. No conoce medicamentos relacionados, así que la ausencia de aviso no significa que no haya riesgo. Consulta a tu médico o farmacéutico.';
+
+  @override
+  String addAllergyDuplicate(String name) {
+    return '$name ya está en tu lista de alergias.';
+  }
 }

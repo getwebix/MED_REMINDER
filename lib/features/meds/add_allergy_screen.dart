@@ -13,6 +13,7 @@ import '../../core/profile/profile_controller.dart';
 import 'allergies_data.dart';
 import 'allergies_source.dart';
 import 'allergy_labels.dart';
+import 'interaction_checker.dart';
 
 import 'dart:async';
 
@@ -39,6 +40,13 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
   List<_AllergySuggestion> _suggestions = [];
   Timer? _suggestionDebounce;
   bool _isLoadingSuggestions = false;
+
+  /// Only the newest search may show its results (a slow older one must not
+  /// replace them).
+  int _suggestionRequest = 0;
+
+  /// The name was left empty when the person tried to save.
+  bool _nameMissing = false;
 
   late final TextEditingController _nameController;
   late final TextEditingController _notesController;
@@ -72,47 +80,29 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
   // AUTOCOMPLETE HELPERS
   // ============================================================
 
-  /// The suggestions are already filtered by DrugRepository. Class-level
-  /// matches come first ("Primary Match"), then specific drugs.
-  List<_AllergySuggestion> get _visibleSuggestions {
-    final classMatches = _suggestions.where((item) => !item.related).toList();
-    final drugMatches = _suggestions.where((item) => item.related).toList();
-    return [...classMatches, ...drugMatches];
-  }
-
-  /// The index of the suggestion that gets the "Primary Match" badge.
-  int _primaryIndexFor(List<_AllergySuggestion> items) {
-    final query = _nameController.text.trim().toLowerCase();
-
-    if (query.isEmpty) {
-      return 0;
-    }
-
-    final index = items.indexWhere(
-      (item) => item.name.toLowerCase().contains(query),
-    );
-
-    return index == -1 ? 0 : index;
-  }
-
   void _selectSuggestion(String name) {
     setState(() {
       _category = AllergyCategory.medication;
+      _nameMissing = false;
       _nameController.text = name;
       _nameController.selection = TextSelection.collapsed(offset: name.length);
+      _suggestions = [];
     });
   }
 
   // ============================================================
   // SUGGESTIONS FROM THE DRUG LIST
   // ============================================================
-  /// Searches both drug names AND drug classes (e.g., "Penicillins").
-  /// Debounced — 300ms wait after user stops typing.
+
+  /// Medicine names and ingredients that start like [query] (the bundled drug
+  /// list). Debounced: 300 ms after the person stops typing. Class names are
+  /// not offered: a medicine is checked against an allergy by NAME, so a class
+  /// would look covered when it is not.
   Future<void> _loadSuggestions(String query) async {
     final trimmed = query.trim().toLowerCase();
 
-    // Cancel any pending debounce timer
     _suggestionDebounce?.cancel();
+    final request = ++_suggestionRequest;
 
     if (trimmed.isEmpty) {
       if (mounted) {
@@ -124,37 +114,29 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
       return;
     }
 
-    // Debounce — wait 300ms after user stops typing
     _suggestionDebounce = Timer(const Duration(milliseconds: 300), () async {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       setState(() => _isLoadingSuggestions = true);
 
       try {
-        final results = <_AllergySuggestion>[];
-
-        // 1. Search drugs by prefix (matches name + synonyms)
         final drugs = await DrugRepository.instance.searchDrugs(
           trimmed,
           limit: 8,
         );
+        final results = <_AllergySuggestion>[];
         for (final drug in drugs) {
-          final isIngredientLevel = drug.termType == 'IN';
-          String subtitle;
-
+          final String subtitle;
           if (drug.isPakistani) {
-            // Pakistani brand → show generic name as subtitle
+            // A brand: show the generic name.
             final generic = drug.synonyms.isNotEmpty
                 ? drug.synonyms.first
                 : drug.name;
             subtitle = l10n.addAllergySubBrandGeneric(generic);
-          } else if (isIngredientLevel) {
-            // Active ingredient → show first class
-            subtitle = drug.classIds.isNotEmpty
-                ? l10n.addAllergySubIngredientClass(drug.classIds.first)
-                : l10n.addAllergySubIngredient;
+          } else if (drug.termType == 'IN') {
+            subtitle = l10n.addAllergySubIngredient;
           } else {
-            // Specific drug (SCD) → show strength + dose form
+            // A specific drug: strength and form.
             final parts = <String>[
               if (drug.hasStrength) drug.strength!,
               if (drug.hasDoseForm) drug.doseForm!,
@@ -163,51 +145,18 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
                 ? parts.join(' • ')
                 : l10n.addAllergySubMedication;
           }
-
-          results.add(
-            _AllergySuggestion(
-              name: drug.name,
-              subtitle: subtitle,
-              related: true,
-            ),
-          );
+          results.add(_AllergySuggestion(name: drug.name, subtitle: subtitle));
         }
 
-        // 2. Search by drug class (e.g., "penicil" → "Penicillins")
-        final allDrugs = await DrugRepository.instance.getAllDrugs();
-        final matchingClasses = <String>{};
-        for (final drug in allDrugs) {
-          for (final classId in drug.classIds) {
-            if (classId.toLowerCase().contains(trimmed)) {
-              matchingClasses.add(classId);
-            }
-          }
-        }
-
-        // Add class suggestions (skip if already in results by name)
-        for (final className in matchingClasses.take(5)) {
-          if (results.any(
-            (r) => r.name.toLowerCase() == className.toLowerCase(),
-          )) {
-            continue;
-          }
-          results.add(
-            _AllergySuggestion(
-              name: className,
-              subtitle: l10n.addAllergySubClass,
-              related: false,
-            ),
-          );
-        }
-
-        if (mounted) {
+        if (mounted && request == _suggestionRequest) {
           setState(() {
-            _suggestions = results.take(8).toList();
+            _suggestions = results;
             _isLoadingSuggestions = false;
           });
         }
       } catch (e) {
-        if (mounted) {
+        debugPrint('Allergy suggestions failed: $e');
+        if (mounted && request == _suggestionRequest) {
           setState(() {
             _isLoadingSuggestions = false;
             _suggestions = [];
@@ -238,14 +187,39 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// The same allergen by name (case, spaces, strength and form ignored).
+  static bool _sameAllergen(String a, String b) {
+    final x = InteractionChecker.baseName(a);
+    final y = InteractionChecker.baseName(b);
+    if (x.isNotEmpty && y.isNotEmpty) return x == y;
+    return a.trim().toLowerCase() == b.trim().toLowerCase();
+  }
+
+  /// The allergies now on file, to avoid adding the same one twice. When they
+  /// cannot be read in time the person is not blocked: the allergy is saved.
+  Future<List<AllergyRecord>> _existing(
+    AllergiesSource source,
+    String profileId,
+  ) async {
+    try {
+      return await source
+          .watch(profileId)
+          .first
+          .timeout(const Duration(seconds: 3));
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// Saves the allergy for the selected profile.
   Future<void> _save() async {
     if (_isLoading) return;
 
-    final name = _nameController.text.trim();
+    final l10n = AppLocalizations.of(context);
+    final name = _nameController.text.trim().replaceAll(RegExp(r'\s+'), ' ');
 
     if (name.isEmpty) {
-      _showMessage(AppLocalizations.of(context).allergySheetNameRequired);
+      setState(() => _nameMissing = true);
       return;
     }
 
@@ -254,11 +228,18 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
     try {
       final profileId = widget.profileId ?? ProfileController.instance.memberId;
       if (profileId == null || profileId.isEmpty) {
-        _showMessage(AppLocalizations.of(context).medsNoProfile);
+        _showMessage(l10n.medsNoProfile);
         return;
       }
 
       final source = widget.source ?? FirebaseAllergiesSource();
+
+      final existing = await _existing(source, profileId);
+      if (existing.any((a) => _sameAllergen(a.name, name))) {
+        if (mounted) _showMessage(l10n.addAllergyDuplicate(name));
+        return;
+      }
+
       final outcome = await queuedWrite(
         () => source.save(
           profileId: profileId,
@@ -272,14 +253,14 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
       if (mounted) {
         _showMessage(
           outcome == SaveOutcome.queued
-              ? AppLocalizations.of(context).savedQueuedNotice
-              : AppLocalizations.of(context).addAllergySaved(name),
+              ? l10n.savedQueuedNotice
+              : l10n.addAllergySaved(name),
         );
         Navigator.of(context).pop(true);
       }
     } catch (e) {
       if (mounted) {
-        _showMessage(AppErrorText.of(AppLocalizations.of(context), e));
+        _showMessage(AppErrorText.of(l10n, e));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -330,6 +311,8 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
           child: Row(
             children: [
               IconButton(
+                key: const Key('add-allergy-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () {
                   Navigator.of(context).maybePop();
                 },
@@ -492,6 +475,19 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
         _buildNameField(),
 
+        if (_nameMissing)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4),
+            child: Text(
+              AppLocalizations.of(context).allergySheetNameRequired,
+              key: const Key('add-allergy-name-error'),
+              style: const TextStyle(
+                color: AppColors.permissionsErrorIcon,
+                fontSize: 12,
+              ),
+            ),
+          ),
+
         const SizedBox(height: 10),
 
         ..._buildSuggestionTiles(),
@@ -514,9 +510,10 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
         ],
       ),
       child: TextField(
+        key: const Key('add-allergy-name'),
         controller: _nameController,
         onChanged: (value) {
-          setState(() {});
+          setState(() => _nameMissing = false);
           _loadSuggestions(value);
         },
         style: const TextStyle(
@@ -563,152 +560,86 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
         ),
       ];
     }
-    final items = _visibleSuggestions;
-    final primaryIndex = _primaryIndexFor(items);
 
     final tiles = <Widget>[];
-
-    for (var i = 0; i < items.length; i++) {
-      final item = items[i];
-      final isPrimary = i == primaryIndex;
-
-      if (i > 0) {
-        tiles.add(const SizedBox(height: 8));
-      }
-
-      tiles.add(_buildSuggestionTile(item, isPrimary: isPrimary));
+    for (var i = 0; i < _suggestions.length; i++) {
+      if (i > 0) tiles.add(const SizedBox(height: 8));
+      tiles.add(_buildSuggestionTile(_suggestions[i], i));
     }
-
     return tiles;
   }
 
-  Widget _buildSuggestionTile(
-    _AllergySuggestion item, {
-    required bool isPrimary,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        _selectSuggestion(item.name);
-      },
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border(
-            left: BorderSide(
-              color: isPrimary ? AppColors.formAccent : AppColors.transparent,
-              width: 4,
-            ),
+  Widget _buildSuggestionTile(_AllergySuggestion item, int index) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: Key('allergy-suggestion-$index'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _selectSuggestion(item.name),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.permissionsCardShadow,
+                blurRadius: 12,
+                offset: Offset(0, 3),
+              ),
+            ],
           ),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.permissionsCardShadow,
-              blurRadius: 12,
-              offset: Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.permissionsChipFill,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                item.related
-                    ? Icons.medication_rounded
-                    : Icons.medication_liquid_rounded,
-                size: 20,
-                color: AppColors.reportPrimary,
-              ),
-            ),
-
-            const SizedBox(width: 12),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          item.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.reportPrimary,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-
-                      if (isPrimary) ...[
-                        const SizedBox(width: 8),
-
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.permissionsBadgeBackground,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            AppLocalizations.of(context).addAllergyPrimaryMatch,
-                            style: TextStyle(
-                              color: AppColors.reportTargetText,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-
-                  const SizedBox(height: 2),
-
-                  Text(
-                    item.subtitle,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.permissionsSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 10),
-
-            if (isPrimary)
+          child: Row(
+            children: [
               Container(
-                width: 28,
-                height: 28,
-                decoration: const BoxDecoration(
-                  color: AppColors.formAccent,
-                  shape: BoxShape.circle,
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.permissionsChipFill,
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
-                  Icons.check_rounded,
-                  size: 16,
-                  color: AppColors.surface,
+                  Icons.medication_rounded,
+                  size: 20,
+                  color: AppColors.reportPrimary,
                 ),
-              )
-            else
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.reportPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.permissionsSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
               const Icon(
                 Icons.arrow_forward_rounded,
                 size: 20,
                 color: AppColors.permissionsSecondary,
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -767,6 +698,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
           child: Column(
             children: [
               TextField(
+                key: const Key('add-allergy-notes'),
                 controller: _notesController,
                 maxLines: null,
                 minLines: 3,
@@ -914,58 +846,68 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
         ? AppColors.surface
         : _severityIndicatorColor(severity);
 
-    return GestureDetector(
-      onTap: () {
-        setState(() => _severity = severity);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        height: 44,
-        decoration: BoxDecoration(
-          color: selected ? AppColors.formAccent : AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: selected
-              ? null
-              : const [
-                  BoxShadow(
-                    color: AppColors.reportConfigShadow,
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (severity == AllergySeverity.high)
-              Icon(Icons.warning_amber_rounded, size: 16, color: indicatorColor)
-            else
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        key: Key('add-allergy-severity-${severity.name}'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          setState(() => _severity = severity);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 44,
+          decoration: BoxDecoration(
+            color: selected ? AppColors.formAccent : AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: selected
+                ? null
+                : const [
+                    BoxShadow(
+                      color: AppColors.reportConfigShadow,
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (severity == AllergySeverity.high)
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 16,
                   color: indicatorColor,
-                  shape: BoxShape.circle,
+                )
+              else
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: indicatorColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+
+              const SizedBox(width: 6),
+
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected
+                        ? AppColors.surface
+                        : AppColors.permissionsSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-
-            const SizedBox(width: 6),
-
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: selected
-                      ? AppColors.surface
-                      : AppColors.permissionsSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1067,42 +1009,58 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GestureDetector(
-          onTap: _save,
-          child: Container(
-            height: 52,
-            decoration: BoxDecoration(
-              color: AppColors.formAccent,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.shareButtonShadow,
-                  blurRadius: 20,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.health_and_safety_rounded,
-                  size: 20,
-                  color: AppColors.surface,
-                ),
-                SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    AppLocalizations.of(context).addAllergySave,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
+        Semantics(
+          button: true,
+          enabled: !_isLoading,
+          child: InkWell(
+            key: const Key('add-allergy-save'),
+            borderRadius: BorderRadius.circular(16),
+            onTap: _isLoading ? null : _save,
+            child: Container(
+              height: 52,
+              decoration: BoxDecoration(
+                color: AppColors.formAccent,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColors.shareButtonShadow,
+                    blurRadius: 20,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (_isLoading)
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.surface,
+                      ),
+                    )
+                  else
+                    const Icon(
+                      Icons.health_and_safety_rounded,
+                      size: 20,
                       color: AppColors.surface,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                    ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      AppLocalizations.of(context).addAllergySave,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.surface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1110,15 +1068,16 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
         const SizedBox(height: 6),
 
         Center(
-          child: GestureDetector(
+          child: InkWell(
+            key: const Key('add-allergy-cancel'),
             onTap: () {
               Navigator.of(context).maybePop();
             },
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Text(
                 AppLocalizations.of(context).addAllergyCancel,
-                style: TextStyle(
+                style: const TextStyle(
                   color: AppColors.permissionsSecondary,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -1134,13 +1093,8 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
 
 /// One autocomplete suggestion.
 class _AllergySuggestion {
-  const _AllergySuggestion({
-    required this.name,
-    required this.subtitle,
-    this.related = false,
-  });
+  const _AllergySuggestion({required this.name, required this.subtitle});
 
   final String name;
   final String subtitle;
-  final bool related;
 }

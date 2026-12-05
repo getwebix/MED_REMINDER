@@ -87,13 +87,10 @@
   "addAllergyTitle": "एलर्जी जोड़ें",
   "addAllergyCritical": "गंभीर सुरक्षा रिकॉर्ड",
   "addAllergyRequired": "आवश्यक",
-  "addAllergySearchHint": "दवा, वर्ग या घटक खोजें...",
+  "addAllergySearchHint": "कोई एलर्जी-कारक लिखें, या दवाएँ खोजें…",
   "addAllergySubBrandGeneric": "ब्रांड • जेनेरिक: {generic}",
   "addAllergySubIngredient": "सक्रिय घटक",
-  "addAllergySubIngredientClass": "सक्रिय घटक • {className}",
   "addAllergySubMedication": "दवा",
-  "addAllergySubClass": "दवा वर्ग",
-  "addAllergyPrimaryMatch": "सबसे उपयुक्त",
   "addAllergyReactionLabel": "प्रतिक्रिया का विवरण",
   "addAllergyOptional": "वैकल्पिक",
   "addAllergyReactionHint": "लक्षण, पहले की घटनाएँ या शुरुआत का समय बताएँ...",
@@ -104,7 +101,7 @@
   "allergyCategoryEnvironmental": "वातावरण",
   "allergyCategoryOther": "अन्य",
   "addAllergyGuardTitle": "एलर्जी जाँच",
-  "addAllergyGuardBody": "दवा खोलने पर उसे {allergen} से मिलाकर जाँचा जाता है।",
+  "addAllergyGuardBody": "दवा का नाम {allergen} से मिलाया जाता है, जब आप उसे जोड़ते हैं और जब खोलते हैं।",
   "addAllergySave": "एलर्जी सहेजें",
   "addAllergyCancel": "रद्द करें",
   "addAllergySaved": "{name} आपकी एलर्जी सूची में सहेजी गई",
@@ -1615,5 +1612,6 @@
   "warnTitleAllergy": "एलर्जी चेतावनी",
   "warnCardAllergy": "यह दवा दर्ज एलर्जी से मेल खाती है",
   "warnExplainAllergy": "{drug} दर्ज एलर्जी से मेल खाती है: {allergens}। इसे लेने से एलर्जी की प्रतिक्रिया हो सकती है।",
-  "warnDisclaimerAllergy": "यह जाँच केवल नाम मिलाती है। यह संबंधित दवाएँ नहीं जानती, इसलिए चेतावनी न दिखने का मतलब यह नहीं कि जोखिम नहीं है। अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।"
+  "warnDisclaimerAllergy": "यह जाँच केवल नाम मिलाती है। यह संबंधित दवाएँ नहीं जानती, इसलिए चेतावनी न दिखने का मतलब यह नहीं कि जोखिम नहीं है। अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।",
+  "addAllergyDuplicate": "{name} पहले से आपकी एलर्जी सूची में है।"
 }

@@ -629,3 +629,14 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - 4 new keys + 3 changed, x 5 languages. Tests: `allergy_check_test.dart` (38: matcher, date reading, allergy warning flows, 5 languages, screen buttons / limits / sizes); 6 older test files given the new seam. Full suite 2,847 pass.
 - Checked on the emulator: Allergies list with the new note; adding "Warfarin 5 MG Oral Tablet" with an allergy to "Warfarin" shows the Allergy Warning.
 - Not done (6b): the Add Allergy screen. Known: removing an allergy is owner-only in the rules; a caregiver sees Remove and gets the "no permission" message.
+
+## Meds - step 6b: Add Allergy (2026-12-05)
+- **Same allergy twice:** the screen let the same allergen be added again and again. It now checks the list first and refuses ("X is already on your allergy list."), comparing by name with case, spaces, strength and form ignored ("Aspirin 81 MG Oral Tablet" is the same as "aspirin"). If the list cannot be read in time the allergy is still saved (the person is never blocked).
+- **Misleading suggestions removed:** drug CLASSES were offered as allergens (e.g. "Penicillins"), but a medicine is checked against an allergy by name, so a class looked covered when it was not. Class suggestions are gone, and so are the "Primary match" badge and green check on the first suggestion (nothing was auto-selected). The search hint now says "Type an allergen, or search medicines..." (food and environment allergens are typed freely).
+- A slow older search can no longer replace the results of a newer one. Picking a suggestion closes the list.
+- An empty name now shows an error under the field (it was only a short message at the bottom). Extra spaces in the name are cleaned. The Save button shows a spinner and cannot be pressed twice.
+- The note under the form is true: "checked against X by name, when you add it and when you open it".
+- Back, suggestions, severity chips, Save and Cancel are real buttons (names, selected state, 44 px).
+- 1 new key, 2 changed, 3 removed, x 5 languages. Tests: `add_allergy_test.dart` (27: empty name, clean spaces, saved choices, spinner, duplicates, unreadable list, suggestions, buttons and note, 5 languages x 320 / 390 / 768, large text). Full suite 2,874 pass.
+- Checked on the emulator: "Warfarin 5 mg" refused as a duplicate of "Warfarin"; "Peanuts" (Food, High) saved, stored with category `food`, and shown in the list.
+- Known / later: the default severity is High (safer, but it is stored as chosen); allergy to a medicine FAMILY is not recognised (the screens say so).

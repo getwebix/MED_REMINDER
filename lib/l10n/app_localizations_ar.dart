@@ -299,7 +299,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addAllergyRequired => 'مطلوب';
 
   @override
-  String get addAllergySearchHint => 'ابحث عن دواء أو فئة أو مكوّن...';
+  String get addAllergySearchHint =>
+      'اكتب مادة مسببة للحساسية أو ابحث عن دواء…';
 
   @override
   String addAllergySubBrandGeneric(String generic) {
@@ -310,18 +311,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addAllergySubIngredient => 'مادة فعالة';
 
   @override
-  String addAllergySubIngredientClass(String className) {
-    return 'مادة فعالة • $className';
-  }
-
-  @override
   String get addAllergySubMedication => 'دواء';
-
-  @override
-  String get addAllergySubClass => 'فئة دوائية';
-
-  @override
-  String get addAllergyPrimaryMatch => 'أفضل تطابق';
 
   @override
   String get addAllergyReactionLabel => 'تفاصيل التفاعل';
@@ -356,7 +346,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String addAllergyGuardBody(String allergen) {
-    return 'تتم مقارنة الدواء بـ $allergen عند فتحه.';
+    return 'تتم مقارنة اسم الدواء مع $allergen عند إضافته وعند فتحه.';
   }
 
   @override
@@ -5530,4 +5520,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get warnDisclaimerAllergy =>
       'هذا الفحص يقارن الأسماء فقط ولا يعرف الأدوية المرتبطة، لذا عدم ظهور تحذير لا يعني انعدام الخطر. استشر طبيبك أو الصيدلي.';
+
+  @override
+  String addAllergyDuplicate(String name) {
+    return '$name موجود بالفعل في قائمة الحساسية لديك.';
+  }
 }
