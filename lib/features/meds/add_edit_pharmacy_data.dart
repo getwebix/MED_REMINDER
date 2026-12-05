@@ -1,15 +1,6 @@
-import 'inventory_data.dart';
 import 'pharmacy_info_data.dart';
 
-/// ============================================================
-/// ADD / EDIT PHARMACY DATA
-///
-/// Add/Edit Pharmacy screen ke form/result models.
-///
-/// The screen gets the pharmacy to edit and the medicines to choose from from
-/// its caller; saving is done by the caller's `onSave`.
-/// ============================================================
-
+/// What the Add / Edit Pharmacy form gives back when the person saves.
 class AddEditPharmacyResult {
   const AddEditPharmacyResult({
     this.pharmacyId,
@@ -17,10 +8,10 @@ class AddEditPharmacyResult {
     required this.phone,
     this.address,
     required this.linkedMedicationIds,
+    this.isPrimary = false,
   });
 
-  /// null → new pharmacy
-  /// non-null → existing pharmacy update
+  /// null: a new pharmacy. Otherwise: the pharmacy that was changed.
   final String? pharmacyId;
 
   final String name;
@@ -28,11 +19,23 @@ class AddEditPharmacyResult {
   final String? address;
   final List<String> linkedMedicationIds;
 
+  /// The person wants this to be the primary pharmacy.
+  final bool isPrimary;
+
   bool get isEdit => pharmacyId != null;
 }
 
+/// What is wrong with a field, as a code: the screen says it in the person's
+/// language.
+enum PharmacyFieldProblem { nameEmpty, nameShort, phoneEmpty, phoneShort }
+
 class AddEditPharmacyData {
   AddEditPharmacyData._();
+
+  /// The most the stock rules accept for each field.
+  static const int maxName = 120;
+  static const int maxPhone = 40;
+  static const int maxAddress = 300;
 
   static Set<String> initialSelectedMedicationIds(PharmacyInfoData? pharmacy) {
     if (pharmacy == null) {
@@ -42,49 +45,19 @@ class AddEditPharmacyData {
     return pharmacy.linkedMedicationIds.toSet();
   }
 
-  static String unitScheduleLabel(InventoryItem item) {
-    final days = item.estimatedDaysRemaining;
-
-    if (days <= 0) {
-      return 'Supply needs review';
-    }
-
-    if (item.isLowStock) {
-      return 'Low stock · ~$days days remaining';
-    }
-
-    return 'Active medication · ~$days days supply';
-  }
-
-  static String normalizeOptionalText(String source) {
-    return source.trim();
-  }
-
-  static String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Enter pharmacy name';
-    }
-
-    if (value.trim().length < 2) {
-      return 'Enter a valid pharmacy name';
-    }
-
+  static PharmacyFieldProblem? nameProblem(String? value) {
+    final name = value?.trim() ?? '';
+    if (name.isEmpty) return PharmacyFieldProblem.nameEmpty;
+    if (name.length < 2) return PharmacyFieldProblem.nameShort;
     return null;
   }
 
-  static String? validatePhone(String? value) {
+  static PharmacyFieldProblem? phoneProblem(String? value) {
     final phone = value?.trim() ?? '';
-
-    if (phone.isEmpty) {
-      return 'Enter phone number';
-    }
+    if (phone.isEmpty) return PharmacyFieldProblem.phoneEmpty;
 
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
-
-    if (digits.length < 7) {
-      return 'Enter a valid phone number';
-    }
-
+    if (digits.length < 7) return PharmacyFieldProblem.phoneShort;
     return null;
   }
 }

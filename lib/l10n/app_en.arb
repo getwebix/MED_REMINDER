@@ -2676,5 +2676,32 @@
   },
   "pharmacyHoursTitle": "Opening hours",
   "pharmacyEditDetails": "Edit pharmacy details",
-  "pharmacyAddAnother": "Add another pharmacy"
+  "pharmacyAddAnother": "Add another pharmacy",
+  "pharmacyFormEditTitle": "Edit Pharmacy",
+  "pharmacyFormSectionDetails": "Pharmacy details",
+  "pharmacyFormName": "Pharmacy name",
+  "pharmacyFormNameHint": "e.g. Green Cross Pharmacy",
+  "pharmacyFormPhone": "Phone number",
+  "pharmacyFormPhoneHint": "e.g. +1 555 234 8890",
+  "pharmacyFormAddress": "Address (optional)",
+  "pharmacyFormAddressHint": "Street, city",
+  "pharmacyFormErrNameEmpty": "Enter the pharmacy name",
+  "pharmacyFormErrNameShort": "The name is too short",
+  "pharmacyFormErrPhoneEmpty": "Enter a phone number",
+  "pharmacyFormErrPhoneShort": "Enter a valid phone number (at least 7 digits)",
+  "pharmacyFormPrimary": "Primary pharmacy",
+  "pharmacyFormPrimaryHelp": "Shown first, and used for medicines that are not linked to another pharmacy.",
+  "pharmacyFormPrimaryLocked": "This is the primary pharmacy. To change it, make another pharmacy primary.",
+  "pharmacyFormLinkTitle": "Medicines this pharmacy supplies",
+  "pharmacyFormLinkHelp": "Choose the medicines you get from this pharmacy.",
+  "pharmacyFormSelectedCount": "{count} selected",
+  "@pharmacyFormSelectedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "pharmacyFormNoMedicines": "No active medicines to link yet",
+  "pharmacyFormSharedNote": "People who can see this profile can see these details too.",
+  "pharmacyFormSave": "Save Pharmacy",
+  "pharmacyFormSaving": "Saving…"
 }

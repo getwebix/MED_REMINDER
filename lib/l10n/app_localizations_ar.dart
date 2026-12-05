@@ -5432,4 +5432,85 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pharmacyAddAnother => 'إضافة صيدلية أخرى';
+
+  @override
+  String get pharmacyFormEditTitle => 'تعديل الصيدلية';
+
+  @override
+  String get pharmacyFormSectionDetails => 'بيانات الصيدلية';
+
+  @override
+  String get pharmacyFormName => 'اسم الصيدلية';
+
+  @override
+  String get pharmacyFormNameHint => 'مثال: صيدلية النور';
+
+  @override
+  String get pharmacyFormPhone => 'رقم الهاتف';
+
+  @override
+  String get pharmacyFormPhoneHint => 'مثال: ‎+966 50 123 4567';
+
+  @override
+  String get pharmacyFormAddress => 'العنوان (اختياري)';
+
+  @override
+  String get pharmacyFormAddressHint => 'الشارع، المدينة';
+
+  @override
+  String get pharmacyFormErrNameEmpty => 'أدخل اسم الصيدلية';
+
+  @override
+  String get pharmacyFormErrNameShort => 'الاسم قصير جدًا';
+
+  @override
+  String get pharmacyFormErrPhoneEmpty => 'أدخل رقم هاتف';
+
+  @override
+  String get pharmacyFormErrPhoneShort =>
+      'أدخل رقم هاتف صالحًا (7 أرقام على الأقل)';
+
+  @override
+  String get pharmacyFormPrimary => 'الصيدلية الرئيسية';
+
+  @override
+  String get pharmacyFormPrimaryHelp =>
+      'تظهر أولًا وتُستخدم للأدوية غير المرتبطة بصيدلية أخرى.';
+
+  @override
+  String get pharmacyFormPrimaryLocked =>
+      'هذه هي الصيدلية الرئيسية. لتغييرها، اجعل صيدلية أخرى رئيسية.';
+
+  @override
+  String get pharmacyFormLinkTitle => 'الأدوية التي توفرها هذه الصيدلية';
+
+  @override
+  String get pharmacyFormLinkHelp =>
+      'اختر الأدوية التي تحصل عليها من هذه الصيدلية.';
+
+  @override
+  String pharmacyFormSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محددًا',
+      few: '$count محددة',
+      two: 'محدّدان',
+      one: 'محدد 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pharmacyFormNoMedicines => 'لا توجد أدوية نشطة لربطها بعد';
+
+  @override
+  String get pharmacyFormSharedNote =>
+      'الأشخاص الذين يمكنهم رؤية هذا الملف يرون هذه البيانات أيضًا.';
+
+  @override
+  String get pharmacyFormSave => 'حفظ الصيدلية';
+
+  @override
+  String get pharmacyFormSaving => 'جارٍ الحفظ…';
 }

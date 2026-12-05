@@ -5523,4 +5523,84 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pharmacyAddAnother => 'Ajouter une autre pharmacie';
+
+  @override
+  String get pharmacyFormEditTitle => 'Modifier la pharmacie';
+
+  @override
+  String get pharmacyFormSectionDetails => 'Détails de la pharmacie';
+
+  @override
+  String get pharmacyFormName => 'Nom de la pharmacie';
+
+  @override
+  String get pharmacyFormNameHint => 'p. ex. Pharmacie du Centre';
+
+  @override
+  String get pharmacyFormPhone => 'Numéro de téléphone';
+
+  @override
+  String get pharmacyFormPhoneHint => 'p. ex. +33 6 12 34 56 78';
+
+  @override
+  String get pharmacyFormAddress => 'Adresse (facultative)';
+
+  @override
+  String get pharmacyFormAddressHint => 'Rue, ville';
+
+  @override
+  String get pharmacyFormErrNameEmpty => 'Saisissez le nom de la pharmacie';
+
+  @override
+  String get pharmacyFormErrNameShort => 'Le nom est trop court';
+
+  @override
+  String get pharmacyFormErrPhoneEmpty => 'Saisissez un numéro de téléphone';
+
+  @override
+  String get pharmacyFormErrPhoneShort =>
+      'Saisissez un numéro valide (au moins 7 chiffres)';
+
+  @override
+  String get pharmacyFormPrimary => 'Pharmacie principale';
+
+  @override
+  String get pharmacyFormPrimaryHelp =>
+      'Affichée en premier et utilisée pour les médicaments non associés à une autre pharmacie.';
+
+  @override
+  String get pharmacyFormPrimaryLocked =>
+      'C\'est la pharmacie principale. Pour la changer, rendez une autre pharmacie principale.';
+
+  @override
+  String get pharmacyFormLinkTitle => 'Médicaments fournis par cette pharmacie';
+
+  @override
+  String get pharmacyFormLinkHelp =>
+      'Choisissez les médicaments que vous obtenez dans cette pharmacie.';
+
+  @override
+  String pharmacyFormSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sélectionnés',
+      one: '1 sélectionné',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pharmacyFormNoMedicines =>
+      'Aucun médicament actif à associer pour le moment';
+
+  @override
+  String get pharmacyFormSharedNote =>
+      'Les personnes qui peuvent voir ce profil voient aussi ces détails.';
+
+  @override
+  String get pharmacyFormSave => 'Enregistrer la pharmacie';
+
+  @override
+  String get pharmacyFormSaving => 'Enregistrement…';
 }

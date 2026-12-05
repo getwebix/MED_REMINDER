@@ -7,6 +7,7 @@ import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/medicine_type.dart';
 import '../../core/profile/profile_controller.dart';
+import '../../core/queued_write.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../repositories/pharmacy_repository.dart';
@@ -192,18 +193,30 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
     if (profileId == null) return;
 
     final l10n = AppLocalizations.of(context);
+    // The form closes when the save is accepted; a slow or offline save is
+    // kept on the phone and said so.
+    SaveOutcome? outcome;
     final saved = await Navigator.of(context).push<AddEditPharmacyResult>(
       MaterialPageRoute(
         builder: (_) => AddEditPharmacyScreen(
           pharmacy: existing,
           medications: _inventory,
-          onSave: (result) => _pharmacySource.save(profileId, result),
+          pharmacyCount: _pharmacies.length,
+          onSave: (result) async {
+            outcome = await queuedWrite(
+              () => _pharmacySource.save(profileId, result),
+            );
+          },
         ),
       ),
     );
 
     if (!mounted || saved == null) return;
-    await _tell(l10n.pharmacySaved);
+    await _tell(
+      outcome == SaveOutcome.queued
+          ? l10n.savedQueuedNotice
+          : l10n.pharmacySaved,
+    );
   }
 
   void _onBottomNavigationTap(int index) {

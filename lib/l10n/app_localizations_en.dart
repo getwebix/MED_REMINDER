@@ -5457,4 +5457,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pharmacyAddAnother => 'Add another pharmacy';
+
+  @override
+  String get pharmacyFormEditTitle => 'Edit Pharmacy';
+
+  @override
+  String get pharmacyFormSectionDetails => 'Pharmacy details';
+
+  @override
+  String get pharmacyFormName => 'Pharmacy name';
+
+  @override
+  String get pharmacyFormNameHint => 'e.g. Green Cross Pharmacy';
+
+  @override
+  String get pharmacyFormPhone => 'Phone number';
+
+  @override
+  String get pharmacyFormPhoneHint => 'e.g. +1 555 234 8890';
+
+  @override
+  String get pharmacyFormAddress => 'Address (optional)';
+
+  @override
+  String get pharmacyFormAddressHint => 'Street, city';
+
+  @override
+  String get pharmacyFormErrNameEmpty => 'Enter the pharmacy name';
+
+  @override
+  String get pharmacyFormErrNameShort => 'The name is too short';
+
+  @override
+  String get pharmacyFormErrPhoneEmpty => 'Enter a phone number';
+
+  @override
+  String get pharmacyFormErrPhoneShort =>
+      'Enter a valid phone number (at least 7 digits)';
+
+  @override
+  String get pharmacyFormPrimary => 'Primary pharmacy';
+
+  @override
+  String get pharmacyFormPrimaryHelp =>
+      'Shown first, and used for medicines that are not linked to another pharmacy.';
+
+  @override
+  String get pharmacyFormPrimaryLocked =>
+      'This is the primary pharmacy. To change it, make another pharmacy primary.';
+
+  @override
+  String get pharmacyFormLinkTitle => 'Medicines this pharmacy supplies';
+
+  @override
+  String get pharmacyFormLinkHelp =>
+      'Choose the medicines you get from this pharmacy.';
+
+  @override
+  String pharmacyFormSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get pharmacyFormNoMedicines => 'No active medicines to link yet';
+
+  @override
+  String get pharmacyFormSharedNote =>
+      'People who can see this profile can see these details too.';
+
+  @override
+  String get pharmacyFormSave => 'Save Pharmacy';
+
+  @override
+  String get pharmacyFormSaving => 'Saving…';
 }

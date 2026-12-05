@@ -19,7 +19,8 @@ class Pharmacy {
   final String? address;
   final bool isPrimary;
   final List<String> linkedMedicationIds;
-  final List<Map<String, dynamic>>? openingHours; // [{label, openTime, closeTime, isClosed}, ...]
+  final List<Map<String, dynamic>>?
+  openingHours; // [{label, openTime, closeTime, isClosed}, ...]
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -34,17 +35,18 @@ class Pharmacy {
     this.openingHours,
     this.createdAt,
     this.updatedAt,
-  }
-);
+  });
 
   factory Pharmacy.fromMap(String id, Map<String, dynamic> data) {
     final hours = (data['openingHours'] as List?)
-        ?.map((h) => {
-              'label': h['label'] as String?,
-              'openTime': h['openTime'] as String?,
-              'closeTime': h['closeTime'] as String?,
-              'isClosed': h['isClosed'] as bool?,
-            })
+        ?.map(
+          (h) => {
+            'label': h['label'] as String?,
+            'openTime': h['openTime'] as String?,
+            'closeTime': h['closeTime'] as String?,
+            'isClosed': h['isClosed'] as bool?,
+          },
+        )
         .toList();
 
     return Pharmacy(
@@ -54,25 +56,39 @@ class Pharmacy {
       phone: data['phone'] as String? ?? '',
       address: data['address'] as String?,
       isPrimary: data['isPrimary'] as bool? ?? false,
-      linkedMedicationIds: ((data['linkedMedicationIds'] as List?)
-        ?.map((m) => m as String?)
-        .where((m) => m != null)
-        .map((m) => m!)
-        .toList() ?? []),
+      linkedMedicationIds:
+          ((data['linkedMedicationIds'] as List?)
+              ?.map((m) => m as String?)
+              .where((m) => m != null)
+              .map((m) => m!)
+              .toList() ??
+          []),
       openingHours: hours,
-      createdAt: data['createdAt'] as DateTime?,
-      updatedAt: data['updatedAt'] as DateTime?,
+      createdAt: _asDate(data['createdAt']),
+      updatedAt: _asDate(data['updatedAt']),
     );
+  }
+
+  /// Firestore gives a [Timestamp] (a server time written with
+  /// `FieldValue.serverTimestamp()`); older data may hold a [DateTime] or text.
+  /// Anything else is not a date (null), never a crash that breaks the list.
+  static DateTime? _asDate(Object? value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    return null;
   }
 
   Map<String, dynamic> toMap() {
     final hours = openingHours
-        ?.map((h) => {
-              'label': h['label'],
-              'openTime': h['openTime'],
-              'closeTime': h['closeTime'],
-              'isClosed': h['isClosed'],
-            })
+        ?.map(
+          (h) => {
+            'label': h['label'],
+            'openTime': h['openTime'],
+            'closeTime': h['closeTime'],
+            'isClosed': h['isClosed'],
+          },
+        )
         .toList();
 
     return {
@@ -131,10 +147,11 @@ class PharmacyRepository {
 
   /// Watch all pharmacies for a member (realtime stream).
   Stream<List<Pharmacy>> watchPharmacies(String memberId) {
-    return _pharmaciesRef(memberId)
-        .snapshots()
-        .map((snapshot) =>
-            snapshot.docs.map((doc) => Pharmacy.fromMap(doc.id, doc.data())).toList());
+    return _pharmaciesRef(memberId).snapshots().map(
+      (snapshot) => snapshot.docs
+          .map((doc) => Pharmacy.fromMap(doc.id, doc.data()))
+          .toList(),
+    );
   }
 
   /// One-time fetch of all pharmacies for a member.
@@ -164,7 +181,10 @@ class PharmacyRepository {
 
   /// Update an existing pharmacy.
   Future<void> updatePharmacy(
-      String memberId, String pharmacyId, Map<String, dynamic> data) async {
+    String memberId,
+    String pharmacyId,
+    Map<String, dynamic> data,
+  ) async {
     await _pharmaciesRef(memberId).doc(pharmacyId).update(data);
   }
 
@@ -175,19 +195,20 @@ class PharmacyRepository {
 
   /// Set a pharmacy as primary (update isPrimary flag on all, then set this one).
   Future<void> setPrimaryPharmacy(
-      String memberId, String pharmacyId, String previousPrimaryId) async {
+    String memberId,
+    String pharmacyId,
+    String previousPrimaryId,
+  ) async {
     // Reset all to non-primary
     final pharmacies = await getPharmacies(memberId);
     final batch = _firestore.batch();
 
     for (final ph in pharmacies) {
-      batch.update(
-          _pharmaciesRef(memberId).doc(ph.id), {'isPrimary': false});
+      batch.update(_pharmaciesRef(memberId).doc(ph.id), {'isPrimary': false});
     }
 
     // Set the selected one as primary
-    batch.update(
-        _pharmaciesRef(memberId).doc(pharmacyId), {'isPrimary': true});
+    batch.update(_pharmaciesRef(memberId).doc(pharmacyId), {'isPrimary': true});
 
     await batch.commit();
   }

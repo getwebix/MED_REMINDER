@@ -5449,4 +5449,77 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pharmacyAddAnother => 'एक और फ़ार्मेसी जोड़ें';
+
+  @override
+  String get pharmacyFormEditTitle => 'फ़ार्मेसी बदलें';
+
+  @override
+  String get pharmacyFormSectionDetails => 'फ़ार्मेसी का विवरण';
+
+  @override
+  String get pharmacyFormName => 'फ़ार्मेसी का नाम';
+
+  @override
+  String get pharmacyFormNameHint => 'जैसे: ग्रीन क्रॉस फ़ार्मेसी';
+
+  @override
+  String get pharmacyFormPhone => 'फ़ोन नंबर';
+
+  @override
+  String get pharmacyFormPhoneHint => 'जैसे: +91 98765 43210';
+
+  @override
+  String get pharmacyFormAddress => 'पता (वैकल्पिक)';
+
+  @override
+  String get pharmacyFormAddressHint => 'सड़क, शहर';
+
+  @override
+  String get pharmacyFormErrNameEmpty => 'फ़ार्मेसी का नाम लिखें';
+
+  @override
+  String get pharmacyFormErrNameShort => 'नाम बहुत छोटा है';
+
+  @override
+  String get pharmacyFormErrPhoneEmpty => 'फ़ोन नंबर लिखें';
+
+  @override
+  String get pharmacyFormErrPhoneShort =>
+      'सही फ़ोन नंबर लिखें (कम से कम 7 अंक)';
+
+  @override
+  String get pharmacyFormPrimary => 'मुख्य फ़ार्मेसी';
+
+  @override
+  String get pharmacyFormPrimaryHelp =>
+      'सबसे पहले दिखती है और उन दवाओं के लिए इस्तेमाल होती है जो किसी और फ़ार्मेसी से नहीं जुड़ीं।';
+
+  @override
+  String get pharmacyFormPrimaryLocked =>
+      'यह मुख्य फ़ार्मेसी है। इसे बदलने के लिए किसी और फ़ार्मेसी को मुख्य बनाएँ।';
+
+  @override
+  String get pharmacyFormLinkTitle => 'इस फ़ार्मेसी से मिलने वाली दवाएँ';
+
+  @override
+  String get pharmacyFormLinkHelp =>
+      'वे दवाएँ चुनें जो आप इस फ़ार्मेसी से लेते हैं।';
+
+  @override
+  String pharmacyFormSelectedCount(int count) {
+    return '$count चुनी गईं';
+  }
+
+  @override
+  String get pharmacyFormNoMedicines => 'जोड़ने के लिए अभी कोई सक्रिय दवा नहीं';
+
+  @override
+  String get pharmacyFormSharedNote =>
+      'जो लोग यह प्रोफ़ाइल देख सकते हैं वे ये विवरण भी देख सकते हैं।';
+
+  @override
+  String get pharmacyFormSave => 'फ़ार्मेसी सहेजें';
+
+  @override
+  String get pharmacyFormSaving => 'सहेजा जा रहा है…';
 }

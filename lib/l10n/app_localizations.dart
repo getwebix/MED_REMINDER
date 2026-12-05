@@ -9391,6 +9391,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another pharmacy'**
   String get pharmacyAddAnother;
+
+  /// No description provided for @pharmacyFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Pharmacy'**
+  String get pharmacyFormEditTitle;
+
+  /// No description provided for @pharmacyFormSectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy details'**
+  String get pharmacyFormSectionDetails;
+
+  /// No description provided for @pharmacyFormName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy name'**
+  String get pharmacyFormName;
+
+  /// No description provided for @pharmacyFormNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Green Cross Pharmacy'**
+  String get pharmacyFormNameHint;
+
+  /// No description provided for @pharmacyFormPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get pharmacyFormPhone;
+
+  /// No description provided for @pharmacyFormPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. +1 555 234 8890'**
+  String get pharmacyFormPhoneHint;
+
+  /// No description provided for @pharmacyFormAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get pharmacyFormAddress;
+
+  /// No description provided for @pharmacyFormAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Street, city'**
+  String get pharmacyFormAddressHint;
+
+  /// No description provided for @pharmacyFormErrNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the pharmacy name'**
+  String get pharmacyFormErrNameEmpty;
+
+  /// No description provided for @pharmacyFormErrNameShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The name is too short'**
+  String get pharmacyFormErrNameShort;
+
+  /// No description provided for @pharmacyFormErrPhoneEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number'**
+  String get pharmacyFormErrPhoneEmpty;
+
+  /// No description provided for @pharmacyFormErrPhoneShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number (at least 7 digits)'**
+  String get pharmacyFormErrPhoneShort;
+
+  /// No description provided for @pharmacyFormPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary pharmacy'**
+  String get pharmacyFormPrimary;
+
+  /// No description provided for @pharmacyFormPrimaryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown first, and used for medicines that are not linked to another pharmacy.'**
+  String get pharmacyFormPrimaryHelp;
+
+  /// No description provided for @pharmacyFormPrimaryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the primary pharmacy. To change it, make another pharmacy primary.'**
+  String get pharmacyFormPrimaryLocked;
+
+  /// No description provided for @pharmacyFormLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines this pharmacy supplies'**
+  String get pharmacyFormLinkTitle;
+
+  /// No description provided for @pharmacyFormLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the medicines you get from this pharmacy.'**
+  String get pharmacyFormLinkHelp;
+
+  /// No description provided for @pharmacyFormSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String pharmacyFormSelectedCount(int count);
+
+  /// No description provided for @pharmacyFormNoMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'No active medicines to link yet'**
+  String get pharmacyFormNoMedicines;
+
+  /// No description provided for @pharmacyFormSharedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'People who can see this profile can see these details too.'**
+  String get pharmacyFormSharedNote;
+
+  /// No description provided for @pharmacyFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Pharmacy'**
+  String get pharmacyFormSave;
+
+  /// No description provided for @pharmacyFormSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get pharmacyFormSaving;
 }
 
 class _AppLocalizationsDelegate

@@ -477,9 +477,9 @@ void main() {
     Finder field(int i) => find.byType(TextFormField).at(i);
 
     Future<void> tapSave(WidgetTester t) async {
-      final save = find.byType(FilledButton).last;
+      final save = find.byKey(const Key('pharmacy-form-save'));
       await t.ensureVisible(save);
-      await t.pump();
+      await t.pumpAndSettle();
       await t.tap(save);
       await t.pump();
       await t.pump(const Duration(milliseconds: 50));
@@ -490,8 +490,8 @@ void main() {
       await show(t, form(onSave: (r) async => saved.add(r)));
       await tapSave(t);
       expect(saved, isEmpty);
-      expect(find.text('Enter pharmacy name'), findsWidgets);
-      expect(find.text('Enter phone number'), findsWidgets);
+      expect(find.text('Enter the pharmacy name'), findsWidgets);
+      expect(find.text('Enter a phone number'), findsWidgets);
     });
 
     testWidgets('a valid form saves and closes', (t) async {

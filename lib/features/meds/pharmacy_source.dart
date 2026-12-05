@@ -12,7 +12,7 @@ abstract class PharmacySource {
 
   /// Saves the pharmacy of [result]: adds it, or changes the one named by
   /// [AddEditPharmacyResult.pharmacyId]. The first pharmacy added becomes the
-  /// primary one.
+  /// primary one; a later one becomes primary when the result says so.
   Future<void> save(String profileId, AddEditPharmacyResult result);
 }
 
@@ -66,11 +66,15 @@ class FirebasePharmacySource implements PharmacySource {
         'linkedMedicationIds': result.linkedMedicationIds,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      // Only one pharmacy is primary: choosing this one clears the others.
+      if (result.isPrimary) {
+        await _repository.setPrimaryPharmacy(profileId, id, '');
+      }
       return;
     }
 
     final existing = await _repository.getPharmacies(profileId);
-    await _repository.createPharmacy(
+    final newId = await _repository.createPharmacy(
       profileId,
       Pharmacy(
         id: '',
@@ -78,9 +82,13 @@ class FirebasePharmacySource implements PharmacySource {
         name: result.name,
         phone: result.phone,
         address: result.address,
+        // The first pharmacy is always the primary one.
         isPrimary: existing.isEmpty,
         linkedMedicationIds: result.linkedMedicationIds,
       ),
     );
+    if (existing.isNotEmpty && result.isPrimary) {
+      await _repository.setPrimaryPharmacy(profileId, newId, '');
+    }
   }
 }
