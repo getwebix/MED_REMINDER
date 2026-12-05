@@ -55,12 +55,11 @@ class AllergyRepository {
     await _allergiesRef(memberId).doc(allergyId).update(data);
   }
 
-  /// Check if a medication name matches any allergy for the profile.
-  /// Returns true if the patient is allergic to this medication.
-  Future<bool> hasAllergyTo(String memberId, String medicationName) async {
+  /// The names of all allergies of the profile. Throws when they cannot be
+  /// read: a caller that checks medicines must not take that for "none".
+  Future<List<String>> allergenNames(String memberId) async {
     final allergies = await getAllergies(memberId);
-    final medLower = medicationName.toLowerCase().trim();
-    return allergies.any((a) => a.name.toLowerCase().trim() == medLower);
+    return [for (final a in allergies) a.name];
   }
 
   /// Delete an allergy (hard delete — Firestore).

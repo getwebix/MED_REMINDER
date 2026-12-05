@@ -214,6 +214,8 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
           child: Row(
             children: [
               IconButton(
+                key: const Key('allergies-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () {
                   Navigator.of(context).maybePop();
                 },
@@ -389,111 +391,116 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
   Widget _buildAllergyCard(AllergyRecord record) {
     final severityColor = _severityColor(record.severity);
 
-    return GestureDetector(
-      onTap: () {
-        _openSheet(record: record);
-      },
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.permissionsCardShadow,
-              blurRadius: 10,
-              offset: Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildIconBox(record, severityColor),
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: Key('allergy-card-${record.id}'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          _openSheet(record: record);
+        },
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.permissionsCardShadow,
+                blurRadius: 10,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildIconBox(record, severityColor),
 
-                const SizedBox(width: 12),
+                  const SizedBox(width: 12),
 
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              record.name,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.reportPrimary,
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                record.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.reportPrimary,
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
+
+                            const SizedBox(width: 8),
+
+                            _buildSeverityPill(record),
+                          ],
+                        ),
+
+                        const SizedBox(height: 3),
+
+                        Text(
+                          AllergyLabels.summary(
+                            AppLocalizations.of(context),
+                            record,
                           ),
-
-                          const SizedBox(width: 8),
-
-                          _buildSeverityPill(record),
-                        ],
-                      ),
-
-                      const SizedBox(height: 3),
-
-                      Text(
-                        AllergyLabels.summary(
-                          AppLocalizations.of(context),
-                          record,
+                          style: TextStyle(
+                            color: severityColor,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                        style: TextStyle(
-                          color: severityColor,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              children: [
-                const Icon(
-                  Icons.calendar_today_rounded,
-                  size: 13,
-                  color: AppColors.textSecondary,
-                ),
-
-                const SizedBox(width: 6),
-
-                Expanded(
-                  child: Text(
-                    AppLocalizations.of(context).allergiesAdded(
-                      DateFormat.yMMMd(
-                        Localizations.localeOf(context).toString(),
-                      ).format(record.addedAt),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
+                      ],
                     ),
                   ),
-                ),
+                ],
+              ),
 
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: AppColors.permissionsSecondary,
-                ),
-              ],
-            ),
-          ],
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_today_rounded,
+                    size: 13,
+                    color: AppColors.textSecondary,
+                  ),
+
+                  const SizedBox(width: 6),
+
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context).allergiesAdded(
+                        DateFormat.yMMMd(
+                          Localizations.localeOf(context).toString(),
+                        ).format(record.addedAt),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ),
+
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: AppColors.permissionsSecondary,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -618,44 +625,49 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
   // ============================================================
 
   Widget _buildAddButton() {
-    return GestureDetector(
-      onTap: () {
-        _addAllergy();
-      },
-      child: Container(
-        height: 52,
-        decoration: BoxDecoration(
-          color: AppColors.formAccent,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.shareButtonShadow,
-              blurRadius: 14,
-              offset: Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.add_circle_outline_rounded,
-              size: 20,
-              color: AppColors.surface,
-            ),
-            SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                AppLocalizations.of(context).allergiesAddNew,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.surface,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: const Key('allergy-add'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          _addAllergy();
+        },
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(
+            color: AppColors.formAccent,
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.shareButtonShadow,
+                blurRadius: 14,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.add_circle_outline_rounded,
+                size: 20,
+                color: AppColors.surface,
+              ),
+              SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  AppLocalizations.of(context).allergiesAddNew,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -954,22 +966,18 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
 
         const SizedBox(width: 10),
 
-        GestureDetector(
-          onTap: () {
-            Navigator.of(context).pop();
-          },
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: const BoxDecoration(
-              color: AppColors.reportSurfaceContainer,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.close_rounded,
-              size: 18,
-              color: AppColors.permissionsHeader,
-            ),
+        IconButton(
+          key: const Key('allergy-sheet-close'),
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () => Navigator.of(context).pop(),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.reportSurfaceContainer,
+            minimumSize: const Size(44, 44),
+          ),
+          icon: const Icon(
+            Icons.close_rounded,
+            size: 18,
+            color: AppColors.permissionsHeader,
           ),
         ),
       ],
@@ -991,6 +999,14 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
     );
   }
 
+  /// No "12/100" counter under the fields (the limit is still enforced).
+  static Widget? _noCounter(
+    BuildContext context, {
+    required int currentLength,
+    required bool isFocused,
+    required int? maxLength,
+  }) => null;
+
   Widget _buildNameField() {
     return Container(
       height: 52,
@@ -999,7 +1015,11 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
+        key: const Key('allergy-name'),
         controller: _nameController,
+        maxLength: 100,
+        buildCounter: _noCounter,
+        textCapitalization: TextCapitalization.sentences,
         style: const TextStyle(
           color: AppColors.textPrimary,
           fontSize: 15,
@@ -1036,30 +1056,36 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
   Widget _buildSeverityButton(AllergySeverity severity) {
     final selected = _severity == severity;
 
-    return GestureDetector(
-      onTap: () {
-        setState(() => _severity = severity);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.formAccent
-              : AppColors.permissionsChipFill,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            AllergyLabels.severity(AppLocalizations.of(context), severity),
-            style: TextStyle(
-              color: selected
-                  ? AppColors.surface
-                  : AppColors.permissionsSecondary,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        key: Key('allergy-severity-${severity.name}'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          setState(() => _severity = severity);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.formAccent
+                : AppColors.permissionsChipFill,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              AllergyLabels.severity(AppLocalizations.of(context), severity),
+              style: TextStyle(
+                color: selected
+                    ? AppColors.surface
+                    : AppColors.permissionsSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
@@ -1075,7 +1101,10 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
+        key: const Key('allergy-symptoms'),
         controller: _symptomsController,
+        maxLength: 500,
+        buildCounter: _noCounter,
         maxLines: null,
         minLines: 3,
         style: const TextStyle(
@@ -1095,44 +1124,50 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
   }
 
   Widget _buildSaveButton() {
-    return GestureDetector(
-      onTap: _busy ? null : _save,
-      child: Container(
-        height: 52,
-        decoration: BoxDecoration(
-          color: AppColors.formAccent,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.shareButtonShadow,
-              blurRadius: 14,
-              offset: Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.check_circle_rounded,
-              size: 20,
-              color: AppColors.surface,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                _isEditing
-                    ? AppLocalizations.of(context).allergySheetSave
-                    : AppLocalizations.of(context).allergySheetSaveNew,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.surface,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+    return Semantics(
+      button: true,
+      enabled: !_busy,
+      child: InkWell(
+        key: const Key('allergy-save'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: _busy ? null : _save,
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(
+            color: AppColors.formAccent,
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.shareButtonShadow,
+                blurRadius: 14,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                size: 20,
+                color: AppColors.surface,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  _isEditing
+                      ? AppLocalizations.of(context).allergySheetSave
+                      : AppLocalizations.of(context).allergySheetSaveNew,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1140,10 +1175,11 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
 
   Widget _buildRemoveButton() {
     return Center(
-      child: GestureDetector(
+      child: InkWell(
+        key: const Key('allergy-remove'),
         onTap: _busy ? null : _remove,
         child: Padding(
-          padding: EdgeInsets.all(8),
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Text(
             AppLocalizations.of(context).allergySheetRemove,
             style: TextStyle(

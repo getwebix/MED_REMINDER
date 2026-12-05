@@ -129,7 +129,7 @@
   "sideEffectsDetailNoNote": "कोई नोट नहीं",
   "allergiesCount": "{count, plural, =1{1 एलर्जी दर्ज है} other{{count} एलर्जी दर्ज हैं}}",
   "allergiesEmpty": "कोई एलर्जी दर्ज नहीं है",
-  "allergiesSafetyNote": "दवा खोलने पर उसे इस सूची से मिलाकर जाँचा जाता है।",
+  "allergiesSafetyNote": "दवा का नाम इस सूची से मिलाया जाता है, जब आप उसे जोड़ते हैं और जब खोलते हैं। संबंधित दवाएँ (जैसे उसी परिवार की कोई और एंटीबायोटिक) पहचानी नहीं जातीं: अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।",
   "allergiesAdded": "{date} को जोड़ी गई",
   "allergySeverityMild": "हल्की",
   "allergySeverityModerate": "मध्यम",
@@ -142,7 +142,7 @@
   "allergiesTapHint": "बदलने या हटाने के लिए किसी एलर्जी पर टैप करें",
   "allergySheetEditTitle": "एलर्जी बदलें",
   "allergySheetAddTitle": "एलर्जी जोड़ें",
-  "allergySheetNote": "दवाएँ खोलने पर उन्हें इस प्रविष्टि से मिलाकर जाँचा जाता है।",
+  "allergySheetNote": "इस नाम की दवा जोड़ते या खोलते समय चेतावनी दी जाती है।",
   "allergySheetNameLabel": "एलर्जी पैदा करने वाली चीज़ का नाम",
   "allergySheetSeverityLabel": "प्रतिक्रिया की गंभीरता",
   "allergySheetSymptomsLabel": "देखे गए लक्षण",
@@ -1544,7 +1544,7 @@
   "medDetNextPrn": "केवल ज़रूरत पड़ने पर लें",
   "medDetNextNone": "अगले 5 हफ़्तों में कोई खुराक नहीं",
   "medDetSafetyAllergyTitle": "दर्ज एलर्जी",
-  "medDetSafetyAllergyBody": "{name} इस व्यक्ति की एलर्जी सूची में है।",
+  "medDetSafetyAllergyBody": "{name} दर्ज एलर्जी से मेल खाती है: {allergens}।",
   "medDetSafetyInteractionTitle": "संभावित इंटरैक्शन",
   "medDetSafetyInteractionBody": "{name} का इनके साथ इंटरैक्शन हो सकता है: {others}।",
   "medDetSafetyLowTitle": "स्टॉक कम है",
@@ -1611,5 +1611,9 @@
   "pharmacyFormNoMedicines": "जोड़ने के लिए अभी कोई सक्रिय दवा नहीं",
   "pharmacyFormSharedNote": "जो लोग यह प्रोफ़ाइल देख सकते हैं वे ये विवरण भी देख सकते हैं।",
   "pharmacyFormSave": "फ़ार्मेसी सहेजें",
-  "pharmacyFormSaving": "सहेजा जा रहा है…"
+  "pharmacyFormSaving": "सहेजा जा रहा है…",
+  "warnTitleAllergy": "एलर्जी चेतावनी",
+  "warnCardAllergy": "यह दवा दर्ज एलर्जी से मेल खाती है",
+  "warnExplainAllergy": "{drug} दर्ज एलर्जी से मेल खाती है: {allergens}। इसे लेने से एलर्जी की प्रतिक्रिया हो सकती है।",
+  "warnDisclaimerAllergy": "यह जाँच केवल नाम मिलाती है। यह संबंधित दवाएँ नहीं जानती, इसलिए चेतावनी न दिखने का मतलब यह नहीं कि जोखिम नहीं है। अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।"
 }

@@ -461,7 +461,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allergiesSafetyNote =>
-      'When you open a medicine, it is checked against this list.';
+      'A medicine is checked against this list by name, when you add it and when you open it. Related medicines (for example another antibiotic of the same family) are not recognised: ask your doctor or pharmacist.';
 
   @override
   String allergiesAdded(String date) {
@@ -508,7 +508,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allergySheetNote =>
-      'Medicines are checked against this entry when you open them.';
+      'A medicine with this name is flagged when you add it or open it.';
 
   @override
   String get allergySheetNameLabel => 'Allergen Name';
@@ -5289,8 +5289,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get medDetSafetyAllergyTitle => 'Allergy on file';
 
   @override
-  String medDetSafetyAllergyBody(String name) {
-    return '$name is on this person\'s allergy list.';
+  String medDetSafetyAllergyBody(String name, String allergens) {
+    return '$name matches an allergy on file: $allergens.';
   }
 
   @override
@@ -5530,4 +5530,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pharmacyFormSaving => 'Saving…';
+
+  @override
+  String get warnTitleAllergy => 'Allergy Warning';
+
+  @override
+  String get warnCardAllergy => 'This medicine matches an allergy on file';
+
+  @override
+  String warnExplainAllergy(String drug, String allergens) {
+    return '$drug matches an allergy on file: $allergens. Taking it could cause an allergic reaction.';
+  }
+
+  @override
+  String get warnDisclaimerAllergy =>
+      'This check compares names only. It does not know related medicines, so no warning does not mean there is no risk. Ask your doctor or pharmacist.';
 }

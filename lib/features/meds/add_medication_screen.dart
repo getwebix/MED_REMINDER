@@ -31,6 +31,7 @@ class AddMedicationScreen extends StatefulWidget {
     required this.profileId,
     this.searchDrugs,
     this.activeMedicineNames,
+    this.allergenNames,
   });
 
   final String profileId;
@@ -42,6 +43,10 @@ class AddMedicationScreen extends StatefulWidget {
   /// Test seam: the medicines the profile takes now (null = Firestore).
   @visibleForTesting
   final ActiveMedicineNames? activeMedicineNames;
+
+  /// The allergies of the profile, for the allergy check (null = Firestore).
+  @visibleForTesting
+  final AllergenNames? allergenNames;
 
   @override
   State<AddMedicationScreen> createState() => _AddMedicationScreenState();
@@ -130,6 +135,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       profileId: widget.profileId,
       drugName: drug.name,
       read: widget.activeMedicineNames,
+      allergens: widget.allergenNames,
     );
     if (!ok || !mounted) return;
 
@@ -140,6 +146,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
           preselectedDrug: drug,
           // This name was just checked: the form does not check it again.
           activeMedicineNames: widget.activeMedicineNames,
+          allergenNames: widget.allergenNames,
         ),
       ),
     );

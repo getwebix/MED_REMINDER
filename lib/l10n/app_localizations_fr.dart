@@ -466,7 +466,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get allergiesSafetyNote =>
-      'Quand vous ouvrez un médicament, il est comparé à cette liste.';
+      'Un médicament est comparé à cette liste par son nom, lorsque vous l\'ajoutez et lorsque vous l\'ouvrez. Les médicaments apparentés (par exemple un autre antibiotique de la même famille) ne sont pas reconnus : demandez à votre médecin ou pharmacien.';
 
   @override
   String allergiesAdded(String date) {
@@ -514,7 +514,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get allergySheetNote =>
-      'Les médicaments sont comparés à cette entrée quand vous les ouvrez.';
+      'Un médicament portant ce nom est signalé lorsque vous l\'ajoutez ou l\'ouvrez.';
 
   @override
   String get allergySheetNameLabel => 'Nom de l\'allergène';
@@ -5354,8 +5354,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medDetSafetyAllergyTitle => 'Allergie enregistrée';
 
   @override
-  String medDetSafetyAllergyBody(String name) {
-    return '$name figure dans la liste d\'allergies de cette personne.';
+  String medDetSafetyAllergyBody(String name, String allergens) {
+    return '$name correspond à une allergie enregistrée : $allergens.';
   }
 
   @override
@@ -5603,4 +5603,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pharmacyFormSaving => 'Enregistrement…';
+
+  @override
+  String get warnTitleAllergy => 'Avertissement d\'allergie';
+
+  @override
+  String get warnCardAllergy =>
+      'Ce médicament correspond à une allergie enregistrée';
+
+  @override
+  String warnExplainAllergy(String drug, String allergens) {
+    return '$drug correspond à une allergie enregistrée : $allergens. Le prendre pourrait provoquer une réaction allergique.';
+  }
+
+  @override
+  String get warnDisclaimerAllergy =>
+      'Cette vérification compare seulement les noms. Elle ne connaît pas les médicaments apparentés : l\'absence d\'avertissement ne signifie pas l\'absence de risque. Demandez à votre médecin ou pharmacien.';
 }

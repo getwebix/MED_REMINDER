@@ -11,11 +11,11 @@ import '../../core/queued_write.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/medication.dart';
 import '../../models/schedule.dart';
-import '../../repositories/allergy_repository.dart';
 import '../../repositories/medication_repository.dart';
 import '../../widgets/error_retry_view.dart';
 import '../../widgets/skeleton.dart';
 import 'edit_medication_screen.dart';
+import 'allergy_match.dart';
 import 'interaction_checker.dart';
 import 'inventory_data.dart';
 import 'inventory_source.dart';
@@ -23,9 +23,6 @@ import 'med_card_info.dart';
 import 'medicine_safety_check.dart';
 import 'meds_source.dart';
 import 'schedule_label.dart';
-
-/// Whether the profile is allergic to a medicine (the default reads Firestore).
-typedef AllergyCheck = Future<bool> Function(String profileId, String name);
 
 /// The live document of one medicine (null when it does not exist).
 typedef MedicationWatcher =
@@ -43,7 +40,7 @@ class MedicationDetailScreen extends StatefulWidget {
     required this.profileId,
     required this.medicationId,
     this.watchMedication,
-    this.hasAllergy,
+    this.allergenNames,
     this.activeMedicineNames,
     this.medsSource,
     this.inventorySource,
@@ -59,7 +56,7 @@ class MedicationDetailScreen extends StatefulWidget {
   @visibleForTesting
   final MedicationWatcher? watchMedication;
   @visibleForTesting
-  final AllergyCheck? hasAllergy;
+  final AllergenNames? allergenNames;
   @visibleForTesting
   final ActiveMedicineNames? activeMedicineNames;
   final MedsSource? medsSource;
@@ -74,12 +71,13 @@ class MedicationDetailScreen extends StatefulWidget {
 /// What the safety check found for one medicine.
 class _Safety {
   const _Safety({
-    this.allergy = false,
+    this.allergens = const [],
     this.interacting = const [],
     this.failed = false,
   });
 
-  final bool allergy;
+  /// The allergies on file that this medicine matches by name.
+  final List<String> allergens;
   final List<String> interacting;
 
   /// The allergies or the other medicines could not be read: the section then
@@ -171,10 +169,9 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
 
   Future<_Safety> _checkSafety(Medication med) async {
     try {
-      final allergic =
-          await (widget.hasAllergy ?? AllergyRepository.instance.hasAllergyTo)(
+      final allergies =
+          await (widget.allergenNames ?? allergenNamesFromFirestore)(
             widget.profileId,
-            med.name,
           );
       final names =
           await (widget.activeMedicineNames ?? activeMedicineNamesFromFirestore)(
@@ -184,7 +181,7 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
       final others = [...names];
       others.remove(med.name);
       return _Safety(
-        allergy: allergic,
+        allergens: AllergyMatcher.matching(allergies, med.name),
         interacting: InteractionChecker.checkInteractions(med.name, others),
       );
     } catch (e) {
@@ -593,12 +590,15 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
         ),
       );
     } else {
-      if (safety.allergy) {
+      if (safety.allergens.isNotEmpty) {
         rows.add(
           _SafetyRow(
             key: const Key('safety-allergy'),
             title: l10n.medDetSafetyAllergyTitle,
-            message: l10n.medDetSafetyAllergyBody(med.name),
+            message: l10n.medDetSafetyAllergyBody(
+              med.name,
+              safety.allergens.join(', '),
+            ),
             color: AppColors.error,
             icon: Icons.warning_amber_rounded,
           ),

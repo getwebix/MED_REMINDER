@@ -54,6 +54,7 @@ Future<void> open(
         profileId: 'p1',
         searchDrugs: search ?? (q) async => [metformin],
         activeMedicineNames: names ?? (_) async => const [],
+        allergenNames: (_) async => const [],
       ),
     ),
   );

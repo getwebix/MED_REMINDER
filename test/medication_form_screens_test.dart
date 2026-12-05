@@ -97,6 +97,7 @@ void main() {
             initialSchedule: schedule,
             uidProvider: () => 'u1',
             activeMedicineNames: (_) async => const [],
+            allergenNames: (_) async => const [],
             onCreate: (m) async {
               created.add(m);
               return 'new1';
@@ -187,6 +188,7 @@ void main() {
             initialSchedule: daily,
             uidProvider: () => 'u1',
             activeMedicineNames: (_) async => const [],
+            allergenNames: (_) async => const [],
             onCreate: (_) async {
               calls++;
               if (calls == 1) throw StateError('secret detail');

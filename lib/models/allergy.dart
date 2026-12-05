@@ -46,10 +46,21 @@ class Allergy {
       name: data['name'] as String? ?? '',
       severity: data['severity'] as String? ?? 'mild',
       description: data['description'] as String?,
-      createdAt: data['createdAt'] != null
-          ? DateTime.parse(data['createdAt'] as String)
-          : DateTime.now(),
+      createdAt: _asDate(data['createdAt'] ?? data['addedAt']) ?? DateTime.now(),
     );
+  }
+
+  /// Firestore gives a Timestamp (server time); older documents hold text or a
+  /// date. Anything else is "no date", never a crash that breaks the checks.
+  static DateTime? _asDate(Object? value) {
+    if (value == null) return null;
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    try {
+      return (value as dynamic).toDate() as DateTime;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Convert to Firestore map.

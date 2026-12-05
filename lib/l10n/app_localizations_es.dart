@@ -463,7 +463,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get allergiesSafetyNote =>
-      'Al abrir un medicamento, se comprueba con esta lista.';
+      'Un medicamento se compara con esta lista por su nombre, al añadirlo y al abrirlo. No se reconocen los medicamentos relacionados (por ejemplo, otro antibiótico de la misma familia): consulta a tu médico o farmacéutico.';
 
   @override
   String allergiesAdded(String date) {
@@ -510,7 +510,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get allergySheetNote =>
-      'Los medicamentos se comprueban con esta entrada al abrirlos.';
+      'Un medicamento con este nombre se señala al añadirlo o abrirlo.';
 
   @override
   String get allergySheetNameLabel => 'Nombre del alérgeno';
@@ -5326,8 +5326,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get medDetSafetyAllergyTitle => 'Alergia registrada';
 
   @override
-  String medDetSafetyAllergyBody(String name) {
-    return '$name está en la lista de alergias de esta persona.';
+  String medDetSafetyAllergyBody(String name, String allergens) {
+    return '$name coincide con una alergia registrada: $allergens.';
   }
 
   @override
@@ -5578,4 +5578,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pharmacyFormSaving => 'Guardando…';
+
+  @override
+  String get warnTitleAllergy => 'Aviso de alergia';
+
+  @override
+  String get warnCardAllergy =>
+      'Este medicamento coincide con una alergia registrada';
+
+  @override
+  String warnExplainAllergy(String drug, String allergens) {
+    return '$drug coincide con una alergia registrada: $allergens. Tomarlo podría provocar una reacción alérgica.';
+  }
+
+  @override
+  String get warnDisclaimerAllergy =>
+      'Esta comprobación solo compara nombres. No conoce medicamentos relacionados, así que la ausencia de aviso no significa que no haya riesgo. Consulta a tu médico o farmacéutico.';
 }

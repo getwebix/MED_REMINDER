@@ -881,7 +881,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergiesSafetyNote.
   ///
   /// In en, this message translates to:
-  /// **'When you open a medicine, it is checked against this list.'**
+  /// **'A medicine is checked against this list by name, when you add it and when you open it. Related medicines (for example another antibiotic of the same family) are not recognised: ask your doctor or pharmacist.'**
   String get allergiesSafetyNote;
 
   /// No description provided for @allergiesAdded.
@@ -959,7 +959,7 @@ abstract class AppLocalizations {
   /// No description provided for @allergySheetNote.
   ///
   /// In en, this message translates to:
-  /// **'Medicines are checked against this entry when you open them.'**
+  /// **'A medicine with this name is flagged when you add it or open it.'**
   String get allergySheetNote;
 
   /// No description provided for @allergySheetNameLabel.
@@ -9119,8 +9119,8 @@ abstract class AppLocalizations {
   /// No description provided for @medDetSafetyAllergyBody.
   ///
   /// In en, this message translates to:
-  /// **'{name} is on this person\'s allergy list.'**
-  String medDetSafetyAllergyBody(String name);
+  /// **'{name} matches an allergy on file: {allergens}.'**
+  String medDetSafetyAllergyBody(String name, String allergens);
 
   /// No description provided for @medDetSafetyInteractionTitle.
   ///
@@ -9523,6 +9523,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving…'**
   String get pharmacyFormSaving;
+
+  /// No description provided for @warnTitleAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergy Warning'**
+  String get warnTitleAllergy;
+
+  /// No description provided for @warnCardAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'This medicine matches an allergy on file'**
+  String get warnCardAllergy;
+
+  /// No description provided for @warnExplainAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'{drug} matches an allergy on file: {allergens}. Taking it could cause an allergic reaction.'**
+  String warnExplainAllergy(String drug, String allergens);
+
+  /// No description provided for @warnDisclaimerAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'This check compares names only. It does not know related medicines, so no warning does not mean there is no risk. Ask your doctor or pharmacist.'**
+  String get warnDisclaimerAllergy;
 }
 
 class _AppLocalizationsDelegate

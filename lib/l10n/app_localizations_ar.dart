@@ -457,7 +457,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allergiesEmpty => 'لا توجد حساسيات مسجلة';
 
   @override
-  String get allergiesSafetyNote => 'عند فتح دواء، تتم مقارنته بهذه القائمة.';
+  String get allergiesSafetyNote =>
+      'تتم مقارنة اسم الدواء بهذه القائمة عند إضافته وعند فتحه. لا يتم التعرف على الأدوية المرتبطة (مثل مضاد حيوي آخر من العائلة نفسها): اسأل طبيبك أو الصيدلي.';
 
   @override
   String allergiesAdded(String date) {
@@ -503,7 +504,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allergySheetAddTitle => 'إضافة حساسية';
 
   @override
-  String get allergySheetNote => 'تتم مقارنة الأدوية بهذا السجل عند فتحها.';
+  String get allergySheetNote =>
+      'يتم التنبيه إلى أي دواء بهذا الاسم عند إضافته أو فتحه.';
 
   @override
   String get allergySheetNameLabel => 'اسم المادة المسببة للحساسية';
@@ -5260,8 +5262,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get medDetSafetyAllergyTitle => 'حساسية مسجلة';
 
   @override
-  String medDetSafetyAllergyBody(String name) {
-    return '$name موجود في قائمة حساسية هذا الشخص.';
+  String medDetSafetyAllergyBody(String name, String allergens) {
+    return '$name يطابق حساسية مسجلة: $allergens.';
   }
 
   @override
@@ -5513,4 +5515,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pharmacyFormSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get warnTitleAllergy => 'تحذير من حساسية';
+
+  @override
+  String get warnCardAllergy => 'هذا الدواء يطابق حساسية مسجلة';
+
+  @override
+  String warnExplainAllergy(String drug, String allergens) {
+    return '$drug يطابق حساسية مسجلة: $allergens. قد يسبب تناوله ردّ فعل تحسسيًا.';
+  }
+
+  @override
+  String get warnDisclaimerAllergy =>
+      'هذا الفحص يقارن الأسماء فقط ولا يعرف الأدوية المرتبطة، لذا عدم ظهور تحذير لا يعني انعدام الخطر. استشر طبيبك أو الصيدلي.';
 }

@@ -351,6 +351,7 @@ void safetyCheckTests() {
                       initialSchedule: schedule,
                       uidProvider: () => 'u1',
                       activeMedicineNames: names,
+                      allergenNames: (_) async => const [],
                       onCreate: (m) async {
                         created.add(m);
                         return 'new1';

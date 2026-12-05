@@ -129,7 +129,7 @@
   "sideEffectsDetailNoNote": "Sin nota",
   "allergiesCount": "{count, plural, =1{1 alergia registrada} other{{count} alergias registradas}}",
   "allergiesEmpty": "No hay alergias registradas",
-  "allergiesSafetyNote": "Al abrir un medicamento, se comprueba con esta lista.",
+  "allergiesSafetyNote": "Un medicamento se compara con esta lista por su nombre, al añadirlo y al abrirlo. No se reconocen los medicamentos relacionados (por ejemplo, otro antibiótico de la misma familia): consulta a tu médico o farmacéutico.",
   "allergiesAdded": "Añadida el {date}",
   "allergySeverityMild": "Leve",
   "allergySeverityModerate": "Moderada",
@@ -142,7 +142,7 @@
   "allergiesTapHint": "Toca una alergia para editarla o quitarla",
   "allergySheetEditTitle": "Editar alergia",
   "allergySheetAddTitle": "Añadir alergia",
-  "allergySheetNote": "Los medicamentos se comprueban con esta entrada al abrirlos.",
+  "allergySheetNote": "Un medicamento con este nombre se señala al añadirlo o abrirlo.",
   "allergySheetNameLabel": "Nombre del alérgeno",
   "allergySheetSeverityLabel": "Gravedad de la reacción",
   "allergySheetSymptomsLabel": "Síntomas observados",
@@ -1518,7 +1518,7 @@
   "medDetNextPrn": "Se toma solo cuando hace falta",
   "medDetNextNone": "Ninguna dosis en las próximas 5 semanas",
   "medDetSafetyAllergyTitle": "Alergia registrada",
-  "medDetSafetyAllergyBody": "{name} está en la lista de alergias de esta persona.",
+  "medDetSafetyAllergyBody": "{name} coincide con una alergia registrada: {allergens}.",
   "medDetSafetyInteractionTitle": "Posible interacción",
   "medDetSafetyInteractionBody": "{name} puede interactuar con: {others}.",
   "medDetSafetyLowTitle": "Existencias bajas",
@@ -1585,5 +1585,9 @@
   "pharmacyFormNoMedicines": "Aún no hay medicamentos activos para vincular",
   "pharmacyFormSharedNote": "Las personas que pueden ver este perfil también ven estos datos.",
   "pharmacyFormSave": "Guardar farmacia",
-  "pharmacyFormSaving": "Guardando…"
+  "pharmacyFormSaving": "Guardando…",
+  "warnTitleAllergy": "Aviso de alergia",
+  "warnCardAllergy": "Este medicamento coincide con una alergia registrada",
+  "warnExplainAllergy": "{drug} coincide con una alergia registrada: {allergens}. Tomarlo podría provocar una reacción alérgica.",
+  "warnDisclaimerAllergy": "Esta comprobación solo compara nombres. No conoce medicamentos relacionados, así que la ausencia de aviso no significa que no haya riesgo. Consulta a tu médico o farmacéutico."
 }

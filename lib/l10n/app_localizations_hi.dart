@@ -464,7 +464,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get allergiesSafetyNote =>
-      'दवा खोलने पर उसे इस सूची से मिलाकर जाँचा जाता है।';
+      'दवा का नाम इस सूची से मिलाया जाता है, जब आप उसे जोड़ते हैं और जब खोलते हैं। संबंधित दवाएँ (जैसे उसी परिवार की कोई और एंटीबायोटिक) पहचानी नहीं जातीं: अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।';
 
   @override
   String allergiesAdded(String date) {
@@ -513,7 +513,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get allergySheetNote =>
-      'दवाएँ खोलने पर उन्हें इस प्रविष्टि से मिलाकर जाँचा जाता है।';
+      'इस नाम की दवा जोड़ते या खोलते समय चेतावनी दी जाती है।';
 
   @override
   String get allergySheetNameLabel => 'एलर्जी पैदा करने वाली चीज़ का नाम';
@@ -5280,8 +5280,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get medDetSafetyAllergyTitle => 'दर्ज एलर्जी';
 
   @override
-  String medDetSafetyAllergyBody(String name) {
-    return '$name इस व्यक्ति की एलर्जी सूची में है।';
+  String medDetSafetyAllergyBody(String name, String allergens) {
+    return '$name दर्ज एलर्जी से मेल खाती है: $allergens।';
   }
 
   @override
@@ -5522,4 +5522,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pharmacyFormSaving => 'सहेजा जा रहा है…';
+
+  @override
+  String get warnTitleAllergy => 'एलर्जी चेतावनी';
+
+  @override
+  String get warnCardAllergy => 'यह दवा दर्ज एलर्जी से मेल खाती है';
+
+  @override
+  String warnExplainAllergy(String drug, String allergens) {
+    return '$drug दर्ज एलर्जी से मेल खाती है: $allergens। इसे लेने से एलर्जी की प्रतिक्रिया हो सकती है।';
+  }
+
+  @override
+  String get warnDisclaimerAllergy =>
+      'यह जाँच केवल नाम मिलाती है। यह संबंधित दवाएँ नहीं जानती, इसलिए चेतावनी न दिखने का मतलब यह नहीं कि जोखिम नहीं है। अपने डॉक्टर या फ़ार्मासिस्ट से पूछें।';
 }

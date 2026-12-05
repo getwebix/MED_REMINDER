@@ -169,7 +169,7 @@ Future<FakeMeds> open(
                     medicationId: 'm1',
                     watchMedication: (_, _) =>
                         stream != null ? stream() : Stream.value(med),
-                    hasAllergy: (_, _) async => allergic,
+                    allergenNames: (_) async => allergic ? const ['Warfarin'] : const [],
                     activeMedicineNames: names ?? (_) async => taking,
                     medsSource: source,
                     inventorySource: FakeStock(stock),

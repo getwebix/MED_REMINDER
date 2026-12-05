@@ -618,3 +618,14 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Tests: `pharmacy_form_test.dart` (36: removed claims, validation, field limits, primary switch cases, medicines, saving, date reading, 5 languages x 320 / 390 / 768, large text) + updated old tests. Full suite 2,809 pass.
 - Checked on the emulator: Edit Pharmacy form (fields, switch, medicines), make Side Street primary -> saved, Green Cross cleared, page works after the edit; Directions opens Google Maps with "name, address".
 - Not checked on the emulator: Add another pharmacy end to end and the other languages (widget tests cover them).
+
+## Meds - step 6a: Allergies list and the allergy check (2026-12-05)
+- **The check the screen promised did not work:** the Allergies screen says medicines are checked against the list, but the only check compared the whole name exactly, so "Warfarin 5 MG Oral Tablet" never matched an allergy to "Warfarin". The check now compares by what the name says (strength, form and salt words ignored, brand names turned into the generic name, and all words of the shorter name inside the longer one: "Penicillin" matches "Penicillin V Potassium"). It does NOT know families of medicines (penicillin vs amoxicillin) and the screens now say so.
+- **No allergy check when adding a medicine:** the add flow checked duplicates and interactions but never allergies. It now does, for medicines picked from the catalog, scanned or typed: an "Allergy Warning" screen (names the allergen, "Add It Anyway" / "Go Back", with the sentence that a name check is not a guarantee) comes first, before the duplicate and interaction warnings. If the allergies cannot be read the person is told and chooses Try again / Continue without check / Cancel (never skipped silently).
+- The medicine details screen uses the same name check and now names the allergy it matched.
+- The allergy reader no longer crashes on a server timestamp (`Allergy.fromMap` read `createdAt` as text only): a medicine check could have failed for a profile with such a document.
+- The note texts on the Allergies screen and the edit sheet are true now ("by name, when you add it and when you open it; related medicines are not recognised").
+- Allergies screen: back, close, cards, severity buttons and Add are real buttons (names, selected state, 44 px), the fields stop at the rules' limits (name 100, symptoms 500).
+- 4 new keys + 3 changed, x 5 languages. Tests: `allergy_check_test.dart` (38: matcher, date reading, allergy warning flows, 5 languages, screen buttons / limits / sizes); 6 older test files given the new seam. Full suite 2,847 pass.
+- Checked on the emulator: Allergies list with the new note; adding "Warfarin 5 MG Oral Tablet" with an allergy to "Warfarin" shows the Allergy Warning.
+- Not done (6b): the Add Allergy screen. Known: removing an allergy is owner-only in the rules; a caregiver sees Remove and gets the "no permission" message.

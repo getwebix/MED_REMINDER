@@ -48,6 +48,7 @@ class AddMedicationManualScreen extends StatefulWidget {
     this.uidProvider,
     this.onSetStock,
     this.activeMedicineNames,
+    this.allergenNames,
   });
 
   /// Test seams (null = the real schedule picker, repository and auth).
@@ -68,6 +69,10 @@ class AddMedicationManualScreen extends StatefulWidget {
   /// Firestore).
   @visibleForTesting
   final ActiveMedicineNames? activeMedicineNames;
+
+  /// The allergies of the profile, for the allergy check (null = Firestore).
+  @visibleForTesting
+  final AllergenNames? allergenNames;
 
   /// The largest count the stock rules accept.
   static const int maxStock = 100000;
@@ -195,6 +200,7 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
         profileId: widget.profileId,
         drugName: name,
         read: widget.activeMedicineNames,
+      allergens: widget.allergenNames,
       );
       if (!mounted) return;
       if (!ok) {

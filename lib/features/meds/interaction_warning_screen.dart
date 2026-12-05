@@ -20,6 +20,11 @@ class InteractionWarningScreen extends StatelessWidget {
   final InteractionWarningData data;
 
   bool get _isDuplicate => data.kind == InteractionWarningKind.duplicate;
+  bool get _isAllergy => data.kind == InteractionWarningKind.allergy;
+
+  /// Duplicates and allergies have no severity badge (an allergy is always
+  /// shown as serious).
+  bool get _hasBadge => data.kind == InteractionWarningKind.interaction;
 
   void _close(BuildContext context, InteractionWarningAction action) {
     Navigator.of(context).pop(action);
@@ -93,9 +98,13 @@ class InteractionWarningScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    _isDuplicate
-                        ? l10n.warnTitleDuplicate
-                        : l10n.warnTitleInteraction,
+                    switch (data.kind) {
+                      InteractionWarningKind.duplicate =>
+                        l10n.warnTitleDuplicate,
+                      InteractionWarningKind.allergy => l10n.warnTitleAllergy,
+                      InteractionWarningKind.interaction =>
+                        l10n.warnTitleInteraction,
+                    },
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -120,9 +129,19 @@ class InteractionWarningScreen extends StatelessWidget {
     final badgeColor = severe
         ? AppColors.interactionWarningRed
         : AppColors.interactionWarningAmber;
-    final explanation = _isDuplicate
-        ? l10n.warnExplainDuplicate(data.drugName)
-        : l10n.warnExplainInteraction(data.drugName, data.others.join(', '));
+    final explanation = switch (data.kind) {
+      InteractionWarningKind.duplicate => l10n.warnExplainDuplicate(
+        data.drugName,
+      ),
+      InteractionWarningKind.allergy => l10n.warnExplainAllergy(
+        data.drugName,
+        data.others.join(', '),
+      ),
+      InteractionWarningKind.interaction => l10n.warnExplainInteraction(
+        data.drugName,
+        data.others.join(', '),
+      ),
+    };
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -142,7 +161,7 @@ class InteractionWarningScreen extends StatelessWidget {
         children: [
           _buildHeroIcon(badgeColor),
           const SizedBox(height: 16),
-          if (!_isDuplicate) ...[
+          if (_hasBadge) ...[
             Container(
               key: const Key('warn-severity'),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
@@ -162,7 +181,11 @@ class InteractionWarningScreen extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           Text(
-            _isDuplicate ? l10n.warnCardDuplicate : l10n.warnCardInteraction,
+            switch (data.kind) {
+              InteractionWarningKind.duplicate => l10n.warnCardDuplicate,
+              InteractionWarningKind.allergy => l10n.warnCardAllergy,
+              InteractionWarningKind.interaction => l10n.warnCardInteraction,
+            },
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.permissionsHeader,
@@ -298,7 +321,7 @@ class InteractionWarningScreen extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              l10n.warnDisclaimer,
+              _isAllergy ? l10n.warnDisclaimerAllergy : l10n.warnDisclaimer,
               key: const Key('warn-disclaimer'),
               style: const TextStyle(
                 color: AppColors.shareSecondaryText,
@@ -332,7 +355,9 @@ class InteractionWarningScreen extends StatelessWidget {
               ),
             ),
             child: Text(
-              _isDuplicate ? l10n.warnProceedDuplicate : l10n.warnProceed,
+              _isDuplicate || _isAllergy
+                  ? l10n.warnProceedDuplicate
+                  : l10n.warnProceed,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),

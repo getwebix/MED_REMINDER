@@ -148,7 +148,7 @@
   "allergiesCount": "{count, plural, =1{1 allergy on file} other{{count} allergies on file}}",
   "@allergiesCount": {"placeholders": {"count": {"type": "int"}}},
   "allergiesEmpty": "No allergies on file",
-  "allergiesSafetyNote": "When you open a medicine, it is checked against this list.",
+  "allergiesSafetyNote": "A medicine is checked against this list by name, when you add it and when you open it. Related medicines (for example another antibiotic of the same family) are not recognised: ask your doctor or pharmacist.",
   "allergiesAdded": "Added {date}",
   "@allergiesAdded": {"placeholders": {"date": {"type": "String"}}},
   "allergySeverityMild": "Mild",
@@ -164,7 +164,7 @@
   "allergiesTapHint": "Tap an allergy to edit or remove it",
   "allergySheetEditTitle": "Edit Allergy",
   "allergySheetAddTitle": "Add Allergy",
-  "allergySheetNote": "Medicines are checked against this entry when you open them.",
+  "allergySheetNote": "A medicine with this name is flagged when you add it or open it.",
   "allergySheetNameLabel": "Allergen Name",
   "allergySheetSeverityLabel": "Reaction Severity",
   "allergySheetSymptomsLabel": "Observed Symptoms",
@@ -2589,10 +2589,11 @@
   "medDetNextPrn": "Taken only when needed",
   "medDetNextNone": "No dose in the next 5 weeks",
   "medDetSafetyAllergyTitle": "Allergy on file",
-  "medDetSafetyAllergyBody": "{name} is on this person's allergy list.",
+  "medDetSafetyAllergyBody": "{name} matches an allergy on file: {allergens}.",
   "@medDetSafetyAllergyBody": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {"type": "String"},
+      "allergens": {"type": "String"}
     }
   },
   "medDetSafetyInteractionTitle": "Possible interaction",
@@ -2703,5 +2704,15 @@
   "pharmacyFormNoMedicines": "No active medicines to link yet",
   "pharmacyFormSharedNote": "People who can see this profile can see these details too.",
   "pharmacyFormSave": "Save Pharmacy",
-  "pharmacyFormSaving": "Saving…"
+  "pharmacyFormSaving": "Saving…",
+  "warnTitleAllergy": "Allergy Warning",
+  "warnCardAllergy": "This medicine matches an allergy on file",
+  "warnExplainAllergy": "{drug} matches an allergy on file: {allergens}. Taking it could cause an allergic reaction.",
+  "@warnExplainAllergy": {
+    "placeholders": {
+      "drug": {"type": "String"},
+      "allergens": {"type": "String"}
+    }
+  },
+  "warnDisclaimerAllergy": "This check compares names only. It does not know related medicines, so no warning does not mean there is no risk. Ask your doctor or pharmacist."
 }

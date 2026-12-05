@@ -129,7 +129,7 @@
   "sideEffectsDetailNoNote": "Aucune note",
   "allergiesCount": "{count, plural, =1{1 allergie enregistrée} other{{count} allergies enregistrées}}",
   "allergiesEmpty": "Aucune allergie enregistrée",
-  "allergiesSafetyNote": "Quand vous ouvrez un médicament, il est comparé à cette liste.",
+  "allergiesSafetyNote": "Un médicament est comparé à cette liste par son nom, lorsque vous l'ajoutez et lorsque vous l'ouvrez. Les médicaments apparentés (par exemple un autre antibiotique de la même famille) ne sont pas reconnus : demandez à votre médecin ou pharmacien.",
   "allergiesAdded": "Ajoutée le {date}",
   "allergySeverityMild": "Légère",
   "allergySeverityModerate": "Modérée",
@@ -142,7 +142,7 @@
   "allergiesTapHint": "Touchez une allergie pour la modifier ou la retirer",
   "allergySheetEditTitle": "Modifier l'allergie",
   "allergySheetAddTitle": "Ajouter une allergie",
-  "allergySheetNote": "Les médicaments sont comparés à cette entrée quand vous les ouvrez.",
+  "allergySheetNote": "Un médicament portant ce nom est signalé lorsque vous l'ajoutez ou l'ouvrez.",
   "allergySheetNameLabel": "Nom de l'allergène",
   "allergySheetSeverityLabel": "Gravité de la réaction",
   "allergySheetSymptomsLabel": "Symptômes observés",
@@ -1518,7 +1518,7 @@
   "medDetNextPrn": "À prendre seulement si nécessaire",
   "medDetNextNone": "Aucune dose dans les 5 prochaines semaines",
   "medDetSafetyAllergyTitle": "Allergie enregistrée",
-  "medDetSafetyAllergyBody": "{name} figure dans la liste d'allergies de cette personne.",
+  "medDetSafetyAllergyBody": "{name} correspond à une allergie enregistrée : {allergens}.",
   "medDetSafetyInteractionTitle": "Interaction possible",
   "medDetSafetyInteractionBody": "{name} peut interagir avec : {others}.",
   "medDetSafetyLowTitle": "Stock bas",
@@ -1585,5 +1585,9 @@
   "pharmacyFormNoMedicines": "Aucun médicament actif à associer pour le moment",
   "pharmacyFormSharedNote": "Les personnes qui peuvent voir ce profil voient aussi ces détails.",
   "pharmacyFormSave": "Enregistrer la pharmacie",
-  "pharmacyFormSaving": "Enregistrement…"
+  "pharmacyFormSaving": "Enregistrement…",
+  "warnTitleAllergy": "Avertissement d'allergie",
+  "warnCardAllergy": "Ce médicament correspond à une allergie enregistrée",
+  "warnExplainAllergy": "{drug} correspond à une allergie enregistrée : {allergens}. Le prendre pourrait provoquer une réaction allergique.",
+  "warnDisclaimerAllergy": "Cette vérification compare seulement les noms. Elle ne connaît pas les médicaments apparentés : l'absence d'avertissement ne signifie pas l'absence de risque. Demandez à votre médecin ou pharmacien."
 }

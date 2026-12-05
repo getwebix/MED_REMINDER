@@ -129,7 +129,7 @@
   "sideEffectsDetailNoNote": "لا توجد ملاحظة",
   "allergiesCount": "{count, plural, =1{حساسية واحدة مسجلة} other{{count} حساسيات مسجلة}}",
   "allergiesEmpty": "لا توجد حساسيات مسجلة",
-  "allergiesSafetyNote": "عند فتح دواء، تتم مقارنته بهذه القائمة.",
+  "allergiesSafetyNote": "تتم مقارنة اسم الدواء بهذه القائمة عند إضافته وعند فتحه. لا يتم التعرف على الأدوية المرتبطة (مثل مضاد حيوي آخر من العائلة نفسها): اسأل طبيبك أو الصيدلي.",
   "allergiesAdded": "أُضيفت في {date}",
   "allergySeverityMild": "خفيفة",
   "allergySeverityModerate": "متوسطة",
@@ -142,7 +142,7 @@
   "allergiesTapHint": "اضغط على حساسية لتعديلها أو إزالتها",
   "allergySheetEditTitle": "تعديل الحساسية",
   "allergySheetAddTitle": "إضافة حساسية",
-  "allergySheetNote": "تتم مقارنة الأدوية بهذا السجل عند فتحها.",
+  "allergySheetNote": "يتم التنبيه إلى أي دواء بهذا الاسم عند إضافته أو فتحه.",
   "allergySheetNameLabel": "اسم المادة المسببة للحساسية",
   "allergySheetSeverityLabel": "شدة التفاعل",
   "allergySheetSymptomsLabel": "الأعراض الملاحظة",
@@ -1518,7 +1518,7 @@
   "medDetNextPrn": "يؤخذ عند الحاجة فقط",
   "medDetNextNone": "لا توجد جرعة خلال الأسابيع الخمسة القادمة",
   "medDetSafetyAllergyTitle": "حساسية مسجلة",
-  "medDetSafetyAllergyBody": "{name} موجود في قائمة حساسية هذا الشخص.",
+  "medDetSafetyAllergyBody": "{name} يطابق حساسية مسجلة: {allergens}.",
   "medDetSafetyInteractionTitle": "تداخل محتمل",
   "medDetSafetyInteractionBody": "قد يتداخل {name} مع: {others}.",
   "medDetSafetyLowTitle": "مخزون منخفض",
@@ -1585,5 +1585,9 @@
   "pharmacyFormNoMedicines": "لا توجد أدوية نشطة لربطها بعد",
   "pharmacyFormSharedNote": "الأشخاص الذين يمكنهم رؤية هذا الملف يرون هذه البيانات أيضًا.",
   "pharmacyFormSave": "حفظ الصيدلية",
-  "pharmacyFormSaving": "جارٍ الحفظ…"
+  "pharmacyFormSaving": "جارٍ الحفظ…",
+  "warnTitleAllergy": "تحذير من حساسية",
+  "warnCardAllergy": "هذا الدواء يطابق حساسية مسجلة",
+  "warnExplainAllergy": "{drug} يطابق حساسية مسجلة: {allergens}. قد يسبب تناوله ردّ فعل تحسسيًا.",
+  "warnDisclaimerAllergy": "هذا الفحص يقارن الأسماء فقط ولا يعرف الأدوية المرتبطة، لذا عدم ظهور تحذير لا يعني انعدام الخطر. استشر طبيبك أو الصيدلي."
 }
