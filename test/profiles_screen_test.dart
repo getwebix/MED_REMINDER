@@ -189,6 +189,13 @@ void main() {
     expect(find.text('No profiles yet'), findsOneWidget);
   });
 
+  testWidgets('there is a way to join with a code', (t) async {
+    await open(t, FakeProfiles([me]));
+    expect(f('profiles-join'), findsOneWidget);
+    expect(find.text('Join with a code'), findsOneWidget);
+    expect(t.getSize(f('profiles-join')).height, greaterThanOrEqualTo(48));
+  });
+
   testWidgets('no HIPAA claim and no fake sync chip', (t) async {
     await open(t, FakeProfiles([me]));
     expect(find.textContaining('HIPAA'), findsNothing);

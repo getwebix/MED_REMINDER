@@ -10243,6 +10243,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not create the profile. Check your connection and try again.'**
   String get invDepFailed;
+
+  /// No description provided for @profilesJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get profilesJoin;
+
+  /// No description provided for @profilesJoinSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone invited you? Enter their code'**
+  String get profilesJoinSub;
+
+  /// No description provided for @joinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get joinTitle;
+
+  /// No description provided for @joinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the invite code you received.'**
+  String get joinHint;
+
+  /// No description provided for @joinCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get joinCodeLabel;
+
+  /// No description provided for @joinLookUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check code'**
+  String get joinLookUp;
+
+  /// No description provided for @joinChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get joinChecking;
+
+  /// No description provided for @joinBadCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a valid code. It has 12 letters and numbers.'**
+  String get joinBadCode;
+
+  /// No description provided for @joinNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No invite was found for this code. Check it and try again.'**
+  String get joinNotFound;
+
+  /// No description provided for @joinOwnInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own invite. Send the code to the person you want to invite.'**
+  String get joinOwnInvite;
+
+  /// No description provided for @joinUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite has already been used.'**
+  String get joinUsed;
+
+  /// No description provided for @joinRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has cancelled this invite.'**
+  String get joinRevoked;
+
+  /// No description provided for @joinExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite has expired. Ask the owner for a new one.'**
+  String get joinExpired;
+
+  /// No description provided for @joinAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have access to this profile.'**
+  String get joinAlready;
+
+  /// No description provided for @joinLookupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the code. Check your connection and try again.'**
+  String get joinLookupFailed;
+
+  /// No description provided for @joinFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to {profile}\'s profile'**
+  String joinFrom(String name, String profile);
+
+  /// No description provided for @joinFromUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'You were invited to {profile}\'s profile'**
+  String joinFromUnknown(String profile);
+
+  /// No description provided for @joinYouCan.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be able to:'**
+  String get joinYouCan;
+
+  /// No description provided for @joinCanView.
+  ///
+  /// In en, this message translates to:
+  /// **'See this profile\'s medicines and doses'**
+  String get joinCanView;
+
+  /// No description provided for @joinCannotChange.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not be able to change anything'**
+  String get joinCannotChange;
+
+  /// No description provided for @joinUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String joinUntil(String date);
+
+  /// No description provided for @joinAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and join'**
+  String get joinAccept;
+
+  /// No description provided for @joinJoining.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining...'**
+  String get joinJoining;
+
+  /// No description provided for @joinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join. The invite may have just been used, or the profile is full. Try again or ask for a new code.'**
+  String get joinFailed;
+
+  /// No description provided for @joinDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined {profile}\'s profile'**
+  String joinDone(String profile);
+
+  /// No description provided for @joinOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this profile'**
+  String get joinOpen;
+
+  /// No description provided for @joinDoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get joinDoneButton;
 }
 
 class _AppLocalizationsDelegate

@@ -131,6 +131,7 @@ class FirebaseInviteSource implements InviteSource {
           createdAt: DateTime.now(),
           expiresAt: expiresAt,
           relationship: relationship,
+          inviterUid: uid,
         );
       } catch (e) {
         lastError = e;

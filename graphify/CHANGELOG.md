@@ -773,3 +773,12 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Invites are not limited to a paid plan yet; the plans page lists "Family & Caregiver Circle": decide if inviting needs the family plan.
 - An invite whose creation timed out on a bad connection may still be created later; it is listed under Open invites and can be revoked.
 - Tests: `family_invite_test.dart` (11) and `invite_member_screen_test.dart` (34). Full suite 3,200 pass. Not checked on the emulator.
+
+## Profile - step 8f: Join with a code (2026-12-05)
+- **The other end of an invite now exists.** Profiles has a new "Join with a code" card. The person types the code (capitals, spaces and dashes do not matter), the app looks it up and shows, BEFORE anything changes: who invited them, which profile, the role (Viewer / Caregiver) and the exact list of what they will be able to do (or "You will not be able to change anything" for a viewer), and the date it is valid until. "Accept and join" then puts them on the profile with exactly that and no more (the server rules enforce it; see step 8d).
+- **Clear answers for every problem:** not a valid code, no such invite, already used, cancelled by the owner, expired, your own invite, a profile you are already on, a failed lookup, a refused join (the invite may have just been used, or the profile is full). No raw errors.
+- After joining: "You joined <profile>'s profile", with "Open this profile" (selects it and returns to the app) or Done. The profile appears in the Profiles list by itself.
+- **Old dead code removed:** the "Received Invites" screen (an email-invite design with no way to open it and no server rules or functions behind it), `core/caregiver/*` and `firebase_caregiver_repository.dart` were deleted; nothing used them.
+- 28 new keys x 5 languages. Rules: 4 more tests (creating a dependent profile exactly as the app does, and inviting to it): 46 invite rules tests, all pass.
+- Tests: `join_screen_test.dart` (34: shape of the code, every problem message, the offer for viewer and caregiver, accepting, a refused accept, Open / Done, 5 languages x 3 sizes, large text) + a Profiles test for the new card. Full suite 3,235 pass.
+- NOT checked on a phone: the whole trip with two real accounts (create a code on one, join on the other). The rules and the screens are tested separately; a real two-account run is still to do.

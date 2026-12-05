@@ -2912,5 +2912,53 @@
       "name": {"type": "String"}
     }
   },
-  "invDepFailed": "Could not create the profile. Check your connection and try again."
+  "invDepFailed": "Could not create the profile. Check your connection and try again.",
+  "profilesJoin": "Join with a code",
+  "profilesJoinSub": "Someone invited you? Enter their code",
+  "joinTitle": "Join with a code",
+  "joinHint": "Enter the invite code you received.",
+  "joinCodeLabel": "Invite code",
+  "joinLookUp": "Check code",
+  "joinChecking": "Checking...",
+  "joinBadCode": "That is not a valid code. It has 12 letters and numbers.",
+  "joinNotFound": "No invite was found for this code. Check it and try again.",
+  "joinOwnInvite": "This is your own invite. Send the code to the person you want to invite.",
+  "joinUsed": "This invite has already been used.",
+  "joinRevoked": "The owner has cancelled this invite.",
+  "joinExpired": "This invite has expired. Ask the owner for a new one.",
+  "joinAlready": "You already have access to this profile.",
+  "joinLookupFailed": "Could not check the code. Check your connection and try again.",
+  "joinFrom": "{name} invited you to {profile}'s profile",
+  "@joinFrom": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "profile": {"type": "String"}
+    }
+  },
+  "joinFromUnknown": "You were invited to {profile}'s profile",
+  "@joinFromUnknown": {
+    "placeholders": {
+      "profile": {"type": "String"}
+    }
+  },
+  "joinYouCan": "You will be able to:",
+  "joinCanView": "See this profile's medicines and doses",
+  "joinCannotChange": "You will not be able to change anything",
+  "joinUntil": "Valid until {date}",
+  "@joinUntil": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "joinAccept": "Accept and join",
+  "joinJoining": "Joining...",
+  "joinFailed": "Could not join. The invite may have just been used, or the profile is full. Try again or ask for a new code.",
+  "joinDone": "You joined {profile}'s profile",
+  "@joinDone": {
+    "placeholders": {
+      "profile": {"type": "String"}
+    }
+  },
+  "joinOpen": "Open this profile",
+  "joinDoneButton": "Done"
 }

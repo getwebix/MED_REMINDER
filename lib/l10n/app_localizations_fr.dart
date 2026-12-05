@@ -6030,4 +6030,99 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get invDepFailed =>
       'Impossible de créer le profil. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get profilesJoin => 'Rejoindre avec un code';
+
+  @override
+  String get profilesJoinSub => 'On vous a invité ? Saisissez son code';
+
+  @override
+  String get joinTitle => 'Rejoindre avec un code';
+
+  @override
+  String get joinHint => 'Saisissez le code d\'invitation reçu.';
+
+  @override
+  String get joinCodeLabel => 'Code d\'invitation';
+
+  @override
+  String get joinLookUp => 'Vérifier le code';
+
+  @override
+  String get joinChecking => 'Vérification...';
+
+  @override
+  String get joinBadCode =>
+      'Ce code n\'est pas valide. Il comporte 12 lettres et chiffres.';
+
+  @override
+  String get joinNotFound =>
+      'Aucune invitation trouvée pour ce code. Vérifiez-le et réessayez.';
+
+  @override
+  String get joinOwnInvite =>
+      'C\'est votre propre invitation. Envoyez le code à la personne que vous souhaitez inviter.';
+
+  @override
+  String get joinUsed => 'Cette invitation a déjà été utilisée.';
+
+  @override
+  String get joinRevoked => 'Le propriétaire a annulé cette invitation.';
+
+  @override
+  String get joinExpired =>
+      'Cette invitation a expiré. Demandez-en une nouvelle au propriétaire.';
+
+  @override
+  String get joinAlready => 'Vous avez déjà accès à ce profil.';
+
+  @override
+  String get joinLookupFailed =>
+      'Impossible de vérifier le code. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String joinFrom(String name, String profile) {
+    return '$name vous a invité au profil de $profile';
+  }
+
+  @override
+  String joinFromUnknown(String profile) {
+    return 'Vous avez été invité au profil de $profile';
+  }
+
+  @override
+  String get joinYouCan => 'Vous pourrez :';
+
+  @override
+  String get joinCanView => 'Voir les médicaments et les doses de ce profil';
+
+  @override
+  String get joinCannotChange => 'Vous ne pourrez rien modifier';
+
+  @override
+  String joinUntil(String date) {
+    return 'Valable jusqu\'au $date';
+  }
+
+  @override
+  String get joinAccept => 'Accepter et rejoindre';
+
+  @override
+  String get joinJoining => 'Inscription...';
+
+  @override
+  String get joinFailed =>
+      'Impossible de rejoindre. L\'invitation vient peut-être d\'être utilisée ou le profil est complet. Réessayez ou demandez un nouveau code.';
+
+  @override
+  String joinDone(String profile) {
+    return 'Vous avez rejoint le profil de $profile';
+  }
+
+  @override
+  String get joinOpen => 'Ouvrir ce profil';
+
+  @override
+  String get joinDoneButton => 'Terminé';
 }

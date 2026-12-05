@@ -67,6 +67,7 @@ class FamilyInvite {
     required this.expiresAt,
     this.relationship,
     this.acceptedBy,
+    this.inviterUid,
   });
 
   final String code;
@@ -82,6 +83,11 @@ class FamilyInvite {
   final DateTime expiresAt;
   final String? relationship;
   final String? acceptedBy;
+
+  /// The user who created the invite (the profile's owner).
+  final String? inviterUid;
+
+  bool inviterUidIs(String? uid) => uid != null && inviterUid == uid;
 
   bool isExpired(DateTime now) => !expiresAt.isAfter(now);
 
@@ -113,6 +119,7 @@ class FamilyInvite {
           toDate(data['expiresAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
       relationship: (data['relationship'] as String?)?.trim(),
       acceptedBy: data['acceptedBy'] as String?,
+      inviterUid: data['inviterUid'] as String?,
     );
   }
 }

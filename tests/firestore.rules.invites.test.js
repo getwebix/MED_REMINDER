@@ -475,3 +475,56 @@ describe("Accepting an invite", () => {
     );
   });
 });
+
+describe("Creating a dependent profile (as the app does)", () => {
+  const payload = (uid, over = {}) => ({
+    ownerUid: uid,
+    kind: "dependent",
+    name: "Sara",
+    timezone: "Asia/Karachi",
+    roles: { [uid]: "owner" },
+    memberUids: [uid],
+    healthUids: [uid],
+    permissions: {},
+    dob: null,
+    relationship: "Daughter",
+    color: "#4F46E5",
+    missedAfterMin: 30,
+    conditions: [],
+    archivedAt: null,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...over,
+  });
+
+  test("a signed-in user can create a dependent they own", async () => {
+    await assertSucceeds(
+      setDoc(doc(dbOf("u2"), "profiles", "dep1"), payload("u2"))
+    );
+  });
+
+  test("without a relationship (null) it also works", async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(dbOf("u2"), "profiles", "dep2"),
+        payload("u2", { relationship: null })
+      )
+    );
+  });
+
+  test("a profile cannot be created with somebody else as owner", async () => {
+    await assertFails(
+      setDoc(doc(dbOf("u2"), "profiles", "dep3"), payload("owner1"))
+    );
+  });
+
+  test("the owner of a dependent can invite to it", async () => {
+    await setDoc(doc(dbOf("u2"), "profiles", "dep1"), payload("u2"));
+    await assertSucceeds(
+      setDoc(doc(dbOf("u2"), "invites", CODE2), {
+        ...invite({ profileId: "dep1", inviterUid: "u2" }),
+        createdAt: serverTimestamp(),
+      })
+    );
+  });
+});

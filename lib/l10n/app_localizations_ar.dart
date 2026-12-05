@@ -5939,4 +5939,98 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get invDepFailed =>
       'تعذّر إنشاء الملف. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get profilesJoin => 'الانضمام برمز';
+
+  @override
+  String get profilesJoinSub => 'هل دعاك أحد؟ أدخل رمزه';
+
+  @override
+  String get joinTitle => 'الانضمام برمز';
+
+  @override
+  String get joinHint => 'أدخل رمز الدعوة الذي وصلك.';
+
+  @override
+  String get joinCodeLabel => 'رمز الدعوة';
+
+  @override
+  String get joinLookUp => 'التحقق من الرمز';
+
+  @override
+  String get joinChecking => 'جارٍ التحقق...';
+
+  @override
+  String get joinBadCode => 'هذا الرمز غير صالح. يتكون من 12 حرفًا ورقمًا.';
+
+  @override
+  String get joinNotFound =>
+      'لم يُعثر على دعوة لهذا الرمز. تحقق منه وحاول مرة أخرى.';
+
+  @override
+  String get joinOwnInvite =>
+      'هذه دعوتك أنت. أرسل الرمز إلى الشخص الذي تريد دعوته.';
+
+  @override
+  String get joinUsed => 'تم استخدام هذه الدعوة بالفعل.';
+
+  @override
+  String get joinRevoked => 'ألغى المالك هذه الدعوة.';
+
+  @override
+  String get joinExpired =>
+      'انتهت صلاحية هذه الدعوة. اطلب من المالك دعوة جديدة.';
+
+  @override
+  String get joinAlready => 'لديك وصول إلى هذا الملف بالفعل.';
+
+  @override
+  String get joinLookupFailed =>
+      'تعذّر التحقق من الرمز. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String joinFrom(String name, String profile) {
+    return 'دعاك $name إلى ملف $profile';
+  }
+
+  @override
+  String joinFromUnknown(String profile) {
+    return 'تمت دعوتك إلى ملف $profile';
+  }
+
+  @override
+  String get joinYouCan => 'ستتمكن من:';
+
+  @override
+  String get joinCanView => 'رؤية أدوية وجرعات هذا الملف';
+
+  @override
+  String get joinCannotChange => 'لن تتمكن من تغيير أي شيء';
+
+  @override
+  String joinUntil(String date) {
+    return 'صالحة حتى $date';
+  }
+
+  @override
+  String get joinAccept => 'قبول والانضمام';
+
+  @override
+  String get joinJoining => 'جارٍ الانضمام...';
+
+  @override
+  String get joinFailed =>
+      'تعذّر الانضمام. ربما استُخدمت الدعوة للتو أو أن الملف ممتلئ. حاول مرة أخرى أو اطلب رمزًا جديدًا.';
+
+  @override
+  String joinDone(String profile) {
+    return 'انضممت إلى ملف $profile';
+  }
+
+  @override
+  String get joinOpen => 'فتح هذا الملف';
+
+  @override
+  String get joinDoneButton => 'تم';
 }

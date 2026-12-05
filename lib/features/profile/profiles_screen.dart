@@ -12,6 +12,7 @@ import '../../widgets/empty_state_view.dart';
 import '../../widgets/error_retry_view.dart';
 import '../../widgets/skeleton.dart';
 import 'invite_member_screen.dart';
+import 'join_screen.dart';
 import 'member_permissions_screen.dart';
 import 'profiles_data.dart';
 import 'profiles_source.dart';
@@ -228,6 +229,8 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
             const SizedBox(height: 14),
             list,
             _buildAddInviteCard(),
+            const SizedBox(height: 12),
+            _buildJoinCard(),
             const SizedBox(height: 14),
             _buildAccessNote(),
           ],
@@ -469,6 +472,74 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 19,
+                color: AppColors.fieldHint,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildJoinCard() {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: const Key('profiles-join'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const JoinScreen())),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: const BoxDecoration(
+                  color: AppColors.upcomingBackground,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.vpn_key_outlined,
+                  size: 19,
+                  color: AppColors.textTeal,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.profilesJoin,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      l10n.profilesJoinSub,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const Icon(

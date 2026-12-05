@@ -5947,4 +5947,98 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get invDepFailed =>
       'प्रोफ़ाइल नहीं बन सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get profilesJoin => 'कोड से जुड़ें';
+
+  @override
+  String get profilesJoinSub => 'किसी ने आमंत्रित किया? उनका कोड दर्ज करें';
+
+  @override
+  String get joinTitle => 'कोड से जुड़ें';
+
+  @override
+  String get joinHint => 'आपको मिला आमंत्रण कोड दर्ज करें।';
+
+  @override
+  String get joinCodeLabel => 'आमंत्रण कोड';
+
+  @override
+  String get joinLookUp => 'कोड जाँचें';
+
+  @override
+  String get joinChecking => 'जाँच हो रही है...';
+
+  @override
+  String get joinBadCode =>
+      'यह कोड सही नहीं है। इसमें 12 अक्षर और अंक होते हैं।';
+
+  @override
+  String get joinNotFound =>
+      'इस कोड का कोई आमंत्रण नहीं मिला। उसे जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get joinOwnInvite =>
+      'यह आपका अपना आमंत्रण है। कोड उस व्यक्ति को भेजें जिसे आप आमंत्रित करना चाहते हैं।';
+
+  @override
+  String get joinUsed => 'यह आमंत्रण पहले ही इस्तेमाल हो चुका है।';
+
+  @override
+  String get joinRevoked => 'मालिक ने यह आमंत्रण रद्द कर दिया है।';
+
+  @override
+  String get joinExpired => 'यह आमंत्रण समाप्त हो गया है। मालिक से नया माँगें।';
+
+  @override
+  String get joinAlready => 'आपके पास इस प्रोफ़ाइल की पहुँच पहले से है।';
+
+  @override
+  String get joinLookupFailed =>
+      'कोड जाँचा नहीं जा सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String joinFrom(String name, String profile) {
+    return '$name ने आपको $profile की प्रोफ़ाइल पर आमंत्रित किया';
+  }
+
+  @override
+  String joinFromUnknown(String profile) {
+    return 'आपको $profile की प्रोफ़ाइल पर आमंत्रित किया गया';
+  }
+
+  @override
+  String get joinYouCan => 'आप कर सकेंगे:';
+
+  @override
+  String get joinCanView => 'इस प्रोफ़ाइल की दवाएँ और खुराकें देखना';
+
+  @override
+  String get joinCannotChange => 'आप कुछ बदल नहीं सकेंगे';
+
+  @override
+  String joinUntil(String date) {
+    return '$date तक मान्य';
+  }
+
+  @override
+  String get joinAccept => 'स्वीकार करें और जुड़ें';
+
+  @override
+  String get joinJoining => 'जुड़ रहे हैं...';
+
+  @override
+  String get joinFailed =>
+      'जुड़ा नहीं जा सका। हो सकता है आमंत्रण अभी इस्तेमाल हुआ हो या प्रोफ़ाइल भरी हो। फिर कोशिश करें या नया कोड माँगें।';
+
+  @override
+  String joinDone(String profile) {
+    return 'आप $profile की प्रोफ़ाइल से जुड़ गए';
+  }
+
+  @override
+  String get joinOpen => 'यह प्रोफ़ाइल खोलें';
+
+  @override
+  String get joinDoneButton => 'हो गया';
 }
