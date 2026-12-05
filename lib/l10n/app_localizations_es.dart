@@ -5813,4 +5813,41 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hpCondDepression => 'Depresión';
+
+  @override
+  String get nsTitle => 'Mantente al día';
+
+  @override
+  String get nsSubtitle =>
+      'Permite las notificaciones para que MedRemind te recuerde tus dosis, reposiciones y citas.';
+
+  @override
+  String get nsBenefitDose => 'Recordatorios de dosis a la hora programada';
+
+  @override
+  String get nsBenefitRefill => 'Avisos de reposición antes de que se acaben';
+
+  @override
+  String get nsBenefitAppointment => 'Recordatorios antes de tus citas médicas';
+
+  @override
+  String get nsBenefitRepeat => 'Recordatorios repetidos si no respondes';
+
+  @override
+  String get nsHint =>
+      '¿Ahora no? Puedes permitir las notificaciones más tarde en los ajustes del teléfono.';
+
+  @override
+  String get nsAllow => 'Permitir notificaciones';
+
+  @override
+  String get nsNotNow => 'Ahora no';
+
+  @override
+  String get nsDenied =>
+      'Las notificaciones están desactivadas, así que tus recordatorios no sonarán. Puedes activarlas más tarde en los ajustes del teléfono.';
+
+  @override
+  String get nsFailed =>
+      'No se pudo pedir el permiso de notificaciones. Puedes permitirlas más tarde en los ajustes del teléfono.';
 }

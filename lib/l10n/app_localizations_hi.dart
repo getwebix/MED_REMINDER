@@ -5755,4 +5755,41 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get hpCondDepression => 'अवसाद';
+
+  @override
+  String get nsTitle => 'समय पर रहें';
+
+  @override
+  String get nsSubtitle =>
+      'नोटिफ़िकेशन की अनुमति दें ताकि MedRemind आपको खुराक, रिफ़िल और अपॉइंटमेंट की याद दिला सके।';
+
+  @override
+  String get nsBenefitDose => 'तय समय पर खुराक के रिमाइंडर';
+
+  @override
+  String get nsBenefitRefill => 'दवा ख़त्म होने से पहले रिफ़िल अलर्ट';
+
+  @override
+  String get nsBenefitAppointment => 'डॉक्टर की अपॉइंटमेंट से पहले रिमाइंडर';
+
+  @override
+  String get nsBenefitRepeat => 'जवाब न देने पर दोबारा रिमाइंडर';
+
+  @override
+  String get nsHint =>
+      'अभी नहीं? आप नोटिफ़िकेशन की अनुमति बाद में फ़ोन की सेटिंग में दे सकते हैं।';
+
+  @override
+  String get nsAllow => 'नोटिफ़िकेशन की अनुमति दें';
+
+  @override
+  String get nsNotNow => 'अभी नहीं';
+
+  @override
+  String get nsDenied =>
+      'नोटिफ़िकेशन बंद हैं, इसलिए आपके रिमाइंडर नहीं बजेंगे। आप उन्हें बाद में फ़ोन की सेटिंग में चालू कर सकते हैं।';
+
+  @override
+  String get nsFailed =>
+      'नोटिफ़िकेशन की अनुमति नहीं माँगी जा सकी। आप उसे बाद में फ़ोन की सेटिंग में दे सकते हैं।';
 }

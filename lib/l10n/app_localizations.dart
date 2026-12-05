@@ -9913,6 +9913,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Depression'**
   String get hpCondDepression;
+
+  /// No description provided for @nsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay On Schedule'**
+  String get nsTitle;
+
+  /// No description provided for @nsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications so MedRemind can remind you about your doses, refills and appointments.'**
+  String get nsSubtitle;
+
+  /// No description provided for @nsBenefitDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose reminders at your scheduled times'**
+  String get nsBenefitDose;
+
+  /// No description provided for @nsBenefitRefill.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill alerts before you run out'**
+  String get nsBenefitRefill;
+
+  /// No description provided for @nsBenefitAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders before your doctor appointments'**
+  String get nsBenefitAppointment;
+
+  /// No description provided for @nsBenefitRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat reminders if you do not respond'**
+  String get nsBenefitRepeat;
+
+  /// No description provided for @nsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now? You can allow notifications later in your phone\'s settings.'**
+  String get nsHint;
+
+  /// No description provided for @nsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Notifications'**
+  String get nsAllow;
+
+  /// No description provided for @nsNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Now'**
+  String get nsNotNow;
+
+  /// No description provided for @nsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off, so your reminders will not sound. You can turn them on later in your phone\'s settings.'**
+  String get nsDenied;
+
+  /// No description provided for @nsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not ask for notification permission. You can allow notifications later in your phone\'s settings.'**
+  String get nsFailed;
 }
 
 class _AppLocalizationsDelegate

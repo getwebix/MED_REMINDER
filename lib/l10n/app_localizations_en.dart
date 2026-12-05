@@ -5763,4 +5763,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hpCondDepression => 'Depression';
+
+  @override
+  String get nsTitle => 'Stay On Schedule';
+
+  @override
+  String get nsSubtitle =>
+      'Allow notifications so MedRemind can remind you about your doses, refills and appointments.';
+
+  @override
+  String get nsBenefitDose => 'Dose reminders at your scheduled times';
+
+  @override
+  String get nsBenefitRefill => 'Refill alerts before you run out';
+
+  @override
+  String get nsBenefitAppointment =>
+      'Reminders before your doctor appointments';
+
+  @override
+  String get nsBenefitRepeat => 'Repeat reminders if you do not respond';
+
+  @override
+  String get nsHint =>
+      'Not now? You can allow notifications later in your phone\'s settings.';
+
+  @override
+  String get nsAllow => 'Allow Notifications';
+
+  @override
+  String get nsNotNow => 'Not Now';
+
+  @override
+  String get nsDenied =>
+      'Notifications are off, so your reminders will not sound. You can turn them on later in your phone\'s settings.';
+
+  @override
+  String get nsFailed =>
+      'Could not ask for notification permission. You can allow notifications later in your phone\'s settings.';
 }

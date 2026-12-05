@@ -5748,4 +5748,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hpCondDepression => 'الاكتئاب';
+
+  @override
+  String get nsTitle => 'التزم بجدولك';
+
+  @override
+  String get nsSubtitle =>
+      'اسمح بالإشعارات لكي يذكّرك MedRemind بجرعاتك وإعادة التعبئة ومواعيدك.';
+
+  @override
+  String get nsBenefitDose => 'تذكيرات الجرعات في أوقاتها المحددة';
+
+  @override
+  String get nsBenefitRefill => 'تنبيهات إعادة التعبئة قبل نفاد الدواء';
+
+  @override
+  String get nsBenefitAppointment => 'تذكيرات قبل مواعيدك الطبية';
+
+  @override
+  String get nsBenefitRepeat => 'تذكيرات متكررة إذا لم تستجب';
+
+  @override
+  String get nsHint =>
+      'ليس الآن؟ يمكنك السماح بالإشعارات لاحقًا من إعدادات الهاتف.';
+
+  @override
+  String get nsAllow => 'السماح بالإشعارات';
+
+  @override
+  String get nsNotNow => 'ليس الآن';
+
+  @override
+  String get nsDenied =>
+      'الإشعارات متوقفة، لذا لن تصدر تذكيراتك أي صوت. يمكنك تفعيلها لاحقًا من إعدادات الهاتف.';
+
+  @override
+  String get nsFailed =>
+      'تعذّر طلب إذن الإشعارات. يمكنك السماح بها لاحقًا من إعدادات الهاتف.';
 }

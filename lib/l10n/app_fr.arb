@@ -1650,5 +1650,16 @@
   "hpCondHeartDisease": "Maladie cardiaque",
   "hpCondThyroid": "Thyroïde",
   "hpCondAsthma": "Asthme",
-  "hpCondDepression": "Dépression"
+  "hpCondDepression": "Dépression",
+  "nsTitle": "Restez à l'heure",
+  "nsSubtitle": "Autorisez les notifications pour que MedRemind vous rappelle vos doses, vos renouvellements et vos rendez-vous.",
+  "nsBenefitDose": "Rappels de dose aux heures prévues",
+  "nsBenefitRefill": "Alertes de renouvellement avant la rupture",
+  "nsBenefitAppointment": "Rappels avant vos rendez-vous médicaux",
+  "nsBenefitRepeat": "Rappels répétés si vous ne répondez pas",
+  "nsHint": "Pas maintenant ? Vous pourrez autoriser les notifications plus tard dans les réglages du téléphone.",
+  "nsAllow": "Autoriser les notifications",
+  "nsNotNow": "Pas maintenant",
+  "nsDenied": "Les notifications sont désactivées : vos rappels ne sonneront pas. Vous pourrez les activer plus tard dans les réglages du téléphone.",
+  "nsFailed": "Impossible de demander l'autorisation des notifications. Vous pourrez les autoriser plus tard dans les réglages du téléphone."
 }

@@ -2,81 +2,98 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/reminder_scheduler.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/onboarding_header.dart';
 import 'family_setup_screen.dart';
 
-/// Notifications permission — Step 2 of 3 (design flow)
-/// Real permission via ReminderScheduler.instance.requestPermissions().
+/// Profile setup, step 2 of 3: asks for the notification permission.
+///
+/// Allow shows the phone's own prompt. When it is granted the setup goes on;
+/// when it is refused the screen says plainly that the reminders will not
+/// sound (and where to change it) before the user goes on, instead of moving
+/// on as if nothing happened. "Not now" goes on without asking.
+///
+/// [requestPermission] and [onContinue] are for tests (null = the real prompt
+/// and the next setup screen).
 class NotificationSetupScreen extends StatefulWidget {
-  const NotificationSetupScreen({super.key});
+  const NotificationSetupScreen({
+    super.key,
+    this.requestPermission,
+    this.onContinue,
+  });
+
+  /// Asks the system; true when notifications are allowed.
+  final Future<bool> Function()? requestPermission;
+
+  /// Goes on to the next setup step.
+  final VoidCallback? onContinue;
 
   @override
-  State<NotificationSetupScreen> createState() => _NotificationSetupScreenState();
+  State<NotificationSetupScreen> createState() =>
+      _NotificationSetupScreenState();
 }
 
 class _NotificationSetupScreenState extends State<NotificationSetupScreen> {
   bool _isRequesting = false;
-  bool? _permissionGranted; // null = not asked yet
 
-  // ================= BENEFITS DATA =================
-  static const List<(IconData, String)> _benefits = [
-    (Icons.alarm_rounded, 'Dose reminders at your scheduled times'),
-    (Icons.medical_services_rounded, 'Refill alerts before you run out'),
-    (
-      Icons.family_restroom_rounded,
-      'Caregiver alerts when a family dose is missed',
-    ),
-    (
-      Icons.notifications_active_rounded,
-      'Smart escalation after 10 min of no response',
-    ),
-  ];
+  /// null = not asked yet.
+  bool? _granted;
+  bool _failed = false;
 
-  /// Calls ReminderScheduler.instance.requestPermissions() and proceeds
-  /// to family setup regardless of grant/deny (user can enable later in Settings).
-  Future<void> _allow() async {
-    setState(() {
-      _isRequesting = true;
-    });
-
-    try {
-      final granted = await ReminderScheduler.instance.requestPermissions();
-      if (!mounted) return;
-      setState(() {
-        _permissionGranted = granted;
-        _isRequesting = false;
-      });
-
-      // Always proceed to Step 3 (Family); permission can be enabled later.
-      if (mounted) {
-        Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const FamilySetupScreen()));
-      }
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isRequesting = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Permission setup failed: $e')),
-      );
+  void _goOn() {
+    final callback = widget.onContinue;
+    if (callback != null) {
+      callback();
+      return;
     }
-  }
-
-  void _notNow() {
-    // Not Now → still proceed to family setup
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const FamilySetupScreen()));
   }
 
+  Future<void> _allow() async {
+    if (_isRequesting) return;
+    setState(() {
+      _isRequesting = true;
+      _failed = false;
+    });
+
+    try {
+      final ask =
+          widget.requestPermission ??
+          ReminderScheduler.instance.requestPermissions;
+      final granted = await ask();
+      if (!mounted) return;
+      setState(() {
+        _granted = granted;
+        _isRequesting = false;
+      });
+      if (granted) _goOn();
+    } catch (e) {
+      debugPrint('NotificationSetup: permission request failed — $e');
+      if (!mounted) return;
+      setState(() {
+        _isRequesting = false;
+        _failed = true;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // ================= RESPONSIVE =================
+    final l10n = AppLocalizations.of(context);
     final screenHeight = MediaQuery.sizeOf(context).height;
     final isCompact = screenHeight < 700;
     final titleSize = isCompact ? 22.0 : 26.0;
     final subtitleSize = isCompact ? 13.5 : 14.5;
+    final refused = _granted == false;
+
+    final benefits = <(IconData, String)>[
+      (Icons.alarm_rounded, l10n.nsBenefitDose),
+      (Icons.medical_services_rounded, l10n.nsBenefitRefill),
+      (Icons.event_available_rounded, l10n.nsBenefitAppointment),
+      (Icons.notifications_active_rounded, l10n.nsBenefitRepeat),
+    ];
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -89,22 +106,18 @@ class _NotificationSetupScreenState extends State<NotificationSetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ================= SHARED HEADER =================
                   OnboardingHeader(
                     step: 2,
                     totalSteps: 3,
                     onBack: () => Navigator.of(context).maybePop(),
-                    onSkip: () => _notNow(),
+                    onSkip: _goOn,
                   ),
-
-                  // ================= SCROLLABLE CONTENT =================
                   Expanded(
                     child: SingleChildScrollView(
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
                       child: Column(
                         children: [
-                          // ================= ILLUSTRATION =================
                           Center(
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(24),
@@ -114,25 +127,25 @@ class _NotificationSetupScreenState extends State<NotificationSetupScreen> {
                                 height: screenHeight * 0.26,
                                 fit: BoxFit.cover,
                                 cacheWidth: 600,
+                                excludeFromSemantics: true,
                                 errorBuilder: (context, error, stackTrace) =>
                                     Container(
-                                  width: screenHeight * 0.26,
-                                  height: screenHeight * 0.26,
-                                  color: AppColors.primaryLight,
-                                  alignment: Alignment.center,
-                                  child: const Icon(
-                                    Icons.notifications_active_rounded,
-                                    size: 64,
-                                    color: AppColors.formAccent,
-                                  ),
-                                ),
+                                      width: screenHeight * 0.26,
+                                      height: screenHeight * 0.26,
+                                      color: AppColors.primaryLight,
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        Icons.notifications_active_rounded,
+                                        size: 64,
+                                        color: AppColors.formAccent,
+                                      ),
+                                    ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 24),
-                          // ================= TITLE =================
                           Text(
-                            'Stay On Schedule',
+                            l10n.nsTitle,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: titleSize,
@@ -142,7 +155,7 @@ class _NotificationSetupScreenState extends State<NotificationSetupScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Allow notifications so MedRemind alerts you for every dose, refill, and missed medication.',
+                            l10n.nsSubtitle,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: subtitleSize,
@@ -151,42 +164,54 @@ class _NotificationSetupScreenState extends State<NotificationSetupScreen> {
                             ),
                           ),
                           SizedBox(height: isCompact ? 14 : 20),
-
-                          // ================= BENEFITS =================
-                          for (final (icon, text) in _benefits)
+                          for (final (icon, text) in benefits)
                             _BenefitRow(icon: icon, text: text),
                           SizedBox(height: isCompact ? 10 : 16),
-
-                          // ================= SETTINGS HINT =================
-                          const _SettingsHintCard(),
+                          if (refused || _failed)
+                            _Notice(
+                              key: const Key('ns-notice'),
+                              text: refused ? l10n.nsDenied : l10n.nsFailed,
+                            )
+                          else
+                            _Notice(text: l10n.nsHint),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
-
-                  // ================= ALLOW BUTTON =================
-                  CustomButton.classic(
-                    label: _permissionGranted == true
-                        ? 'Notifications On'
-                        : 'Allow Notifications',
-                    radius: 16,
-                    elevation: 0,
-                    onPressed: _isRequesting ? null : _allow,
-                  ),
-
-                  // ================= NOT NOW =================
-                  TextButton(
-                    onPressed: _isRequesting ? null : _notNow,
-                    child: const Text(
-                      'Not Now',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.formAccent,
-                      ),
+                  if (refused)
+                    CustomButton.classic(
+                      label: l10n.hpContinue,
+                      trailingIcon: Icons.arrow_forward,
+                      radius: 16,
+                      elevation: 0,
+                      onPressed: _goOn,
+                    )
+                  else
+                    CustomButton.classic(
+                      label: l10n.nsAllow,
+                      radius: 16,
+                      elevation: 0,
+                      onPressed: _isRequesting ? null : _allow,
                     ),
-                  ),
+                  if (!refused)
+                    TextButton(
+                      key: const Key('ns-not-now'),
+                      onPressed: _isRequesting ? null : _goOn,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(64, 48),
+                      ),
+                      child: Text(
+                        l10n.nsNotNow,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.formAccent,
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: 12),
                 ],
               ),
             ),
@@ -197,9 +222,7 @@ class _NotificationSetupScreenState extends State<NotificationSetupScreen> {
   }
 }
 
-// ============================================================
-// BENEFIT ROW — icon badge + text (compact-aware)
-// ============================================================
+/// A benefit: icon badge and text.
 class _BenefitRow extends StatelessWidget {
   const _BenefitRow({required this.icon, required this.text});
 
@@ -242,11 +265,11 @@ class _BenefitRow extends StatelessWidget {
   }
 }
 
-// ============================================================
-// SETTINGS HINT CARD — yellow warning
-// ============================================================
-class _SettingsHintCard extends StatelessWidget {
-  const _SettingsHintCard();
+/// The yellow note at the bottom (a hint, or what the refusal means).
+class _Notice extends StatelessWidget {
+  const _Notice({super.key, required this.text});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -262,9 +285,9 @@ class _SettingsHintCard extends StatelessWidget {
               width: 5,
               decoration: const BoxDecoration(
                 color: AppColors.hintAccent,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(14),
-                  bottomLeft: Radius.circular(14),
+                borderRadius: BorderRadiusDirectional.only(
+                  topStart: Radius.circular(14),
+                  bottomStart: Radius.circular(14),
                 ),
               ),
             ),
@@ -275,12 +298,12 @@ class _SettingsHintCard extends StatelessWidget {
               color: AppColors.hintAccent,
             ),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 14),
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Text(
-                  'Tapping Not Now? Enable anytime in Settings → MedRemind.',
-                  style: TextStyle(
+                  text,
+                  style: const TextStyle(
                     fontSize: 13.5,
                     height: 1.4,
                     color: AppColors.hintText,
