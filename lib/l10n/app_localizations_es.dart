@@ -5627,4 +5627,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get addSymptomMedsLoadFailed =>
       'No se pudieron cargar tus medicamentos. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String doctorsCall(String name) {
+    return 'Llamar a $name';
+  }
+
+  @override
+  String get doctorsAppointmentsUnknown => 'Abre la lista para ver tus citas';
 }

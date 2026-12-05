@@ -1,69 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/doctors/prescriber_models.dart';
 import '../../core/profile/profile_controller.dart';
 import '../../l10n/app_localizations.dart';
-import '../../models/medication.dart';
-import '../../repositories/firebase_appointment_repository.dart';
-import '../../repositories/firebase_prescriber_repository.dart';
-import '../../repositories/medication_repository.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/pro_gate_widgets.dart';
-import '../../core/services/pro_access.dart';
+import '../../widgets/skeleton.dart';
+import '../meds/appointment_screen.dart';
 import 'add_doctor_screen.dart';
-import '../../features/meds/appointment_screen.dart';
+import 'doctors_source.dart';
 
-/// ============================================================
-/// DOCTORS — prescriber list screen
+/// Doctors: the doctors on file for one profile, how to call each one, which
+/// of the profile's active medicines each one prescribes, and a shortcut to
+/// the appointments.
 ///
-/// PURPOSE:
-/// File par saare doctors (prescribers) dikhana:
-/// • Doctors count + Add Doctor action
-/// • Prescriber cards (avatar, specialty, linked meds chip)
-/// • Upcoming Visits banner
+/// A doctor is opened to view or change (Add Doctor / Edit Doctor). Adding is
+/// part of the Solo plan; when the plan does not allow it the plan dialog is
+/// shown instead.
 ///
-/// SCREEN TYPE:
-/// Pushed detail screen — bottom bar NAHI hai.
-/// Bottom navigation sirf MedRemindShell (main 5 tabs) mein hai.
-/// Back arrow se previous screen par wapas.
-///
-/// DATA (M16 step 4):
-/// FirebasePrescriberRepository (profiles/{pid}/prescribers) + the profile's
-/// active medications, grouped by medication.prescriberId.
-///
-/// MEMBER ISOLATION:
-/// ProfileController.memberId se records filter hote hain —
-/// Sarah/Mom/Jake ke doctors alag-alag.
-///
-/// NAVIGATION:
-/// Home → Quick Access → Doctors
-///
-/// COLORS:
-/// Sirf AppColors — koi hardcoded hex nahi.
-/// ============================================================
+/// The data comes from [DoctorsSource] (Firestore unless a test gives another)
+/// for ONE profile: [profileId], or the profile selected in the app. The list
+/// is read when the screen opens and again after every change.
 class DoctorsScreen extends StatefulWidget {
-  const DoctorsScreen({super.key});
+  const DoctorsScreen({super.key, this.source, this.profileId, this.openUri});
+
+  /// Where the doctors come from (null = Firestore).
+  final DoctorsSource? source;
+
+  /// The profile to show (null = the selected profile).
+  final String? profileId;
+
+  /// Opens a link (the phone dialer). The real launcher unless a test gives
+  /// one.
+  final Future<bool> Function(Uri uri)? openUri;
 
   @override
   State<DoctorsScreen> createState() => _DoctorsScreenState();
 }
 
-/// One doctor plus the names of the active medications that name them.
-class _DoctorCard {
-  const _DoctorCard(this.doctor, this.medNames);
-
-  final Prescriber doctor;
-  final List<String> medNames;
-}
-
 class _DoctorsScreenState extends State<DoctorsScreen> {
-  List<_DoctorCard> _doctors = const [];
-  int _upcomingCount = 0;
+  late final DoctorsSource _source = widget.source ?? FirebaseDoctorsSource();
+
+  DoctorsSnapshot? _data;
   bool _loading = true;
   bool _failed = false;
-  bool _pro = true;
+
+  String? get _profileId =>
+      widget.profileId ?? ProfileController.instance.memberId;
 
   @override
   void initState() {
@@ -72,11 +58,11 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   }
 
   Future<void> _load() async {
-    final memberId = ProfileController.instance.memberId;
-    if (memberId == null || memberId.isEmpty) {
+    final profileId = _profileId;
+    if (profileId == null || profileId.isEmpty) {
       setState(() {
         _loading = false;
-        _doctors = const [];
+        _data = const DoctorsSnapshot(doctors: []);
       });
       return;
     }
@@ -87,41 +73,14 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     });
 
     try {
-      final doctors = await FirebasePrescriberRepository.instance.list(
-        memberId,
-      );
-      final pro = await ProAccess.gate.canWrite(memberId);
-      final meds = await MedicationRepository.instance
-          .watchActiveMedications(memberId)
-          .first;
-
-      var upcoming = 0;
-      try {
-        upcoming = (await FirebaseAppointmentRepository.instance.list(
-          memberId,
-          from: DateTime.now(),
-        )).length;
-      } catch (_) {
-        // The banner count is a nice-to-have; the doctors still show.
-      }
-
-      final byDoctor = <String, List<String>>{};
-      for (final m in meds) {
-        final id = m.prescriberId;
-        if (id == null || id.isEmpty) continue;
-        byDoctor.putIfAbsent(id, () => []).add(_medLabel(m));
-      }
-
+      final data = await _source.load(profileId);
       if (!mounted) return;
       setState(() {
-        _doctors = [
-          for (final d in doctors) _DoctorCard(d, byDoctor[d.id] ?? const []),
-        ];
-        _upcomingCount = upcoming;
-        _pro = pro;
+        _data = data;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Doctors: could not load — $e');
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -130,20 +89,14 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     }
   }
 
-  static String _medLabel(Medication m) {
-    final strength = m.strength?.trim() ?? '';
-    return strength.isEmpty ? m.name : '${m.name} $strength';
-  }
+  bool get _canWrite => _data?.canWrite ?? true;
 
   Future<void> _openForm({Prescriber? existing}) async {
-    // Adding is a Solo Pro feature; opening an existing doctor is always fine
-    // (its Save is checked again on the form).
-    if (existing == null) {
-      final memberId = ProfileController.instance.memberId;
-      if (memberId != null && memberId.isNotEmpty) {
-        if (!await ensureProForWrite(context, memberId)) return;
-      }
-      if (!mounted) return;
+    // Adding is part of the Solo plan; opening an existing doctor is always
+    // fine (its Save is checked again on the form).
+    if (existing == null && !_canWrite) {
+      await showProRequiredDialog(context);
+      return;
     }
 
     final result = await Navigator.of(context).push<DoctorFormResult>(
@@ -161,12 +114,20 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     _load();
   }
 
-  // ============================================================
-  // HELPERS
-  // ============================================================
-
-  String _countLabel(AppLocalizations l10n) =>
-      _loading ? '' : l10n.doctorsCountOnFile(_doctors.length);
+  Future<void> _call(Prescriber doctor) async {
+    final l10n = AppLocalizations.of(context);
+    final phone = (doctor.phone ?? '').replaceAll(RegExp(r'[^0-9+]'), '');
+    if (phone.isEmpty) {
+      _showMessage(l10n.pharmacyCannotOpenPhone);
+      return;
+    }
+    final uri = Uri(scheme: 'tel', path: phone);
+    final opener = widget.openUri;
+    final ok = opener != null
+        ? await opener(uri)
+        : await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && mounted) _showMessage(l10n.pharmacyCannotOpenPhone);
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -174,28 +135,18 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  // ============================================================
-  // NAVIGATION — Appointments
-  // ============================================================
-
   void _openAppointments() {
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const AppointmentsScreen()));
   }
+
   // ============================================================
   // BUILD
-  //
-  // AnnotatedRegion:
-  // Status bar style sirf ISI screen par scoped hai.
-  // Pop karne par khud revert ho jata hai.
-  //
-  // IMPORTANT:
-  // Bottom bar yahan NAHI hai — ye pushed detail screen hai.
-  // Bottom navigation sirf MedRemindShell (main tabs) mein hai.
   // ============================================================
 
   @override
   Widget build(BuildContext context) {
+    // The status bar style is set for this screen only and reverts on pop.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: AppColors.headerDark,
@@ -207,7 +158,6 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
         body: Column(
           children: [
             _buildHeader(),
-
             Expanded(
               child: Align(
                 alignment: Alignment.topCenter,
@@ -223,10 +173,6 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     );
   }
 
-  // ============================================================
-  // DARK HEADER — baaki detail screens jaisa
-  // ============================================================
-
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
@@ -238,18 +184,16 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
           child: Row(
             children: [
               IconButton(
-                onPressed: () {
-                  Navigator.of(context).maybePop();
-                },
+                key: const Key('doctors-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.surface,
                   size: 24,
                 ),
               ),
-
               const SizedBox(width: 4),
-
               Expanded(
                 child: Text(
                   AppLocalizations.of(context).doctorsTitle,
@@ -260,7 +204,6 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
                   ),
                 ),
               ),
-
               const AppAvatar(
                 size: 35,
                 ringColor: AppColors.surface,
@@ -273,42 +216,29 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     );
   }
 
-  // ============================================================
-  // CONTENT
-  // ============================================================
-
   Widget _buildContent() {
+    final data = _data;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!_loading && !_pro) const ProReadOnlyBanner(),
-
-          _buildTopRow(),
-
+          if (!_loading && !_failed && !_canWrite) const ProReadOnlyBanner(),
+          _buildTopRow(data),
           const SizedBox(height: 16),
-
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_failed)
+          if (_loading && data == null)
+            const SkeletonList(count: 3)
+          else if (_failed && data == null)
             _buildErrorState()
-          else if (_doctors.isEmpty)
+          else if (data != null && data.doctors.isEmpty)
             _buildEmptyState()
-          else
-            for (final card in _doctors) ...[
-              _buildDoctorCard(card),
-
+          else if (data != null)
+            for (final doctor in data.doctors) ...[
+              _buildDoctorCard(doctor, data.medicinesByDoctor),
               const SizedBox(height: 16),
             ],
-
-          _buildUpcomingVisitsBanner(),
-
+          _buildUpcomingVisitsBanner(data),
           const SizedBox(height: 8),
-
           _buildHint(),
         ],
       ),
@@ -316,55 +246,58 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   }
 
   // ============================================================
-  // TOP ROW — count + Add Doctor button
+  // COUNT + ADD
   // ============================================================
 
-  Widget _buildTopRow() {
+  Widget _buildTopRow(DoctorsSnapshot? data) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         Expanded(
           child: Text(
-            _countLabel(AppLocalizations.of(context)),
+            data == null ? '' : l10n.doctorsCountOnFile(data.doctors.length),
+            key: const Key('doctors-count'),
             style: const TextStyle(
               color: AppColors.textTeal,
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
-
-        GestureDetector(
-          onTap: () => _openForm(),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.primaryDark,
+        const SizedBox(width: 8),
+        Flexible(
+          child: Semantics(
+            button: true,
+            child: InkWell(
+              key: const Key('doctors-add'),
               borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  '+',
-                  style: TextStyle(
-                    color: AppColors.surface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    height: 1,
-                  ),
+              onTap: () => _openForm(),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryDark,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-
-                const SizedBox(width: 6),
-
-                Text(
-                  AppLocalizations.of(context).doctorsAdd,
-                  style: const TextStyle(
-                    color: AppColors.surface,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.add, size: 18, color: AppColors.surface),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        l10n.doctorsAdd,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.surface,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -373,12 +306,13 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   }
 
   // ============================================================
-  // ERROR STATE
+  // ERROR / EMPTY
   // ============================================================
 
   Widget _buildErrorState() {
     final l10n = AppLocalizations.of(context);
     return Padding(
+      key: const Key('doctors-error'),
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: Column(
         children: [
@@ -393,52 +327,50 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 12,
+              fontSize: 13,
             ),
           ),
           const SizedBox(height: 8),
-          TextButton(onPressed: _load, child: Text(l10n.doctorsRetry)),
+          TextButton(
+            key: const Key('doctors-retry'),
+            onPressed: _load,
+            style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+            child: Text(l10n.doctorsRetry),
+          ),
         ],
       ),
     );
   }
 
-  // ============================================================
-  // EMPTY STATE
-  // ============================================================
-
   Widget _buildEmptyState() {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      height: 160,
-      alignment: Alignment.center,
+    return Padding(
+      key: const Key('doctors-empty'),
+      padding: const EdgeInsets.symmetric(vertical: 32),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(
             Icons.person_off_outlined,
             color: AppColors.fieldHint,
             size: 42,
           ),
-
           const SizedBox(height: 10),
-
           Text(
             l10n.doctorsEmptyTitle,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),
-
           const SizedBox(height: 4),
-
           Text(
             l10n.doctorsEmptySubtitle,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 11,
+              fontSize: 12,
             ),
           ),
         ],
@@ -447,117 +379,121 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   }
 
   // ============================================================
-  // PRESCRIBER CARD
+  // DOCTOR CARD
   // ============================================================
 
-  Widget _buildDoctorCard(_DoctorCard card) {
-    final doctor = card.doctor;
-    return GestureDetector(
-      onTap: () => _openForm(existing: doctor),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                // Doctor avatar — initials (backend photo later).
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.upcomingBackground,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.background, width: 2),
-                  ),
-                  child: Center(
-                    child: Text(
-                      doctor.initials,
-                      style: const TextStyle(
-                        color: AppColors.textTeal,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
+  Widget _buildDoctorCard(
+    Prescriber doctor,
+    Map<String, List<String>>? medicinesByDoctor,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    // null = the medicines could not be read: nothing is claimed about them.
+    final meds = medicinesByDoctor == null
+        ? null
+        : (medicinesByDoctor[doctor.id] ?? const <String>[]);
+    final subtitle = (doctor.specialty ?? '').isNotEmpty
+        ? doctor.specialty!
+        : (doctor.clinic ?? '');
+    final hasPhone = (doctor.phone ?? '').trim().isNotEmpty;
+
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: Key('doctor-card-${doctor.id}'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _openForm(existing: doctor),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.upcomingBackground,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.background, width: 2),
                     ),
-                  ),
-                ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        doctor.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-
-                      const SizedBox(height: 2),
-
-                      Text(
-                        doctor.specialty ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    child: Center(
+                      child: Text(
+                        doctor.initials,
                         style: const TextStyle(
                           color: AppColors.textTeal,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(width: 8),
-
-                // Meds count chip
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.upcomingBackground,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: AppColors.textTeal.withValues(alpha: 0.15),
                     ),
                   ),
-                  child: Text(
-                    AppLocalizations.of(context)
-                        .doctorsMedCount(card.medNames.length)
-                        .toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.textTeal,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          doctor.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (subtitle.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textTeal,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-
-            _buildLinkedMedsFooter(card),
-          ],
+                  if (hasPhone)
+                    IconButton(
+                      key: Key('doctor-call-${doctor.id}'),
+                      tooltip: l10n.doctorsCall(doctor.name),
+                      onPressed: () => _call(doctor),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        backgroundColor: AppColors.upcomingBackground,
+                      ),
+                      icon: const Icon(
+                        Icons.phone_outlined,
+                        size: 20,
+                        color: AppColors.textTeal,
+                      ),
+                    ),
+                ],
+              ),
+              _buildLinkedMedsFooter(meds, l10n),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildLinkedMedsFooter(_DoctorCard card) {
+  Widget _buildLinkedMedsFooter(List<String>? meds, AppLocalizations l10n) {
+    final text = meds == null
+        ? l10n.doctorsMedsLoadFailed
+        : meds.isEmpty
+        ? l10n.doctorsNoMedsLinked
+        : meds.join(', ');
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.only(top: 10),
@@ -568,28 +504,33 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
         children: [
           const Icon(
             Icons.medication_outlined,
-            size: 14,
+            size: 15,
             color: AppColors.textTeal,
           ),
-
           const SizedBox(width: 6),
-
           Expanded(
             child: Text(
-              card.medNames.isEmpty
-                  ? AppLocalizations.of(context).doctorsNoMedsLinked
-                  : card.medNames.join(', '),
-              maxLines: 1,
+              text,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 11,
+                fontSize: 12,
               ),
             ),
           ),
-
-          const SizedBox(width: 8),
-
+          if (meds != null && meds.isNotEmpty) ...[
+            const SizedBox(width: 8),
+            Text(
+              l10n.doctorsMedCount(meds.length),
+              style: const TextStyle(
+                color: AppColors.textTeal,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          const SizedBox(width: 4),
           const Icon(
             Icons.chevron_right_rounded,
             size: 18,
@@ -601,83 +542,93 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   }
 
   // ============================================================
-  // UPCOMING VISITS BANNER
+  // UPCOMING VISITS
   // ============================================================
 
-  Widget _buildUpcomingVisitsBanner() {
+  Widget _buildUpcomingVisitsBanner(DoctorsSnapshot? data) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.upcomingBackground, AppColors.successBackground],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+    final count = data?.upcomingAppointments;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: const Key('doctors-view'),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.textTeal.withValues(alpha: 0.15)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.calendar_month_outlined,
-              size: 16,
-              color: AppColors.textTeal,
-            ),
-          ),
-
-          const SizedBox(width: 10),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.doctorsUpcomingVisits,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  l10n.doctorsAppointmentsScheduled(_upcomingCount),
-                  style: const TextStyle(
-                    color: AppColors.textTeal,
-                    fontSize: 10,
-                  ),
-                ),
+        onTap: _openAppointments,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                AppColors.upcomingBackground,
+                AppColors.successBackground,
               ],
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+            ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: AppColors.textTeal.withValues(alpha: 0.15),
             ),
           ),
-
-          GestureDetector(
-            onTap: _openAppointments,
-            child: Text(
-              l10n.doctorsView,
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.calendar_month_outlined,
+                  size: 16,
+                  color: AppColors.textTeal,
+                ),
               ),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.doctorsUpcomingVisits,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      // Never a "0" that is only "could not be read".
+                      count == null
+                          ? l10n.doctorsAppointmentsUnknown
+                          : l10n.doctorsAppointmentsScheduled(count),
+                      key: const Key('doctors-upcoming-count'),
+                      style: const TextStyle(
+                        color: AppColors.textTeal,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                l10n.doctorsView,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
-
-  // ============================================================
-  // HINT
-  // ============================================================
 
   Widget _buildHint() {
     return Padding(
@@ -687,7 +638,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
         textAlign: TextAlign.center,
         style: const TextStyle(
           color: AppColors.textTeal,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
       ),

@@ -5650,4 +5650,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get addSymptomMedsLoadFailed =>
       'Impossible de charger vos médicaments. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String doctorsCall(String name) {
+    return 'Appeler $name';
+  }
+
+  @override
+  String get doctorsAppointmentsUnknown =>
+      'Ouvrez la liste pour voir vos rendez-vous';
 }

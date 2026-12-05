@@ -5576,4 +5576,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addSymptomMedsLoadFailed =>
       'Your medicines could not be loaded. Check your connection and try again.';
+
+  @override
+  String doctorsCall(String name) {
+    return 'Call $name';
+  }
+
+  @override
+  String get doctorsAppointmentsUnknown =>
+      'Open the list to see your appointments';
 }

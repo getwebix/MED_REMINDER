@@ -660,3 +660,12 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - 1 new key x 5 languages. Tests: `add_symptom_when_test.dart` (27: name error, closes at once with a message, linked medicine message, slow save, the time row and pickers, severity actions and label, chips, medicine list failure and retry, 5 languages x 320 / 390 / 768, large text); the 26 older Add Symptom tests still pass. Full suite 2,929 pass.
 - Checked on the emulator: the new When row and chips; 3 Dec 6:15 PM picked with the pickers (days after today disabled); "Fatigue", severity 4 saved with that time; form closed at once, "Symptom recorded", list updated.
 - Step 6 (Allergies + Side effects) is complete.
+
+## Meds - step 7a: Doctors list (2026-12-05)
+- **False "0" and empty claims removed:** when the medicines or the appointments could not be read, the list used to say "No medications linked" and "0 appointments scheduled". It now says "Could not load medications." and "Open the list to see your appointments".
+- **Loading failure:** if the doctors cannot be read the screen shows a message with Try Again (before, it showed an empty list as if there were no doctors). No raw error text is shown.
+- **Call button:** a doctor with a phone number has a Call button (44 px, named "Call <doctor>") that opens the dialer; if it cannot, a message says so.
+- Cards, Add, the upcoming-visits banner and Back are real buttons with names; skeleton loading; the screen is centred at most 480 px wide on tablets; large text no longer overflows. A doctor without a specialty shows the clinic.
+- Data now comes through `DoctorsSource` (Firestore by default) so the screen can be tested; dev/Roman-Urdu comments removed.
+- 2 new keys x 5 languages. Tests: `doctors_list_test.dart` (22: list, unknown data, failure + retry, call, failed call, read-only plan, 5 languages x 320 / 390 / 768, large text). Full suite 2,951 pass.
+- Not checked on the emulator in this step. Add/Edit Doctor is step 7b.

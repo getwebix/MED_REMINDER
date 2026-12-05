@@ -1598,5 +1598,7 @@
   "sideEffectsNoteHint": "Añade una nota (opcional)",
   "sideEffectsSaveNote": "Guardar nota",
   "sideEffectsNoteSaved": "Nota guardada",
-  "addSymptomMedsLoadFailed": "No se pudieron cargar tus medicamentos. Revisa tu conexión e inténtalo de nuevo."
+  "addSymptomMedsLoadFailed": "No se pudieron cargar tus medicamentos. Revisa tu conexión e inténtalo de nuevo.",
+  "doctorsCall": "Llamar a {name}",
+  "doctorsAppointmentsUnknown": "Abre la lista para ver tus citas"
 }

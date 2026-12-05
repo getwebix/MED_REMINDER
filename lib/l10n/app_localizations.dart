@@ -9601,6 +9601,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your medicines could not be loaded. Check your connection and try again.'**
   String get addSymptomMedsLoadFailed;
+
+  /// No description provided for @doctorsCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String doctorsCall(String name);
+
+  /// No description provided for @doctorsAppointmentsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the list to see your appointments'**
+  String get doctorsAppointmentsUnknown;
 }
 
 class _AppLocalizationsDelegate

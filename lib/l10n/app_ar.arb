@@ -1598,5 +1598,7 @@
   "sideEffectsNoteHint": "أضف ملاحظة (اختياري)",
   "sideEffectsSaveNote": "حفظ الملاحظة",
   "sideEffectsNoteSaved": "تم حفظ الملاحظة",
-  "addSymptomMedsLoadFailed": "تعذّر تحميل أدويتك. تحقق من اتصالك وحاول مرة أخرى."
+  "addSymptomMedsLoadFailed": "تعذّر تحميل أدويتك. تحقق من اتصالك وحاول مرة أخرى.",
+  "doctorsCall": "الاتصال بـ {name}",
+  "doctorsAppointmentsUnknown": "افتح القائمة لعرض مواعيدك"
 }

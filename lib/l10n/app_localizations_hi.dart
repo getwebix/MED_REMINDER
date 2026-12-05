@@ -5568,4 +5568,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get addSymptomMedsLoadFailed =>
       'आपकी दवाएँ लोड नहीं हो सकीं। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String doctorsCall(String name) {
+    return '$name को कॉल करें';
+  }
+
+  @override
+  String get doctorsAppointmentsUnknown =>
+      'अपनी अपॉइंटमेंट देखने के लिए सूची खोलें';
 }

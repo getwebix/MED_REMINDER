@@ -1598,5 +1598,7 @@
   "sideEffectsNoteHint": "Ajoutez une note (facultatif)",
   "sideEffectsSaveNote": "Enregistrer la note",
   "sideEffectsNoteSaved": "Note enregistrée",
-  "addSymptomMedsLoadFailed": "Impossible de charger vos médicaments. Vérifiez votre connexion et réessayez."
+  "addSymptomMedsLoadFailed": "Impossible de charger vos médicaments. Vérifiez votre connexion et réessayez.",
+  "doctorsCall": "Appeler {name}",
+  "doctorsAppointmentsUnknown": "Ouvrez la liste pour voir vos rendez-vous"
 }

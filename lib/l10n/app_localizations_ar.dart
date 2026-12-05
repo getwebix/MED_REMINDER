@@ -5562,4 +5562,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get addSymptomMedsLoadFailed =>
       'تعذّر تحميل أدويتك. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String doctorsCall(String name) {
+    return 'الاتصال بـ $name';
+  }
+
+  @override
+  String get doctorsAppointmentsUnknown => 'افتح القائمة لعرض مواعيدك';
 }

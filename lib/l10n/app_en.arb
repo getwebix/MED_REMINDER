@@ -2732,5 +2732,12 @@
   "sideEffectsNoteHint": "Add a note (optional)",
   "sideEffectsSaveNote": "Save note",
   "sideEffectsNoteSaved": "Note saved",
-  "addSymptomMedsLoadFailed": "Your medicines could not be loaded. Check your connection and try again."
+  "addSymptomMedsLoadFailed": "Your medicines could not be loaded. Check your connection and try again.",
+  "doctorsCall": "Call {name}",
+  "@doctorsCall": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "doctorsAppointmentsUnknown": "Open the list to see your appointments"
 }
