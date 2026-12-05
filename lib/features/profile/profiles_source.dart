@@ -33,17 +33,12 @@ class FirebaseProfilesSource implements ProfilesSource {
         .where('memberUids', arrayContains: uid)
         .snapshots()
         .map((snapshot) {
-          final list = snapshot.docs.map((doc) {
-            final profile = Profile.fromFirestore(doc);
-            return ManagedProfile(
-              memberId: profile.id,
-              displayName: profile.name,
-              isSelf: profile.kind == ProfileKind.self,
-              isOwner: profile.ownerUid == uid,
-              relationship: profile.relationship,
-              imagePath: profile.avatarPath,
-            );
-          }).toList();
+          final list = snapshot.docs
+              .map(
+                (doc) =>
+                    ManagedProfile.fromProfile(Profile.fromFirestore(doc), uid),
+              )
+              .toList();
           // The user's own profile first, then A to Z.
           list.sort((a, b) {
             if (a.isSelf != b.isSelf) return a.isSelf ? -1 : 1;

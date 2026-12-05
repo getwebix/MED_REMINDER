@@ -31,7 +31,7 @@ enum InviteMemberResult {
 /// A dependent profile (someone with no login, such as a child) is created
 /// at once and managed from the owner's account.
 ///
-/// [source], [profileId], [copy], [share] and [clock] are for tests.
+/// [source], [profileId], [copy] and [share] are for tests.
 class InviteMemberScreen extends StatefulWidget {
   const InviteMemberScreen({
     super.key,
@@ -39,7 +39,6 @@ class InviteMemberScreen extends StatefulWidget {
     this.profileId,
     this.copy,
     this.share,
-    this.clock,
   });
 
   final InviteSource? source;
@@ -50,8 +49,6 @@ class InviteMemberScreen extends StatefulWidget {
 
   /// Opens the phone's share sheet.
   final Future<void> Function(String text)? share;
-
-  final DateTime Function()? clock;
 
   @override
   State<InviteMemberScreen> createState() => _InviteMemberScreenState();
@@ -94,8 +91,6 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
   /// The open invites, without the one whose code is on screen right now.
   List<FamilyInvite> get _otherOpen =>
       _open.where((i) => i.code != _created?.code).toList();
-
-  DateTime get _now => widget.clock?.call() ?? DateTime.now();
 
   String? get _profileId {
     final id = widget.profileId ?? ProfileController.instance.memberId;
@@ -775,7 +770,6 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
                   setState(() => _relationship = _relationship == r ? null : r),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
-                alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                   color: _relationship == r
@@ -788,14 +782,20 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
                         : AppColors.divider,
                   ),
                 ),
-                child: Text(
-                  RelationshipTexts.of(l10n, stored: r, isSelf: false),
-                  style: TextStyle(
-                    color: _relationship == r
-                        ? Colors.white
-                        : AppColors.textPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                // Centred, but only as wide as its text (a Container with an
+                // alignment would stretch to the full row).
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    RelationshipTexts.of(l10n, stored: r, isSelf: false),
+                    style: TextStyle(
+                      color: _relationship == r
+                          ? Colors.white
+                          : AppColors.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

@@ -800,3 +800,18 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Translated into 5 languages (5 new keys); the choices are 72 px buttons; the picture size follows the screen without overflowing; the decorative picture is hidden from screen readers.
 - Tests: `family_setup_screen_test.dart` (20: nothing is promised that is not done, both choices, Finish / Skip, French step line, 5 languages x 3 sizes, large text). Full suite 3,290 pass.
 - Step 8 as a whole: Profiles list (8a), Health profile (8b), Notification setup (8c), real invites (8d), Permissions + Leave (8e), Join with a code (8f), Family setup (8g). The whole trip with two real accounts on a phone has still NOT been run.
+
+## Step 8 emulator check with TWO real accounts (2026-12-05)
+Run on the Android emulator against the Firebase emulators (Auth + Firestore with the real security rules), with the app itself: two accounts created through the app's own sign-up (Owner One, Member Two).
+- **Setup flow (8b, 8c, 8g):** the Health Profile screen saved "Diabetes" and an allergy ("Penicillin", severity high) to the owner's own profile; Notification setup and Family setup showed the new, true texts; the Family setup choices opened the real Invite and Join screens.
+- **Invite (8d):** the owner created a Caregiver invite (record doses + see health data, relationship Mother): a real code appeared (e.g. PJJ7-PX5T-TJ5N); the stored invite matched exactly.
+- **Join (8f):** the second account entered the code (lower case, dashes), saw exactly what was offered, accepted; the profile in Firestore then had the new member, role "caregiver", permissions {editMedications: false, logDoses: true}, health access, the invite "accepted" by that account, and a claim carrying the member's name. The shared profile showed up in the member's profile strip.
+- **Permissions (8e):** the owner's Permissions screen listed the member by name with role, summary and join date; switching them to Viewer and health off was saved ("Access updated") and the stored roles / permissions / healthUids matched.
+- **Leave (8e):** the member left; the profile in Firestore returned to the owner only (no role / permission entry left) and the member's app switched back to their own profile.
+
+**Three real bugs found by this run and fixed**
+1. *Leave was missing on a shared profile:* the owner's own ("self") profile, shared with a member, was treated as the member's own profile (shown as "Self", no Leave button). A profile now counts as "own" only when the signed-in user owns it; a shared one shows "Family member" and has Leave. (Unit tests for the mapping added.)
+2. *Joining during the first-time setup sent the person back to Step 1:* "Open this profile" went back to the first screen, which was the setup. It now opens the app on the joined profile and counts the setup as done.
+3. *The relationship chips on the Invite screen stretched to the full width of the row, one under the other* (a layout detail the widget tests did not show). They are compact again and wrap.
+
+Not covered here: "Remove access" by the owner (rules + widget tests only), a reminder ringing, offline mode, other languages on the device. Note (not changed): the Home greeting names the profile being looked at ("Good Evening, Owner One" for the member), which is how Home worked before.

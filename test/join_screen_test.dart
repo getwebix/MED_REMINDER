@@ -39,6 +39,8 @@ class FakeJoin implements JoinSource {
   }
 }
 
+int opened = 0;
+
 /// 5 Dec 2026, 12:00.
 DateTime clock() => DateTime(2026, 12, 5, 12);
 
@@ -89,8 +91,12 @@ Future<void> open(
               key: const Key('open'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      JoinScreen(key: UniqueKey(), source: fake, clock: clock),
+                  builder: (_) => JoinScreen(
+                    key: UniqueKey(),
+                    source: fake,
+                    clock: clock,
+                    openApp: () => opened++,
+                  ),
                 ),
               ),
               child: const Text('open'),
@@ -113,7 +119,10 @@ Future<void> look(WidgetTester t, String text) async {
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    opened = 0;
+  });
 
   group('Looking up a code', () {
     testWidgets('a wrong shape is refused without asking the server', (
@@ -252,6 +261,7 @@ void main() {
       await t.pumpAndSettle();
       expect(ProfileController.instance.memberId, 'p1');
       expect(ProfileController.instance.displayName, 'Amina');
+      expect(opened, 1);
     });
 
     testWidgets(

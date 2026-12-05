@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/invites/family_invite.dart';
 import '../../core/profile/profile_controller.dart';
+import '../../core/setup_flow.dart';
+import '../../repositories/auth_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
@@ -22,9 +24,13 @@ import 'join_source.dart';
 ///
 /// [source] and [clock] are for tests (null = Firestore and the real time).
 class JoinScreen extends StatefulWidget {
-  const JoinScreen({super.key, this.source, this.clock});
+  const JoinScreen({super.key, this.source, this.clock, this.openApp});
 
   final JoinSource? source;
+
+  /// Opens the app on the joined profile (null = clear the first-time setup
+  /// and open the main screen, whatever was open before).
+  final VoidCallback? openApp;
   final DateTime Function()? clock;
 
   @override
@@ -159,7 +165,19 @@ class _JoinScreenState extends State<JoinScreen> {
       displayName: joined.profileName,
     );
     if (!mounted) return;
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    final open = widget.openApp;
+    if (open != null) {
+      open();
+      return;
+    }
+    // Joining during the first-time setup must not send the person back to
+    // the start of that setup: it counts as done.
+    final uid = AuthRepository.instance.currentUid;
+    if (uid != null) SetupFlow.clear(uid);
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const MedRemindShell()),
+      (route) => false,
+    );
   }
 
   // ============================================================

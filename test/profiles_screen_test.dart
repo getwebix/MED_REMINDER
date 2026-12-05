@@ -7,6 +7,7 @@ import 'package:med_remind_app/core/profile/profile_controller.dart';
 import 'package:med_remind_app/features/profile/profiles_data.dart';
 import 'package:med_remind_app/features/profile/profiles_screen.dart';
 import 'package:med_remind_app/features/profile/profiles_source.dart';
+import 'package:med_remind_app/models/profile.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -99,6 +100,7 @@ Future<void> open(
 Finder f(String k) => find.byKey(Key(k));
 
 void main() {
+  profileMappingTests();
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await ProfileController.instance.selectProfile(
@@ -311,6 +313,58 @@ void main() {
       final fake = FakeProfiles([me, mom])..counts = {'me': 3, 'mom': 2};
       await open(t, fake, screen: const Size(320, 2600));
       expect(t.takeException(), isNull);
+    });
+  });
+}
+
+void profileMappingTests() {
+  Profile make({
+    required String owner,
+    required ProfileKind kind,
+    String? relationship,
+  }) => Profile(
+    id: 'p',
+    ownerUid: owner,
+    kind: kind,
+    name: 'Amina',
+    timezone: 'UTC',
+    roles: {owner: 'owner'},
+    memberUids: [owner],
+    healthUids: [owner],
+    permissions: const {},
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    relationship: relationship,
+  );
+
+  group('ManagedProfile.fromProfile', () {
+    test('my own self profile is mine and owned', () {
+      final m = ManagedProfile.fromProfile(
+        make(owner: 'me', kind: ProfileKind.self),
+        'me',
+      );
+      expect(m.isSelf, isTrue);
+      expect(m.isOwner, isTrue);
+    });
+
+    test("someone else's self profile shared with me is NOT my own", () {
+      final m = ManagedProfile.fromProfile(
+        make(owner: 'other', kind: ProfileKind.self, relationship: 'Son'),
+        'me',
+      );
+      expect(m.isSelf, isFalse);
+      expect(m.isOwner, isFalse);
+      expect(m.relationship, isNull);
+    });
+
+    test('a dependent I created is mine to manage but not "self"', () {
+      final m = ManagedProfile.fromProfile(
+        make(owner: 'me', kind: ProfileKind.dependent, relationship: 'Son'),
+        'me',
+      );
+      expect(m.isSelf, isFalse);
+      expect(m.isOwner, isTrue);
+      expect(m.relationship, 'Son');
     });
   });
 }

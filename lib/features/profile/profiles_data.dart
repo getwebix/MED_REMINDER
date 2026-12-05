@@ -1,4 +1,5 @@
 import '../../l10n/app_localizations.dart';
+import '../../models/profile.dart';
 
 /// One profile in the Profiles list: a real profile the signed-in user can
 /// switch to.
@@ -28,6 +29,24 @@ class ManagedProfile {
   final String? relationship;
 
   final String? imagePath;
+
+  /// How a stored profile looks to the signed-in user [uid].
+  ///
+  /// "Own" is the profile the user owns AND that is of kind self: someone
+  /// else's own ("self") profile that was shared with the user is NOT the
+  /// user's own, and is shown (and left) like any shared profile.
+  static ManagedProfile fromProfile(Profile profile, String uid) {
+    final owned = profile.ownerUid == uid;
+    return ManagedProfile(
+      memberId: profile.id,
+      displayName: profile.name,
+      isSelf: owned && profile.kind == ProfileKind.self,
+      isOwner: owned,
+      // Someone else's relationship words describe THEM, not the profile.
+      relationship: owned ? profile.relationship : null,
+      imagePath: profile.avatarPath,
+    );
+  }
 }
 
 /// Words for the relationship a profile stores.
