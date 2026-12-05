@@ -110,6 +110,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
       DoctorFormResult.added => l10n.doctorsAdded,
       DoctorFormResult.updated => l10n.doctorsUpdated,
       DoctorFormResult.deleted => l10n.doctorsDeleted,
+      DoctorFormResult.savedOffline => l10n.savedQueuedNotice,
     });
     _load();
   }

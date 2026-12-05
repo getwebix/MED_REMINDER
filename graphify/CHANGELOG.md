@@ -669,3 +669,12 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Data now comes through `DoctorsSource` (Firestore by default) so the screen can be tested; dev/Roman-Urdu comments removed.
 - 2 new keys x 5 languages. Tests: `doctors_list_test.dart` (22: list, unknown data, failure + retry, call, failed call, read-only plan, 5 languages x 320 / 390 / 768, large text). Full suite 2,951 pass.
 - Not checked on the emulator in this step. Add/Edit Doctor is step 7b.
+
+## Meds - step 7b: Add / Edit Doctor (2026-12-05)
+- **Errors under the fields:** a missing name or a bad phone number was only a snackbar at the bottom. They now show under the field (red border) and clear when you type.
+- **Offline saves are honest:** saving, editing or deleting a doctor while offline used to say "Doctor added successfully". It now says "saved on this phone" (as on the other screens).
+- **Medicine switches:** the switches were shrunk to about 28 px. Each medicine is now a full-width row (56 px) that you can tap anywhere, with a proper name and on/off state for screen readers; long medicine names wrap to two lines.
+- Save, Cancel, Delete, Back and the delete dialog buttons are 44 px+ with names; Save shows a spinner and cannot be pressed twice. The status bar colour is set for this screen only.
+- Unreadable plan no longer blocks a save (the server rules decide); a failed save never shows raw error text.
+- Data now goes through `DoctorFormSource` (Firestore by default) so the form can be tested. Not changed: Back/Cancel do not ask before discarding typed text; the bottom bar still leaves the form.
+- Tests: `add_doctor_form_test.dart` (28: field errors, add + links, tap row, unlink, delete confirm, read-only plan, unreadable plan, failed save + retry, offline, slow save, unreadable medicines + retry, screen-reader toggle, 5 languages x 320 / 390 / 768, large text). Not checked on the emulator in this step.
