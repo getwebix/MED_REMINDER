@@ -15,6 +15,10 @@ abstract class ProfilesSource {
   /// How many active medicines a profile has; null when it cannot be read
   /// (never a made-up 0).
   Future<int?> activeMedicationCount(String profileId);
+
+  /// The signed-in user leaves a profile they do not own (their access only;
+  /// what they recorded stays). Throws when it fails.
+  Future<void> leave(String profileId);
 }
 
 /// The real source: Firestore.
@@ -62,5 +66,22 @@ class FirebaseProfilesSource implements ProfilesSource {
       debugPrint('Profiles: medicine count not read — $e');
       return null;
     }
+  }
+
+  @override
+  Future<void> leave(String profileId) async {
+    final uid = AuthRepository.instance.currentUid;
+    if (uid == null) throw StateError('Not signed in');
+    await FirebaseFirestore.instance
+        .collection('profiles')
+        .doc(profileId)
+        .update({
+          'memberUids': FieldValue.arrayRemove([uid]),
+          'healthUids': FieldValue.arrayRemove([uid]),
+          'roles.$uid': FieldValue.delete(),
+          'permissions.$uid': FieldValue.delete(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        })
+        .timeout(const Duration(seconds: 15));
   }
 }

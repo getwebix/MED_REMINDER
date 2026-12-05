@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../core/invites/family_invite.dart';
@@ -59,7 +60,7 @@ class FirebaseJoinSource implements JoinSource {
     } catch (e) {
       // Not a member: the server refuses the read. (Also covers no network;
       // the accept that follows then reports its own failure.)
-      debugPrint('Join: no access to $profileId yet — $e');
+      debugPrint('Join: the profile is not readable yet — $e');
       return false;
     }
   }
@@ -71,6 +72,8 @@ class FirebaseJoinSource implements JoinSource {
 
     // The three writes the server rules expect together (see
     // firestore.rules, "FAMILY INVITES"): each checks the other two.
+    var name = FirebaseAuth.instance.currentUser?.displayName?.trim() ?? '';
+    if (name.length > 100) name = name.substring(0, 100);
     final batch = _db.batch();
     batch.update(_db.collection('invites').doc(invite.code), {
       'status': 'accepted',
@@ -83,7 +86,12 @@ class FirebaseJoinSource implements JoinSource {
           .doc(invite.profileId)
           .collection('inviteClaims')
           .doc(uid),
-      {'code': invite.code, 'createdAt': FieldValue.serverTimestamp()},
+      {
+        'code': invite.code,
+        'createdAt': FieldValue.serverTimestamp(),
+        // So the owner can see WHO joined (names are not readable otherwise).
+        if (name.isNotEmpty) 'displayName': name,
+      },
     );
     final isCaregiver = invite.role == InviteRole.caregiver;
     batch.update(_db.collection('profiles').doc(invite.profileId), {

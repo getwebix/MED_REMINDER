@@ -1,85 +1,125 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/invites/family_invite.dart';
+import '../../core/invites/member_access.dart';
+import '../../l10n/app_localizations.dart';
+import '../../repositories/auth_repository.dart';
 import '../../widgets/app_avatar.dart';
-import 'member_permissions_data.dart';
+import '../../widgets/skeleton.dart';
+import 'invite_member_screen.dart';
+import 'permissions_source.dart';
 
-/// ============================================================
-/// MEMBER PERMISSIONS SCREEN
+/// Permissions: who has access to one profile and what each person may do.
+/// The OWNER of the profile changes a person's role (viewer / caregiver), what
+/// a caregiver may do (change medicines, record doses), whether they see
+/// health data, or removes their access completely. People are added through
+/// invites (Invite screen), never here.
 ///
-/// PURPOSE:
-/// Caregiver (e.g. Mom) ke liye access level (Viewer / Co-Manager)
-/// aur granular visibility toggles select karke save karna.
+/// The change reaches the person at once: the server rules read these same
+/// fields on every request.
 ///
-/// FLOW:
-/// Profile list se push → role select + 4 visibility toggles →
-/// Save Permissions (dummy delay, TODO Backend) /
-/// Revoke Access (confirmation dialog).
-///
-/// NOTE:
-/// Detail screen hai — design mein bottom bar nahi hai,
-/// isliye wapas sirf back arrow se jaata hai.
-/// ============================================================
+/// [source] is for tests (null = Firestore).
 class MemberPermissionsScreen extends StatefulWidget {
   const MemberPermissionsScreen({
     super.key,
-    this.memberId = MemberPermissionsData.defaultMemberId,
-    this.memberDisplayName,
-    this.memberRelationship,
-    this.memberProfileImagePath,
-    this.initialAccessLevel,
+    required this.profileId,
+    required this.profileName,
+    this.source,
   });
 
-  /// Kis member ke permissions edit karne hain.
-  final String memberId;
-
-  /// Linked-Profile Dashboard se asli member details (override).
-  final String? memberDisplayName;
-  final String? memberRelationship;
-  final String? memberProfileImagePath;
-
-  /// Invite screen se selected role (Viewer/Co-manager) carry forward.
-  /// Na diya jaye to profile ka saved level use hoga.
-  final AccessLevel? initialAccessLevel;
+  final String profileId;
+  final String profileName;
+  final PermissionsSource? source;
 
   @override
   State<MemberPermissionsScreen> createState() =>
       _MemberPermissionsScreenState();
 }
 
-/// Save button ki visual state (HTML: idle → saving → saved → idle).
-enum _SaveState { idle, saving, saved }
-
 class _MemberPermissionsScreenState extends State<MemberPermissionsScreen> {
-  late final MemberPermissionProfile _profile;
-  late AccessLevel _accessLevel;
-  late final List<PermissionCategory> _categories;
-  _SaveState _saveState = _SaveState.idle;
+  late final PermissionsSource _source =
+      widget.source ??
+      FirebasePermissionsSource(() => AuthRepository.instance.currentUid);
+
+  ProfileAccess? _access;
+  bool _loading = true;
+  bool _failed = false;
 
   @override
   void initState() {
     super.initState();
-    _profile = MemberPermissionsData.profileForMember(
-      widget.memberId,
-      displayName: widget.memberDisplayName,
-      relationship: widget.memberRelationship,
-      profileImagePath: widget.memberProfileImagePath,
-    );
-    _accessLevel = widget.initialAccessLevel ?? _profile.accessLevel;
-    _categories =
-        _profile.categories.map((category) => category.copyWith()).toList();
+    _load();
   }
 
-  // ============================================================
-  // BUILD
-  //
-  // AnnotatedRegion:
-  // Status bar style sirf ISI screen par scoped hai.
-  // ============================================================
+  Future<void> _load() async {
+    setState(() {
+      _loading = _access == null;
+      _failed = false;
+    });
+    try {
+      final access = await _source.load(widget.profileId);
+      if (!mounted) return;
+      setState(() {
+        _access = access;
+        _loading = false;
+        _failed = access == null;
+      });
+    } catch (e) {
+      debugPrint('Permissions: could not load — $e');
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = _access == null;
+      });
+      if (_access != null) {
+        _showMessage(AppLocalizations.of(context).mpLoadFailed);
+      }
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _name(MemberAccess m, AppLocalizations l10n) =>
+      m.name.isEmpty ? l10n.mpMemberFallback : m.name;
+
+  Future<void> _edit(MemberAccess member) async {
+    final l10n = AppLocalizations.of(context);
+    final outcome = await showModalBottomSheet<_SheetResult>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _EditSheet(
+        member: member,
+        title: l10n.mpEditTitle(_name(member, l10n)),
+        profileName: _access?.profileName ?? widget.profileName,
+        source: _source,
+        profileId: widget.profileId,
+        name: _name(member, l10n),
+      ),
+    );
+    if (outcome == null || !mounted) return;
+    _showMessage(
+      outcome == _SheetResult.saved
+          ? l10n.mpSaved
+          : l10n.mpRemoved(_name(member, l10n)),
+    );
+    _load();
+  }
 
   @override
   Widget build(BuildContext context) {
+    // The status bar style is set for this screen only and reverts on pop.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: AppColors.permissionsHeader,
@@ -91,17 +131,14 @@ class _MemberPermissionsScreenState extends State<MemberPermissionsScreen> {
         body: Column(
           children: [
             _buildHeader(),
-
             Expanded(
               child: Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                    child: _buildContent(),
+                    child: _buildBody(),
                   ),
                 ),
               ),
@@ -112,24 +149,10 @@ class _MemberPermissionsScreenState extends State<MemberPermissionsScreen> {
     );
   }
 
-  // ============================================================
-  // HEADER
-  // ============================================================
-
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: AppColors.permissionsHeader,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.permissionsHeaderShadow,
-            blurRadius: 20,
-            offset: Offset(0, 4),
-            spreadRadius: -2,
-          ),
-        ],
-      ),
+      color: AppColors.permissionsHeader,
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -137,29 +160,26 @@ class _MemberPermissionsScreenState extends State<MemberPermissionsScreen> {
           child: Row(
             children: [
               IconButton(
-                onPressed: () {
-                  Navigator.of(context).maybePop();
-                },
+                key: const Key('permissions-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.surface,
                   size: 24,
                 ),
               ),
-
               const SizedBox(width: 2),
-
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Permissions',
-                  style: TextStyle(
+                  AppLocalizations.of(context).mpTitle,
+                  style: const TextStyle(
                     color: AppColors.surface,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-
               const AppAvatar(
                 size: 34,
                 ringColor: AppColors.surface,
@@ -172,731 +192,569 @@ class _MemberPermissionsScreenState extends State<MemberPermissionsScreen> {
     );
   }
 
-  // ============================================================
-  // CONTENT
-  // ============================================================
+  Widget _buildBody() {
+    final l10n = AppLocalizations.of(context);
+    if (_loading) return const SkeletonList(count: 3);
+    final access = _access;
+    if (_failed || access == null) {
+      return Padding(
+        key: const Key('permissions-failed'),
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: Column(
+          children: [
+            Text(
+              l10n.mpLoadFailed,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+              ),
+            ),
+            TextButton(
+              key: const Key('permissions-retry'),
+              onPressed: _load,
+              style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+              child: Text(l10n.hpRetry),
+            ),
+          ],
+        ),
+      );
+    }
+    if (!access.isOwner) {
+      return Padding(
+        key: const Key('permissions-not-owner'),
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: Text(
+          l10n.mpOnlyOwner(access.profileName),
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        ),
+      );
+    }
 
-  Widget _buildContent() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ======================================================
-        // 1. MEMBER PROFILE CARD
-        // ======================================================
-
-        _buildProfileCard(),
-
-        const SizedBox(height: 16),
-
-        // ======================================================
-        // 2. ACCESS LEVEL
-        // ======================================================
-
-        _buildSectionHeader(
-          title: 'ACCESS LEVEL',
-          trailing: _buildRoleDetailsHint(),
-        ),
-
-        const SizedBox(height: 8),
-
-        _buildAccessLevelCard(),
-
-        const SizedBox(height: 16),
-
-        // ======================================================
-        // 3. VISIBILITY TOGGLES
-        // ======================================================
-
-        _buildSectionHeader(
-          title:
-              'WHAT ${_profile.displayName.toUpperCase()} CAN SEE & MANAGE',
-          trailing: Text(
-            '${_categories.length} Categories',
-            style: const TextStyle(
-              color: AppColors.permissionsSecondary,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
-            ),
+        Text(
+          l10n.mpSubtitle(access.profileName),
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
           ),
         ),
-
-        const SizedBox(height: 8),
-
-        _buildVisibilityCard(),
-
         const SizedBox(height: 14),
-
-        // ======================================================
-        // 4. REVOKE ACCESS (danger zone)
-        // ======================================================
-
-        _buildRevokeSection(),
-
-        const SizedBox(height: 16),
-
-        // ======================================================
-        // 5. SAVE PERMISSIONS
-        // ======================================================
-
-        _buildSaveSection(),
+        if (access.members.isEmpty)
+          _buildEmpty(access, l10n)
+        else
+          for (final m in access.members) ...[
+            _buildMemberCard(m, l10n),
+            const SizedBox(height: 12),
+          ],
       ],
     );
   }
 
-  // ============================================================
-  // SECTION HEADER (uppercase label + trailing meta)
-  // ============================================================
-
-  Widget _buildSectionHeader({
-    required String title,
-    required Widget trailing,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: AppColors.permissionsHeader,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.1,
-              ),
-            ),
-          ),
-
-          trailing,
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoleDetailsHint() {
-    return GestureDetector(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Viewer: read-only access · Co-manager: can edit schedules '
-              'and log doses',
-            ),
-          ),
-        );
-      },
-      child: const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.info_outline,
-            size: 14,
-            color: AppColors.permissionsSecondary,
-          ),
-          SizedBox(width: 4),
-          Text(
-            'Role details',
-            style: TextStyle(
-              color: AppColors.permissionsSecondary,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // 1. PROFILE CARD
-  // ============================================================
-
-  Widget _buildProfileCard() {
+  Widget _buildEmpty(ProfileAccess access, AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      key: const Key('permissions-empty'),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.permissionsCardShadow,
-            blurRadius: 20,
-            offset: Offset(0, 4),
-            spreadRadius: -2,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        children: [
+          Text(
+            l10n.mpEmpty(access.profileName),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.mpEmptyHint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextButton.icon(
+            key: const Key('permissions-invite'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const InviteMemberScreen()),
+            ),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+            label: Text(l10n.mpInvite),
           ),
         ],
       ),
-      child: Row(
-        children: [
-          // Avatar + online dot
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              AppAvatar(
-                size: 48,
-                imagePath: _profile.profileImagePath,
-                useSelectedProfileImage: false,
-              ),
+    );
+  }
 
-              Positioned(
-                right: -1,
-                bottom: -1,
-                child: Container(
-                  width: 14,
-                  height: 14,
-                  decoration: const BoxDecoration(
-                    color: AppColors.permissionsBadgeBackground,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.permissionsGreen,
-                      shape: BoxShape.circle,
+  /// "Caregiver" / "Viewer" and what they may do.
+  String _summary(MemberAccess m, AppLocalizations l10n) {
+    final parts = <String>[
+      if (m.role == InviteRole.caregiver && m.editMedications) l10n.invPermEdit,
+      if (m.role == InviteRole.caregiver && m.logDoses) l10n.invPermLog,
+      if (m.health) l10n.invPermHealth,
+    ];
+    if (parts.isEmpty) return l10n.mpReadOnly;
+    return parts.join(' · ');
+  }
+
+  Widget _buildMemberCard(MemberAccess m, AppLocalizations l10n) {
+    final joined = m.joinedAt == null
+        ? null
+        : l10n.mpJoined(DateFormat.yMMMd(l10n.localeName).format(m.joinedAt!));
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: Key('member-${m.uid}'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _edit(m),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 72),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Row(
+            children: [
+              const AppAvatar(size: 44, useSelectedProfileImage: false),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _name(m, l10n),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
+                    Text(
+                      m.role == InviteRole.viewer
+                          ? l10n.invViewer
+                          : l10n.invCaregiver,
+                      style: const TextStyle(
+                        color: AppColors.textTeal,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _summary(m, l10n),
+                      key: Key('member-summary-${m.uid}'),
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                    if (joined != null)
+                      Text(
+                        joined,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.fieldHint,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _SheetResult { saved, removed }
+
+/// The editor of one person's access.
+class _EditSheet extends StatefulWidget {
+  const _EditSheet({
+    required this.member,
+    required this.title,
+    required this.profileName,
+    required this.source,
+    required this.profileId,
+    required this.name,
+  });
+
+  final MemberAccess member;
+  final String title;
+  final String profileName;
+  final PermissionsSource source;
+  final String profileId;
+  final String name;
+
+  @override
+  State<_EditSheet> createState() => _EditSheetState();
+}
+
+class _EditSheetState extends State<_EditSheet> {
+  late MemberAccess _draft = widget.member;
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _save() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    if (_draft.sameAccessAs(widget.member)) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.source.save(widget.profileId, _draft.normalized());
+      if (!mounted) return;
+      Navigator.of(context).pop(_SheetResult.saved);
+    } catch (e) {
+      debugPrint('Permissions: save failed — $e');
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = l10n.mpSaveFailed;
+      });
+    }
+  }
+
+  Future<void> _remove() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.mpRemoveTitle(widget.name)),
+        content: Text(l10n.mpRemoveBody(widget.name, widget.profileName)),
+        actions: [
+          TextButton(
+            key: const Key('member-remove-cancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('member-remove-confirm'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              l10n.mpRemove,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.source.remove(widget.profileId, widget.member.uid);
+      if (!mounted) return;
+      Navigator.of(context).pop(_SheetResult.removed);
+    } catch (e) {
+      debugPrint('Permissions: remove failed — $e');
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = l10n.mpRemoveFailed;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final caregiver = _draft.role == InviteRole.caregiver;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        20,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.title,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 14),
+            _roleCard(
+              key: 'member-role-viewer',
+              title: l10n.invViewer,
+              subtitle: l10n.invViewerSub,
+              selected: !caregiver,
+              onTap: () => setState(
+                () => _draft = _draft.copyWith(role: InviteRole.viewer),
+              ),
+            ),
+            const SizedBox(height: 8),
+            _roleCard(
+              key: 'member-role-caregiver',
+              title: l10n.invCaregiver,
+              subtitle: l10n.invCaregiverSub,
+              selected: caregiver,
+              onTap: () => setState(
+                () => _draft = _draft.copyWith(role: InviteRole.caregiver),
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (caregiver) ...[
+              _switchRow(
+                key: 'member-perm-edit',
+                label: l10n.invPermEdit,
+                value: _draft.editMedications,
+                onChanged: (v) => setState(
+                  () => _draft = _draft.copyWith(editMedications: v),
+                ),
+              ),
+              _switchRow(
+                key: 'member-perm-log',
+                label: l10n.invPermLog,
+                value: _draft.logDoses,
+                onChanged: (v) =>
+                    setState(() => _draft = _draft.copyWith(logDoses: v)),
+              ),
+            ],
+            _switchRow(
+              key: 'member-perm-health',
+              label: l10n.invPermHealth,
+              value: _draft.health,
+              onChanged: (v) =>
+                  setState(() => _draft = _draft.copyWith(health: v)),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _error!,
+                  key: const Key('member-error'),
+                  style: const TextStyle(color: AppColors.error, fontSize: 13),
+                ),
+              ),
+            const SizedBox(height: 14),
+            _primary(
+              key: 'member-save',
+              label: _busy ? l10n.mpSaving : l10n.mpSave,
+              busy: _busy,
+              onTap: _save,
+            ),
+            const SizedBox(height: 6),
+            TextButton.icon(
+              key: const Key('member-remove'),
+              onPressed: _busy ? null : _remove,
+              style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+              icon: const Icon(
+                Icons.person_remove_outlined,
+                color: AppColors.error,
+                size: 18,
+              ),
+              label: Text(
+                l10n.mpRemove,
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _roleCard({
+    required String key,
+    required String title,
+    required String subtitle,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        key: Key(key),
+        borderRadius: BorderRadius.circular(14),
+        onTap: _busy ? null : onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.successBackground : AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? AppColors.formAccent : AppColors.divider,
+              width: selected ? 1.6 : 1.2,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (selected)
+                const Icon(
+                  Icons.check_circle,
+                  color: AppColors.formAccent,
+                  size: 22,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _switchRow({
+    required String key,
+    required String label,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Semantics(
+      container: true,
+      toggled: value,
+      label: label,
+      onTap: _busy ? null : () => onChanged(!value),
+      child: ExcludeSemantics(
+        child: InkWell(
+          key: Key(key),
+          onTap: _busy ? null : () => onChanged(!value),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                Switch(
+                  value: value,
+                  onChanged: _busy ? null : onChanged,
+                  activeThumbColor: AppColors.surface,
+                  activeTrackColor: AppColors.formAccent,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _primary({
+    required String key,
+    required String label,
+    required VoidCallback onTap,
+    bool busy = false,
+  }) {
+    return Semantics(
+      button: true,
+      enabled: !busy,
+      child: InkWell(
+        key: Key(key),
+        borderRadius: BorderRadius.circular(14),
+        onTap: busy ? null : onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: busy
+                ? AppColors.formAccent.withValues(alpha: 0.6)
+                : AppColors.formAccent,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (busy) ...[
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
           ),
-
-          const SizedBox(width: 12),
-
-          // Name + role chip + linked info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _profile.displayName,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.permissionsHeader,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 8),
-
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.permissionsBadgeBackground
-                            .withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        _accessLevel.label.toUpperCase(),
-                        style: const TextStyle(
-                          color: AppColors.permissionsGreen,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 2),
-
-                Text(
-                  _profile.linkedSinceLabel != null
-                      ? 'Linked as: ${_profile.relationship} '
-                          '· since ${_profile.linkedSinceLabel}'
-                      : 'Linked as: ${_profile.relationship}',
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.permissionsSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // 2. ACCESS LEVEL — radio card
-  // ============================================================
-
-  Widget _buildAccessLevelCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.permissionsCardShadow,
-            blurRadius: 20,
-            offset: Offset(0, 4),
-            spreadRadius: -2,
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          _buildRoleRow(AccessLevel.viewer),
-
-          _buildCardDivider(),
-
-          _buildRoleRow(AccessLevel.coManager),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRoleRow(AccessLevel level) {
-    final bool selected = _accessLevel == level;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        setState(() {
-          _accessLevel = level;
-        });
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        level.label,
-                        style: const TextStyle(
-                          color: AppColors.permissionsHeader,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-
-                      if (level == AccessLevel.coManager) ...[
-                        const SizedBox(width: 6),
-                        const Icon(
-                          Icons.verified_user,
-                          size: 16,
-                          color: AppColors.permissionsGreen,
-                        ),
-                      ],
-                    ],
-                  ),
-
-                  const SizedBox(height: 2),
-
-                  Text(
-                    level.description,
-                    style: const TextStyle(
-                      color: AppColors.permissionsSecondary,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 12),
-
-            // Radio circle
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected
-                    ? AppColors.permissionsGreen
-                    : AppColors.permissionsInactiveFill,
-                boxShadow: selected
-                    ? const [
-                        BoxShadow(
-                          color: Color(0x33006F56),
-                          blurRadius: 4,
-                          offset: Offset(0, 1),
-                        ),
-                      ]
-                    : null,
-              ),
-              alignment: Alignment.center,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected
-                      ? AppColors.surface
-                      : AppColors.transparent,
-                ),
-              ),
-            ),
-          ],
         ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // 3. VISIBILITY TOGGLES
-  // ============================================================
-
-  Widget _buildVisibilityCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.permissionsCardShadow,
-            blurRadius: 20,
-            offset: Offset(0, 4),
-            spreadRadius: -2,
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          for (int index = 0; index < _categories.length; index++) ...[
-            if (index > 0) _buildCardDivider(),
-            _buildToggleRow(index),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildToggleRow(int index) {
-    final PermissionCategory category = _categories[index];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          // Icon circle
-          Container(
-            width: 32,
-            height: 32,
-            decoration: const BoxDecoration(
-              color: AppColors.permissionsChipFill,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              category.icon,
-              size: 18,
-              color: AppColors.permissionsSecondary,
-            ),
-          ),
-
-          const SizedBox(width: 12),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  category.title,
-                  style: const TextStyle(
-                    color: AppColors.permissionsHeader,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
-                const SizedBox(height: 2),
-
-                Text(
-                  category.subtitle,
-                  style: const TextStyle(
-                    color: AppColors.permissionsSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          Switch(
-            value: category.isEnabled,
-            activeThumbColor: AppColors.surface,
-            activeTrackColor: AppColors.permissionsGreen,
-            inactiveTrackColor: AppColors.permissionsInactiveFill,
-            inactiveThumbColor: AppColors.surface,
-            onChanged: (value) {
-              setState(() {
-                _categories[index] = category.copyWith(isEnabled: value);
-              });
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // 4. REVOKE ACCESS
-  // ============================================================
-
-  Widget _buildRevokeSection() {
-    return Column(
-      children: [
-        GestureDetector(
-          onTap: _showRevokeDialog,
-          child: Container(
-            height: 56,
-            decoration: BoxDecoration(
-              color: AppColors.permissionsErrorContainer,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x1AF3B7B1),
-                  blurRadius: 10,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.gpp_bad,
-                  size: 20,
-                  color: AppColors.permissionsErrorIcon,
-                ),
-                SizedBox(width: 8),
-                Text(
-                  'Revoke Access',
-                  style: TextStyle(
-                    color: AppColors.permissionsErrorText,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text(
-            '${_profile.displayName} will lose access immediately. '
-            'Dose histories remain securely preserved.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.permissionsSecondary,
-              fontSize: 13,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _showRevokeDialog() async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(
-            "Revoke ${_profile.displayName}'s access?",
-          ),
-          content: const Text(
-            'They will lose access to MedRemind immediately. '
-            'Dose histories remain securely preserved.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop(false);
-              },
-              child: const Text('Cancel'),
-            ),
-
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop(true);
-              },
-              child: const Text(
-                'Revoke',
-                style: TextStyle(
-                  color: AppColors.permissionsErrorIcon,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    // TODO Backend: Firestore par caregiver link revoke karo
-    // (member.isActive = false / permissions doc delete).
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Access revoked. ${_profile.displayName} has been removed '
-          'from active co-managers.',
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // 5. SAVE PERMISSIONS
-  // ============================================================
-
-  Widget _buildSaveSection() {
-    final bool isSaving = _saveState == _SaveState.saving;
-    final bool isSaved = _saveState == _SaveState.saved;
-
-    return Column(
-      children: [
-        GestureDetector(
-          onTap: isSaving ? null : _savePermissions,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            height: 56,
-            decoration: BoxDecoration(
-              color: isSaved
-                  ? AppColors.permissionsGreenDark
-                  : AppColors.permissionsGreen,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x59002C1D),
-                  blurRadius: 24,
-                  offset: Offset(0, 8),
-                  spreadRadius: -4,
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isSaving)
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.surface,
-                    ),
-                  )
-                else
-                  Icon(
-                    isSaved ? Icons.task_alt : Icons.check_circle_outline,
-                    size: 20,
-                    color: AppColors.surface,
-                  ),
-
-                const SizedBox(width: 8),
-
-                Text(
-                  isSaving
-                      ? 'Updating Caregiver...'
-                      : isSaved
-                          ? 'Saved Successfully'
-                          : 'Save Permissions',
-                  style: const TextStyle(
-                    color: AppColors.surface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        // Caregiver audit stamp
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.lock_outline,
-              size: 16,
-              color: AppColors.permissionsSecondary,
-            ),
-            SizedBox(width: 6),
-            Text(
-              'End-to-end encrypted caregiver link',
-              style: TextStyle(
-                color: AppColors.permissionsSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Future<void> _savePermissions() async {
-    setState(() {
-      _saveState = _SaveState.saving;
-    });
-
-    // TODO Backend: accessLevel + categories (id → isEnabled map)
-    // Firestore mein member document par save karo.
-    await Future.delayed(const Duration(milliseconds: 700));
-
-    if (!mounted) return;
-    setState(() {
-      _saveState = _SaveState.saved;
-    });
-
-    await Future.delayed(const Duration(milliseconds: 1500));
-
-    if (!mounted) return;
-    setState(() {
-      _saveState = _SaveState.idle;
-    });
-  }
-
-  // ============================================================
-  // CARD DIVIDER
-  // ============================================================
-
-  Widget _buildCardDivider() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 4),
-      child: Divider(
-        height: 1,
-        thickness: 1,
-        color: AppColors.permissionsChipFill,
       ),
     );
   }

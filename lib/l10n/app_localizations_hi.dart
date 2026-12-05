@@ -6041,4 +6041,111 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get joinDoneButton => 'हो गया';
+
+  @override
+  String get mpTitle => 'अनुमतियाँ';
+
+  @override
+  String mpSubtitle(String name) {
+    return '$name तक पहुँच वाले लोग';
+  }
+
+  @override
+  String mpEmpty(String name) {
+    return '$name तक अभी किसी और की पहुँच नहीं है।';
+  }
+
+  @override
+  String get mpEmptyHint =>
+      'इस प्रोफ़ाइल को साझा करने के लिए किसी को आमंत्रित करें।';
+
+  @override
+  String get mpInvite => 'किसी को आमंत्रित करें';
+
+  @override
+  String get mpMemberFallback => 'सदस्य';
+
+  @override
+  String mpJoined(String date) {
+    return '$date को जुड़े';
+  }
+
+  @override
+  String get mpReadOnly => 'केवल देखने के लिए';
+
+  @override
+  String mpOnlyOwner(String name) {
+    return 'केवल $name का मालिक ही बदल सकता है कि किसके पास पहुँच है।';
+  }
+
+  @override
+  String get mpLoadFailed =>
+      'पहुँच वाले लोग लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String mpEditTitle(String name) {
+    return '$name की पहुँच';
+  }
+
+  @override
+  String get mpSave => 'बदलाव सहेजें';
+
+  @override
+  String get mpSaving => 'सहेजा जा रहा है...';
+
+  @override
+  String get mpSaved => 'पहुँच अपडेट हुई';
+
+  @override
+  String get mpSaveFailed =>
+      'बदलाव सहेजे नहीं जा सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get mpRemove => 'पहुँच हटाएँ';
+
+  @override
+  String mpRemoveTitle(String name) {
+    return '$name को हटाएँ?';
+  }
+
+  @override
+  String mpRemoveBody(String name, String profile) {
+    return '$name की $profile तक पहुँच तुरंत ख़त्म हो जाएगी। जो उन्होंने दर्ज किया वह प्रोफ़ाइल में रहेगा।';
+  }
+
+  @override
+  String mpRemoved(String name) {
+    return '$name की पहुँच अब नहीं है';
+  }
+
+  @override
+  String get mpRemoveFailed =>
+      'पहुँच हटाई नहीं जा सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get leaveAction => 'प्रोफ़ाइल छोड़ें';
+
+  @override
+  String leaveTooltip(String name) {
+    return '$name छोड़ें';
+  }
+
+  @override
+  String leaveTitle(String name) {
+    return '$name छोड़ें?';
+  }
+
+  @override
+  String leaveBody(String name) {
+    return 'आप $name की पहुँच तुरंत खो देंगे। वापस आने के लिए मालिक को आपको दोबारा आमंत्रित करना होगा।';
+  }
+
+  @override
+  String leaveDone(String name) {
+    return 'आपने $name छोड़ दिया';
+  }
+
+  @override
+  String get leaveFailed =>
+      'प्रोफ़ाइल छोड़ी नहीं जा सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
 }

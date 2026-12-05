@@ -6033,4 +6033,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get joinDoneButton => 'تم';
+
+  @override
+  String get mpTitle => 'الأذونات';
+
+  @override
+  String mpSubtitle(String name) {
+    return 'الأشخاص الذين لديهم وصول إلى $name';
+  }
+
+  @override
+  String mpEmpty(String name) {
+    return 'لا أحد آخر لديه وصول إلى $name بعد.';
+  }
+
+  @override
+  String get mpEmptyHint => 'ادعُ شخصًا لمشاركة هذا الملف.';
+
+  @override
+  String get mpInvite => 'دعوة شخص';
+
+  @override
+  String get mpMemberFallback => 'عضو';
+
+  @override
+  String mpJoined(String date) {
+    return 'انضم في $date';
+  }
+
+  @override
+  String get mpReadOnly => 'للقراءة فقط';
+
+  @override
+  String mpOnlyOwner(String name) {
+    return 'فقط مالك $name يمكنه تغيير من لديه وصول.';
+  }
+
+  @override
+  String get mpLoadFailed =>
+      'تعذّر تحميل الأشخاص الذين لديهم وصول. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String mpEditTitle(String name) {
+    return 'وصول $name';
+  }
+
+  @override
+  String get mpSave => 'حفظ التغييرات';
+
+  @override
+  String get mpSaving => 'جارٍ الحفظ...';
+
+  @override
+  String get mpSaved => 'تم تحديث الوصول';
+
+  @override
+  String get mpSaveFailed =>
+      'تعذّر حفظ التغييرات. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get mpRemove => 'إزالة الوصول';
+
+  @override
+  String mpRemoveTitle(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String mpRemoveBody(String name, String profile) {
+    return 'سيفقد $name الوصول إلى $profile فورًا. ما سجّله يبقى في الملف.';
+  }
+
+  @override
+  String mpRemoved(String name) {
+    return 'لم يعد $name يملك وصولًا';
+  }
+
+  @override
+  String get mpRemoveFailed =>
+      'تعذّرت إزالة الوصول. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get leaveAction => 'مغادرة الملف';
+
+  @override
+  String leaveTooltip(String name) {
+    return 'مغادرة $name';
+  }
+
+  @override
+  String leaveTitle(String name) {
+    return 'مغادرة $name؟';
+  }
+
+  @override
+  String leaveBody(String name) {
+    return 'ستفقد الوصول إلى $name فورًا. للعودة، يجب أن يدعوك المالك مرة أخرى.';
+  }
+
+  @override
+  String leaveDone(String name) {
+    return 'غادرت $name';
+  }
+
+  @override
+  String get leaveFailed =>
+      'تعذّرت مغادرة الملف. تحقق من اتصالك وحاول مرة أخرى.';
 }

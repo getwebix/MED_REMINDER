@@ -28,6 +28,15 @@ class FakeProfiles implements ProfilesSource {
   @override
   Future<int?> activeMedicationCount(String profileId) async =>
       counts[profileId];
+
+  Object? leaveError;
+  final left = <String>[];
+
+  @override
+  Future<void> leave(String profileId) async {
+    if (leaveError != null) throw leaveError!;
+    left.add(profileId);
+  }
 }
 
 const me = ManagedProfile(
@@ -187,6 +196,65 @@ void main() {
   testWidgets('no profiles: the empty state', (t) async {
     await open(t, FakeProfiles([]));
     expect(find.text('No profiles yet'), findsOneWidget);
+  });
+
+  group('Leaving a shared profile', () {
+    testWidgets('only a shared profile (not mine, not own) has Leave', (
+      t,
+    ) async {
+      await open(t, FakeProfiles([me, mom, sharedWithMe]));
+      expect(f('profile-leave-dad'), findsOneWidget);
+      expect(f('profile-leave-me'), findsNothing);
+      expect(f('profile-leave-mom'), findsNothing);
+      expect(find.byTooltip('Leave Bilal'), findsOneWidget);
+      expect(
+        t.getSize(f('profile-leave-dad')).height,
+        greaterThanOrEqualTo(44),
+      );
+    });
+
+    testWidgets('asks first, then leaves and says so', (t) async {
+      final fake = FakeProfiles([me, sharedWithMe]);
+      await open(t, fake);
+      await t.tap(f('profile-leave-dad'));
+      await t.pumpAndSettle();
+      await t.tap(f('profile-leave-cancel'));
+      await t.pumpAndSettle();
+      expect(fake.left, isEmpty);
+      await t.tap(f('profile-leave-dad'));
+      await t.pumpAndSettle();
+      await t.tap(f('profile-leave-confirm'));
+      await t.pumpAndSettle();
+      expect(fake.left, ['dad']);
+      expect(find.text('You left Bilal'), findsOneWidget);
+    });
+
+    testWidgets('leaving the profile on screen goes back to my own', (t) async {
+      await ProfileController.instance.selectProfile(
+        memberId: 'dad',
+        displayName: 'Bilal',
+      );
+      final fake = FakeProfiles([me, sharedWithMe]);
+      await open(t, fake);
+      await t.tap(f('profile-leave-dad'));
+      await t.pumpAndSettle();
+      await t.tap(f('profile-leave-confirm'));
+      await t.pumpAndSettle();
+      expect(ProfileController.instance.memberId, 'me');
+    });
+
+    testWidgets('a failed leave says so plainly', (t) async {
+      final fake = FakeProfiles([me, sharedWithMe])
+        ..leaveError = StateError('boom');
+      await open(t, fake);
+      await t.tap(f('profile-leave-dad'));
+      await t.pumpAndSettle();
+      await t.tap(f('profile-leave-confirm'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Could not leave'), findsOneWidget);
+      expect(find.textContaining('boom'), findsNothing);
+      expect(fake.left, isEmpty);
+    });
   });
 
   testWidgets('there is a way to join with a code', (t) async {

@@ -10405,6 +10405,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get joinDoneButton;
+
+  /// No description provided for @mpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get mpTitle;
+
+  /// No description provided for @mpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'People who have access to {name}'**
+  String mpSubtitle(String name);
+
+  /// No description provided for @mpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else has access to {name} yet.'**
+  String mpEmpty(String name);
+
+  /// No description provided for @mpEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone to share this profile.'**
+  String get mpEmptyHint;
+
+  /// No description provided for @mpInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get mpInvite;
+
+  /// No description provided for @mpMemberFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get mpMemberFallback;
+
+  /// No description provided for @mpJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String mpJoined(String date);
+
+  /// No description provided for @mpReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get mpReadOnly;
+
+  /// No description provided for @mpOnlyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner of {name} can change who has access.'**
+  String mpOnlyOwner(String name);
+
+  /// No description provided for @mpLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the people who have access. Check your connection and try again.'**
+  String get mpLoadFailed;
+
+  /// No description provided for @mpEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access for {name}'**
+  String mpEditTitle(String name);
+
+  /// No description provided for @mpSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get mpSave;
+
+  /// No description provided for @mpSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get mpSaving;
+
+  /// No description provided for @mpSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Access updated'**
+  String get mpSaved;
+
+  /// No description provided for @mpSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the changes. Check your connection and try again.'**
+  String get mpSaveFailed;
+
+  /// No description provided for @mpRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove access'**
+  String get mpRemove;
+
+  /// No description provided for @mpRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String mpRemoveTitle(String name);
+
+  /// No description provided for @mpRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will lose access to {profile} immediately. What they recorded stays in the profile.'**
+  String mpRemoveBody(String name, String profile);
+
+  /// No description provided for @mpRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} no longer has access'**
+  String mpRemoved(String name);
+
+  /// No description provided for @mpRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove access. Check your connection and try again.'**
+  String get mpRemoveFailed;
+
+  /// No description provided for @leaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave profile'**
+  String get leaveAction;
+
+  /// No description provided for @leaveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {name}'**
+  String leaveTooltip(String name);
+
+  /// No description provided for @leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {name}?'**
+  String leaveTitle(String name);
+
+  /// No description provided for @leaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will lose access to {name} right away. To come back, the owner has to invite you again.'**
+  String leaveBody(String name);
+
+  /// No description provided for @leaveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You left {name}'**
+  String leaveDone(String name);
+
+  /// No description provided for @leaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not leave the profile. Check your connection and try again.'**
+  String get leaveFailed;
 }
 
 class _AppLocalizationsDelegate

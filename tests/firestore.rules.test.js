@@ -420,10 +420,13 @@ describe("Owner Profile Update Security — M0", () => {
     );
   });
 
-  test("Owner cannot modify roles directly", async () => {
+  // Spark (no Cloud Function): the owner now changes roles and permissions of
+  // EXISTING members from the app (rules: validOwnerMemberChange). Adding
+  // people is still impossible without an invite (next test).
+  test("Owner can change an existing member's role", async () => {
     const db = testEnv.authenticatedContext("owner123").firestore();
 
-    await assertFails(
+    await assertSucceeds(
       updateDoc(doc(db, "profiles", "profile1"), {
         "roles.viewer123": "caregiver",
       })
@@ -450,10 +453,10 @@ describe("Owner Profile Update Security — M0", () => {
     );
   });
 
-  test("Owner cannot grant medication permission directly", async () => {
+  test("Owner can grant an existing member a medication permission", async () => {
     const db = testEnv.authenticatedContext("owner123").firestore();
 
-    await assertFails(
+    await assertSucceeds(
       updateDoc(doc(db, "profiles", "profile1"), {
         "permissions.viewer123.editMedications": true,
       })

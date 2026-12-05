@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -43,6 +44,9 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
   /// One medicine-count read per profile (kept, so a rebuild does not read
   /// again).
   final Map<String, Future<int?>> _counts = {};
+
+  /// The profiles of the last list shown.
+  List<ManagedProfile> _latest = const [];
 
   String? get _activeMemberId => ProfileController.instance.memberId;
 
@@ -171,6 +175,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
       stream: _profilesStream,
       builder: (context, snapshot) {
         final profiles = snapshot.data;
+        if (profiles != null) _latest = profiles;
         final waiting =
             snapshot.connectionState == ConnectionState.waiting &&
             profiles == null;
@@ -302,7 +307,10 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                       ],
                     ),
                   ),
-                  if (profile.isOwner) _buildPermissionsButton(profile),
+                  if (profile.isOwner)
+                    _buildPermissionsButton(profile)
+                  else if (!profile.isSelf)
+                    _buildLeaveButton(profile),
                 ],
               ),
             ),
@@ -349,18 +357,80 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     );
   }
 
+  Widget _buildLeaveButton(ManagedProfile profile) {
+    final l10n = AppLocalizations.of(context);
+    return IconButton(
+      key: Key('profile-leave-${profile.memberId}'),
+      tooltip: l10n.leaveTooltip(profile.displayName),
+      onPressed: () => _leave(profile),
+      style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+      icon: const Icon(
+        Icons.logout_rounded,
+        size: 20,
+        color: AppColors.textSecondary,
+      ),
+    );
+  }
+
+  Future<void> _leave(ManagedProfile profile) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.leaveTitle(profile.displayName)),
+        content: Text(l10n.leaveBody(profile.displayName)),
+        actions: [
+          TextButton(
+            key: const Key('profile-leave-cancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('profile-leave-confirm'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              l10n.leaveAction,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    try {
+      await _source.leave(profile.memberId);
+    } catch (e) {
+      debugPrint('Profiles: leave failed — $e');
+      if (!mounted) return;
+      _showMessage(l10n.leaveFailed);
+      return;
+    }
+    if (!mounted) return;
+    _counts.remove(profile.memberId);
+    // Leaving the profile that is on screen: go back to the user's own.
+    if (_activeMemberId == profile.memberId) {
+      final own = _latest.where((p) => p.isSelf).firstOrNull;
+      if (own != null) {
+        await ProfileController.instance.selectProfile(
+          memberId: own.memberId,
+          displayName: own.displayName,
+          profileImagePath: own.imagePath,
+        );
+      }
+    }
+    if (!mounted) return;
+    _showMessage(l10n.leaveDone(profile.displayName));
+  }
+
   void _openMemberPermissions(ManagedProfile profile) {
     Navigator.of(context).push(
       MaterialPageRoute<bool>(
         builder: (_) => MemberPermissionsScreen(
-          memberId: profile.memberId,
-          memberDisplayName: profile.displayName,
-          memberRelationship: RelationshipTexts.of(
-            AppLocalizations.of(context),
-            stored: profile.relationship,
-            isSelf: profile.isSelf,
-          ),
-          memberProfileImagePath: profile.imagePath,
+          profileId: profile.memberId,
+          profileName: profile.displayName,
         ),
       ),
     );

@@ -2960,5 +2960,92 @@
     }
   },
   "joinOpen": "Open this profile",
-  "joinDoneButton": "Done"
+  "joinDoneButton": "Done",
+  "mpTitle": "Permissions",
+  "mpSubtitle": "People who have access to {name}",
+  "@mpSubtitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "mpEmpty": "Nobody else has access to {name} yet.",
+  "@mpEmpty": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "mpEmptyHint": "Invite someone to share this profile.",
+  "mpInvite": "Invite someone",
+  "mpMemberFallback": "Member",
+  "mpJoined": "Joined {date}",
+  "@mpJoined": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "mpReadOnly": "Read-only",
+  "mpOnlyOwner": "Only the owner of {name} can change who has access.",
+  "@mpOnlyOwner": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "mpLoadFailed": "Could not load the people who have access. Check your connection and try again.",
+  "mpEditTitle": "Access for {name}",
+  "@mpEditTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "mpSave": "Save changes",
+  "mpSaving": "Saving...",
+  "mpSaved": "Access updated",
+  "mpSaveFailed": "Could not save the changes. Check your connection and try again.",
+  "mpRemove": "Remove access",
+  "mpRemoveTitle": "Remove {name}?",
+  "@mpRemoveTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "mpRemoveBody": "{name} will lose access to {profile} immediately. What they recorded stays in the profile.",
+  "@mpRemoveBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "profile": {"type": "String"}
+    }
+  },
+  "mpRemoved": "{name} no longer has access",
+  "@mpRemoved": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "mpRemoveFailed": "Could not remove access. Check your connection and try again.",
+  "leaveAction": "Leave profile",
+  "leaveTooltip": "Leave {name}",
+  "@leaveTooltip": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "leaveTitle": "Leave {name}?",
+  "@leaveTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "leaveBody": "You will lose access to {name} right away. To come back, the owner has to invite you again.",
+  "@leaveBody": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "leaveDone": "You left {name}",
+  "@leaveDone": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "leaveFailed": "Could not leave the profile. Check your connection and try again."
 }

@@ -6102,4 +6102,110 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get joinDoneButton => 'Listo';
+
+  @override
+  String get mpTitle => 'Permisos';
+
+  @override
+  String mpSubtitle(String name) {
+    return 'Personas con acceso a $name';
+  }
+
+  @override
+  String mpEmpty(String name) {
+    return 'Nadie más tiene acceso a $name todavía.';
+  }
+
+  @override
+  String get mpEmptyHint => 'Invita a alguien para compartir este perfil.';
+
+  @override
+  String get mpInvite => 'Invitar a alguien';
+
+  @override
+  String get mpMemberFallback => 'Miembro';
+
+  @override
+  String mpJoined(String date) {
+    return 'Se unió el $date';
+  }
+
+  @override
+  String get mpReadOnly => 'Solo lectura';
+
+  @override
+  String mpOnlyOwner(String name) {
+    return 'Solo el propietario de $name puede cambiar quién tiene acceso.';
+  }
+
+  @override
+  String get mpLoadFailed =>
+      'No se pudo cargar a las personas con acceso. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String mpEditTitle(String name) {
+    return 'Acceso de $name';
+  }
+
+  @override
+  String get mpSave => 'Guardar cambios';
+
+  @override
+  String get mpSaving => 'Guardando...';
+
+  @override
+  String get mpSaved => 'Acceso actualizado';
+
+  @override
+  String get mpSaveFailed =>
+      'No se pudieron guardar los cambios. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get mpRemove => 'Quitar acceso';
+
+  @override
+  String mpRemoveTitle(String name) {
+    return '¿Quitar a $name?';
+  }
+
+  @override
+  String mpRemoveBody(String name, String profile) {
+    return '$name perderá el acceso a $profile de inmediato. Lo que registró permanece en el perfil.';
+  }
+
+  @override
+  String mpRemoved(String name) {
+    return '$name ya no tiene acceso';
+  }
+
+  @override
+  String get mpRemoveFailed =>
+      'No se pudo quitar el acceso. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get leaveAction => 'Salir del perfil';
+
+  @override
+  String leaveTooltip(String name) {
+    return 'Salir de $name';
+  }
+
+  @override
+  String leaveTitle(String name) {
+    return '¿Salir de $name?';
+  }
+
+  @override
+  String leaveBody(String name) {
+    return 'Perderás el acceso a $name de inmediato. Para volver, el propietario tiene que invitarte de nuevo.';
+  }
+
+  @override
+  String leaveDone(String name) {
+    return 'Saliste de $name';
+  }
+
+  @override
+  String get leaveFailed =>
+      'No se pudo salir del perfil. Revisa tu conexión e inténtalo de nuevo.';
 }

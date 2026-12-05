@@ -528,3 +528,160 @@ describe("Creating a dependent profile (as the app does)", () => {
     );
   });
 });
+
+describe("The owner manages members", () => {
+  // p1 with the owner and two people who joined: cg (caregiver, health) and vw.
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), "profiles", "p1"), {
+        memberUids: ["owner1", "cg", "vw"],
+        healthUids: ["owner1", "cg"],
+        roles: { owner1: "owner", cg: "caregiver", vw: "viewer" },
+        permissions: {
+          cg: { editMedications: true, logDoses: true },
+          vw: { editMedications: false, logDoses: false },
+        },
+      });
+    });
+  });
+
+  const p1 = (db) => doc(db, "profiles", "p1");
+  const { arrayRemove, deleteField } = require("firebase/firestore");
+
+  test("the owner can change a member's role and permissions", async () => {
+    await assertSucceeds(
+      updateDoc(p1(dbOf("owner1")), {
+        "roles.vw": "caregiver",
+        "permissions.vw": { editMedications: false, logDoses: true },
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
+
+  test("the owner can give and take back health access", async () => {
+    await assertSucceeds(
+      updateDoc(p1(dbOf("owner1")), {
+        healthUids: arrayUnion("vw"),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(
+      updateDoc(p1(dbOf("owner1")), {
+        healthUids: arrayRemove("cg"),
+        updatedAt: serverTimestamp(),
+      })
+    );
+  });
+
+  test("the owner can remove a member completely", async () => {
+    await assertSucceeds(
+      updateDoc(p1(dbOf("owner1")), {
+        memberUids: arrayRemove("cg"),
+        healthUids: arrayRemove("cg"),
+        "roles.cg": deleteField(),
+        "permissions.cg": deleteField(),
+        updatedAt: serverTimestamp(),
+      })
+    );
+    await assertFails(getDoc(p1(dbOf("cg"))));
+  });
+
+  test("removing but leaving the role entry is refused", async () => {
+    await assertFails(
+      updateDoc(p1(dbOf("owner1")), {
+        memberUids: arrayRemove("cg"),
+        healthUids: arrayRemove("cg"),
+        "permissions.cg": deleteField(),
+      })
+    );
+  });
+
+  test("health access for someone who is not a member is refused", async () => {
+    await assertFails(
+      updateDoc(p1(dbOf("owner1")), { healthUids: arrayUnion("stranger") })
+    );
+  });
+
+  test("the owner cannot add a member directly (only invites add people)", async () => {
+    await assertFails(
+      updateDoc(p1(dbOf("owner1")), {
+        memberUids: arrayUnion("friend"),
+        "roles.friend": "caregiver",
+      })
+    );
+  });
+
+  test("the owner cannot remove or demote themself", async () => {
+    await assertFails(
+      updateDoc(p1(dbOf("owner1")), {
+        memberUids: arrayRemove("owner1"),
+        "roles.owner1": deleteField(),
+      })
+    );
+    await assertFails(updateDoc(p1(dbOf("owner1")), { "roles.owner1": "viewer" }));
+    await assertFails(
+      updateDoc(p1(dbOf("owner1")), { healthUids: arrayRemove("owner1") })
+    );
+  });
+
+  test("the owner cannot hand the profile to somebody else this way", async () => {
+    await assertFails(updateDoc(p1(dbOf("owner1")), { ownerUid: "cg" }));
+  });
+
+  test("an unknown role is refused", async () => {
+    await assertFails(updateDoc(p1(dbOf("owner1")), { "roles.vw": "admin" }));
+  });
+
+  test("a member cannot change roles, permissions or other members", async () => {
+    await assertFails(
+      updateDoc(p1(dbOf("cg")), {
+        "permissions.cg": { editMedications: true, logDoses: true, admin: true },
+        "roles.cg": "owner",
+      })
+    );
+    await assertFails(updateDoc(p1(dbOf("vw")), { "roles.vw": "caregiver" }));
+    await assertFails(
+      updateDoc(p1(dbOf("cg")), {
+        memberUids: arrayRemove("vw"),
+        "roles.vw": deleteField(),
+        "permissions.vw": deleteField(),
+      })
+    );
+  });
+
+  test("a stranger cannot change anything", async () => {
+    await assertFails(updateDoc(p1(dbOf("stranger")), { "roles.vw": "caregiver" }));
+  });
+});
+
+describe("Who joined (the claim keeps the name)", () => {
+  test("the claim may carry the person's name, 100 characters at most", async () => {
+    const db = dbOf("u2");
+    await assertSucceeds(
+      setDoc(doc(db, "profiles", "p1", "inviteClaims", "u2"), {
+        code: CODE,
+        createdAt: serverTimestamp(),
+        displayName: "Bilal",
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, "profiles", "p1", "inviteClaims", "u2"), {
+        code: CODE,
+        createdAt: serverTimestamp(),
+        displayName: "x".repeat(101),
+      })
+    );
+  });
+
+  test("the owner can read the claim (to show who joined); a stranger cannot", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "profiles", "p1", "inviteClaims", "u2"), {
+        code: CODE,
+        createdAt: new Date(),
+        displayName: "Bilal",
+      });
+    });
+    await assertSucceeds(getDoc(doc(dbOf("owner1"), "profiles", "p1", "inviteClaims", "u2")));
+    await assertFails(getDoc(doc(dbOf("stranger"), "profiles", "p1", "inviteClaims", "u2")));
+  });
+});
