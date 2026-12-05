@@ -5659,4 +5659,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get doctorsAppointmentsUnknown =>
       'Ouvrez la liste pour voir vos rendez-vous';
+
+  @override
+  String get apptRemindersOff =>
+      'Rendez-vous enregistré, mais les notifications sont désactivées sur ce téléphone : ses rappels ne sonneront pas. Activez-les dans les réglages du téléphone.';
+
+  @override
+  String get apptRemindersFailed =>
+      'Rendez-vous enregistré, mais ses rappels n\'ont pas pu être programmés sur ce téléphone.';
+
+  @override
+  String get apptRemindersPassed =>
+      'Rendez-vous enregistré. Les heures de rappel choisies sont déjà passées : aucun rappel n\'a été programmé.';
 }

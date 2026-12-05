@@ -5570,4 +5570,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get doctorsAppointmentsUnknown => 'افتح القائمة لعرض مواعيدك';
+
+  @override
+  String get apptRemindersOff =>
+      'تم حفظ الموعد، لكن الإشعارات متوقفة على هذا الهاتف، لذا لن تصدر تذكيراته أي صوت. فعّلها من إعدادات الهاتف.';
+
+  @override
+  String get apptRemindersFailed =>
+      'تم حفظ الموعد، لكن تعذّر ضبط تذكيراته على هذا الهاتف.';
+
+  @override
+  String get apptRemindersPassed =>
+      'تم حفظ الموعد. أوقات التذكير التي اخترتها انقضت بالفعل، لذا لم يُضبط أي تذكير.';
 }

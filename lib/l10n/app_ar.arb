@@ -1600,5 +1600,8 @@
   "sideEffectsNoteSaved": "تم حفظ الملاحظة",
   "addSymptomMedsLoadFailed": "تعذّر تحميل أدويتك. تحقق من اتصالك وحاول مرة أخرى.",
   "doctorsCall": "الاتصال بـ {name}",
-  "doctorsAppointmentsUnknown": "افتح القائمة لعرض مواعيدك"
+  "doctorsAppointmentsUnknown": "افتح القائمة لعرض مواعيدك",
+  "apptRemindersOff": "تم حفظ الموعد، لكن الإشعارات متوقفة على هذا الهاتف، لذا لن تصدر تذكيراته أي صوت. فعّلها من إعدادات الهاتف.",
+  "apptRemindersFailed": "تم حفظ الموعد، لكن تعذّر ضبط تذكيراته على هذا الهاتف.",
+  "apptRemindersPassed": "تم حفظ الموعد. أوقات التذكير التي اخترتها انقضت بالفعل، لذا لم يُضبط أي تذكير."
 }

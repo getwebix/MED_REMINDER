@@ -1600,5 +1600,8 @@
   "sideEffectsNoteSaved": "Note enregistrée",
   "addSymptomMedsLoadFailed": "Impossible de charger vos médicaments. Vérifiez votre connexion et réessayez.",
   "doctorsCall": "Appeler {name}",
-  "doctorsAppointmentsUnknown": "Ouvrez la liste pour voir vos rendez-vous"
+  "doctorsAppointmentsUnknown": "Ouvrez la liste pour voir vos rendez-vous",
+  "apptRemindersOff": "Rendez-vous enregistré, mais les notifications sont désactivées sur ce téléphone : ses rappels ne sonneront pas. Activez-les dans les réglages du téléphone.",
+  "apptRemindersFailed": "Rendez-vous enregistré, mais ses rappels n'ont pas pu être programmés sur ce téléphone.",
+  "apptRemindersPassed": "Rendez-vous enregistré. Les heures de rappel choisies sont déjà passées : aucun rappel n'a été programmé."
 }

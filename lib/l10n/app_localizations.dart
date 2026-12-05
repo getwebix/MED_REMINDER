@@ -9613,6 +9613,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the list to see your appointments'**
   String get doctorsAppointmentsUnknown;
+
+  /// No description provided for @apptRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment saved, but notifications are turned off on this phone, so its reminders will not sound. Turn them on in your phone settings.'**
+  String get apptRemindersOff;
+
+  /// No description provided for @apptRemindersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment saved, but its reminders could not be set on this phone.'**
+  String get apptRemindersFailed;
+
+  /// No description provided for @apptRemindersPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment saved. The reminder times you chose have already passed, so no reminder was set.'**
+  String get apptRemindersPassed;
 }
 
 class _AppLocalizationsDelegate

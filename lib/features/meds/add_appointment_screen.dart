@@ -12,8 +12,7 @@ import '../../core/profile/profile_controller.dart';
 import '../../core/services/appointment_reminders.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
-import '../../repositories/firebase_appointment_repository.dart';
-import '../../repositories/firebase_prescriber_repository.dart';
+import 'appointment_form_source.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
 import '../../widgets/pro_gate_widgets.dart';
@@ -21,30 +20,62 @@ import '../../widgets/pro_gate_widgets.dart';
 /// What happened on the Add / Edit Appointment screen (returned to the list).
 enum AppointmentFormResult { added, updated, deleted }
 
-/// ============================================================
-/// ADD / EDIT APPOINTMENT — M16 step 5
+/// What the form hands back to the list: what happened, whether it was only
+/// kept on the phone for now (offline), and what came of the reminders.
+class AppointmentFormOutcome {
+  const AppointmentFormOutcome(
+    this.result, {
+    this.savedOffline = false,
+    this.reminders,
+    this.hadReminderWish = false,
+  });
+
+  final AppointmentFormResult result;
+
+  /// Saved on this phone only; it is sent when the connection is back.
+  final bool savedOffline;
+
+  /// Null when no reminders were set (a delete).
+  final ReminderStatus? reminders;
+
+  /// At least one reminder time had been chosen.
+  final bool hadReminderWish;
+}
+
+/// Add / Edit Appointment: saves to Firestore (profiles/{pid}/appointments)
+/// and sets the reminders on this phone (Spark has no Cloud Tasks). Pass
+/// [existing] to edit: the reminders are replaced and Delete is offered.
 ///
-/// Saves to Firestore (profiles/{pid}/appointments) and sets the reminders on
-/// this phone (flutter_local_notifications; Spark has no Cloud Tasks).
-/// Pass [existing] to edit: the reminders are replaced and Delete is offered.
-///
-/// Appointments are for the selected profile (ProfileController.memberId);
-/// the doctor is optional.
-/// ============================================================
+/// [source], [profileId] and [clock] are for tests (null = Firestore, the
+/// selected profile and the real time).
 class AddAppointmentScreen extends StatefulWidget {
-  const AddAppointmentScreen({super.key, this.existing});
+  const AddAppointmentScreen({
+    super.key,
+    this.existing,
+    this.source,
+    this.profileId,
+    this.clock,
+  });
 
   final Appointment? existing;
+  final AppointmentFormSource? source;
+  final String? profileId;
+  final DateTime Function()? clock;
 
   @override
   State<AddAppointmentScreen> createState() => _AddAppointmentScreenState();
 }
 
 class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
+  late final AppointmentFormSource _source =
+      widget.source ?? FirebaseAppointmentFormSource();
+
   bool get _isEdit => widget.existing != null;
 
+  DateTime get _now => widget.clock?.call() ?? DateTime.now();
+
   String? get _memberId {
-    final id = ProfileController.instance.memberId;
+    final id = widget.profileId ?? ProfileController.instance.memberId;
     return (id == null || id.isEmpty) ? null : id;
   }
 
@@ -66,8 +97,12 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
   bool _isSaving = false;
 
-  static DateTime _defaultDateTime() {
-    final target = DateTime.now().add(const Duration(days: 7));
+  // Inline errors under the fields (null = none).
+  String? _dateError;
+  String? _remindersError;
+
+  DateTime _defaultDateTime() {
+    final target = _now.add(const Duration(days: 7));
     return DateTime(target.year, target.month, target.day, 10, 30);
   }
 
@@ -102,7 +137,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
     final memberId = _memberId;
     if (memberId == null) return;
     try {
-      final list = await FirebasePrescriberRepository.instance.list(memberId);
+      final list = await _source.doctors(memberId);
       if (!mounted) return;
       setState(() {
         _doctors = list;
@@ -117,7 +152,8 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           _selectedDoctorId = list.first.id;
         }
       });
-    } catch (_) {
+    } catch (e) {
+      debugPrint('AddAppointment: doctors not read — $e');
       if (!mounted) return;
       setState(() => _doctorsFailed = true);
     }
@@ -154,23 +190,32 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
     _ => l10n.apptOffsetCustom(minutes),
   };
 
-  String? _formError(AppLocalizations l10n) {
+  /// Checks the form and shows the problems under the fields. True when fine.
+  bool _validate(AppLocalizations l10n) {
     final errors = AppointmentValidator.validate(
       startsAt: _selectedDateTime,
       location: _locationController.text,
       notes: _notesController.text,
       reminderOffsets: _offsets.toList(),
       requireFuture: !_isEdit,
+      now: _now,
     );
-    if (errors.contains(AppointmentError.startsAtInPast)) {
-      return l10n.apptErrFuture;
-    }
-    if (errors.contains(AppointmentError.locationTooLong) ||
-        errors.contains(AppointmentError.notesTooLong)) {
-      return l10n.apptErrTooLong;
-    }
-    if (errors.isNotEmpty) return l10n.apptErrReminders;
-    return null;
+    setState(() {
+      _dateError = errors.contains(AppointmentError.startsAtInPast)
+          ? l10n.apptErrFuture
+          : null;
+      // Location and notes cannot be too long: their inputs stop at the limit.
+      _remindersError =
+          errors.any(
+            (e) =>
+                e == AppointmentError.offsetsTooMany ||
+                e == AppointmentError.offsetInvalid ||
+                e == AppointmentError.offsetDuplicate,
+          )
+          ? l10n.apptErrReminders
+          : null;
+    });
+    return errors.isEmpty;
   }
 
   // ============================================================
@@ -189,7 +234,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   // ============================================================
 
   Future<void> _pickDateTime() async {
-    final now = DateTime.now();
+    final now = _now;
     final today = DateTime(now.year, now.month, now.day);
 
     // Editing an old appointment may keep its past date.
@@ -227,6 +272,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         time.hour,
         time.minute,
       );
+      _dateError = null;
     });
   }
 
@@ -351,7 +397,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           doctor.initials,
           style: const TextStyle(
             color: AppColors.textTeal,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -368,7 +414,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           ? null
           : Text(
               doctor.specialty!,
-              style: const TextStyle(color: AppColors.textTeal, fontSize: 10),
+              style: const TextStyle(color: AppColors.textTeal, fontSize: 11),
             ),
       trailing: selected
           ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
@@ -393,12 +439,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       _showMessage(l10n.vitalsErrNoProfile);
       return;
     }
-
-    final problem = _formError(l10n);
-    if (problem != null) {
-      _showMessage(problem);
-      return;
-    }
+    if (!_validate(l10n)) return;
 
     final draft = Appointment(
       id: widget.existing?.id ?? '',
@@ -410,33 +451,35 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       reminderOffsets: Appointment.normalizeOffsets(_offsets.toList()),
     );
 
-    if (!await ensureProForWrite(context, memberId)) return;
-    if (!mounted) return;
-
     setState(() => _isSaving = true);
 
-    final repo = FirebaseAppointmentRepository.instance;
-    Appointment saved;
+    // The plan decides first. When it cannot be read the save is tried
+    // anyway: the server's rules have the last word.
     try {
-      if (_isEdit) {
-        await queuedWrite(() => repo.update(memberId, draft));
-        saved = draft;
-      } else {
-        // The id is made on the phone, so a save that is still waiting for
-        // the connection can be used (reminders) right away.
-        final id = repo.newId(memberId);
-        await queuedWrite(() => repo.add(memberId, draft, id: id));
-        saved = Appointment(
-          id: id,
-          startsAt: draft.startsAt,
-          prescriberId: draft.prescriberId,
-          type: draft.type,
-          location: draft.location,
-          notes: draft.notes,
-          reminderOffsets: Appointment.normalizeOffsets(draft.reminderOffsets),
-        );
+      if (!await _source.canWrite(memberId)) {
+        if (!mounted) return;
+        setState(() => _isSaving = false);
+        await showProRequiredDialog(context);
+        return;
       }
     } catch (e) {
+      debugPrint('AddAppointment: plan not read — $e');
+    }
+    if (!mounted) return;
+
+    Appointment saved;
+    var queued = false;
+    try {
+      if (_isEdit) {
+        queued = await _source.update(memberId, draft) == SaveOutcome.queued;
+        saved = draft;
+      } else {
+        final r = await _source.add(memberId, draft);
+        queued = r.outcome == SaveOutcome.queued;
+        saved = r.saved;
+      }
+    } catch (e) {
+      debugPrint('AddAppointment: save failed — $e');
       if (!mounted) return;
       setState(() => _isSaving = false);
       if (isProDenied(e)) {
@@ -447,8 +490,9 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       return;
     }
 
-    // Reminders on this phone. Never blocks or undoes the saved appointment.
-    await AppointmentReminders.instance.schedule(
+    // Reminders on this phone. Never blocks or undoes the saved appointment;
+    // the list tells the user when they will not sound.
+    final reminders = await _source.setReminders(
       memberId,
       saved,
       doctorName: _selectedDoctor?.name,
@@ -456,7 +500,12 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
     if (!mounted) return;
     Navigator.of(context).pop(
-      _isEdit ? AppointmentFormResult.updated : AppointmentFormResult.added,
+      AppointmentFormOutcome(
+        _isEdit ? AppointmentFormResult.updated : AppointmentFormResult.added,
+        savedOffline: queued,
+        reminders: reminders,
+        hadReminderWish: _offsets.isNotEmpty,
+      ),
     );
   }
 
@@ -473,10 +522,14 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         content: Text(l10n.apptDeleteBody),
         actions: [
           TextButton(
+            key: const Key('appointment-delete-cancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.cancel),
           ),
           TextButton(
+            key: const Key('appointment-delete-confirm'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
               l10n.apptDeleteAction,
@@ -489,24 +542,27 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
     if (ok != true || !mounted) return;
 
     setState(() => _isSaving = true);
+    var queued = false;
     try {
-      await queuedWrite(
-        () => FirebaseAppointmentRepository.instance.delete(
-          memberId,
-          existing.id,
-        ),
-      );
-    } catch (_) {
+      queued =
+          await _source.delete(memberId, existing.id) == SaveOutcome.queued;
+    } catch (e) {
+      debugPrint('AddAppointment: delete failed — $e');
       if (!mounted) return;
       setState(() => _isSaving = false);
       _showMessage(l10n.apptDeleteFailed);
       return;
     }
 
-    await AppointmentReminders.instance.cancel(existing);
+    await _source.cancelReminders(existing);
 
     if (!mounted) return;
-    Navigator.of(context).pop(AppointmentFormResult.deleted);
+    Navigator.of(context).pop(
+      AppointmentFormOutcome(
+        AppointmentFormResult.deleted,
+        savedOffline: queued,
+      ),
+    );
   }
 
   // ============================================================
@@ -569,9 +625,9 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           child: Row(
             children: [
               IconButton(
-                onPressed: () {
-                  Navigator.of(context).maybePop();
-                },
+                key: const Key('add-appointment-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.surface,
@@ -618,7 +674,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
           l10n.apptDetailsSection,
           style: const TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.1,
           ),
@@ -656,7 +712,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
             const Spacer(),
             Text(
               l10n.apptOptional,
-              style: const TextStyle(color: AppColors.textTeal, fontSize: 9),
+              style: const TextStyle(color: AppColors.textTeal, fontSize: 11),
             ),
           ],
         ),
@@ -669,10 +725,19 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         const SizedBox(height: 2),
         Text(
           l10n.apptRemindersSubtitle,
-          style: const TextStyle(color: AppColors.textTeal, fontSize: 10),
+          style: const TextStyle(color: AppColors.textTeal, fontSize: 11),
         ),
         const SizedBox(height: 8),
         _buildReminderChips(l10n),
+        if (_remindersError != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, left: 4),
+            child: Text(
+              _remindersError!,
+              key: const Key('add-appointment-reminders-error'),
+              style: const TextStyle(color: AppColors.error, fontSize: 12),
+            ),
+          ),
 
         const SizedBox(height: 14),
 
@@ -680,45 +745,55 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
         const SizedBox(height: 20),
 
-        SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            onPressed: _isSaving ? null : _saveAppointment,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryDark,
-              foregroundColor: AppColors.surface,
-              disabledBackgroundColor: AppColors.primaryDark.withValues(
-                alpha: 0.65,
-              ),
-              elevation: 4,
-              shadowColor: AppColors.primaryDark.withValues(alpha: 0.25),
-              shape: RoundedRectangleBorder(
+        Semantics(
+          button: true,
+          enabled: !_isSaving,
+          child: InkWell(
+            key: const Key('add-appointment-save'),
+            borderRadius: BorderRadius.circular(11),
+            onTap: _isSaving ? null : _saveAppointment,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 52),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: _isSaving
+                    ? AppColors.primaryDark.withValues(alpha: 0.65)
+                    : AppColors.primaryDark,
                 borderRadius: BorderRadius.circular(11),
               ),
-            ),
-            child: _isSaving
-                ? const SizedBox(
-                    width: 21,
-                    height: 21,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.surface,
-                    ),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.check_circle_outline, size: 17),
-                      const SizedBox(width: 7),
-                      Text(
-                        l10n.apptSave,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
+              child: _isSaving
+                  ? const SizedBox(
+                      width: 21,
+                      height: 21,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.surface,
                       ),
-                    ],
-                  ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.check_circle_outline,
+                          size: 17,
+                          color: AppColors.surface,
+                        ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            l10n.apptSave,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.surface,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
           ),
         ),
 
@@ -726,16 +801,14 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
         Center(
           child: TextButton(
-            onPressed: _isSaving
-                ? null
-                : () {
-                    Navigator.of(context).pop();
-                  },
+            key: const Key('add-appointment-cancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+            onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
             child: Text(
               l10n.cancel,
               style: const TextStyle(
                 color: AppColors.textTeal,
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w500,
                 decoration: TextDecoration.underline,
               ),
@@ -746,6 +819,8 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
         if (_isEdit)
           Center(
             child: TextButton.icon(
+              key: const Key('add-appointment-delete'),
+              style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
               onPressed: _isSaving ? null : _confirmDelete,
               icon: const Icon(
                 Icons.delete_outline_rounded,
@@ -756,7 +831,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
                 l10n.apptDeleteAction,
                 style: const TextStyle(
                   color: AppColors.error,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -775,7 +850,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       text,
       style: const TextStyle(
         color: AppColors.textPrimary,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -786,64 +861,87 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   // ============================================================
 
   Widget _buildDateTimeCard(AppLocalizations l10n) {
-    return InkWell(
-      onTap: _pickDateTime,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColors.upcomingBackground,
-                borderRadius: BorderRadius.circular(9),
+    final card = Semantics(
+      button: true,
+      child: InkWell(
+        key: const Key('add-appointment-when'),
+        onTap: _pickDateTime,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: AppColors.upcomingBackground,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: const Icon(
+                  Icons.calendar_month_outlined,
+                  color: AppColors.textTeal,
+                  size: 20,
+                ),
               ),
-              child: const Icon(
-                Icons.calendar_month_outlined,
-                color: AppColors.textTeal,
-                size: 20,
-              ),
-            ),
 
-            const SizedBox(width: 11),
+              const SizedBox(width: 11),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _formatDateTime(_selectedDateTime),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _formatDateTime(_selectedDateTime),
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 3),
+                    const SizedBox(height: 3),
 
-                  Text(
-                    l10n.apptDateTimeHint,
-                    style: const TextStyle(
-                      color: AppColors.textTeal,
-                      fontSize: 9,
+                    Text(
+                      l10n.apptDateTimeHint,
+                      style: const TextStyle(
+                        color: AppColors.textTeal,
+                        fontSize: 11,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            const Icon(Icons.edit_outlined, color: AppColors.primary, size: 18),
-          ],
+              const Icon(
+                Icons.edit_outlined,
+                color: AppColors.primary,
+                size: 18,
+              ),
+            ],
+          ),
         ),
       ),
+    );
+    if (_dateError == null) return card;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card,
+        Padding(
+          padding: const EdgeInsets.only(top: 4, left: 4),
+          child: Text(
+            _dateError!,
+            key: const Key('add-appointment-when-error'),
+            style: const TextStyle(color: AppColors.error, fontSize: 12),
+          ),
+        ),
+      ],
     );
   }
 
@@ -854,66 +952,70 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   Widget _buildDoctorCard(AppLocalizations l10n) {
     final doctor = _selectedDoctor;
 
-    return InkWell(
-      onTap: _showPrescriberPicker,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 19,
-              backgroundColor: AppColors.upcomingBackground,
-              child: Text(
-                doctor?.initials ?? '?',
-                style: const TextStyle(
-                  color: AppColors.textTeal,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: const Key('add-appointment-doctor'),
+        onTap: _showPrescriberPicker,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 19,
+                backgroundColor: AppColors.upcomingBackground,
+                child: Text(
+                  doctor?.initials ?? '?',
+                  style: const TextStyle(
+                    color: AppColors.textTeal,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
 
-            const SizedBox(width: 11),
+              const SizedBox(width: 11),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    doctor?.name ?? l10n.apptSelectDoctor,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-
-                  if ((doctor?.specialty ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      doctor!.specialty!,
+                      doctor?.name ?? l10n.apptSelectDoctor,
                       style: const TextStyle(
-                        color: AppColors.textTeal,
-                        fontSize: 9,
+                        color: AppColors.textPrimary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
 
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ],
+                    if ((doctor?.specialty ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        doctor!.specialty!,
+                        style: const TextStyle(
+                          color: AppColors.textTeal,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -929,6 +1031,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       runSpacing: 8,
       children: AppointmentType.values.map((type) {
         return _buildChoiceChip(
+          key: 'add-appointment-type-${type.code}',
           label: AppointmentTexts.typeLabel(l10n, type),
           selected: _selectedType == type,
           onTap: () => setState(() => _selectedType = type),
@@ -947,12 +1050,14 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       runSpacing: 8,
       children: _offsetChoices.map((minutes) {
         return _buildChoiceChip(
+          key: 'add-appointment-offset-$minutes',
           label: _offsetLabel(l10n, minutes),
           selected: _offsets.contains(minutes),
           icon: Icons.notifications_active_outlined,
           onTap: () {
             setState(() {
               if (!_offsets.remove(minutes)) _offsets.add(minutes);
+              _remindersError = null;
             });
           },
         );
@@ -961,43 +1066,52 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   }
 
   Widget _buildChoiceChip({
+    required String key,
     required String label,
     required bool selected,
     required VoidCallback onTap,
     IconData? icon,
   }) {
-    return GestureDetector(
-      onTap: _isSaving ? null : onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primaryDark : AppColors.surface,
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(
-            color: selected ? AppColors.primaryDark : AppColors.divider,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(
-                icon,
-                size: 13,
-                color: selected ? AppColors.surface : AppColors.textTeal,
-              ),
-              const SizedBox(width: 5),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? AppColors.surface : AppColors.textTeal,
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
-              ),
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        key: Key(key),
+        borderRadius: BorderRadius.circular(9),
+        onTap: _isSaving ? null : onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primaryDark : AppColors.surface,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(
+              color: selected ? AppColors.primaryDark : AppColors.divider,
             ),
-          ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 14,
+                  color: selected ? AppColors.surface : AppColors.textTeal,
+                ),
+                const SizedBox(width: 5),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: selected ? AppColors.surface : AppColors.textTeal,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1010,7 +1124,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
   InputDecoration _fieldDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.fieldHint, fontSize: 10),
+      hintStyle: const TextStyle(color: AppColors.fieldHint, fontSize: 11),
       filled: true,
       fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.all(12),
@@ -1031,18 +1145,20 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
 
   Widget _buildLocationField(AppLocalizations l10n) {
     return TextField(
+      key: const Key('add-appointment-location'),
       controller: _locationController,
       textInputAction: TextInputAction.next,
       inputFormatters: [
         LengthLimitingTextInputFormatter(AppointmentLimits.locationMax),
       ],
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 11),
+      style: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
       decoration: _fieldDecoration(l10n.apptLocationHint),
     );
   }
 
   Widget _buildNotesField(AppLocalizations l10n) {
     return TextField(
+      key: const Key('add-appointment-notes'),
       controller: _notesController,
       minLines: 3,
       maxLines: 4,
@@ -1050,7 +1166,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
       inputFormatters: [
         LengthLimitingTextInputFormatter(AppointmentLimits.notesMax),
       ],
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 11),
+      style: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
       decoration: _fieldDecoration(l10n.apptNotesHint),
     );
   }
@@ -1085,7 +1201,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
                   l10n.apptReminderNoteTitle,
                   style: const TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1096,7 +1212,7 @@ class _AddAppointmentScreenState extends State<AddAppointmentScreen> {
                   l10n.apptReminderNote,
                   style: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 9,
+                    fontSize: 11,
                     height: 1.35,
                   ),
                 ),

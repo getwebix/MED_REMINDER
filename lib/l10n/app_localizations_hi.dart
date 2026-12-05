@@ -5577,4 +5577,16 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get doctorsAppointmentsUnknown =>
       'अपनी अपॉइंटमेंट देखने के लिए सूची खोलें';
+
+  @override
+  String get apptRemindersOff =>
+      'अपॉइंटमेंट सहेजी गई, लेकिन इस फ़ोन पर नोटिफ़िकेशन बंद हैं, इसलिए इसके रिमाइंडर नहीं बजेंगे। उन्हें फ़ोन की सेटिंग में चालू करें।';
+
+  @override
+  String get apptRemindersFailed =>
+      'अपॉइंटमेंट सहेजी गई, लेकिन इसके रिमाइंडर इस फ़ोन पर सेट नहीं हो सके।';
+
+  @override
+  String get apptRemindersPassed =>
+      'अपॉइंटमेंट सहेजी गई। आपके चुने रिमाइंडर के समय बीत चुके हैं, इसलिए कोई रिमाइंडर सेट नहीं हुआ।';
 }

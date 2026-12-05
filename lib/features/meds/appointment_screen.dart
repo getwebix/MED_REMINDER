@@ -673,21 +673,41 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       return;
     }
 
-    final result = await Navigator.of(context).push<AppointmentFormResult>(
+    final outcome = await Navigator.of(context).push<AppointmentFormOutcome>(
       MaterialPageRoute(
         builder: (_) => AddAppointmentScreen(existing: existing),
       ),
     );
 
-    if (result == null || !mounted) return;
+    if (outcome == null || !mounted) return;
 
-    final l10n = AppLocalizations.of(context);
-    _showMessage(switch (result) {
+    _showMessage(_messageFor(outcome, AppLocalizations.of(context)));
+    _load();
+  }
+
+  /// One message: a reminder problem comes first (the user must act on it),
+  /// then "saved on this phone", then the plain result.
+  String _messageFor(AppointmentFormOutcome o, AppLocalizations l10n) {
+    if (o.result != AppointmentFormResult.deleted) {
+      switch (o.reminders) {
+        case ReminderStatus.notificationsOff:
+          return l10n.apptRemindersOff;
+        case ReminderStatus.failed:
+          return l10n.apptRemindersFailed;
+        case ReminderStatus.none:
+          // Only worth saying when a reminder was wanted but is too late.
+          if (o.hadReminderWish) return l10n.apptRemindersPassed;
+        case ReminderStatus.set:
+        case null:
+          break;
+      }
+    }
+    if (o.savedOffline) return l10n.savedQueuedNotice;
+    return switch (o.result) {
       AppointmentFormResult.added => l10n.apptSaved,
       AppointmentFormResult.updated => l10n.apptUpdated,
       AppointmentFormResult.deleted => l10n.apptDeleted,
-    });
-    _load();
+    };
   }
 
   void _openPrescribers() {

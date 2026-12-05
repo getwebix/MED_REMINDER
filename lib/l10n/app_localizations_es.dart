@@ -5635,4 +5635,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get doctorsAppointmentsUnknown => 'Abre la lista para ver tus citas';
+
+  @override
+  String get apptRemindersOff =>
+      'Cita guardada, pero las notificaciones están desactivadas en este teléfono, así que sus recordatorios no sonarán. Actívalas en los ajustes del teléfono.';
+
+  @override
+  String get apptRemindersFailed =>
+      'Cita guardada, pero no se pudieron programar sus recordatorios en este teléfono.';
+
+  @override
+  String get apptRemindersPassed =>
+      'Cita guardada. Las horas de recordatorio elegidas ya pasaron, así que no se programó ningún recordatorio.';
 }

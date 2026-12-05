@@ -166,6 +166,22 @@ class PluginAppointmentBackend implements AppointmentNotificationBackend {
   ];
 }
 
+/// What came of setting the reminders of a saved appointment.
+enum ReminderStatus {
+  /// At least one reminder is set on this phone.
+  set,
+
+  /// None was wanted, or every chosen time has already passed.
+  none,
+
+  /// Reminders were set but the phone's notifications are switched off, so
+  /// they will not sound.
+  notificationsOff,
+
+  /// They could not be set.
+  failed,
+}
+
 /// ============================================================
 /// APPOINTMENT REMINDERS (phone side) — M16 step 5
 ///
@@ -192,9 +208,9 @@ class AppointmentReminders {
     return l10n;
   }
 
-  /// Replaces the reminders of one saved appointment. Never throws: a failed
-  /// reminder must not undo a saved appointment.
-  Future<void> schedule(
+  /// Replaces the reminders of one saved appointment and says what came of
+  /// it. Never throws: a failed reminder must not undo a saved appointment.
+  Future<ReminderStatus> schedule(
     String profileId,
     Appointment appointment, {
     String? doctorName,
@@ -207,14 +223,20 @@ class AppointmentReminders {
         doctorName,
         hide: NotificationPrivacy.instance.hideNames,
       );
-      await _service.schedule(
+      final count = await _service.schedule(
         appointment,
         profileId: profileId,
         title: plan.title,
         body: plan.body,
       );
+      if (count == 0) return ReminderStatus.none;
+      if (!await ReminderScheduler.instance.notificationsAllowed()) {
+        return ReminderStatus.notificationsOff;
+      }
+      return ReminderStatus.set;
     } catch (e) {
       debugPrint('AppointmentReminders: schedule failed: $e');
+      return ReminderStatus.failed;
     }
   }
 

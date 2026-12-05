@@ -5585,4 +5585,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get doctorsAppointmentsUnknown =>
       'Open the list to see your appointments';
+
+  @override
+  String get apptRemindersOff =>
+      'Appointment saved, but notifications are turned off on this phone, so its reminders will not sound. Turn them on in your phone settings.';
+
+  @override
+  String get apptRemindersFailed =>
+      'Appointment saved, but its reminders could not be set on this phone.';
+
+  @override
+  String get apptRemindersPassed =>
+      'Appointment saved. The reminder times you chose have already passed, so no reminder was set.';
 }
