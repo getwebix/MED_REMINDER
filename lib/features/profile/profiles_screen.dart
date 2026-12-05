@@ -1,75 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/profile/profile_controller.dart';
+import '../../l10n/app_localizations.dart';
+import '../../main_shell.dart';
+import '../../widgets/app_avatar.dart';
+import '../../widgets/app_bottom_navigation.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/error_retry_view.dart';
 import '../../widgets/skeleton.dart';
-import '../../core/profile/profile_controller.dart';
-import '../../main_shell.dart';
-import '../../models/profile.dart';
-import '../../repositories/auth_repository.dart';
-import '../../widgets/app_avatar.dart';
-import '../../widgets/app_bottom_navigation.dart';
-import 'profiles_data.dart';
 import 'invite_member_screen.dart';
 import 'member_permissions_screen.dart';
+import 'profiles_data.dart';
+import 'profiles_source.dart';
 
-/// ============================================================
-/// PROFILES — switch between managed family members
+/// Profiles: the profiles the signed-in user belongs to (their own and the
+/// ones they look after). Tapping one switches the whole app to it. The list
+/// is live: a profile added or removed elsewhere shows up here by itself.
 ///
-/// M3: Replaced mock data (ProfilesData.managedProfiles()) with
-/// Firestore stream query — profiles where memberUids array-contains
-/// current user UID. Real-time updates via StreamBuilder.
-/// ============================================================
+/// Each card shows how many active medicines the profile has (left out when
+/// that cannot be read, never a made-up 0). The owner of a profile can open
+/// its Permissions.
+///
+/// [source] is for tests (null = Firestore).
 class ProfilesScreen extends StatefulWidget {
-  const ProfilesScreen({super.key});
+  const ProfilesScreen({super.key, this.source});
+
+  final ProfilesSource? source;
 
   @override
   State<ProfilesScreen> createState() => _ProfilesScreenState();
 }
 
 class _ProfilesScreenState extends State<ProfilesScreen> {
-  // M3: Firestore stream for real-time profile list
-  Stream<List<ManagedProfile>>? _profilesStream;
+  late final ProfilesSource _source = widget.source ?? FirebaseProfilesSource();
 
-  @override
-  void initState() {
-    super.initState();
-    _profilesStream = _createProfilesStream();
-  }
+  late Stream<List<ManagedProfile>> _profilesStream = _source.watch();
 
-  /// M3: Query profiles where memberUids array-contains current user UID
-  Stream<List<ManagedProfile>> _createProfilesStream() {
-    final uid = AuthRepository.instance.currentUid;
-    if (uid == null) return Stream.value([]);
-
-    return FirebaseFirestore.instance
-        .collection('profiles')
-        .where('memberUids', arrayContains: uid)
-        .snapshots()
-        .map((snapshot) {
-          return snapshot.docs.map((doc) {
-            final profile = Profile.fromFirestore(doc);
-            return ManagedProfile(
-              memberId: profile.id,
-              displayName: profile.name,
-              relationship:
-                  profile.relationship ??
-                  (profile.kind == ProfileKind.self ? 'Self' : 'Member'),
-              medicationCount: 0,
-              adherencePercent: 0,
-              adherenceLabel: '30d Score',
-              imagePath: profile.avatarPath,
-            );
-          }).toList();
-        });
-  }
+  /// One medicine-count read per profile (kept, so a rebuild does not read
+  /// again).
+  final Map<String, Future<int?>> _counts = {};
 
   String? get _activeMemberId => ProfileController.instance.memberId;
+
+  Future<int?> _countFor(String profileId) => _counts.putIfAbsent(
+    profileId,
+    () => _source.activeMedicationCount(profileId),
+  );
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -84,29 +63,31 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     );
   }
 
-  void _switchProfile(ManagedProfile profile) {
-    final isActive = _activeMemberId == profile.memberId;
-
-    if (isActive) {
+  Future<void> _switchProfile(ManagedProfile profile) async {
+    if (_activeMemberId == profile.memberId) {
       Navigator.of(context).maybePop();
       return;
     }
 
-    ProfileController.instance.selectProfile(
+    final l10n = AppLocalizations.of(context);
+    await ProfileController.instance.selectProfile(
       memberId: profile.memberId,
       displayName: profile.displayName,
       profileImagePath: profile.imagePath,
     );
-
     if (!mounted) return;
 
-    _showMessage('Switched to ${profile.displayName}');
-
+    _showMessage(l10n.homeSwitchedMember(profile.displayName));
     Navigator.of(context).maybePop();
   }
 
+  // ============================================================
+  // BUILD
+  // ============================================================
+
   @override
   Widget build(BuildContext context) {
+    // The status bar style is set for this screen only and reverts on pop.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: AppColors.headerDark,
@@ -124,8 +105,6 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                     child: _buildContent(),
                   ),
@@ -153,6 +132,8 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
           child: Row(
             children: [
               IconButton(
+                key: const Key('profiles-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
@@ -161,10 +142,10 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                 ),
               ),
               const SizedBox(width: 2),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Profiles',
-                  style: TextStyle(
+                  AppLocalizations.of(context).profilesTitle,
+                  style: const TextStyle(
                     color: AppColors.surface,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -184,142 +165,124 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
   }
 
   Widget _buildContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: _managedTitle()),
-            _buildCaregiverSyncChip(),
-          ],
-        ),
-        const SizedBox(height: 4),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            'Tap a profile to view doses and manage their routine.',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-          ),
-        ),
-        const SizedBox(height: 14),
-
-        // M3: Firestore StreamBuilder for profile cards
-        StreamBuilder<List<ManagedProfile>>(
-          stream: _profilesStream,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const SkeletonList(count: 2);
-            }
-            if (snapshot.hasError) {
-              return SizedBox(
-                height: 220,
-                child: ErrorRetryView(
-                  error: AppException.fromAny(snapshot.error!),
-                  retryKey: const Key('profiles-retry'),
-                  onRetry: () =>
-                      setState(() => _profilesStream = _createProfilesStream()),
-                ),
-              );
-            }
-            final profiles = snapshot.data ?? [];
-            if (profiles.isEmpty) {
-              return const EmptyStateView(
-                icon: Icons.person_off_rounded,
-                title: 'No profiles yet',
-                message: 'Your profiles will appear here',
-              );
-            }
-            return Column(
-              children: [
-                for (final profile in profiles) ...[
-                  _buildProfileCard(profile),
-                  const SizedBox(height: 12),
-                ],
-              ],
-            );
-          },
-        ),
-
-        _buildAddInviteCard(),
-        const SizedBox(height: 14),
-        _buildCaregiverBanner(),
-      ],
-    );
-  }
-
-  Widget _managedTitle() {
+    final l10n = AppLocalizations.of(context);
     return StreamBuilder<List<ManagedProfile>>(
       stream: _profilesStream,
       builder: (context, snapshot) {
-        final count = snapshot.data?.length ?? 0;
-        return Text(
-          'MANAGED PROFILES ($count)',
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
-          ),
+        final profiles = snapshot.data;
+        final waiting =
+            snapshot.connectionState == ConnectionState.waiting &&
+            profiles == null;
+
+        Widget list;
+        if (waiting) {
+          list = const SkeletonList(count: 2);
+        } else if (snapshot.hasError && profiles == null) {
+          list = SizedBox(
+            height: 220,
+            child: ErrorRetryView(
+              error: AppException.fromAny(snapshot.error!),
+              retryKey: const Key('profiles-retry'),
+              onRetry: () => setState(() => _profilesStream = _source.watch()),
+            ),
+          );
+        } else if (profiles == null || profiles.isEmpty) {
+          list = EmptyStateView(
+            icon: Icons.person_off_rounded,
+            title: l10n.profilesEmptyTitle,
+            message: l10n.profilesEmptyMessage,
+          );
+        } else {
+          list = Column(
+            children: [
+              for (final profile in profiles) ...[
+                _buildProfileCard(profile),
+                const SizedBox(height: 12),
+              ],
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (profiles != null)
+              Text(
+                l10n.profilesManagedTitle(profiles.length).toUpperCase(),
+                key: const Key('profiles-count'),
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.1,
+                ),
+              ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.profilesHint,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 14),
+            list,
+            _buildAddInviteCard(),
+            const SizedBox(height: 14),
+            _buildAccessNote(),
+          ],
         );
       },
     );
   }
 
-  Widget _buildCaregiverSyncChip() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.upcomingBackground,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.sync_rounded, size: 11, color: AppColors.textTeal),
-          SizedBox(width: 4),
-          Text(
-            'Caregiver Sync',
-            style: TextStyle(
-              color: AppColors.textTeal,
-              fontSize: 9,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // ============================================================
+  // PROFILE CARD
+  // ============================================================
 
   Widget _buildProfileCard(ManagedProfile profile) {
-    final isActive = _activeMemberId == profile.memberId;
+    final l10n = AppLocalizations.of(context);
+    final relationship = RelationshipTexts.of(
+      l10n,
+      stored: profile.relationship,
+      isSelf: profile.isSelf,
+    );
 
-    return GestureDetector(
-      onTap: () => _switchProfile(profile),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isActive ? AppColors.formAccent : AppColors.divider,
-            width: isActive ? 1.3 : 1,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildProfileAvatar(profile, isActive),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    // The card follows the selected profile live.
+    return ListenableBuilder(
+      listenable: ProfileController.instance,
+      builder: (context, _) {
+        final isActive = _activeMemberId == profile.memberId;
+
+        return Semantics(
+          button: true,
+          selected: isActive,
+          child: InkWell(
+            key: Key('profile-card-${profile.memberId}'),
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => _switchProfile(profile),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 72),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isActive ? AppColors.formAccent : AppColors.divider,
+                  width: isActive ? 1.3 : 1,
+                ),
+              ),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
+                  _buildProfileAvatar(profile, isActive),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
                           profile.displayName,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.textPrimary,
@@ -327,145 +290,58 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ),
-                      if (isActive) ...[
-                        const SizedBox(width: 7),
-                        _buildActiveBadge(),
+                        if (isActive) ...[
+                          const SizedBox(height: 4),
+                          _buildActiveBadge(),
+                        ],
+                        const SizedBox(height: 3),
+                        _buildSubtitle(profile, relationship),
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${profile.relationship} · ${profile.medicationCount} ${profile.medicationCount == 1 ? 'medication' : 'medications'}',
-                    style: const TextStyle(
-                      color: AppColors.textTeal,
-                      fontSize: 11,
                     ),
                   ),
-                  const SizedBox(height: 7),
-                  if (profile.todayLabel != null)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          profile.todayIsPositive
-                              ? Icons.check_circle_outline_rounded
-                              : Icons.error_outline_rounded,
-                          size: 13,
-                          color: profile.todayIsPositive
-                              ? AppColors.success
-                              : AppColors.missedReasonWarning,
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            profile.todayLabel!,
-                            style: TextStyle(
-                              color: profile.todayIsPositive
-                                  ? AppColors.success
-                                  : AppColors.textPrimary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  if (profile.overdueLabel != null) ...[
-                    const SizedBox(height: 5),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.warning_amber_rounded,
-                          size: 13,
-                          color: AppColors.missedReasonWarning,
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            profile.overdueLabel!,
-                            style: const TextStyle(
-                              color: AppColors.missedReasonWarning,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                  if (profile.isOwner) _buildPermissionsButton(profile),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${profile.adherencePercent}%',
-                      style: TextStyle(
-                        color: profile.adherencePercent >= 80
-                            ? AppColors.formAccent
-                            : AppColors.missedReasonWarning,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    if (!isActive) ...[
-                      const SizedBox(width: 2),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        size: 15,
-                        color: AppColors.fieldHint,
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  profile.adherenceLabel,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 9,
-                  ),
-                ),
-                if (profile.statusChip != null) ...[
-                  const SizedBox(height: 6),
-                  _buildStatusChip(profile),
-                ],
-              ],
-            ),
-            const SizedBox(width: 6),
-            _buildPermissionsButton(profile),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// "Mother · 2 active medicines" (the count joins in when it is read).
+  Widget _buildSubtitle(ManagedProfile profile, String relationship) {
+    final l10n = AppLocalizations.of(context);
+    return FutureBuilder<int?>(
+      future: _countFor(profile.memberId),
+      builder: (context, snapshot) {
+        final count = snapshot.data;
+        final text = count == null
+            ? relationship
+            : '$relationship · ${l10n.profilesMedCount(count)}';
+        return Text(
+          text,
+          key: Key('profile-sub-${profile.memberId}'),
+          style: const TextStyle(color: AppColors.textTeal, fontSize: 12),
+        );
+      },
     );
   }
 
   Widget _buildPermissionsButton(ManagedProfile profile) {
-    return Tooltip(
-      message: 'Permissions — ${profile.displayName}',
-      child: GestureDetector(
-        onTap: () => _openMemberPermissions(profile),
-        child: Container(
-          width: 34,
-          height: 34,
-          decoration: const BoxDecoration(
-            color: AppColors.manageIconFill,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.manage_accounts_outlined,
-            size: 18,
-            color: AppColors.formAccent,
-          ),
-        ),
+    final l10n = AppLocalizations.of(context);
+    return IconButton(
+      key: Key('profile-permissions-${profile.memberId}'),
+      tooltip: l10n.profilesPermissionsFor(profile.displayName),
+      onPressed: () => _openMemberPermissions(profile),
+      style: IconButton.styleFrom(
+        minimumSize: const Size(44, 44),
+        backgroundColor: AppColors.manageIconFill,
+      ),
+      icon: const Icon(
+        Icons.manage_accounts_outlined,
+        size: 20,
+        color: AppColors.formAccent,
       ),
     );
   }
@@ -476,7 +352,11 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
         builder: (_) => MemberPermissionsScreen(
           memberId: profile.memberId,
           memberDisplayName: profile.displayName,
-          memberRelationship: profile.relationship,
+          memberRelationship: RelationshipTexts.of(
+            AppLocalizations.of(context),
+            stored: profile.relationship,
+            isSelf: profile.isSelf,
+          ),
           memberProfileImagePath: profile.imagePath,
         ),
       ),
@@ -518,24 +398,26 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
   }
 
   Widget _buildActiveBadge() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: AppColors.avatarSelected.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.circle, size: 5, color: AppColors.avatarSelected),
-          SizedBox(width: 4),
-          Text(
-            'ACTIVE',
-            style: TextStyle(
-              color: AppColors.avatarSelected,
-              fontSize: 8.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
+          const Icon(Icons.circle, size: 6, color: AppColors.avatarSelected),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              l10n.profilesActive,
+              style: const TextStyle(
+                color: AppColors.avatarSelected,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -543,82 +425,68 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     );
   }
 
-  Widget _buildStatusChip(ManagedProfile profile) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: profile.isStatusChipWarning
-            ? AppColors.lowBadgeBackground
-            : AppColors.upcomingBackground,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(
-          color: profile.isStatusChipWarning
-              ? AppColors.lowBadgeBorder
-              : AppColors.upcomingBackground,
-          width: 0.8,
-        ),
-      ),
-      child: Text(
-        profile.statusChip!,
-        style: TextStyle(
-          color: profile.isStatusChipWarning
-              ? AppColors.lowBadgeText
-              : AppColors.textTeal,
-          fontSize: 8.5,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
+  // ============================================================
+  // ADD / INVITE + NOTE
+  // ============================================================
 
   Widget _buildAddInviteCard() {
-    return GestureDetector(
-      onTap: _openAddInvite,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.divider),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColors.upcomingBackground,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.person_add_alt_1_rounded,
-                size: 19,
-                color: AppColors.textTeal,
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                'Add / Invite Family Member',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: const Key('profiles-add-invite'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: _openAddInvite,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.divider),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: const BoxDecoration(
+                  color: AppColors.upcomingBackground,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_add_alt_1_rounded,
+                  size: 19,
+                  color: AppColors.textTeal,
                 ),
               ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 19,
-              color: AppColors.fieldHint,
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.profilesAddInvite,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 19,
+                color: AppColors.fieldHint,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildCaregiverBanner() {
+  /// What the permissions mean, in plain words. (It used to promise
+  /// "HIPAA-compliant encryption", which this app cannot claim.)
+  Widget _buildAccessNote() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -626,23 +494,21 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.textTeal.withValues(alpha: 0.15)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
+          const Icon(
             Icons.verified_user_outlined,
             size: 16,
             color: AppColors.textTeal,
           ),
-          SizedBox(width: 10),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Caregiver controls allow you to log doses, receive refill '
-              'alerts, and track adherence for dependents securely with '
-              'HIPAA-compliant encryption.',
-              style: TextStyle(
+              l10n.profilesAccessNote,
+              style: const TextStyle(
                 color: AppColors.textTeal,
-                fontSize: 10.5,
+                fontSize: 12,
                 height: 1.45,
               ),
             ),
@@ -653,11 +519,10 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
   }
 
   Future<void> _openAddInvite() async {
-    final result = await Navigator.of(
+    // The invite screen tells the user what happened itself; the list
+    // updates by itself (it is live).
+    await Navigator.of(
       context,
     ).push<bool>(MaterialPageRoute(builder: (_) => const InviteMemberScreen()));
-    if (result == true && mounted) {
-      _showMessage('Invite sent / profile created');
-    }
   }
 }

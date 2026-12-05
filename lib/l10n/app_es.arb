@@ -1604,5 +1604,22 @@
   "apptRemindersOff": "Cita guardada, pero las notificaciones están desactivadas en este teléfono, así que sus recordatorios no sonarán. Actívalas en los ajustes del teléfono.",
   "apptRemindersFailed": "Cita guardada, pero no se pudieron programar sus recordatorios en este teléfono.",
   "apptRemindersPassed": "Cita guardada. Las horas de recordatorio elegidas ya pasaron, así que no se programó ningún recordatorio.",
-  "notesDeleteFailed": "No se pudo eliminar. Revisa tu conexión e inténtalo de nuevo."
+  "notesDeleteFailed": "No se pudo eliminar. Revisa tu conexión e inténtalo de nuevo.",
+  "profilesTitle": "Perfiles",
+  "profilesManagedTitle": "Perfiles gestionados ({count})",
+  "profilesHint": "Toca un perfil para cambiar a él y gestionar sus medicamentos.",
+  "profilesEmptyTitle": "Aún no hay perfiles",
+  "profilesEmptyMessage": "Tus perfiles aparecerán aquí.",
+  "profilesActive": "Activo",
+  "profilesMedCount": "{count, plural, =1{1 medicamento activo} other{{count} medicamentos activos}}",
+  "profilesPermissionsFor": "Permisos de {name}",
+  "profilesAddInvite": "Añadir / invitar a un familiar",
+  "profilesAccessNote": "Lo que cada persona puede ver o cambiar depende de los permisos que le des. Abre Permisos en un perfil para revisarlo.",
+  "relSelf": "Yo",
+  "relMember": "Familiar",
+  "relMother": "Madre",
+  "relFather": "Padre",
+  "relSon": "Hijo",
+  "relDaughter": "Hija",
+  "relOther": "Otro"
 }

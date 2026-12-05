@@ -5593,4 +5593,69 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get notesDeleteFailed =>
       'हटाया नहीं जा सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get profilesTitle => 'प्रोफ़ाइल';
+
+  @override
+  String profilesManagedTitle(int count) {
+    return 'प्रबंधित प्रोफ़ाइल ($count)';
+  }
+
+  @override
+  String get profilesHint =>
+      'किसी प्रोफ़ाइल पर टैप करके उसे चुनें और उसकी दवाएँ संभालें।';
+
+  @override
+  String get profilesEmptyTitle => 'अभी कोई प्रोफ़ाइल नहीं';
+
+  @override
+  String get profilesEmptyMessage => 'आपकी प्रोफ़ाइल यहाँ दिखेंगी।';
+
+  @override
+  String get profilesActive => 'सक्रिय';
+
+  @override
+  String profilesMedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सक्रिय दवाएँ',
+      one: '1 सक्रिय दवा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profilesPermissionsFor(String name) {
+    return '$name की अनुमतियाँ';
+  }
+
+  @override
+  String get profilesAddInvite => 'परिवार के सदस्य को जोड़ें / आमंत्रित करें';
+
+  @override
+  String get profilesAccessNote =>
+      'हर व्यक्ति क्या देख या बदल सकता है, यह आपकी दी गई अनुमतियों पर निर्भर करता है। जाँचने के लिए किसी प्रोफ़ाइल पर अनुमतियाँ खोलें।';
+
+  @override
+  String get relSelf => 'स्वयं';
+
+  @override
+  String get relMember => 'परिवार का सदस्य';
+
+  @override
+  String get relMother => 'माँ';
+
+  @override
+  String get relFather => 'पिता';
+
+  @override
+  String get relSon => 'बेटा';
+
+  @override
+  String get relDaughter => 'बेटी';
+
+  @override
+  String get relOther => 'अन्य';
 }

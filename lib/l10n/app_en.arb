@@ -2743,5 +2743,37 @@
   "apptRemindersOff": "Appointment saved, but notifications are turned off on this phone, so its reminders will not sound. Turn them on in your phone settings.",
   "apptRemindersFailed": "Appointment saved, but its reminders could not be set on this phone.",
   "apptRemindersPassed": "Appointment saved. The reminder times you chose have already passed, so no reminder was set.",
-  "notesDeleteFailed": "Could not delete. Check your connection and try again."
+  "notesDeleteFailed": "Could not delete. Check your connection and try again.",
+  "profilesTitle": "Profiles",
+  "profilesManagedTitle": "Managed profiles ({count})",
+  "@profilesManagedTitle": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profilesHint": "Tap a profile to switch to it and manage its medicines.",
+  "profilesEmptyTitle": "No profiles yet",
+  "profilesEmptyMessage": "Your profiles will appear here.",
+  "profilesActive": "Active",
+  "profilesMedCount": "{count, plural, =1{1 active medicine} other{{count} active medicines}}",
+  "@profilesMedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profilesPermissionsFor": "Permissions for {name}",
+  "@profilesPermissionsFor": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "profilesAddInvite": "Add / Invite Family Member",
+  "profilesAccessNote": "What each person can see or change depends on the permissions you set for them. Open Permissions on a profile to review it.",
+  "relSelf": "Self",
+  "relMember": "Family member",
+  "relMother": "Mother",
+  "relFather": "Father",
+  "relSon": "Son",
+  "relDaughter": "Daughter",
+  "relOther": "Other"
 }

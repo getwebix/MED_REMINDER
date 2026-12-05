@@ -5601,4 +5601,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notesDeleteFailed =>
       'Could not delete. Check your connection and try again.';
+
+  @override
+  String get profilesTitle => 'Profiles';
+
+  @override
+  String profilesManagedTitle(int count) {
+    return 'Managed profiles ($count)';
+  }
+
+  @override
+  String get profilesHint =>
+      'Tap a profile to switch to it and manage its medicines.';
+
+  @override
+  String get profilesEmptyTitle => 'No profiles yet';
+
+  @override
+  String get profilesEmptyMessage => 'Your profiles will appear here.';
+
+  @override
+  String get profilesActive => 'Active';
+
+  @override
+  String profilesMedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active medicines',
+      one: '1 active medicine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profilesPermissionsFor(String name) {
+    return 'Permissions for $name';
+  }
+
+  @override
+  String get profilesAddInvite => 'Add / Invite Family Member';
+
+  @override
+  String get profilesAccessNote =>
+      'What each person can see or change depends on the permissions you set for them. Open Permissions on a profile to review it.';
+
+  @override
+  String get relSelf => 'Self';
+
+  @override
+  String get relMember => 'Family member';
+
+  @override
+  String get relMother => 'Mother';
+
+  @override
+  String get relFather => 'Father';
+
+  @override
+  String get relSon => 'Son';
+
+  @override
+  String get relDaughter => 'Daughter';
+
+  @override
+  String get relOther => 'Other';
 }

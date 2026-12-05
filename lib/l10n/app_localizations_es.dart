@@ -5651,4 +5651,69 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get notesDeleteFailed =>
       'No se pudo eliminar. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get profilesTitle => 'Perfiles';
+
+  @override
+  String profilesManagedTitle(int count) {
+    return 'Perfiles gestionados ($count)';
+  }
+
+  @override
+  String get profilesHint =>
+      'Toca un perfil para cambiar a él y gestionar sus medicamentos.';
+
+  @override
+  String get profilesEmptyTitle => 'Aún no hay perfiles';
+
+  @override
+  String get profilesEmptyMessage => 'Tus perfiles aparecerán aquí.';
+
+  @override
+  String get profilesActive => 'Activo';
+
+  @override
+  String profilesMedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicamentos activos',
+      one: '1 medicamento activo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profilesPermissionsFor(String name) {
+    return 'Permisos de $name';
+  }
+
+  @override
+  String get profilesAddInvite => 'Añadir / invitar a un familiar';
+
+  @override
+  String get profilesAccessNote =>
+      'Lo que cada persona puede ver o cambiar depende de los permisos que le des. Abre Permisos en un perfil para revisarlo.';
+
+  @override
+  String get relSelf => 'Yo';
+
+  @override
+  String get relMember => 'Familiar';
+
+  @override
+  String get relMother => 'Madre';
+
+  @override
+  String get relFather => 'Padre';
+
+  @override
+  String get relSon => 'Hijo';
+
+  @override
+  String get relDaughter => 'Hija';
+
+  @override
+  String get relOther => 'Otro';
 }

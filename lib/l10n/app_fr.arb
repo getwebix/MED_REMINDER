@@ -1604,5 +1604,22 @@
   "apptRemindersOff": "Rendez-vous enregistré, mais les notifications sont désactivées sur ce téléphone : ses rappels ne sonneront pas. Activez-les dans les réglages du téléphone.",
   "apptRemindersFailed": "Rendez-vous enregistré, mais ses rappels n'ont pas pu être programmés sur ce téléphone.",
   "apptRemindersPassed": "Rendez-vous enregistré. Les heures de rappel choisies sont déjà passées : aucun rappel n'a été programmé.",
-  "notesDeleteFailed": "Impossible de supprimer. Vérifiez votre connexion et réessayez."
+  "notesDeleteFailed": "Impossible de supprimer. Vérifiez votre connexion et réessayez.",
+  "profilesTitle": "Profils",
+  "profilesManagedTitle": "Profils gérés ({count})",
+  "profilesHint": "Touchez un profil pour y passer et gérer ses médicaments.",
+  "profilesEmptyTitle": "Aucun profil pour l'instant",
+  "profilesEmptyMessage": "Vos profils apparaîtront ici.",
+  "profilesActive": "Actif",
+  "profilesMedCount": "{count, plural, =1{1 médicament actif} other{{count} médicaments actifs}}",
+  "profilesPermissionsFor": "Autorisations de {name}",
+  "profilesAddInvite": "Ajouter / inviter un proche",
+  "profilesAccessNote": "Ce que chaque personne peut voir ou modifier dépend des autorisations que vous lui donnez. Ouvrez Autorisations sur un profil pour les vérifier.",
+  "relSelf": "Moi",
+  "relMember": "Proche",
+  "relMother": "Mère",
+  "relFather": "Père",
+  "relSon": "Fils",
+  "relDaughter": "Fille",
+  "relOther": "Autre"
 }

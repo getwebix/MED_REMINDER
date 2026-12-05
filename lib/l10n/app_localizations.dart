@@ -9637,6 +9637,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not delete. Check your connection and try again.'**
   String get notesDeleteFailed;
+
+  /// No description provided for @profilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles'**
+  String get profilesTitle;
+
+  /// No description provided for @profilesManagedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed profiles ({count})'**
+  String profilesManagedTitle(int count);
+
+  /// No description provided for @profilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a profile to switch to it and manage its medicines.'**
+  String get profilesHint;
+
+  /// No description provided for @profilesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No profiles yet'**
+  String get profilesEmptyTitle;
+
+  /// No description provided for @profilesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profiles will appear here.'**
+  String get profilesEmptyMessage;
+
+  /// No description provided for @profilesActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get profilesActive;
+
+  /// No description provided for @profilesMedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active medicine} other{{count} active medicines}}'**
+  String profilesMedCount(int count);
+
+  /// No description provided for @profilesPermissionsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions for {name}'**
+  String profilesPermissionsFor(String name);
+
+  /// No description provided for @profilesAddInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add / Invite Family Member'**
+  String get profilesAddInvite;
+
+  /// No description provided for @profilesAccessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What each person can see or change depends on the permissions you set for them. Open Permissions on a profile to review it.'**
+  String get profilesAccessNote;
+
+  /// No description provided for @relSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Self'**
+  String get relSelf;
+
+  /// No description provided for @relMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member'**
+  String get relMember;
+
+  /// No description provided for @relMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get relMother;
+
+  /// No description provided for @relFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get relFather;
+
+  /// No description provided for @relSon.
+  ///
+  /// In en, this message translates to:
+  /// **'Son'**
+  String get relSon;
+
+  /// No description provided for @relDaughter.
+  ///
+  /// In en, this message translates to:
+  /// **'Daughter'**
+  String get relDaughter;
+
+  /// No description provided for @relOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get relOther;
 }
 
 class _AppLocalizationsDelegate

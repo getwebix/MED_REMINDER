@@ -1604,5 +1604,22 @@
   "apptRemindersOff": "تم حفظ الموعد، لكن الإشعارات متوقفة على هذا الهاتف، لذا لن تصدر تذكيراته أي صوت. فعّلها من إعدادات الهاتف.",
   "apptRemindersFailed": "تم حفظ الموعد، لكن تعذّر ضبط تذكيراته على هذا الهاتف.",
   "apptRemindersPassed": "تم حفظ الموعد. أوقات التذكير التي اخترتها انقضت بالفعل، لذا لم يُضبط أي تذكير.",
-  "notesDeleteFailed": "تعذّر الحذف. تحقق من اتصالك وحاول مرة أخرى."
+  "notesDeleteFailed": "تعذّر الحذف. تحقق من اتصالك وحاول مرة أخرى.",
+  "profilesTitle": "الملفات الشخصية",
+  "profilesManagedTitle": "الملفات المُدارة ({count})",
+  "profilesHint": "اضغط على ملف للتبديل إليه وإدارة أدويته.",
+  "profilesEmptyTitle": "لا توجد ملفات بعد",
+  "profilesEmptyMessage": "ستظهر ملفاتك هنا.",
+  "profilesActive": "نشط",
+  "profilesMedCount": "{count, plural, =1{دواء نشط واحد} =2{دواءان نشطان} few{{count} أدوية نشطة} other{{count} دواءً نشطًا}}",
+  "profilesPermissionsFor": "أذونات {name}",
+  "profilesAddInvite": "إضافة / دعوة فرد من العائلة",
+  "profilesAccessNote": "ما يمكن لكل شخص رؤيته أو تغييره يعتمد على الأذونات التي تمنحها له. افتح الأذونات في أي ملف لمراجعتها.",
+  "relSelf": "أنا",
+  "relMember": "فرد من العائلة",
+  "relMother": "الأم",
+  "relFather": "الأب",
+  "relSon": "الابن",
+  "relDaughter": "الابنة",
+  "relOther": "آخر"
 }

@@ -5675,4 +5675,69 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notesDeleteFailed =>
       'Impossible de supprimer. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get profilesTitle => 'Profils';
+
+  @override
+  String profilesManagedTitle(int count) {
+    return 'Profils gérés ($count)';
+  }
+
+  @override
+  String get profilesHint =>
+      'Touchez un profil pour y passer et gérer ses médicaments.';
+
+  @override
+  String get profilesEmptyTitle => 'Aucun profil pour l\'instant';
+
+  @override
+  String get profilesEmptyMessage => 'Vos profils apparaîtront ici.';
+
+  @override
+  String get profilesActive => 'Actif';
+
+  @override
+  String profilesMedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médicaments actifs',
+      one: '1 médicament actif',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profilesPermissionsFor(String name) {
+    return 'Autorisations de $name';
+  }
+
+  @override
+  String get profilesAddInvite => 'Ajouter / inviter un proche';
+
+  @override
+  String get profilesAccessNote =>
+      'Ce que chaque personne peut voir ou modifier dépend des autorisations que vous lui donnez. Ouvrez Autorisations sur un profil pour les vérifier.';
+
+  @override
+  String get relSelf => 'Moi';
+
+  @override
+  String get relMember => 'Proche';
+
+  @override
+  String get relMother => 'Mère';
+
+  @override
+  String get relFather => 'Père';
+
+  @override
+  String get relSon => 'Fils';
+
+  @override
+  String get relDaughter => 'Fille';
+
+  @override
+  String get relOther => 'Autre';
 }

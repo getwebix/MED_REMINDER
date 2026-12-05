@@ -5585,4 +5585,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notesDeleteFailed => 'تعذّر الحذف. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get profilesTitle => 'الملفات الشخصية';
+
+  @override
+  String profilesManagedTitle(int count) {
+    return 'الملفات المُدارة ($count)';
+  }
+
+  @override
+  String get profilesHint => 'اضغط على ملف للتبديل إليه وإدارة أدويته.';
+
+  @override
+  String get profilesEmptyTitle => 'لا توجد ملفات بعد';
+
+  @override
+  String get profilesEmptyMessage => 'ستظهر ملفاتك هنا.';
+
+  @override
+  String get profilesActive => 'نشط';
+
+  @override
+  String profilesMedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دواءً نشطًا',
+      few: '$count أدوية نشطة',
+      two: 'دواءان نشطان',
+      one: 'دواء نشط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profilesPermissionsFor(String name) {
+    return 'أذونات $name';
+  }
+
+  @override
+  String get profilesAddInvite => 'إضافة / دعوة فرد من العائلة';
+
+  @override
+  String get profilesAccessNote =>
+      'ما يمكن لكل شخص رؤيته أو تغييره يعتمد على الأذونات التي تمنحها له. افتح الأذونات في أي ملف لمراجعتها.';
+
+  @override
+  String get relSelf => 'أنا';
+
+  @override
+  String get relMember => 'فرد من العائلة';
+
+  @override
+  String get relMother => 'الأم';
+
+  @override
+  String get relFather => 'الأب';
+
+  @override
+  String get relSon => 'الابن';
+
+  @override
+  String get relDaughter => 'الابنة';
+
+  @override
+  String get relOther => 'آخر';
 }

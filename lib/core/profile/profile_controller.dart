@@ -3,26 +3,13 @@ import 'package:flutter/foundation.dart';
 import 'local_profile_repository.dart';
 import 'profile_repository.dart';
 
-/// ============================================================
-/// PROFILE CONTROLLER
+/// The profile the app is currently showing (the signed-in user's own or one
+/// they look after): its id, name and picture. Screens and [AppAvatar] listen
+/// to it.
 ///
-/// App-wide selected user / family-member profile state.
-///
-/// UI ko storage implementation ka pata nahi:
-///
-/// Screens / AppAvatar
-///        ↓
-/// ProfileController
-///        ↓
-/// ProfileRepository
-///        ↓
-/// LocalProfileRepository        ← NOW
-/// FirebaseProfileRepository     ← LATER
-///
-/// IMPORTANT:
-/// Display name permanent identity nahi hai.
-/// Stable memberId use hoga.
-/// ============================================================
+/// The stable [memberId] is the identity; the display name can change. Until a
+/// profile has been chosen or restored the name is empty (it is never a
+/// made-up person).
 class ProfileController extends ChangeNotifier {
   ProfileController._({ProfileRepository? repository})
     : _repository = repository ?? const LocalProfileRepository();
@@ -31,12 +18,8 @@ class ProfileController extends ChangeNotifier {
 
   final ProfileRepository _repository;
 
-  // ============================================================
-  // CURRENT PROFILE STATE
-  // ============================================================
-
   String? _memberId;
-  String _displayName = 'Sarah';
+  String _displayName = '';
   String? _profileImagePath;
 
   bool _isInitialized = false;
@@ -44,25 +27,19 @@ class ProfileController extends ChangeNotifier {
 
   String? get memberId => _memberId;
 
+  /// Empty until a profile is chosen or restored.
   String get displayName => _displayName;
 
-  /// Local file path now.
-  ///
-  /// Firebase phase:
-  /// Firebase Storage download URL.
+  /// A local file path or an https picture address; null when there is none.
   String? get profileImagePath => _profileImagePath;
 
   bool get isInitialized => _isInitialized;
 
   bool get isLoading => _isLoading;
 
-  // ============================================================
-  // INITIALIZE
-  //
-  // App startup par locally persisted selected member ID aur
-  // selected profile metadata restore hote hain.
-  // ============================================================
-
+  /// Restores the last selected profile (id first, then name and picture when
+  /// they belong to that same profile). A failure leaves the app usable with
+  /// no profile selected.
   Future<void> initialize() async {
     if (_isInitialized || _isLoading) {
       return;
@@ -75,11 +52,6 @@ class ProfileController extends ChangeNotifier {
       final selectedMemberId = await _repository.loadSelectedMemberId();
       final storedProfile = await _repository.loadSelectedProfile();
 
-      // Stable selected member ID ko dedicated preference se restore
-      // karna priority hai.
-      //
-      // Home Members SQLite record load hone ke baad name/image ko
-      // exact member record ke saath sync karega.
       final cleanSelectedMemberId = selectedMemberId?.trim();
 
       if (cleanSelectedMemberId != null && cleanSelectedMemberId.isNotEmpty) {
@@ -87,12 +59,11 @@ class ProfileController extends ChangeNotifier {
       }
 
       if (storedProfile != null) {
-        // Agar dedicated selection unavailable ho to stored profile ID
-        // fallback ke taur par use ho sakti hai.
+        // The stored profile is the fallback when no id was saved on its own.
         _memberId ??= storedProfile.memberId;
 
-        // Profile metadata sirf tab apply karo jab woh currently
-        // restored selected member se belong karti ho.
+        // Name and picture are only applied when they belong to the restored
+        // profile.
         if (_memberId == storedProfile.memberId) {
           _displayName = storedProfile.displayName;
           _profileImagePath = storedProfile.profileImagePath;
@@ -101,28 +72,15 @@ class ProfileController extends ChangeNotifier {
     } catch (error, stackTrace) {
       debugPrint('Profile initialization failed: $error');
       debugPrintStack(stackTrace: stackTrace);
-
-      // Local profile load fail hone par app fallback profile ke
-      // saath usable rehni chahiye.
     } finally {
       _isLoading = false;
       _isInitialized = true;
 
       notifyListeners();
     }
-
-    // TODO Backend:
-    // Firebase phase mein initialization:
-    // 1. Firebase Auth current account resolve karega.
-    // 2. Last selected memberId restore hoga.
-    // 3. Firestore member profile stream subscribe hogi.
-    // 4. profileImageUrl Firebase Storage URL se aayega.
   }
 
-  // ============================================================
-  // SELECT PROFILE
-  // ============================================================
-
+  /// Switches the app to another profile.
   Future<void> selectProfile({
     String? memberId,
     required String displayName,
@@ -147,8 +105,8 @@ class ProfileController extends ChangeNotifier {
         _profileImagePath != normalizedImagePath;
 
     if (!changed) {
-      // State same hone ke bawajood selected member preference ensure
-      // karte hain. Isse older/local preference states self-heal hongi.
+      // Nothing changed, but the saved selection is written again so an older
+      // or damaged saved state heals itself.
       await _repository.saveSelectedMemberId(resolvedMemberId);
       return;
     }
@@ -160,16 +118,9 @@ class ProfileController extends ChangeNotifier {
     notifyListeners();
 
     await _persistCurrentProfile();
-
-    // TODO Backend:
-    // Firebase phase mein repository selected memberId persist karegi
-    // aur Firestore se us member ka current profile load karegi.
   }
 
-  // ============================================================
-  // SAVE NEW PROFILE IMAGE
-  // ============================================================
-
+  /// Stores a new picture for the selected profile.
   Future<void> saveProfileImage(String sourcePath) async {
     final currentMemberId = _memberId;
 
@@ -189,20 +140,10 @@ class ProfileController extends ChangeNotifier {
     notifyListeners();
 
     await _persistCurrentProfile();
-
-    // TODO Backend / Firebase Storage:
-    // FirebaseProfileRepository saveProfileImage():
-    // - selected image upload karegi
-    // - download URL return karegi
-    // - Firestore profileImageUrl update karegi
-    //
-    // Controller/UI contract same rahega.
   }
 
-  // ============================================================
-  // UPDATE PROFILE IMAGE VALUE
-  // ============================================================
-
+  /// Sets the picture value of the selected profile (null removes it from the
+  /// state; the file itself is not touched).
   Future<void> updateProfileImage(String? imagePath) async {
     final normalizedPath = _normalizePath(imagePath);
 
@@ -217,10 +158,6 @@ class ProfileController extends ChangeNotifier {
     await _persistCurrentProfile();
   }
 
-  // ============================================================
-  // PROFILE NAME UPDATE
-  // ============================================================
-
   Future<void> updateDisplayName(String name) async {
     final cleanName = name.trim();
 
@@ -233,16 +170,9 @@ class ProfileController extends ChangeNotifier {
     notifyListeners();
 
     await _persistCurrentProfile();
-
-    // TODO Backend:
-    // FirebaseProfileRepository stable memberId ke against
-    // Firestore displayName update karegi.
   }
 
-  // ============================================================
-  // REMOVE PROFILE IMAGE
-  // ============================================================
-
+  /// Removes the picture of the selected profile (file and state).
   Future<void> removeProfileImage() async {
     final currentMemberId = _memberId;
 
@@ -266,16 +196,9 @@ class ProfileController extends ChangeNotifier {
     notifyListeners();
 
     await _persistCurrentProfile();
-
-    // TODO Backend / Firebase Storage:
-    // Firebase repository Storage file delete + Firestore
-    // profileImageUrl clear karegi.
   }
 
-  // ============================================================
-  // BACKEND / REPOSITORY SYNC
-  // ============================================================
-
+  /// Takes the profile the server says is current (id, name, picture).
   Future<void> syncFromBackend({
     required String memberId,
     required String displayName,
@@ -288,15 +211,7 @@ class ProfileController extends ChangeNotifier {
     notifyListeners();
 
     await _persistCurrentProfile();
-
-    // TODO Backend:
-    // Firestore profile stream future mein is method/controller
-    // state ko repository result ke through update karegi.
   }
-
-  // ============================================================
-  // PERSISTENCE
-  // ============================================================
 
   Future<void> _persistCurrentProfile() async {
     final currentMemberId = _memberId;
@@ -315,10 +230,7 @@ class ProfileController extends ChangeNotifier {
     await _repository.saveSelectedMemberId(currentMemberId);
   }
 
-  // ============================================================
-  // HELPERS
-  // ============================================================
-
+  /// A profile without an id (older local data) gets one made from its name.
   String _resolveMemberId({
     required String? suppliedMemberId,
     required String displayName,
@@ -329,11 +241,6 @@ class ProfileController extends ChangeNotifier {
       return cleanId;
     }
 
-    // Temporary frontend-only ID.
-    //
-    // TODO Backend:
-    // Firebase phase mein FamilyMember ke actual Firestore document ID
-    // ko pass karna hai. Display name se ID generate nahi karni.
     final normalizedName = displayName
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
