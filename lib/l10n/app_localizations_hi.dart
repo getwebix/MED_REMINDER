@@ -5658,4 +5658,101 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get relOther => 'अन्य';
+
+  @override
+  String obStepOf(int step, int total) {
+    return 'चरण $step / $total';
+  }
+
+  @override
+  String get obSkip => 'छोड़ें';
+
+  @override
+  String get hpTitle => 'आपकी स्वास्थ्य प्रोफ़ाइल';
+
+  @override
+  String get hpSubtitle =>
+      'वैकल्पिक। यहाँ जोड़ी गई एलर्जी दवा जोड़ते समय जाँची जाती हैं।';
+
+  @override
+  String get hpCommonConditions => 'आम स्थितियाँ';
+
+  @override
+  String get hpKnownAllergies => 'ज्ञात एलर्जी';
+
+  @override
+  String get hpAddOther => 'अन्य स्थिति जोड़ें';
+
+  @override
+  String get hpAddConditionTitle => 'स्थिति जोड़ें';
+
+  @override
+  String get hpConditionName => 'स्थिति का नाम';
+
+  @override
+  String get hpConditionHint => 'जैसे, गठिया';
+
+  @override
+  String get hpConditionEmpty => 'कृपया स्थिति का नाम लिखें।';
+
+  @override
+  String get hpAllergyHint => 'एलर्जी लिखें (जैसे, पेनिसिलिन)';
+
+  @override
+  String get hpAddAllergy => 'एलर्जी जोड़ें';
+
+  @override
+  String hpRemoveAllergy(String name) {
+    return '$name हटाएँ';
+  }
+
+  @override
+  String hpAllergyDuplicate(String name) {
+    return '$name पहले से आपकी सूची में है।';
+  }
+
+  @override
+  String get hpAllergyEmpty => 'पहले एलर्जी का नाम लिखें।';
+
+  @override
+  String get hpAllergyNote =>
+      'आप प्रकार, गंभीरता और प्रतिक्रिया बाद में एलर्जी स्क्रीन पर तय कर सकते हैं।';
+
+  @override
+  String get hpContinue => 'जारी रखें';
+
+  @override
+  String get hpSaving => 'सहेजा जा रहा है...';
+
+  @override
+  String get hpRetry => 'फिर कोशिश करें';
+
+  @override
+  String get hpLoadFailed =>
+      'आपकी स्वास्थ्य जानकारी लोड नहीं हो सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get hpSaveFailed =>
+      'आपकी स्वास्थ्य प्रोफ़ाइल सहेजी नहीं जा सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get hpNoProfile => 'आपके खाते के लिए कोई प्रोफ़ाइल नहीं मिली।';
+
+  @override
+  String get hpCondDiabetes => 'मधुमेह';
+
+  @override
+  String get hpCondHypertension => 'उच्च रक्तचाप';
+
+  @override
+  String get hpCondHeartDisease => 'हृदय रोग';
+
+  @override
+  String get hpCondThyroid => 'थायरॉइड';
+
+  @override
+  String get hpCondAsthma => 'दमा';
+
+  @override
+  String get hpCondDepression => 'अवसाद';
 }

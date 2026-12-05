@@ -5666,4 +5666,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relOther => 'Other';
+
+  @override
+  String obStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get obSkip => 'Skip';
+
+  @override
+  String get hpTitle => 'Your Health Profile';
+
+  @override
+  String get hpSubtitle =>
+      'Optional. Allergies you add here are checked when you add a medicine.';
+
+  @override
+  String get hpCommonConditions => 'Common conditions';
+
+  @override
+  String get hpKnownAllergies => 'Known allergies';
+
+  @override
+  String get hpAddOther => 'Add other condition';
+
+  @override
+  String get hpAddConditionTitle => 'Add Condition';
+
+  @override
+  String get hpConditionName => 'Condition name';
+
+  @override
+  String get hpConditionHint => 'e.g., Arthritis';
+
+  @override
+  String get hpConditionEmpty => 'Please type a condition name.';
+
+  @override
+  String get hpAllergyHint => 'Type an allergy (e.g., Penicillin)';
+
+  @override
+  String get hpAddAllergy => 'Add allergy';
+
+  @override
+  String hpRemoveAllergy(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String hpAllergyDuplicate(String name) {
+    return '$name is already in your list.';
+  }
+
+  @override
+  String get hpAllergyEmpty => 'Type the name of an allergy first.';
+
+  @override
+  String get hpAllergyNote =>
+      'You can set the kind, severity and reaction later on the Allergies screen.';
+
+  @override
+  String get hpContinue => 'Continue';
+
+  @override
+  String get hpSaving => 'Saving...';
+
+  @override
+  String get hpRetry => 'Try Again';
+
+  @override
+  String get hpLoadFailed =>
+      'Could not load your health details. Check your connection and try again.';
+
+  @override
+  String get hpSaveFailed =>
+      'Could not save your health profile. Check your connection and try again.';
+
+  @override
+  String get hpNoProfile => 'No profile was found for your account.';
+
+  @override
+  String get hpCondDiabetes => 'Diabetes';
+
+  @override
+  String get hpCondHypertension => 'Hypertension';
+
+  @override
+  String get hpCondHeartDisease => 'Heart Disease';
+
+  @override
+  String get hpCondThyroid => 'Thyroid';
+
+  @override
+  String get hpCondAsthma => 'Asthma';
+
+  @override
+  String get hpCondDepression => 'Depression';
 }

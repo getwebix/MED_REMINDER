@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
-/// Shared setup-flow header — Brand + Back/Skip + Step progress.
+/// The header shared by the setup screens: brand, Back and Skip, and the step
+/// progress.
 ///
-/// Har setup screen mein SAME header:
 /// ```dart
 /// OnboardingHeader(
 ///   step: 1,
@@ -13,8 +14,6 @@ import '../core/constants/app_colors.dart';
 ///   onSkip: () { ... },
 /// )
 /// ```
-///
-/// Ek widget, saari screens — component reuse ka asli jaadu! 🎯
 class OnboardingHeader extends StatelessWidget {
   const OnboardingHeader({
     super.key,
@@ -31,24 +30,19 @@ class OnboardingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
-
-        // ================= BRAND =================
         const _BrandRow(),
-        const SizedBox(height: 16),
-
-        // ================= NAV: Back + Skip =================
+        const SizedBox(height: 8),
         _NavigationRow(onBack: onBack, onSkip: onSkip),
-        const SizedBox(height: 20),
-
-        // ================= PROGRESS =================
+        const SizedBox(height: 12),
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: LinearProgressIndicator(
-            value: step / totalSteps, // Step 1 → 33% | 3 → 100% (auto math!)
+            value: step / totalSteps,
             minHeight: 6,
             backgroundColor: AppColors.barEmpty,
             valueColor: const AlwaysStoppedAnimation<Color>(
@@ -58,7 +52,8 @@ class OnboardingHeader extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Step $step of $totalSteps',
+          l10n.obStepOf(step, totalSteps),
+          key: const Key('onboarding-step'),
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 12.5,
@@ -72,9 +67,7 @@ class OnboardingHeader extends StatelessWidget {
   }
 }
 
-// ============================================================
-// BRAND ROW — asli logo + asli naam
-// ============================================================
+/// The real logo and the app name.
 class _BrandRow extends StatelessWidget {
   const _BrandRow();
 
@@ -87,6 +80,7 @@ class _BrandRow extends StatelessWidget {
           width: 38,
           height: 38,
           fit: BoxFit.contain,
+          excludeFromSemantics: true,
           errorBuilder: (context, error, stackTrace) => Container(
             width: 38,
             height: 38,
@@ -102,12 +96,14 @@ class _BrandRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        const Text(
-          'MedRemind',
-          style: TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+        const Flexible(
+          child: Text(
+            'MedRemind',
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
       ],
@@ -115,9 +111,7 @@ class _BrandRow extends StatelessWidget {
   }
 }
 
-// ============================================================
-// NAVIGATION ROW — Back + Skip
-// ============================================================
+/// Back and Skip.
 class _NavigationRow extends StatelessWidget {
   const _NavigationRow({required this.onBack, required this.onSkip});
 
@@ -126,11 +120,15 @@ class _NavigationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
-        GestureDetector(
-          onTap: onBack,
-          child: const Icon(
+        IconButton(
+          key: const Key('onboarding-back'),
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: onBack,
+          style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
+          icon: const Icon(
             Icons.arrow_back,
             size: 22,
             color: AppColors.textPrimary,
@@ -138,10 +136,12 @@ class _NavigationRow extends StatelessWidget {
         ),
         const Spacer(),
         TextButton(
+          key: const Key('onboarding-skip'),
           onPressed: onSkip,
-          child: const Text(
-            'Skip',
-            style: TextStyle(
+          style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+          child: Text(
+            l10n.obSkip,
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.formAccent,

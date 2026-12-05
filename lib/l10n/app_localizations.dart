@@ -9739,6 +9739,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get relOther;
+
+  /// No description provided for @obStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String obStepOf(int step, int total);
+
+  /// No description provided for @obSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get obSkip;
+
+  /// No description provided for @hpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Health Profile'**
+  String get hpTitle;
+
+  /// No description provided for @hpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Allergies you add here are checked when you add a medicine.'**
+  String get hpSubtitle;
+
+  /// No description provided for @hpCommonConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Common conditions'**
+  String get hpCommonConditions;
+
+  /// No description provided for @hpKnownAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Known allergies'**
+  String get hpKnownAllergies;
+
+  /// No description provided for @hpAddOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Add other condition'**
+  String get hpAddOther;
+
+  /// No description provided for @hpAddConditionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Condition'**
+  String get hpAddConditionTitle;
+
+  /// No description provided for @hpConditionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition name'**
+  String get hpConditionName;
+
+  /// No description provided for @hpConditionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Arthritis'**
+  String get hpConditionHint;
+
+  /// No description provided for @hpConditionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type a condition name.'**
+  String get hpConditionEmpty;
+
+  /// No description provided for @hpAllergyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an allergy (e.g., Penicillin)'**
+  String get hpAllergyHint;
+
+  /// No description provided for @hpAddAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Add allergy'**
+  String get hpAddAllergy;
+
+  /// No description provided for @hpRemoveAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String hpRemoveAllergy(String name);
+
+  /// No description provided for @hpAllergyDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already in your list.'**
+  String hpAllergyDuplicate(String name);
+
+  /// No description provided for @hpAllergyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the name of an allergy first.'**
+  String get hpAllergyEmpty;
+
+  /// No description provided for @hpAllergyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can set the kind, severity and reaction later on the Allergies screen.'**
+  String get hpAllergyNote;
+
+  /// No description provided for @hpContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get hpContinue;
+
+  /// No description provided for @hpSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get hpSaving;
+
+  /// No description provided for @hpRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get hpRetry;
+
+  /// No description provided for @hpLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your health details. Check your connection and try again.'**
+  String get hpLoadFailed;
+
+  /// No description provided for @hpSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your health profile. Check your connection and try again.'**
+  String get hpSaveFailed;
+
+  /// No description provided for @hpNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile was found for your account.'**
+  String get hpNoProfile;
+
+  /// No description provided for @hpCondDiabetes.
+  ///
+  /// In en, this message translates to:
+  /// **'Diabetes'**
+  String get hpCondDiabetes;
+
+  /// No description provided for @hpCondHypertension.
+  ///
+  /// In en, this message translates to:
+  /// **'Hypertension'**
+  String get hpCondHypertension;
+
+  /// No description provided for @hpCondHeartDisease.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart Disease'**
+  String get hpCondHeartDisease;
+
+  /// No description provided for @hpCondThyroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thyroid'**
+  String get hpCondThyroid;
+
+  /// No description provided for @hpCondAsthma.
+  ///
+  /// In en, this message translates to:
+  /// **'Asthma'**
+  String get hpCondAsthma;
+
+  /// No description provided for @hpCondDepression.
+  ///
+  /// In en, this message translates to:
+  /// **'Depression'**
+  String get hpCondDepression;
 }
 
 class _AppLocalizationsDelegate

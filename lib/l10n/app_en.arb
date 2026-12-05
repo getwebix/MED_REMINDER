@@ -2775,5 +2775,50 @@
   "relFather": "Father",
   "relSon": "Son",
   "relDaughter": "Daughter",
-  "relOther": "Other"
+  "relOther": "Other",
+  "obStepOf": "Step {step} of {total}",
+  "@obStepOf": {
+    "placeholders": {
+      "step": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "obSkip": "Skip",
+  "hpTitle": "Your Health Profile",
+  "hpSubtitle": "Optional. Allergies you add here are checked when you add a medicine.",
+  "hpCommonConditions": "Common conditions",
+  "hpKnownAllergies": "Known allergies",
+  "hpAddOther": "Add other condition",
+  "hpAddConditionTitle": "Add Condition",
+  "hpConditionName": "Condition name",
+  "hpConditionHint": "e.g., Arthritis",
+  "hpConditionEmpty": "Please type a condition name.",
+  "hpAllergyHint": "Type an allergy (e.g., Penicillin)",
+  "hpAddAllergy": "Add allergy",
+  "hpRemoveAllergy": "Remove {name}",
+  "@hpRemoveAllergy": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "hpAllergyDuplicate": "{name} is already in your list.",
+  "@hpAllergyDuplicate": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "hpAllergyEmpty": "Type the name of an allergy first.",
+  "hpAllergyNote": "You can set the kind, severity and reaction later on the Allergies screen.",
+  "hpContinue": "Continue",
+  "hpSaving": "Saving...",
+  "hpRetry": "Try Again",
+  "hpLoadFailed": "Could not load your health details. Check your connection and try again.",
+  "hpSaveFailed": "Could not save your health profile. Check your connection and try again.",
+  "hpNoProfile": "No profile was found for your account.",
+  "hpCondDiabetes": "Diabetes",
+  "hpCondHypertension": "Hypertension",
+  "hpCondHeartDisease": "Heart Disease",
+  "hpCondThyroid": "Thyroid",
+  "hpCondAsthma": "Asthma",
+  "hpCondDepression": "Depression"
 }

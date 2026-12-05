@@ -5651,4 +5651,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get relOther => 'آخر';
+
+  @override
+  String obStepOf(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get obSkip => 'تخطي';
+
+  @override
+  String get hpTitle => 'ملفك الصحي';
+
+  @override
+  String get hpSubtitle =>
+      'اختياري. تُفحص الحساسيات التي تضيفها هنا عند إضافة دواء.';
+
+  @override
+  String get hpCommonConditions => 'حالات شائعة';
+
+  @override
+  String get hpKnownAllergies => 'الحساسيات المعروفة';
+
+  @override
+  String get hpAddOther => 'إضافة حالة أخرى';
+
+  @override
+  String get hpAddConditionTitle => 'إضافة حالة';
+
+  @override
+  String get hpConditionName => 'اسم الحالة';
+
+  @override
+  String get hpConditionHint => 'مثال: التهاب المفاصل';
+
+  @override
+  String get hpConditionEmpty => 'الرجاء كتابة اسم الحالة.';
+
+  @override
+  String get hpAllergyHint => 'اكتب حساسية (مثال: البنسلين)';
+
+  @override
+  String get hpAddAllergy => 'إضافة حساسية';
+
+  @override
+  String hpRemoveAllergy(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String hpAllergyDuplicate(String name) {
+    return '$name موجودة بالفعل في قائمتك.';
+  }
+
+  @override
+  String get hpAllergyEmpty => 'اكتب اسم الحساسية أولاً.';
+
+  @override
+  String get hpAllergyNote =>
+      'يمكنك تحديد النوع والشدة ورد الفعل لاحقًا من شاشة الحساسيات.';
+
+  @override
+  String get hpContinue => 'متابعة';
+
+  @override
+  String get hpSaving => 'جارٍ الحفظ...';
+
+  @override
+  String get hpRetry => 'إعادة المحاولة';
+
+  @override
+  String get hpLoadFailed =>
+      'تعذّر تحميل بياناتك الصحية. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get hpSaveFailed =>
+      'تعذّر حفظ ملفك الصحي. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get hpNoProfile => 'لم يُعثر على ملف لحسابك.';
+
+  @override
+  String get hpCondDiabetes => 'السكري';
+
+  @override
+  String get hpCondHypertension => 'ارتفاع ضغط الدم';
+
+  @override
+  String get hpCondHeartDisease => 'أمراض القلب';
+
+  @override
+  String get hpCondThyroid => 'الغدة الدرقية';
+
+  @override
+  String get hpCondAsthma => 'الربو';
+
+  @override
+  String get hpCondDepression => 'الاكتئاب';
 }

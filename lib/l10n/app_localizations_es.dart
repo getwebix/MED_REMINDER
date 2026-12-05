@@ -5716,4 +5716,101 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get relOther => 'Otro';
+
+  @override
+  String obStepOf(int step, int total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String get obSkip => 'Omitir';
+
+  @override
+  String get hpTitle => 'Tu perfil de salud';
+
+  @override
+  String get hpSubtitle =>
+      'Opcional. Las alergias que añadas aquí se comprueban al añadir un medicamento.';
+
+  @override
+  String get hpCommonConditions => 'Afecciones frecuentes';
+
+  @override
+  String get hpKnownAllergies => 'Alergias conocidas';
+
+  @override
+  String get hpAddOther => 'Añadir otra afección';
+
+  @override
+  String get hpAddConditionTitle => 'Añadir afección';
+
+  @override
+  String get hpConditionName => 'Nombre de la afección';
+
+  @override
+  String get hpConditionHint => 'p. ej., Artritis';
+
+  @override
+  String get hpConditionEmpty => 'Escribe el nombre de la afección.';
+
+  @override
+  String get hpAllergyHint => 'Escribe una alergia (p. ej., Penicilina)';
+
+  @override
+  String get hpAddAllergy => 'Añadir alergia';
+
+  @override
+  String hpRemoveAllergy(String name) {
+    return 'Quitar $name';
+  }
+
+  @override
+  String hpAllergyDuplicate(String name) {
+    return '$name ya está en tu lista.';
+  }
+
+  @override
+  String get hpAllergyEmpty => 'Escribe primero el nombre de una alergia.';
+
+  @override
+  String get hpAllergyNote =>
+      'Puedes indicar el tipo, la gravedad y la reacción más tarde en la pantalla Alergias.';
+
+  @override
+  String get hpContinue => 'Continuar';
+
+  @override
+  String get hpSaving => 'Guardando...';
+
+  @override
+  String get hpRetry => 'Reintentar';
+
+  @override
+  String get hpLoadFailed =>
+      'No se pudieron cargar tus datos de salud. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get hpSaveFailed =>
+      'No se pudo guardar tu perfil de salud. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get hpNoProfile => 'No se encontró ningún perfil para tu cuenta.';
+
+  @override
+  String get hpCondDiabetes => 'Diabetes';
+
+  @override
+  String get hpCondHypertension => 'Hipertensión';
+
+  @override
+  String get hpCondHeartDisease => 'Enfermedad cardíaca';
+
+  @override
+  String get hpCondThyroid => 'Tiroides';
+
+  @override
+  String get hpCondAsthma => 'Asma';
+
+  @override
+  String get hpCondDepression => 'Depresión';
 }
