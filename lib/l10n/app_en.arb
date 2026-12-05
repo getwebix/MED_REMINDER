@@ -3047,5 +3047,10 @@
       "name": {"type": "String"}
     }
   },
-  "leaveFailed": "Could not leave the profile. Check your connection and try again."
+  "leaveFailed": "Could not leave the profile. Check your connection and try again.",
+  "fsTitle": "Connect Your Family",
+  "fsSubtitle": "Share your medicines with a family member or caregiver, or join someone else's profile. You can also do this later from Profiles.",
+  "fsInviteTitle": "Invite a caregiver or family member",
+  "fsInviteSub": "You get a code to give them. They enter it on their own phone",
+  "fsFinish": "Finish setup"
 }

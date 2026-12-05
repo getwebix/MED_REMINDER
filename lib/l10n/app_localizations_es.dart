@@ -6208,4 +6208,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get leaveFailed =>
       'No se pudo salir del perfil. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get fsTitle => 'Conecta a tu familia';
+
+  @override
+  String get fsSubtitle =>
+      'Comparte tus medicamentos con un familiar o cuidador, o únete al perfil de otra persona. También puedes hacerlo más tarde desde Perfiles.';
+
+  @override
+  String get fsInviteTitle => 'Invitar a un cuidador o familiar';
+
+  @override
+  String get fsInviteSub =>
+      'Obtienes un código para dárselo. Lo introducen en su propio teléfono';
+
+  @override
+  String get fsFinish => 'Terminar la configuración';
 }

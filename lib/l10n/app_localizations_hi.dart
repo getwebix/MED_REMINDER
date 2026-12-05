@@ -6148,4 +6148,21 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get leaveFailed =>
       'प्रोफ़ाइल छोड़ी नहीं जा सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get fsTitle => 'अपने परिवार से जुड़ें';
+
+  @override
+  String get fsSubtitle =>
+      'अपनी दवाएँ परिवार के सदस्य या देखभालकर्ता के साथ साझा करें, या किसी और की प्रोफ़ाइल से जुड़ें। आप यह बाद में प्रोफ़ाइल से भी कर सकते हैं।';
+
+  @override
+  String get fsInviteTitle => 'देखभालकर्ता या परिवार के सदस्य को आमंत्रित करें';
+
+  @override
+  String get fsInviteSub =>
+      'आपको उन्हें देने के लिए एक कोड मिलता है। वे उसे अपने फ़ोन पर दर्ज करते हैं';
+
+  @override
+  String get fsFinish => 'सेटअप पूरा करें';
 }

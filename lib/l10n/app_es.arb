@@ -1758,5 +1758,10 @@
   "leaveTitle": "¿Salir de {name}?",
   "leaveBody": "Perderás el acceso a {name} de inmediato. Para volver, el propietario tiene que invitarte de nuevo.",
   "leaveDone": "Saliste de {name}",
-  "leaveFailed": "No se pudo salir del perfil. Revisa tu conexión e inténtalo de nuevo."
+  "leaveFailed": "No se pudo salir del perfil. Revisa tu conexión e inténtalo de nuevo.",
+  "fsTitle": "Conecta a tu familia",
+  "fsSubtitle": "Comparte tus medicamentos con un familiar o cuidador, o únete al perfil de otra persona. También puedes hacerlo más tarde desde Perfiles.",
+  "fsInviteTitle": "Invitar a un cuidador o familiar",
+  "fsInviteSub": "Obtienes un código para dárselo. Lo introducen en su propio teléfono",
+  "fsFinish": "Terminar la configuración"
 }

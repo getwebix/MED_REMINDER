@@ -1,77 +1,65 @@
-import '../../core/setup_flow.dart';
-import '../../repositories/auth_repository.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../widgets/custom_button.dart';
-import '../../widgets/custom_text_field.dart';
-import '../../widgets/onboarding_header.dart';
+import '../../core/setup_flow.dart';
+import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
+import '../../repositories/auth_repository.dart';
+import '../../widgets/custom_button.dart';
+import '../../widgets/onboarding_header.dart';
+import 'invite_member_screen.dart';
+import 'join_screen.dart';
 
-/// Family Setup — Step 3 of 3
-/// Invite a Caregiver / Add Family Member + send invite
-class FamilySetupScreen extends StatefulWidget {
-  const FamilySetupScreen({super.key});
+/// Profile setup, step 3 of 3: connect the family.
+///
+/// Nothing is sent from here. Each choice opens the real screen: the Invite
+/// screen (the owner gets a code to give to the person) or Join with a code
+/// (the person has a code from someone else). Both can also be done later
+/// from Profiles, and finishing (or skipping) ends the first-time setup.
+///
+/// [onFinish], [openInvite] and [openJoin] are for tests.
+class FamilySetupScreen extends StatelessWidget {
+  const FamilySetupScreen({
+    super.key,
+    this.onFinish,
+    this.openInvite,
+    this.openJoin,
+  });
 
-  @override
-  State<FamilySetupScreen> createState() => _FamilySetupScreenState();
-}
+  /// Ends the setup (null = mark it done and open the app).
+  final VoidCallback? onFinish;
 
-class _FamilySetupScreenState extends State<FamilySetupScreen> {
-  final _inviteController = TextEditingController();
+  final VoidCallback? openInvite;
+  final VoidCallback? openJoin;
 
-  // Kaunsa option select hai — caregiver ya family member
-  bool _inviteCaregiver = true; // default: caregiver
-
-  bool _inviteError = false;
-
-  @override
-  void dispose() {
-    _inviteController.dispose();
-    super.dispose();
-  }
-
-  // ================= ACTIONS =================
-  void _sendInvite() {
-    FocusScope.of(context).unfocus();
-
-    final value = _inviteController.text.trim();
-
-    // Email YA phone — dono valid
-    final emailValid = RegExp(r'^[\w\.-]+@[\w\.-]+\.\w+$').hasMatch(value);
-    final phoneValid = RegExp(r'^\+?[\d\s-]{10,15}$').hasMatch(value);
-    final isValid = value.isNotEmpty && (emailValid || phoneValid);
-
-    setState(() => _inviteError = !isValid);
-
-    if (!isValid) return;
-
-    // TODO: Asli invite backend — agle phase
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Invite sent to $value! '
-          '${_inviteCaregiver ? '(Caregiver)' : '(Family Member)'}',
-        ),
-      ),
-    );
-    _inviteController.clear();
-  }
-
-  void _skipForNow() {
+  void _finish(BuildContext context) {
+    final callback = onFinish;
+    if (callback != null) {
+      callback();
+      return;
+    }
     // First-time setup finished: it must not show again.
     final uid = AuthRepository.instance.currentUid;
     if (uid != null) SetupFlow.clear(uid);
-    // Onboarding complete — open the full app shell with bottom navigation.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MedRemindShell()),
       (route) => false,
     );
   }
 
+  void _push(BuildContext context, VoidCallback? override, Widget screen) {
+    if (override != null) {
+      override();
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final screenHeight = MediaQuery.sizeOf(context).height;
+    final image = (screenHeight * 0.22).clamp(120.0, 260.0);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -84,36 +72,31 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ================= SHARED HEADER =================
                   OnboardingHeader(
                     step: 3,
                     totalSteps: 3,
                     onBack: () => Navigator.of(context).maybePop(),
-                    onSkip: _skipForNow,
+                    onSkip: () => _finish(context),
                   ),
-
-                  // ================= SCROLLABLE CONTENT =================
                   Expanded(
                     child: SingleChildScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // ============ SQUARE IMAGE (responsive) ============
                           Center(
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(24),
                               child: Image.asset(
                                 'assets/images/family_main.png',
-                                width: screenHeight * 0.26,
-                                height: screenHeight * 0.26, // square!
+                                width: image,
+                                height: image,
                                 fit: BoxFit.cover,
                                 cacheWidth: 600,
+                                excludeFromSemantics: true,
                                 errorBuilder: (context, error, stackTrace) =>
                                     Container(
-                                      width: screenHeight * 0.26,
-                                      height: screenHeight * 0.26,
+                                      width: image,
+                                      height: image,
                                       color: AppColors.primaryLight,
                                       alignment: Alignment.center,
                                       child: const Icon(
@@ -126,95 +109,60 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                             ),
                           ),
                           const SizedBox(height: 24),
-
-                          // ============ TITLE ============
-                          const Text(
-                            'Connect Your Family',
+                          Text(
+                            l10n.fsTitle,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            'Add loved ones to share reminders and stay connected in their care.',
+                          Text(
+                            l10n.fsSubtitle,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 14,
                               height: 1.5,
                               color: AppColors.formSubtitle,
                             ),
                           ),
                           const SizedBox(height: 24),
-
-                          // ============ 2 OPTION CARDS ============
-                          _optionCard(
-                            asset: 'assets/images/caregiver.png',
-                            fallbackIcon: Icons.volunteer_activism_rounded,
-                            title: 'Invite a Caregiver',
-                            subtitle: 'They can view & manage reminders',
-                            isSelected: _inviteCaregiver,
-                            onTap: () =>
-                                setState(() => _inviteCaregiver = true),
+                          _ActionCard(
+                            key: const Key('fs-invite'),
+                            icon: Icons.person_add_alt_1_rounded,
+                            title: l10n.fsInviteTitle,
+                            subtitle: l10n.fsInviteSub,
+                            onTap: () => _push(
+                              context,
+                              openInvite,
+                              const InviteMemberScreen(),
+                            ),
                           ),
                           const SizedBox(height: 12),
-                          _optionCard(
-                            asset: 'assets/images/family_member.png',
-                            fallbackIcon: Icons.person_add_rounded,
-                            title: 'Add Family Member',
-                            subtitle: 'Get their dose reminders too',
-                            isSelected: !_inviteCaregiver,
+                          _ActionCard(
+                            key: const Key('fs-join'),
+                            icon: Icons.vpn_key_outlined,
+                            title: l10n.profilesJoin,
+                            subtitle: l10n.profilesJoinSub,
                             onTap: () =>
-                                setState(() => _inviteCaregiver = false),
+                                _push(context, openJoin, const JoinScreen()),
                           ),
-                          const SizedBox(height: 24),
-
-                          // ============ INVITE INPUT ============
-                          CustomTextField(
-                            controller: _inviteController,
-                            label: 'Invite via',
-                            hint: 'Enter email or phone number...',
-                            icon: Icons.alternate_email_rounded,
-                            variant: FieldVariant.bordered,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.done,
-                            hasError: _inviteError,
-                            onSubmitted: (_) => _sendInvite(),
-                            onChanged: (_) {
-                              if (_inviteError) {
-                                setState(() => _inviteError = false);
-                              }
-                            },
-                          ),
+                          const SizedBox(height: 16),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
-
-                  // ============ SEND INVITE ============
                   CustomButton.classic(
-                    label: 'Send Invite',
-                    trailingIcon: Icons.send_rounded,
+                    label: l10n.fsFinish,
+                    trailingIcon: Icons.check_rounded,
                     radius: 16,
                     elevation: 0,
-                    onPressed: _sendInvite,
+                    onPressed: () => _finish(context),
                   ),
-
-                  // ============ SKIP FOR NOW ============
-                  TextButton(
-                    onPressed: _skipForNow,
-                    child: const Text(
-                      'Skip for Now',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.formAccent,
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
@@ -223,93 +171,80 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       ),
     );
   }
+}
 
-  // ================= OPTION CARD =================
-  Widget _optionCard({
-    required String asset,
-    required IconData fallbackIcon,
-    required String title,
-    required String subtitle,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.successBackground : AppColors.fieldFill,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? AppColors.formAccent : AppColors.outline,
-            width: isSelected ? 1.6 : 1.2,
+/// One choice: icon, title, one line of help.
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 72),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.fieldFill,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.outline, width: 1.2),
           ),
-        ),
-        child: Row(
-          children: [
-            // Round image
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.surface,
-                border: Border.all(color: AppColors.outline),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.surface,
+                  border: Border.all(color: AppColors.outline),
+                ),
+                child: Icon(icon, size: 24, color: AppColors.formAccent),
               ),
-              child: ClipOval(
-                child: Image.asset(
-                  asset,
-                  fit: BoxFit.cover,
-                  cacheWidth: 120,
-                  errorBuilder: (context, error, stackTrace) =>
-                      Icon(fallbackIcon, size: 26, color: AppColors.formAccent),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.formSubtitle,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.formSubtitle,
-                    ),
-                  ),
-                ],
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.fieldHint,
               ),
-            ),
-
-            // Selection circle
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.formAccent : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? AppColors.formAccent : AppColors.outline,
-                  width: 1.6,
-                ),
-              ),
-              child: isSelected
-                  ? const Icon(Icons.check, size: 14, color: Colors.white)
-                  : null,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

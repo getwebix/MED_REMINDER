@@ -6139,4 +6139,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get leaveFailed =>
       'تعذّرت مغادرة الملف. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get fsTitle => 'تواصل مع عائلتك';
+
+  @override
+  String get fsSubtitle =>
+      'شارك أدويتك مع أحد أفراد العائلة أو مقدّم رعاية، أو انضم إلى ملف شخص آخر. يمكنك فعل ذلك لاحقًا من الملفات الشخصية.';
+
+  @override
+  String get fsInviteTitle => 'دعوة مقدّم رعاية أو فرد من العائلة';
+
+  @override
+  String get fsInviteSub => 'تحصل على رمز لتعطيه لهم. يُدخلونه على هاتفهم';
+
+  @override
+  String get fsFinish => 'إنهاء الإعداد';
 }

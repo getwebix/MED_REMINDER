@@ -6231,4 +6231,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get leaveFailed =>
       'Impossible de quitter le profil. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get fsTitle => 'Connectez votre famille';
+
+  @override
+  String get fsSubtitle =>
+      'Partagez vos médicaments avec un proche ou un aidant, ou rejoignez le profil de quelqu\'un d\'autre. Vous pourrez aussi le faire plus tard depuis Profils.';
+
+  @override
+  String get fsInviteTitle => 'Inviter un aidant ou un proche';
+
+  @override
+  String get fsInviteSub =>
+      'Vous obtenez un code à leur donner. Ils le saisissent sur leur propre téléphone';
+
+  @override
+  String get fsFinish => 'Terminer la configuration';
 }

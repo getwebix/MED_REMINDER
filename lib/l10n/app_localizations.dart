@@ -10561,6 +10561,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not leave the profile. Check your connection and try again.'**
   String get leaveFailed;
+
+  /// No description provided for @fsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Your Family'**
+  String get fsTitle;
+
+  /// No description provided for @fsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your medicines with a family member or caregiver, or join someone else\'s profile. You can also do this later from Profiles.'**
+  String get fsSubtitle;
+
+  /// No description provided for @fsInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a caregiver or family member'**
+  String get fsInviteTitle;
+
+  /// No description provided for @fsInviteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a code to give them. They enter it on their own phone'**
+  String get fsInviteSub;
+
+  /// No description provided for @fsFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup'**
+  String get fsFinish;
 }
 
 class _AppLocalizationsDelegate

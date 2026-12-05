@@ -794,3 +794,9 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Log lines no longer carry ids (the project's log-safety test caught one).
 - Tests: `member_permissions_screen_test.dart` (31), 4 Leave tests in `profiles_screen_test.dart`, 13 rules tests. Full suite passes.
 - NOT checked on a phone, and the "caregiver may log doses / edit medicines" rules were already tested in earlier steps (this step only changes who can change them).
+
+## Profile - step 8g: Family setup (2026-12-05) - STEP 8 COMPLETE
+- **The fake "Send Invite" is gone.** The third setup step had an email / phone box and a Send Invite button that only showed "Invite sent to <x>!" and sent nothing. It now has two honest choices that open the real screens: "Invite a caregiver or family member" (the Invite screen: the owner gets a code to give them) and "Join with a code". Both can also be done later from Profiles. "Finish setup" (or Skip in the header) ends the first-time setup and opens the app.
+- Translated into 5 languages (5 new keys); the choices are 72 px buttons; the picture size follows the screen without overflowing; the decorative picture is hidden from screen readers.
+- Tests: `family_setup_screen_test.dart` (20: nothing is promised that is not done, both choices, Finish / Skip, French step line, 5 languages x 3 sizes, large text). Full suite 3,290 pass.
+- Step 8 as a whole: Profiles list (8a), Health profile (8b), Notification setup (8c), real invites (8d), Permissions + Leave (8e), Join with a code (8f), Family setup (8g). The whole trip with two real accounts on a phone has still NOT been run.

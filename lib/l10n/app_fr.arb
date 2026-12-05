@@ -1758,5 +1758,10 @@
   "leaveTitle": "Quitter {name} ?",
   "leaveBody": "Vous perdrez l'accès à {name} immédiatement. Pour revenir, le propriétaire doit vous inviter à nouveau.",
   "leaveDone": "Vous avez quitté {name}",
-  "leaveFailed": "Impossible de quitter le profil. Vérifiez votre connexion et réessayez."
+  "leaveFailed": "Impossible de quitter le profil. Vérifiez votre connexion et réessayez.",
+  "fsTitle": "Connectez votre famille",
+  "fsSubtitle": "Partagez vos médicaments avec un proche ou un aidant, ou rejoignez le profil de quelqu'un d'autre. Vous pourrez aussi le faire plus tard depuis Profils.",
+  "fsInviteTitle": "Inviter un aidant ou un proche",
+  "fsInviteSub": "Vous obtenez un code à leur donner. Ils le saisissent sur leur propre téléphone",
+  "fsFinish": "Terminer la configuration"
 }
