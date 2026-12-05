@@ -1,63 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/invites/family_invite.dart';
 import '../../core/profile/profile_controller.dart';
+import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
-import 'invites_data.dart';
-import 'member_permissions_data.dart';
-import 'member_permissions_screen.dart';
+import '../../widgets/skeleton.dart';
+import 'invite_source.dart';
+import 'profiles_data.dart';
 
-/// ============================================================
-/// INVITE MEMBER
+/// What the Invite screen did.
+enum InviteMemberResult {
+  /// A dependent profile was created.
+  dependentCreated,
+}
+
+/// Invite Member: share the selected profile with another adult, or create a
+/// dependent profile.
 ///
-/// PURPOSE:
-/// Add a new linked profile — invite an independent adult or
-/// create a dependent profile.
+/// An adult is invited with a CODE the owner reads out or sends (Spark has no
+/// server to send emails or texts). The code names the profile and what the
+/// person may do; it works once, for 7 days, and the owner can revoke it. Only
+/// the owner of a profile can invite to it.
 ///
-/// KEY ELEMENTS:
-/// • Invite type selector (Adult / Dependent)
-/// • Contact input (email/phone) — adult only
-/// • Relationship label chips
-/// • Permission-level selector (Viewer / Co-manager)
-/// • "Managed by me" toggle for dependents
+/// A dependent profile (someone with no login, such as a child) is created
+/// at once and managed from the owner's account.
 ///
-/// USER ACTIONS:
-/// • Send invite → InvitesData.addInvite (TODO backend)
-/// • Skip for now → pop
-///
-/// DATA:
-/// UI → InvitesData.addInvite (member-isolated)
-///
-/// BOTTOM BAR:
-/// Shared AppBottomNavigation (baaki detail screens jaisi).
-///
-/// TODO Backend:
-/// Firestore invites/{id} create + secure invite link email/SMS.
-/// Dependent profile → Members collection mein real member create.
-/// ============================================================
+/// [source], [profileId], [copy], [share] and [clock] are for tests.
 class InviteMemberScreen extends StatefulWidget {
-  const InviteMemberScreen({super.key});
+  const InviteMemberScreen({
+    super.key,
+    this.source,
+    this.profileId,
+    this.copy,
+    this.share,
+    this.clock,
+  });
+
+  final InviteSource? source;
+  final String? profileId;
+
+  /// Puts text on the clipboard.
+  final Future<void> Function(String text)? copy;
+
+  /// Opens the phone's share sheet.
+  final Future<void> Function(String text)? share;
+
+  final DateTime Function()? clock;
 
   @override
   State<InviteMemberScreen> createState() => _InviteMemberScreenState();
 }
 
+enum _Kind { adult, dependent }
+
 class _InviteMemberScreenState extends State<InviteMemberScreen> {
-  InviteType _inviteType = InviteType.adult;
+  late final InviteSource _source = widget.source ?? FirebaseInviteSource();
 
-  final _contactController = TextEditingController();
-
-  String _selectedRelationship = 'Mother';
-
-  PermissionLevel _permissionLevel = PermissionLevel.viewer;
-
-  bool _managedByMe = true;
-
-  bool _isSending = false;
-
+  /// The relationships offered (the stored words; shown translated).
   static const List<String> _relationships = [
     'Mother',
     'Father',
@@ -66,14 +71,96 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
     'Other',
   ];
 
-  // ============================================================
-  // DISPOSE
-  // ============================================================
+  _Kind _kind = _Kind.adult;
+
+  InviteProfileInfo? _info;
+  bool _loadingInfo = true;
+  bool _infoFailed = false;
+
+  InviteRole _role = InviteRole.viewer;
+  bool _editMedications = false;
+  bool _logDoses = false;
+  bool _health = false;
+  String? _relationship;
+
+  final _nameController = TextEditingController();
+  String? _nameError;
+
+  bool _busy = false;
+  FamilyInvite? _created;
+  List<FamilyInvite> _open = const [];
+  bool _openFailed = false;
+
+  /// The open invites, without the one whose code is on screen right now.
+  List<FamilyInvite> get _otherOpen =>
+      _open.where((i) => i.code != _created?.code).toList();
+
+  DateTime get _now => widget.clock?.call() ?? DateTime.now();
+
+  String? get _profileId {
+    final id = widget.profileId ?? ProfileController.instance.memberId;
+    return (id == null || id.isEmpty) ? null : id;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInfo();
+  }
 
   @override
   void dispose() {
-    _contactController.dispose();
+    _nameController.dispose();
     super.dispose();
+  }
+
+  // ============================================================
+  // LOAD
+  // ============================================================
+
+  Future<void> _loadInfo() async {
+    final id = _profileId;
+    if (id == null) {
+      setState(() => _loadingInfo = false);
+      return;
+    }
+    setState(() {
+      _loadingInfo = true;
+      _infoFailed = false;
+    });
+    try {
+      final info = await _source.profileInfo(id);
+      if (!mounted) return;
+      setState(() {
+        _info = info;
+        _loadingInfo = false;
+      });
+      if (info != null && info.isOwner) _loadOpen();
+    } catch (e) {
+      debugPrint('Invite: profile not read — $e');
+      if (!mounted) return;
+      setState(() {
+        _loadingInfo = false;
+        _infoFailed = true;
+      });
+    }
+  }
+
+  Future<void> _loadOpen() async {
+    final id = _profileId;
+    if (id == null) return;
+    try {
+      final list = await _source.openInvites(id);
+      if (!mounted) return;
+      setState(() {
+        _open = list;
+        _openFailed = false;
+      });
+    } catch (e) {
+      debugPrint('Invite: open invites not read — $e');
+      if (!mounted) return;
+      setState(() => _openFailed = true);
+    }
   }
 
   // ============================================================
@@ -86,10 +173,6 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  // ============================================================
-  // BOTTOM NAVIGATION
-  // ============================================================
-
   void _onBottomNavigationTap(int index) {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MedRemindShell(initialIndex: index)),
@@ -97,73 +180,156 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
     );
   }
 
+  String _roleLabel(AppLocalizations l10n, InviteRole role) =>
+      role == InviteRole.viewer ? l10n.invViewer : l10n.invCaregiver;
+
   // ============================================================
-  // SEND INVITE
+  // ACTIONS
   // ============================================================
 
-  Future<void> _sendInvite() async {
-    if (_isSending) {
+  Future<void> _createInvite() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final id = _profileId;
+    final info = _info;
+    if (id == null || info == null) return;
+
+    setState(() => _busy = true);
+    try {
+      final invite = await _source.createInvite(
+        profileId: id,
+        profileName: info.name,
+        offer: InviteOffer(
+          role: _role,
+          editMedications: _editMedications,
+          logDoses: _logDoses,
+          health: _health,
+        ),
+        relationship: _relationship,
+      );
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _created = invite;
+      });
+      _loadOpen();
+    } catch (e) {
+      debugPrint('Invite: create failed — $e');
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showMessage(l10n.invFailed);
+    }
+  }
+
+  Future<void> _copyCode() async {
+    final code = _created?.code;
+    if (code == null) return;
+    final l10n = AppLocalizations.of(context);
+    final copy =
+        widget.copy ?? (text) => Clipboard.setData(ClipboardData(text: text));
+    await copy(InviteCode.format(code));
+    if (!mounted) return;
+    _showMessage(l10n.invCopied);
+  }
+
+  Future<void> _shareCode() async {
+    final invite = _created;
+    if (invite == null) return;
+    final l10n = AppLocalizations.of(context);
+    final text = l10n.invShareText(
+      invite.profileName,
+      InviteCode.format(invite.code),
+    );
+    final share =
+        widget.share ??
+        (String t) => SharePlus.instance.share(ShareParams(text: t));
+    try {
+      await share(text);
+    } catch (e) {
+      debugPrint('Invite: share failed — $e');
+    }
+  }
+
+  Future<void> _revoke(FamilyInvite invite) async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.invRevokeTitle),
+        content: Text(l10n.invRevokeBody),
+        actions: [
+          TextButton(
+            key: const Key('invite-revoke-cancel'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('invite-revoke-confirm'),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              l10n.invRevoke,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await _source.revoke(invite.code);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        if (_created?.code == invite.code) _created = null;
+      });
+      _showMessage(l10n.invRevoked);
+      _loadOpen();
+    } catch (e) {
+      debugPrint('Invite: revoke failed — $e');
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showMessage(l10n.invRevokeFailed);
+    }
+  }
+
+  Future<void> _createDependent() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final name = _nameController.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (name.isEmpty) {
+      setState(() => _nameError = l10n.invDepNameEmpty);
       return;
     }
-
-    final memberId = ProfileController.instance.memberId;
-
-    if (memberId == null || memberId.isEmpty) {
-      _showMessage('No family member selected.');
-      return;
-    }
-
-    // Adult invite ke liye contact zaroori hai.
-    final contact = _contactController.text.trim();
-
-    if (_inviteType == InviteType.adult && contact.isEmpty) {
-      _showMessage('Please enter email or phone number.');
-      return;
-    }
-
     setState(() {
-      _isSending = true;
+      _nameError = null;
+      _busy = true;
     });
-
-    InvitesData.addInvite(
-      inviterMemberId: memberId,
-      type: _inviteType,
-      relationship: _selectedRelationship,
-      contact: _inviteType == InviteType.adult ? contact : null,
-      permissionLevel: _permissionLevel,
-      managedByMe: _inviteType == InviteType.dependent ? _managedByMe : false,
-    );
-
-    // TODO Backend:
-    // 1. Firestore invites/{id} create
-    // 2. Adult → secure invite link email/SMS
-    // 3. Dependent → Members collection mein real member create
-    //    (MemberRepository.saveMember)
-
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-
-    if (!mounted) {
-      return;
+    try {
+      await _source.createDependent(name: name, relationship: _relationship);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showMessage(l10n.invDepCreated(name));
+      Navigator.of(context).pop(InviteMemberResult.dependentCreated);
+    } catch (e) {
+      debugPrint('Invite: dependent failed — $e');
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showMessage(l10n.invDepFailed);
     }
-
-    _showMessage(
-      _inviteType == InviteType.adult
-          ? 'Invite sent to $contact'
-          : '${_selectedRelationship} profile created',
-    );
-
-    Navigator.of(context).pop(true);
   }
 
   // ============================================================
   // BUILD
-  //
-  // AnnotatedRegion:
-  // Status bar style sirf ISI screen par scoped hai.
   // ============================================================
 
   @override
   Widget build(BuildContext context) {
+    // The status bar style is set for this screen only and reverts on pop.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: AppColors.headerDark,
@@ -175,7 +341,6 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
         body: Column(
           children: [
             _buildHeader(),
-
             Expanded(
               child: Align(
                 alignment: Alignment.topCenter,
@@ -184,15 +349,14 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
                   child: SingleChildScrollView(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-                    child: _buildContent(),
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+                    child: _buildBody(),
                   ),
                 ),
               ),
             ),
           ],
         ),
-
         bottomNavigationBar: AppBottomNavigation(
           currentIndex: 0,
           onTap: _onBottomNavigationTap,
@@ -200,10 +364,6 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
       ),
     );
   }
-
-  // ============================================================
-  // HEADER
-  // ============================================================
 
   Widget _buildHeader() {
     return Container(
@@ -216,29 +376,26 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
           child: Row(
             children: [
               IconButton(
-                onPressed: () {
-                  Navigator.of(context).maybePop();
-                },
+                key: const Key('invite-back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
                   color: AppColors.surface,
                   size: 24,
                 ),
               ),
-
               const SizedBox(width: 2),
-
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Invite Member',
-                  style: TextStyle(
+                  AppLocalizations.of(context).invTitle,
+                  style: const TextStyle(
                     color: AppColors.surface,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-
               const AppAvatar(
                 size: 35,
                 ringColor: AppColors.surface,
@@ -251,571 +408,257 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
     );
   }
 
-  // ============================================================
-  // CONTENT
-  // ============================================================
+  Widget _buildBody() {
+    final l10n = AppLocalizations.of(context);
 
-  Widget _buildContent() {
+    if (_profileId == null) {
+      return _message(l10n.invNoProfile, key: 'invite-no-profile');
+    }
+    if (_loadingInfo) return const SkeletonList(count: 3);
+    if (_infoFailed || _info == null) {
+      return Column(
+        children: [
+          _message(l10n.invLoadFailed, key: 'invite-info-failed'),
+          TextButton(
+            key: const Key('invite-retry'),
+            onPressed: _loadInfo,
+            style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+            child: Text(l10n.hpRetry),
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ======================================================
-        // INVITE TYPE
-        // ======================================================
-
-        const Text(
-          'INVITE TYPE',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
-          ),
-        ),
-
+        _section(l10n.invTypeSection),
         const SizedBox(height: 10),
-
-        _buildInviteTypeCard(
-          title: 'Invite an Adult',
-          subtitle: 'They manage their own login & data',
-          icon: Icons.person_outline_rounded,
-          selected: _inviteType == InviteType.adult,
-          onTap: () {
-            setState(() {
-              _inviteType = InviteType.adult;
-            });
-          },
+        _typeCard(
+          key: 'invite-type-adult',
+          icon: Icons.person_add_alt_1_rounded,
+          title: l10n.invTypeAdult,
+          subtitle: l10n.invTypeAdultSub,
+          selected: _kind == _Kind.adult,
+          onTap: () => setState(() => _kind = _Kind.adult),
         ),
-
         const SizedBox(height: 10),
-
-        _buildInviteTypeCard(
-          title: 'Create Dependent Profile',
-          subtitle: 'I manage everything for them (e.g. a child)',
-          icon: Icons.family_restroom_rounded,
-          selected: _inviteType == InviteType.dependent,
-          onTap: () {
-            setState(() {
-              _inviteType = InviteType.dependent;
-            });
-          },
+        _typeCard(
+          key: 'invite-type-dependent',
+          icon: Icons.child_care_rounded,
+          title: l10n.invTypeDependent,
+          subtitle: l10n.invTypeDependentSub,
+          selected: _kind == _Kind.dependent,
+          onTap: () => setState(() => _kind = _Kind.dependent),
         ),
-
-        const SizedBox(height: 18),
-
-        // ======================================================
-        // EMAIL / PHONE — adult mode only
-        // ======================================================
-        if (_inviteType == InviteType.adult) ...[
-          _buildLabel('Email or Phone'),
-
-          const SizedBox(height: 6),
-
-          _buildContactField(),
-
-          const SizedBox(height: 8),
-
-          Row(
-            children: [
-              const Icon(
-                Icons.verified_user_outlined,
-                size: 13,
-                color: AppColors.textTeal,
-              ),
-
-              const SizedBox(width: 5),
-
-              const Expanded(
-                child: Text(
-                  "They'll receive a secure invite link",
-                  style: TextStyle(color: AppColors.textTeal, fontSize: 10.5),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 18),
-        ],
-
-        // ======================================================
-        // RELATIONSHIP
-        // ======================================================
-        _buildLabel('Relationship'),
-
-        const SizedBox(height: 8),
-
-        _buildRelationshipChips(),
-
-        const SizedBox(height: 18),
-
-        // ======================================================
-        // PERMISSION LEVEL
-        // ======================================================
-        _buildLabel('Permission Level'),
-
-        const SizedBox(height: 8),
-
-        _buildPermissionCard(
-          title: 'Viewer',
-          subtitle: 'can see adherence only',
-          selected: _permissionLevel == PermissionLevel.viewer,
-          onTap: () {
-            setState(() {
-              _permissionLevel = PermissionLevel.viewer;
-            });
-          },
-        ),
-
-        const SizedBox(height: 10),
-
-        _buildPermissionCard(
-          title: 'Co-manager',
-          subtitle: 'can edit schedule & log doses',
-          selected: _permissionLevel == PermissionLevel.coManager,
-          onTap: () {
-            setState(() {
-              _permissionLevel = PermissionLevel.coManager;
-            });
-          },
-        ),
-
-        const SizedBox(height: 14),
-
-        // ======================================================
-        // ADVANCED PERMISSIONS → MemberPermissionsScreen
-        // ======================================================
-        _buildAdvancedPermissionsButton(),
-
-        const SizedBox(height: 14),
-
-        // ======================================================
-        // MANAGED BY ME — dependents ke liye
-        // ======================================================
-        _buildManagedByMeCard(),
-
-        const SizedBox(height: 22),
-
-        // ======================================================
-        // SEND INVITE
-        // ======================================================
-        SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            onPressed: _isSending ? null : _sendInvite,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryDark,
-              foregroundColor: AppColors.surface,
-              disabledBackgroundColor: AppColors.primaryDark.withValues(
-                alpha: 0.65,
-              ),
-              elevation: 4,
-              shadowColor: AppColors.primaryDark.withValues(alpha: 0.25),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: _isSending
-                ? const SizedBox(
-                    width: 21,
-                    height: 21,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.surface,
-                    ),
-                  )
-                : const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.send_rounded, size: 17),
-                      SizedBox(width: 8),
-                      Text(
-                        'Send Invite',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-
-        const SizedBox(height: 14),
-
-        // ======================================================
-        // SKIP FOR NOW
-        // ======================================================
-        Center(
-          child: TextButton(
-            onPressed: _isSending
-                ? null
-                : () {
-                    Navigator.of(context).pop();
-                  },
-            child: const Text(
-              'Skip for now',
-              style: TextStyle(
-                color: AppColors.textTeal,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                decoration: TextDecoration.underline,
-              ),
-            ),
-          ),
-        ),
+        const SizedBox(height: 20),
+        if (_kind == _Kind.adult) _buildAdult(l10n) else _buildDependent(l10n),
       ],
     );
   }
 
-  // ============================================================
-  // LABEL
-  // ============================================================
-
-  Widget _buildLabel(String text) {
-    return Text(
+  Widget _message(String text, {required String key}) => Padding(
+    key: Key(key),
+    padding: const EdgeInsets.symmetric(vertical: 24),
+    child: Text(
       text,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
+      textAlign: TextAlign.center,
+      style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+    ),
+  );
+
+  Widget _section(String text) => Text(
+    text.toUpperCase(),
+    style: const TextStyle(
+      color: AppColors.textPrimary,
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1.1,
+    ),
+  );
 
   // ============================================================
-  // INVITE TYPE CARD — radio style
+  // ADULT
   // ============================================================
 
-  Widget _buildInviteTypeCard({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? AppColors.formAccent : AppColors.divider,
-            width: selected ? 1.3 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            // Radio circle
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: selected ? AppColors.primary : AppColors.divider,
-                  width: selected ? 6 : 1.5,
-                ),
-              ),
-            ),
+  Widget _buildAdult(AppLocalizations l10n) {
+    final info = _info!;
+    if (!info.isOwner) {
+      return _message(l10n.invOnlyOwner(info.name), key: 'invite-not-owner');
+    }
 
-            const SizedBox(width: 12),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-
-                  const SizedBox(height: 3),
-
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(width: 8),
-
-            Icon(
-              icon,
-              size: 20,
-              color: selected ? AppColors.primary : AppColors.fieldHint,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // CONTACT FIELD
-  // ============================================================
-
-  Widget _buildContactField() {
-    return SizedBox(
-      height: 52,
-      child: TextField(
-        controller: _contactController,
-        keyboardType: TextInputType.emailAddress,
-        textInputAction: TextInputAction.next,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-        decoration: InputDecoration(
-          hintText: 'name@email.com or +1 555...',
-          hintStyle: const TextStyle(
-            color: AppColors.fieldHint,
-            fontSize: 12,
-            fontWeight: FontWeight.w400,
-          ),
-          filled: true,
-          fillColor: AppColors.surface,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 16,
-          ),
-          suffixIcon: const Icon(
-            Icons.alternate_email_rounded,
+    final created = _created;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.invSharing(info.name),
+          key: const Key('invite-sharing'),
+          style: const TextStyle(
             color: AppColors.textTeal,
-            size: 20,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: AppColors.divider),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.3),
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: AppColors.divider),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
         ),
+        const SizedBox(height: 16),
+        if (created != null) ...[
+          _buildCodeCard(created, l10n),
+          const SizedBox(height: 16),
+          _outlineButton(
+            key: 'invite-another',
+            label: l10n.invAnother,
+            onTap: () => setState(() => _created = null),
+          ),
+        ] else ...[
+          _section(l10n.invAccessSection),
+          const SizedBox(height: 10),
+          _typeCard(
+            key: 'invite-role-viewer',
+            icon: Icons.visibility_outlined,
+            title: l10n.invViewer,
+            subtitle: l10n.invViewerSub,
+            selected: _role == InviteRole.viewer,
+            onTap: () => setState(() => _role = InviteRole.viewer),
+          ),
+          const SizedBox(height: 10),
+          _typeCard(
+            key: 'invite-role-caregiver',
+            icon: Icons.volunteer_activism_outlined,
+            title: l10n.invCaregiver,
+            subtitle: l10n.invCaregiverSub,
+            selected: _role == InviteRole.caregiver,
+            onTap: () => setState(() => _role = InviteRole.caregiver),
+          ),
+          const SizedBox(height: 10),
+          if (_role == InviteRole.caregiver) ...[
+            _switchRow(
+              key: 'invite-perm-edit',
+              label: l10n.invPermEdit,
+              value: _editMedications,
+              onChanged: (v) => setState(() => _editMedications = v),
+            ),
+            _switchRow(
+              key: 'invite-perm-log',
+              label: l10n.invPermLog,
+              value: _logDoses,
+              onChanged: (v) => setState(() => _logDoses = v),
+            ),
+          ],
+          _switchRow(
+            key: 'invite-perm-health',
+            label: l10n.invPermHealth,
+            value: _health,
+            onChanged: (v) => setState(() => _health = v),
+          ),
+          const SizedBox(height: 14),
+          _section(l10n.invRelationship),
+          const SizedBox(height: 8),
+          _relationshipChips(l10n),
+          const SizedBox(height: 20),
+          _primaryButton(
+            key: 'invite-create',
+            label: _busy ? l10n.invCreating : l10n.invCreate,
+            busy: _busy,
+            onTap: _createInvite,
+          ),
+        ],
+        if (_otherOpen.isNotEmpty || _openFailed) ...[
+          const SizedBox(height: 24),
+          _section(l10n.invOpenSection),
+          const SizedBox(height: 8),
+          if (_openFailed)
+            Text(
+              l10n.invLoadFailed,
+              key: const Key('invite-open-failed'),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          for (final invite in _otherOpen) _openRow(invite, l10n),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildCodeCard(FamilyInvite invite, AppLocalizations l10n) {
+    return Container(
+      key: const Key('invite-code-card'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.formAccent, width: 1.4),
       ),
-    );
-  }
-
-  // ============================================================
-  // RELATIONSHIP CHIPS
-  // ============================================================
-
-  Widget _buildRelationshipChips() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: _relationships.map((relationship) {
-        final selected = _selectedRelationship == relationship;
-
-        return GestureDetector(
-          onTap: () {
-            setState(() {
-              _selectedRelationship = relationship;
-            });
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.formAccent : AppColors.surface,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(
-                color: selected ? AppColors.formAccent : AppColors.divider,
-              ),
-            ),
-            child: Text(
-              relationship,
-              style: TextStyle(
-                color: selected ? AppColors.surface : AppColors.textTeal,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.invCodeTitle,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        );
-      }).toList(),
-    );
-  }
-
-  // ============================================================
-  // PERMISSION CARD — radio style
-  // ============================================================
-
-  Widget _buildPermissionCard({
-    required String title,
-    required String subtitle,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? AppColors.formAccent : AppColors.divider,
-            width: selected ? 1.3 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-
-                  const SizedBox(height: 3),
-
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      color: AppColors.textTeal,
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ],
-              ),
+          const SizedBox(height: 6),
+          // Read out loud or copied: the code is selectable text.
+          SelectableText(
+            InviteCode.format(invite.code),
+            key: const Key('invite-code'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 2,
             ),
-
-            const SizedBox(width: 8),
-
-            // Radio circle
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: selected ? AppColors.primary : AppColors.divider,
-                  width: selected ? 6 : 1.5,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.invCodeNote(FirebaseInviteSource.validFor.inDays),
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _outlineButton(
+                  key: 'invite-copy',
+                  label: l10n.invCopy,
+                  icon: Icons.copy_rounded,
+                  onTap: _copyCode,
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // ADVANCED PERMISSIONS — link to MemberPermissionsScreen
-  // ============================================================
-
-  Widget _buildAdvancedPermissionsButton() {
-    return GestureDetector(
-      onTap: _openMemberPermissions,
-      child: Container(
-        // Grows with large text instead of overflowing (was a fixed 48).
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: AppColors.formAccent.withValues(alpha: 0.45),
-            width: 1.1,
-          ),
-        ),
-        child: const Row(
-          children: [
-            Icon(
-              Icons.manage_accounts_outlined,
-              size: 19,
-              color: AppColors.formAccent,
-            ),
-
-            SizedBox(width: 10),
-
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Advanced Permissions',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-
-                  SizedBox(height: 1),
-                  Text(
-                    'Visibility toggles, reports & revoke access',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: _primaryButton(
+                  key: 'invite-share',
+                  label: l10n.invShare,
+                  icon: Icons.share_rounded,
+                  onTap: _shareCode,
+                ),
               ),
-            ),
-
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: AppColors.fieldHint,
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  void _openMemberPermissions() {
-    Navigator.of(context).push(
-      MaterialPageRoute<bool>(
-        builder: (_) => MemberPermissionsScreen(
-          initialAccessLevel: _permissionLevel == PermissionLevel.viewer
-              ? AccessLevel.viewer
-              : AccessLevel.coManager,
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // MANAGED BY ME — toggle
-  // ============================================================
-
-  Widget _buildManagedByMeCard() {
+  Widget _openRow(FamilyInvite invite, AppLocalizations l10n) {
+    final date = DateFormat.yMMMd(l10n.localeName).format(invite.expiresAt);
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsetsDirectional.only(start: 14, top: 4, bottom: 4),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: _managedByMe
-              ? AppColors.formAccent.withValues(alpha: 0.4)
-              : AppColors.divider,
-        ),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Row(
         children: [
@@ -823,44 +666,360 @@ class _InviteMemberScreenState extends State<InviteMemberScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Managed by me',
-                  style: TextStyle(
+                Text(
+                  InviteCode.format(invite.code),
+                  style: const TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
                   ),
                 ),
-
-                const SizedBox(height: 3),
-
-                const Text(
-                  'For dependents — no separate login',
-                  style: TextStyle(color: AppColors.textTeal, fontSize: 10.5),
+                Text(
+                  l10n.invOpenItem(_roleLabel(l10n, invite.role), date),
+                  style: const TextStyle(
+                    color: AppColors.textTeal,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(width: 8),
-
-          Transform.scale(
-            scale: 0.85,
-            child: Switch(
-              value: _managedByMe,
-              onChanged: (value) {
-                setState(() {
-                  _managedByMe = value;
-                });
-              },
-              activeColor: AppColors.surface,
-              activeTrackColor: AppColors.formAccent,
-              inactiveThumbColor: AppColors.surface,
-              inactiveTrackColor: AppColors.divider,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          TextButton(
+            key: Key('invite-revoke-${invite.code}'),
+            onPressed: _busy ? null : () => _revoke(invite),
+            style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
+            child: Semantics(
+              label: l10n.invRevokeCode(InviteCode.format(invite.code)),
+              excludeSemantics: true,
+              child: Text(
+                l10n.invRevoke,
+                style: const TextStyle(color: AppColors.error),
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // DEPENDENT
+  // ============================================================
+
+  Widget _buildDependent(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.invDepNote,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 12,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 16),
+        _section(l10n.invDepName),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('invite-dep-name'),
+          controller: _nameController,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _createDependent(),
+          onChanged: (_) {
+            if (_nameError != null) setState(() => _nameError = null);
+          },
+          inputFormatters: [LengthLimitingTextInputFormatter(100)],
+          decoration: InputDecoration(
+            hintText: l10n.invDepNameHint,
+            errorText: _nameError,
+            filled: true,
+            fillColor: AppColors.surface,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+        const SizedBox(height: 14),
+        _section(l10n.invRelationship),
+        const SizedBox(height: 8),
+        _relationshipChips(l10n),
+        const SizedBox(height: 20),
+        _primaryButton(
+          key: 'invite-dep-create',
+          label: _busy ? l10n.invCreating : l10n.invDepCreate,
+          busy: _busy,
+          onTap: _createDependent,
+        ),
+      ],
+    );
+  }
+
+  // ============================================================
+  // SMALL PARTS
+  // ============================================================
+
+  Widget _relationshipChips(AppLocalizations l10n) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final r in _relationships)
+          Semantics(
+            button: true,
+            selected: _relationship == r,
+            child: InkWell(
+              key: Key('invite-rel-$r'),
+              borderRadius: BorderRadius.circular(10),
+              // Tapping the chosen one again clears it (it is optional).
+              onTap: () =>
+                  setState(() => _relationship = _relationship == r ? null : r),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: _relationship == r
+                      ? AppColors.formAccent
+                      : AppColors.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: _relationship == r
+                        ? AppColors.formAccent
+                        : AppColors.divider,
+                  ),
+                ),
+                child: Text(
+                  RelationshipTexts.of(l10n, stored: r, isSelf: false),
+                  style: TextStyle(
+                    color: _relationship == r
+                        ? Colors.white
+                        : AppColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _typeCard({
+    required String key,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        key: Key(key),
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.successBackground : AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? AppColors.formAccent : AppColors.divider,
+              width: selected ? 1.6 : 1.2,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: AppColors.upcomingBackground,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 20, color: AppColors.textTeal),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (selected)
+                const Icon(
+                  Icons.check_circle,
+                  color: AppColors.formAccent,
+                  size: 22,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _switchRow({
+    required String key,
+    required String label,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Semantics(
+      container: true,
+      toggled: value,
+      label: label,
+      onTap: () => onChanged(!value),
+      child: ExcludeSemantics(
+        child: InkWell(
+          key: Key(key),
+          onTap: () => onChanged(!value),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                Switch(
+                  value: value,
+                  onChanged: onChanged,
+                  activeThumbColor: AppColors.surface,
+                  activeTrackColor: AppColors.formAccent,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _primaryButton({
+    required String key,
+    required String label,
+    required VoidCallback onTap,
+    IconData? icon,
+    bool busy = false,
+  }) {
+    return Semantics(
+      button: true,
+      enabled: !busy,
+      child: InkWell(
+        key: Key(key),
+        borderRadius: BorderRadius.circular(14),
+        onTap: busy ? null : onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: busy
+                ? AppColors.formAccent.withValues(alpha: 0.6)
+                : AppColors.formAccent,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (busy)
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              else if (icon != null)
+                Icon(icon, size: 18, color: Colors.white),
+              if (busy || icon != null) const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _outlineButton({
+    required String key,
+    required String label,
+    required VoidCallback onTap,
+    IconData? icon,
+  }) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: Key(key),
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.formAccent, width: 1.4),
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 18, color: AppColors.formAccent),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.formAccent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

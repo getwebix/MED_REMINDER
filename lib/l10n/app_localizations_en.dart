@@ -5801,4 +5801,159 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nsFailed =>
       'Could not ask for notification permission. You can allow notifications later in your phone\'s settings.';
+
+  @override
+  String get invTitle => 'Invite Member';
+
+  @override
+  String get invTypeSection => 'Who are you adding?';
+
+  @override
+  String get invTypeAdult => 'Invite an adult';
+
+  @override
+  String get invTypeAdultSub =>
+      'They use their own account and see this profile on their phone';
+
+  @override
+  String get invTypeDependent => 'Create a dependent profile';
+
+  @override
+  String get invTypeDependentSub =>
+      'For someone you look after, such as a child. You manage everything for them';
+
+  @override
+  String invSharing(String name) {
+    return 'Sharing: $name';
+  }
+
+  @override
+  String invOnlyOwner(String name) {
+    return 'Only the owner of $name can invite people to it.';
+  }
+
+  @override
+  String get invNoProfile => 'Choose a profile first.';
+
+  @override
+  String get invAccessSection => 'What can they do?';
+
+  @override
+  String get invViewer => 'Viewer';
+
+  @override
+  String get invViewerSub =>
+      'Can see this profile\'s medicines and doses. Cannot change anything';
+
+  @override
+  String get invCaregiver => 'Caregiver';
+
+  @override
+  String get invCaregiverSub =>
+      'Can help look after this profile, as allowed below';
+
+  @override
+  String get invPermEdit => 'Add and change medicines';
+
+  @override
+  String get invPermLog => 'Record doses taken or skipped';
+
+  @override
+  String get invPermHealth => 'See health data (vitals, symptoms, doctors)';
+
+  @override
+  String get invRelationship => 'Relationship (optional)';
+
+  @override
+  String get invCreate => 'Create invite code';
+
+  @override
+  String get invCreating => 'Creating...';
+
+  @override
+  String get invCodeTitle => 'Invite code';
+
+  @override
+  String invCodeNote(int days) {
+    return 'Valid for $days days and for one person. Anyone who has this code can join until it is used, so share it only with the person you mean.';
+  }
+
+  @override
+  String get invCopy => 'Copy code';
+
+  @override
+  String get invShare => 'Share';
+
+  @override
+  String get invCopied => 'Code copied';
+
+  @override
+  String invShareText(String profile, String code) {
+    return 'Join $profile on MedRemind. Open MedRemind, go to Profiles, choose \"Join with a code\" and enter: $code';
+  }
+
+  @override
+  String get invAnother => 'Create another';
+
+  @override
+  String get invOpenSection => 'Open invites';
+
+  @override
+  String invOpenItem(String role, String date) {
+    return '$role · until $date';
+  }
+
+  @override
+  String get invRevoke => 'Revoke';
+
+  @override
+  String invRevokeCode(String code) {
+    return 'Revoke invite $code';
+  }
+
+  @override
+  String get invRevokeTitle => 'Revoke this invite?';
+
+  @override
+  String get invRevokeBody =>
+      'The code stops working. People who already joined keep their access.';
+
+  @override
+  String get invRevoked => 'Invite revoked';
+
+  @override
+  String get invFailed =>
+      'Could not create the invite. Check your connection and try again.';
+
+  @override
+  String get invRevokeFailed =>
+      'Could not revoke the invite. Check your connection and try again.';
+
+  @override
+  String get invLoadFailed => 'Could not load your open invites.';
+
+  @override
+  String get invDepName => 'Name';
+
+  @override
+  String get invDepNameHint => 'e.g., Sara';
+
+  @override
+  String get invDepNameEmpty => 'Please enter a name.';
+
+  @override
+  String get invDepNote =>
+      'A dependent has no login. You see and manage their medicines from your own account.';
+
+  @override
+  String get invDepCreate => 'Create profile';
+
+  @override
+  String invDepCreated(String name) {
+    return '$name\'s profile was created';
+  }
+
+  @override
+  String get invDepFailed =>
+      'Could not create the profile. Check your connection and try again.';
 }

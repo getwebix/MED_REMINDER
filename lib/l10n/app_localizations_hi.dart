@@ -5792,4 +5792,159 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get nsFailed =>
       'नोटिफ़िकेशन की अनुमति नहीं माँगी जा सकी। आप उसे बाद में फ़ोन की सेटिंग में दे सकते हैं।';
+
+  @override
+  String get invTitle => 'सदस्य को आमंत्रित करें';
+
+  @override
+  String get invTypeSection => 'आप किसे जोड़ रहे हैं?';
+
+  @override
+  String get invTypeAdult => 'किसी वयस्क को आमंत्रित करें';
+
+  @override
+  String get invTypeAdultSub =>
+      'वे अपने खाते से इस प्रोफ़ाइल को अपने फ़ोन पर देखते हैं';
+
+  @override
+  String get invTypeDependent => 'आश्रित की प्रोफ़ाइल बनाएँ';
+
+  @override
+  String get invTypeDependentSub =>
+      'किसी ऐसे व्यक्ति के लिए जिसकी आप देखभाल करते हैं, जैसे बच्चा। सब कुछ आप संभालते हैं';
+
+  @override
+  String invSharing(String name) {
+    return 'साझा किया जा रहा: $name';
+  }
+
+  @override
+  String invOnlyOwner(String name) {
+    return 'केवल $name का मालिक ही लोगों को आमंत्रित कर सकता है।';
+  }
+
+  @override
+  String get invNoProfile => 'पहले कोई प्रोफ़ाइल चुनें।';
+
+  @override
+  String get invAccessSection => 'वे क्या कर सकते हैं?';
+
+  @override
+  String get invViewer => 'दर्शक';
+
+  @override
+  String get invViewerSub =>
+      'इस प्रोफ़ाइल की दवाएँ और खुराकें देख सकते हैं। कुछ बदल नहीं सकते';
+
+  @override
+  String get invCaregiver => 'देखभालकर्ता';
+
+  @override
+  String get invCaregiverSub =>
+      'नीचे दी गई अनुमतियों के अनुसार इस प्रोफ़ाइल की देखभाल में मदद कर सकते हैं';
+
+  @override
+  String get invPermEdit => 'दवाएँ जोड़ें और बदलें';
+
+  @override
+  String get invPermLog => 'ली गई या छोड़ी गई खुराकें दर्ज करें';
+
+  @override
+  String get invPermHealth => 'स्वास्थ्य डेटा देखें (वाइटल्स, लक्षण, डॉक्टर)';
+
+  @override
+  String get invRelationship => 'रिश्ता (वैकल्पिक)';
+
+  @override
+  String get invCreate => 'आमंत्रण कोड बनाएँ';
+
+  @override
+  String get invCreating => 'बनाया जा रहा है...';
+
+  @override
+  String get invCodeTitle => 'आमंत्रण कोड';
+
+  @override
+  String invCodeNote(int days) {
+    return '$days दिनों के लिए और एक व्यक्ति के लिए मान्य। जिसके पास यह कोड है वह इस्तेमाल होने तक जुड़ सकता है, इसलिए इसे केवल उसी व्यक्ति को दें जिसे आप चाहते हैं।';
+  }
+
+  @override
+  String get invCopy => 'कोड कॉपी करें';
+
+  @override
+  String get invShare => 'साझा करें';
+
+  @override
+  String get invCopied => 'कोड कॉपी हो गया';
+
+  @override
+  String invShareText(String profile, String code) {
+    return 'MedRemind पर $profile से जुड़ें। MedRemind खोलें, प्रोफ़ाइल में जाएँ, \"कोड से जुड़ें\" चुनें और यह दर्ज करें: $code';
+  }
+
+  @override
+  String get invAnother => 'एक और बनाएँ';
+
+  @override
+  String get invOpenSection => 'खुले आमंत्रण';
+
+  @override
+  String invOpenItem(String role, String date) {
+    return '$role · $date तक';
+  }
+
+  @override
+  String get invRevoke => 'रद्द करें';
+
+  @override
+  String invRevokeCode(String code) {
+    return 'आमंत्रण $code रद्द करें';
+  }
+
+  @override
+  String get invRevokeTitle => 'यह आमंत्रण रद्द करें?';
+
+  @override
+  String get invRevokeBody =>
+      'कोड काम करना बंद कर देगा। जो लोग पहले जुड़ चुके हैं उनकी पहुँच बनी रहेगी।';
+
+  @override
+  String get invRevoked => 'आमंत्रण रद्द किया गया';
+
+  @override
+  String get invFailed =>
+      'आमंत्रण नहीं बन सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get invRevokeFailed =>
+      'आमंत्रण रद्द नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get invLoadFailed => 'आपके खुले आमंत्रण लोड नहीं हो सके।';
+
+  @override
+  String get invDepName => 'नाम';
+
+  @override
+  String get invDepNameHint => 'जैसे, सारा';
+
+  @override
+  String get invDepNameEmpty => 'कृपया नाम लिखें।';
+
+  @override
+  String get invDepNote =>
+      'आश्रित का कोई लॉगिन नहीं होता। आप उनकी दवाएँ अपने खाते से देखते और संभालते हैं।';
+
+  @override
+  String get invDepCreate => 'प्रोफ़ाइल बनाएँ';
+
+  @override
+  String invDepCreated(String name) {
+    return '$name की प्रोफ़ाइल बन गई';
+  }
+
+  @override
+  String get invDepFailed =>
+      'प्रोफ़ाइल नहीं बन सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
 }

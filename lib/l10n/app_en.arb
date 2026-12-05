@@ -2831,5 +2831,86 @@
   "nsAllow": "Allow Notifications",
   "nsNotNow": "Not Now",
   "nsDenied": "Notifications are off, so your reminders will not sound. You can turn them on later in your phone's settings.",
-  "nsFailed": "Could not ask for notification permission. You can allow notifications later in your phone's settings."
+  "nsFailed": "Could not ask for notification permission. You can allow notifications later in your phone's settings.",
+  "invTitle": "Invite Member",
+  "invTypeSection": "Who are you adding?",
+  "invTypeAdult": "Invite an adult",
+  "invTypeAdultSub": "They use their own account and see this profile on their phone",
+  "invTypeDependent": "Create a dependent profile",
+  "invTypeDependentSub": "For someone you look after, such as a child. You manage everything for them",
+  "invSharing": "Sharing: {name}",
+  "@invSharing": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "invOnlyOwner": "Only the owner of {name} can invite people to it.",
+  "@invOnlyOwner": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "invNoProfile": "Choose a profile first.",
+  "invAccessSection": "What can they do?",
+  "invViewer": "Viewer",
+  "invViewerSub": "Can see this profile's medicines and doses. Cannot change anything",
+  "invCaregiver": "Caregiver",
+  "invCaregiverSub": "Can help look after this profile, as allowed below",
+  "invPermEdit": "Add and change medicines",
+  "invPermLog": "Record doses taken or skipped",
+  "invPermHealth": "See health data (vitals, symptoms, doctors)",
+  "invRelationship": "Relationship (optional)",
+  "invCreate": "Create invite code",
+  "invCreating": "Creating...",
+  "invCodeTitle": "Invite code",
+  "invCodeNote": "Valid for {days} days and for one person. Anyone who has this code can join until it is used, so share it only with the person you mean.",
+  "@invCodeNote": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "invCopy": "Copy code",
+  "invShare": "Share",
+  "invCopied": "Code copied",
+  "invShareText": "Join {profile} on MedRemind. Open MedRemind, go to Profiles, choose \"Join with a code\" and enter: {code}",
+  "@invShareText": {
+    "placeholders": {
+      "profile": {"type": "String"},
+      "code": {"type": "String"}
+    }
+  },
+  "invAnother": "Create another",
+  "invOpenSection": "Open invites",
+  "invOpenItem": "{role} · until {date}",
+  "@invOpenItem": {
+    "placeholders": {
+      "role": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "invRevoke": "Revoke",
+  "invRevokeCode": "Revoke invite {code}",
+  "@invRevokeCode": {
+    "placeholders": {
+      "code": {"type": "String"}
+    }
+  },
+  "invRevokeTitle": "Revoke this invite?",
+  "invRevokeBody": "The code stops working. People who already joined keep their access.",
+  "invRevoked": "Invite revoked",
+  "invFailed": "Could not create the invite. Check your connection and try again.",
+  "invRevokeFailed": "Could not revoke the invite. Check your connection and try again.",
+  "invLoadFailed": "Could not load your open invites.",
+  "invDepName": "Name",
+  "invDepNameHint": "e.g., Sara",
+  "invDepNameEmpty": "Please enter a name.",
+  "invDepNote": "A dependent has no login. You see and manage their medicines from your own account.",
+  "invDepCreate": "Create profile",
+  "invDepCreated": "{name}'s profile was created",
+  "@invDepCreated": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "invDepFailed": "Could not create the profile. Check your connection and try again."
 }

@@ -5850,4 +5850,161 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get nsFailed =>
       'No se pudo pedir el permiso de notificaciones. Puedes permitirlas más tarde en los ajustes del teléfono.';
+
+  @override
+  String get invTitle => 'Invitar a un miembro';
+
+  @override
+  String get invTypeSection => '¿A quién añades?';
+
+  @override
+  String get invTypeAdult => 'Invitar a un adulto';
+
+  @override
+  String get invTypeAdultSub =>
+      'Usa su propia cuenta y ve este perfil en su teléfono';
+
+  @override
+  String get invTypeDependent => 'Crear un perfil de dependiente';
+
+  @override
+  String get invTypeDependentSub =>
+      'Para alguien a quien cuidas, como un niño. Tú gestionas todo por esa persona';
+
+  @override
+  String invSharing(String name) {
+    return 'Compartiendo: $name';
+  }
+
+  @override
+  String invOnlyOwner(String name) {
+    return 'Solo el propietario de $name puede invitar a personas.';
+  }
+
+  @override
+  String get invNoProfile => 'Elige primero un perfil.';
+
+  @override
+  String get invAccessSection => '¿Qué puede hacer?';
+
+  @override
+  String get invViewer => 'Observador';
+
+  @override
+  String get invViewerSub =>
+      'Puede ver los medicamentos y dosis de este perfil. No puede cambiar nada';
+
+  @override
+  String get invCaregiver => 'Cuidador';
+
+  @override
+  String get invCaregiverSub =>
+      'Puede ayudar a cuidar este perfil, según lo permitido abajo';
+
+  @override
+  String get invPermEdit => 'Añadir y cambiar medicamentos';
+
+  @override
+  String get invPermLog => 'Registrar dosis tomadas u omitidas';
+
+  @override
+  String get invPermHealth =>
+      'Ver datos de salud (constantes, síntomas, médicos)';
+
+  @override
+  String get invRelationship => 'Relación (opcional)';
+
+  @override
+  String get invCreate => 'Crear código de invitación';
+
+  @override
+  String get invCreating => 'Creando...';
+
+  @override
+  String get invCodeTitle => 'Código de invitación';
+
+  @override
+  String invCodeNote(int days) {
+    return 'Válido durante $days días y para una persona. Cualquiera que tenga este código puede unirse hasta que se use, así que compártelo solo con la persona indicada.';
+  }
+
+  @override
+  String get invCopy => 'Copiar código';
+
+  @override
+  String get invShare => 'Compartir';
+
+  @override
+  String get invCopied => 'Código copiado';
+
+  @override
+  String invShareText(String profile, String code) {
+    return 'Únete a $profile en MedRemind. Abre MedRemind, ve a Perfiles, elige \"Unirse con un código\" e introduce: $code';
+  }
+
+  @override
+  String get invAnother => 'Crear otro';
+
+  @override
+  String get invOpenSection => 'Invitaciones abiertas';
+
+  @override
+  String invOpenItem(String role, String date) {
+    return '$role · hasta $date';
+  }
+
+  @override
+  String get invRevoke => 'Revocar';
+
+  @override
+  String invRevokeCode(String code) {
+    return 'Revocar la invitación $code';
+  }
+
+  @override
+  String get invRevokeTitle => '¿Revocar esta invitación?';
+
+  @override
+  String get invRevokeBody =>
+      'El código deja de funcionar. Quienes ya se unieron conservan su acceso.';
+
+  @override
+  String get invRevoked => 'Invitación revocada';
+
+  @override
+  String get invFailed =>
+      'No se pudo crear la invitación. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get invRevokeFailed =>
+      'No se pudo revocar la invitación. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get invLoadFailed =>
+      'No se pudieron cargar tus invitaciones abiertas.';
+
+  @override
+  String get invDepName => 'Nombre';
+
+  @override
+  String get invDepNameHint => 'p. ej., Sara';
+
+  @override
+  String get invDepNameEmpty => 'Escribe un nombre.';
+
+  @override
+  String get invDepNote =>
+      'Un dependiente no tiene inicio de sesión. Ves y gestionas sus medicamentos desde tu cuenta.';
+
+  @override
+  String get invDepCreate => 'Crear perfil';
+
+  @override
+  String invDepCreated(String name) {
+    return 'Se creó el perfil de $name';
+  }
+
+  @override
+  String get invDepFailed =>
+      'No se pudo crear el perfil. Revisa tu conexión e inténtalo de nuevo.';
 }

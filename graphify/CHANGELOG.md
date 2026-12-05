@@ -749,3 +749,27 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Translated into 5 languages (11 new keys); Not now is a 48 px button; the decorative picture is hidden from screen readers; the yellow note follows right-to-left.
 - Tests: `notification_setup_screen_test.dart` (23: what it promises, allowed, refused, failed + retry, Not now / Skip, double tap, 5 languages x 3 sizes, large text, French refusal at 320). Not checked on the emulator.
 - Family setup (step 3 of the flow) is NOT done in this part: its "Send Invite" only shows "Invite sent" and sends nothing. The owner chose to build a real invite system (code / link), so Family setup will be rebuilt on it after the invite screens (8d-8f).
+
+## Profile - step 8d: real invites (backend + Invite screen) (2026-12-05)
+**Before:** "Invite sent to <email>" and "<Relationship> profile created" were shown, but nothing was sent or created: the invite was kept only in the phone's memory and lost when the app closed. The owner chose to build a real system. Spark cannot send emails / texts or run a server function, so an invite is a CODE.
+
+**How it works now**
+- The OWNER of a profile creates an invite: a 12-character code (no 0, 1, I, O; shown as ABCD-EFGH-JKMN) that names the profile and what the person may do (viewer, or caregiver with "add and change medicines" / "record doses"; "see health data" for either). It is valid for 7 days, for one person, and the owner can revoke it. The code is copied or shared with the phone's share sheet.
+- The other person enters the code, sees what is offered and accepts (the screen for this, "Join with a code", is step 8f; until then the share text mentions it but the screen is not there yet).
+- "Create a dependent profile" (a child or parent with no login) now really creates a profile owned by the user; it shows up in Profiles at once.
+
+**Security rules (new, `firestore.rules`) - every case tested in `tests/firestore.rules.invites.test.js` (42 tests)**
+- Only the profile's owner can create / revoke / delete invites; a viewer cannot be offered write permissions; the owner role cannot be offered; 30 days at most; the code format is checked.
+- Anyone signed in who knows a code can read that ONE invite; nobody can list invites; the owner lists only their own.
+- Accepting is one batch of three writes (invite -> accepted, a claim, the profile gains the person); each write checks the other two with `getAfter()`, so none can be done alone. The person gets EXACTLY what the invite offered (role, permissions, health access); an expired, revoked or already used invite fails; the inviter cannot accept their own; an invite of another profile cannot be used; one person at a time; 20 people at most; once joined, a person cannot raise their own role.
+- All 485 rules tests (old and new) pass.
+
+**Invite screen (rebuilt)**
+- Only the owner sees the invite form; others are told why. Real error messages (no raw exceptions), a spinner, 44 px+ buttons, translated into 5 languages (40 new keys), "Open invites" list with Revoke (asks first), the code card with Copy and Share.
+- Removed the fake in-memory invite store (`InvitesData`) and the "Managed by me" switch that did nothing.
+
+**Not yet / owner decisions**
+- Accepting (8f), changing / removing a member's permissions (8e) and Family setup on this system (8g).
+- Invites are not limited to a paid plan yet; the plans page lists "Family & Caregiver Circle": decide if inviting needs the family plan.
+- An invite whose creation timed out on a bad connection may still be created later; it is listed under Open invites and can be revoked.
+- Tests: `family_invite_test.dart` (11) and `invite_member_screen_test.dart` (34). Full suite 3,200 pass. Not checked on the emulator.

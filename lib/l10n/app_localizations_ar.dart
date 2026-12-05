@@ -5785,4 +5785,158 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get nsFailed =>
       'تعذّر طلب إذن الإشعارات. يمكنك السماح بها لاحقًا من إعدادات الهاتف.';
+
+  @override
+  String get invTitle => 'دعوة عضو';
+
+  @override
+  String get invTypeSection => 'من تريد إضافته؟';
+
+  @override
+  String get invTypeAdult => 'دعوة شخص بالغ';
+
+  @override
+  String get invTypeAdultSub => 'يستخدم حسابه الخاص ويرى هذا الملف على هاتفه';
+
+  @override
+  String get invTypeDependent => 'إنشاء ملف لشخص تعتني به';
+
+  @override
+  String get invTypeDependentSub =>
+      'لشخص تعتني به، مثل طفل. أنت تدير كل شيء له';
+
+  @override
+  String invSharing(String name) {
+    return 'المشاركة: $name';
+  }
+
+  @override
+  String invOnlyOwner(String name) {
+    return 'فقط مالك $name يمكنه دعوة أشخاص إليه.';
+  }
+
+  @override
+  String get invNoProfile => 'اختر ملفًا أولاً.';
+
+  @override
+  String get invAccessSection => 'ماذا يمكنه أن يفعل؟';
+
+  @override
+  String get invViewer => 'مشاهد';
+
+  @override
+  String get invViewerSub =>
+      'يمكنه رؤية أدوية وجرعات هذا الملف. لا يمكنه تغيير أي شيء';
+
+  @override
+  String get invCaregiver => 'مقدّم رعاية';
+
+  @override
+  String get invCaregiverSub =>
+      'يمكنه المساعدة في رعاية هذا الملف وفق ما هو مسموح أدناه';
+
+  @override
+  String get invPermEdit => 'إضافة الأدوية وتغييرها';
+
+  @override
+  String get invPermLog => 'تسجيل الجرعات المأخوذة أو المتخطاة';
+
+  @override
+  String get invPermHealth =>
+      'رؤية البيانات الصحية (القياسات، الأعراض، الأطباء)';
+
+  @override
+  String get invRelationship => 'صلة القرابة (اختياري)';
+
+  @override
+  String get invCreate => 'إنشاء رمز دعوة';
+
+  @override
+  String get invCreating => 'جارٍ الإنشاء...';
+
+  @override
+  String get invCodeTitle => 'رمز الدعوة';
+
+  @override
+  String invCodeNote(int days) {
+    return 'صالح لمدة $days أيام ولشخص واحد. يمكن لأي شخص يملك هذا الرمز الانضمام حتى يُستخدم، لذا شاركه فقط مع الشخص المقصود.';
+  }
+
+  @override
+  String get invCopy => 'نسخ الرمز';
+
+  @override
+  String get invShare => 'مشاركة';
+
+  @override
+  String get invCopied => 'تم نسخ الرمز';
+
+  @override
+  String invShareText(String profile, String code) {
+    return 'انضم إلى $profile على MedRemind. افتح MedRemind، اذهب إلى الملفات الشخصية، اختر \"الانضمام برمز\" وأدخل: $code';
+  }
+
+  @override
+  String get invAnother => 'إنشاء رمز آخر';
+
+  @override
+  String get invOpenSection => 'الدعوات المفتوحة';
+
+  @override
+  String invOpenItem(String role, String date) {
+    return '$role · حتى $date';
+  }
+
+  @override
+  String get invRevoke => 'إلغاء';
+
+  @override
+  String invRevokeCode(String code) {
+    return 'إلغاء الدعوة $code';
+  }
+
+  @override
+  String get invRevokeTitle => 'إلغاء هذه الدعوة؟';
+
+  @override
+  String get invRevokeBody =>
+      'يتوقف الرمز عن العمل. يحتفظ من انضموا بالفعل بوصولهم.';
+
+  @override
+  String get invRevoked => 'تم إلغاء الدعوة';
+
+  @override
+  String get invFailed => 'تعذّر إنشاء الدعوة. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get invRevokeFailed =>
+      'تعذّر إلغاء الدعوة. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get invLoadFailed => 'تعذّر تحميل دعواتك المفتوحة.';
+
+  @override
+  String get invDepName => 'الاسم';
+
+  @override
+  String get invDepNameHint => 'مثال: سارة';
+
+  @override
+  String get invDepNameEmpty => 'الرجاء إدخال اسم.';
+
+  @override
+  String get invDepNote =>
+      'الشخص المُعال لا يملك تسجيل دخول. ترى أدويته وتديرها من حسابك.';
+
+  @override
+  String get invDepCreate => 'إنشاء الملف';
+
+  @override
+  String invDepCreated(String name) {
+    return 'تم إنشاء ملف $name';
+  }
+
+  @override
+  String get invDepFailed =>
+      'تعذّر إنشاء الملف. تحقق من اتصالك وحاول مرة أخرى.';
 }

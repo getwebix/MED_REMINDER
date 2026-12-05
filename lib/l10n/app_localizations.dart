@@ -9979,6 +9979,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not ask for notification permission. You can allow notifications later in your phone\'s settings.'**
   String get nsFailed;
+
+  /// No description provided for @invTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Member'**
+  String get invTitle;
+
+  /// No description provided for @invTypeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Who are you adding?'**
+  String get invTypeSection;
+
+  /// No description provided for @invTypeAdult.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite an adult'**
+  String get invTypeAdult;
+
+  /// No description provided for @invTypeAdultSub.
+  ///
+  /// In en, this message translates to:
+  /// **'They use their own account and see this profile on their phone'**
+  String get invTypeAdultSub;
+
+  /// No description provided for @invTypeDependent.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a dependent profile'**
+  String get invTypeDependent;
+
+  /// No description provided for @invTypeDependentSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For someone you look after, such as a child. You manage everything for them'**
+  String get invTypeDependentSub;
+
+  /// No description provided for @invSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing: {name}'**
+  String invSharing(String name);
+
+  /// No description provided for @invOnlyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner of {name} can invite people to it.'**
+  String invOnlyOwner(String name);
+
+  /// No description provided for @invNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a profile first.'**
+  String get invNoProfile;
+
+  /// No description provided for @invAccessSection.
+  ///
+  /// In en, this message translates to:
+  /// **'What can they do?'**
+  String get invAccessSection;
+
+  /// No description provided for @invViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get invViewer;
+
+  /// No description provided for @invViewerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Can see this profile\'s medicines and doses. Cannot change anything'**
+  String get invViewerSub;
+
+  /// No description provided for @invCaregiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Caregiver'**
+  String get invCaregiver;
+
+  /// No description provided for @invCaregiverSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Can help look after this profile, as allowed below'**
+  String get invCaregiverSub;
+
+  /// No description provided for @invPermEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and change medicines'**
+  String get invPermEdit;
+
+  /// No description provided for @invPermLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Record doses taken or skipped'**
+  String get invPermLog;
+
+  /// No description provided for @invPermHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'See health data (vitals, symptoms, doctors)'**
+  String get invPermHealth;
+
+  /// No description provided for @invRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship (optional)'**
+  String get invRelationship;
+
+  /// No description provided for @invCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create invite code'**
+  String get invCreate;
+
+  /// No description provided for @invCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating...'**
+  String get invCreating;
+
+  /// No description provided for @invCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get invCodeTitle;
+
+  /// No description provided for @invCodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid for {days} days and for one person. Anyone who has this code can join until it is used, so share it only with the person you mean.'**
+  String invCodeNote(int days);
+
+  /// No description provided for @invCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get invCopy;
+
+  /// No description provided for @invShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get invShare;
+
+  /// No description provided for @invCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get invCopied;
+
+  /// No description provided for @invShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {profile} on MedRemind. Open MedRemind, go to Profiles, choose \"Join with a code\" and enter: {code}'**
+  String invShareText(String profile, String code);
+
+  /// No description provided for @invAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Create another'**
+  String get invAnother;
+
+  /// No description provided for @invOpenSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Open invites'**
+  String get invOpenSection;
+
+  /// No description provided for @invOpenItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} · until {date}'**
+  String invOpenItem(String role, String date);
+
+  /// No description provided for @invRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get invRevoke;
+
+  /// No description provided for @invRevokeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke invite {code}'**
+  String invRevokeCode(String code);
+
+  /// No description provided for @invRevokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke this invite?'**
+  String get invRevokeTitle;
+
+  /// No description provided for @invRevokeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The code stops working. People who already joined keep their access.'**
+  String get invRevokeBody;
+
+  /// No description provided for @invRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite revoked'**
+  String get invRevoked;
+
+  /// No description provided for @invFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the invite. Check your connection and try again.'**
+  String get invFailed;
+
+  /// No description provided for @invRevokeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not revoke the invite. Check your connection and try again.'**
+  String get invRevokeFailed;
+
+  /// No description provided for @invLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your open invites.'**
+  String get invLoadFailed;
+
+  /// No description provided for @invDepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get invDepName;
+
+  /// No description provided for @invDepNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Sara'**
+  String get invDepNameHint;
+
+  /// No description provided for @invDepNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name.'**
+  String get invDepNameEmpty;
+
+  /// No description provided for @invDepNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A dependent has no login. You see and manage their medicines from your own account.'**
+  String get invDepNote;
+
+  /// No description provided for @invDepCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create profile'**
+  String get invDepCreate;
+
+  /// No description provided for @invDepCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s profile was created'**
+  String invDepCreated(String name);
+
+  /// No description provided for @invDepFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the profile. Check your connection and try again.'**
+  String get invDepFailed;
 }
 
 class _AppLocalizationsDelegate
