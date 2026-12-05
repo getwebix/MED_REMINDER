@@ -567,3 +567,10 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - The stream is opened once (it used to re-subscribe on every rebuild); read failures show Try again, never the raw error.
 - Tests (36 new): details, next dose cases, safety cases (allergy, interaction, low and plenty of stock, failure + retry, archived), discontinue flow (reason, default code, cancel, failure), not found / error, 5 languages x 320 / 390 / 768, large text. Full suite: 2,688 pass.
 - Not checked on the emulator: it could not reach the Firestore emulator on this machine today, so the screen was verified by widget tests only.
+
+## Meds - step 4c: details screen checked on the emulator (2026-12-05)
+- Checked on the Android emulator against the Firebase emulators (auth + Firestore), with a test profile holding Warfarin, Aspirin and an allergy to Warfarin.
+- Details screen: all rows in plain language, "Next dose: Today 9:00 PM" matches the Meds list, Safety shows "Allergy on file" and "Possible interaction" (with Aspirin) plus the "not medical advice" sentence. No developer notes, no fake Doses section.
+- Discontinue: localized dialog, "Warfarin moved to Archived", Active 1 / Archived 1. The archived medicine shows "Archived - Discontinued by you", no Discontinue button and no safety section.
+- Not checked on the emulator: low-stock notice (no stock count was seeded; covered by widget tests), the safety "could not be checked" state, other languages (widget tests cover 5 languages x 320 / 390 / 768).
+- Setup notes: the emulator needs `adb reverse` for ports 8080 and 9099 and `--dart-define=EMULATOR_HOST=127.0.0.1`. The Android SDK is now on D:\Android\Sdk. One Gradle build failed in the `jni` plugin's CMake step; it passed after clearing the plugin's `.cxx` folder.
