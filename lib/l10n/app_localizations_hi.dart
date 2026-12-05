@@ -2969,20 +2969,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get inventorySufficient => 'पर्याप्त स्टॉक';
 
   @override
-  String get inventorySufficientNext => 'अगली रीफ़िल तक पर्याप्त';
-
-  @override
   String get inventoryEdit => 'संपादित करें';
-
-  @override
-  String get inventoryAutoSyncTitle => 'ऑटो-सिंक फ़ार्मेसी';
-
-  @override
-  String get inventoryAutoSyncSubtitle =>
-      'स्वचालित रीफ़िल अपडेट के लिए अपनी फ़ार्मेसी कनेक्ट करें';
-
-  @override
-  String get inventoryAutoSyncPending => 'फ़ार्मेसी ऑटो-सिंक एकीकरण लंबित है';
 
   @override
   String inventoryCountUpdated(String name, int count) {
@@ -2999,12 +2986,6 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get inventoryAdjustReasonLabel => 'समायोजन का कारण (वैकल्पिक)';
-
-  @override
-  String get inventoryAdjustReasonHint => 'समायोजन का कारण (वैकल्पिक)...';
 
   @override
   String get inventoryAdjustSave => 'गिनती सहेजें';
@@ -5334,4 +5315,34 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get medDetNotFoundBody =>
       'हो सकता है यह दवा हटा दी गई हो, या आपके पास इसकी पहुँच न हो।';
+
+  @override
+  String get inventoryDecrease => 'संख्या घटाएँ';
+
+  @override
+  String get inventoryIncrease => 'संख्या बढ़ाएँ';
+
+  @override
+  String get inventoryCountField => 'मौजूदा संख्या';
+
+  @override
+  String get inventoryReasonLabel => 'आप इसे क्यों बदल रहे हैं?';
+
+  @override
+  String get inventoryReasonRefill => 'रीफ़िल किया';
+
+  @override
+  String get inventoryReasonCorrection => 'संख्या सुधारी';
+
+  @override
+  String get inventoryReasonLost => 'खो गई या खराब हुई';
+
+  @override
+  String inventoryEnoughFor(String days) {
+    return '$days के लिए पर्याप्त';
+  }
+
+  @override
+  String get inventoryNoEstimate =>
+      'बचे दिन नहीं निकाले जा सकते: रोज़ का उपयोग पता नहीं है।';
 }

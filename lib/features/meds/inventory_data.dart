@@ -204,6 +204,6 @@ class InventoryData {
   }
 
   static int okCount(List<InventoryItem> items) {
-    return items.where((item) => !item.isLowStock).length;
+    return items.where((item) => item.countKnown && !item.isLowStock).length;
   }
 }

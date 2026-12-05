@@ -2964,21 +2964,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventorySufficient => 'Sufficient supply';
 
   @override
-  String get inventorySufficientNext => 'Sufficient through next refill';
-
-  @override
   String get inventoryEdit => 'Edit';
-
-  @override
-  String get inventoryAutoSyncTitle => 'Auto-Sync Pharmacy';
-
-  @override
-  String get inventoryAutoSyncSubtitle =>
-      'Connect your pharmacy for automatic refill updates';
-
-  @override
-  String get inventoryAutoSyncPending =>
-      'Pharmacy auto-sync integration pending';
 
   @override
   String inventoryCountUpdated(String name, int count) {
@@ -2995,12 +2981,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get inventoryAdjustReasonLabel => 'Adjustment Reason (Optional)';
-
-  @override
-  String get inventoryAdjustReasonHint => 'Reason for adjustment (optional)...';
 
   @override
   String get inventoryAdjustSave => 'Save Count';
@@ -5343,4 +5323,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get medDetNotFoundBody =>
       'This medicine may have been removed, or you may not have access to it.';
+
+  @override
+  String get inventoryDecrease => 'Decrease count';
+
+  @override
+  String get inventoryIncrease => 'Increase count';
+
+  @override
+  String get inventoryCountField => 'Count on hand';
+
+  @override
+  String get inventoryReasonLabel => 'Why are you changing it?';
+
+  @override
+  String get inventoryReasonRefill => 'Refilled';
+
+  @override
+  String get inventoryReasonCorrection => 'Corrected the count';
+
+  @override
+  String get inventoryReasonLost => 'Lost or damaged';
+
+  @override
+  String inventoryEnoughFor(String days) {
+    return 'Enough for $days';
+  }
+
+  @override
+  String get inventoryNoEstimate =>
+      'Days left can\'t be worked out: no daily use is known.';
 }

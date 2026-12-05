@@ -574,3 +574,14 @@ Open for the owner: set Remote Config `terms_url` and `privacy_url`; confirm sup
 - Discontinue: localized dialog, "Warfarin moved to Archived", Active 1 / Archived 1. The archived medicine shows "Archived - Discontinued by you", no Discontinue button and no safety section.
 - Not checked on the emulator: low-stock notice (no stock count was seeded; covered by widget tests), the safety "could not be checked" state, other languages (widget tests cover 5 languages x 320 / 390 / 768).
 - Setup notes: the emulator needs `adb reverse` for ports 8080 and 9099 and `--dart-define=EMULATOR_HOST=127.0.0.1`. The Android SDK is now on D:\Android\Sdk. One Gradle build failed in the `jni` plugin's CMake step; it passed after clearing the plugin's `.cxx` folder.
+
+## Meds - step 5a: Inventory and Adjust Count (2026-12-05)
+- **Fixed a lost input:** the "reason" the person typed in Adjust Count was never saved (the screen dropped it). The stock rules only take a short code (up to 40 characters), so the free-text box is replaced by three choices that are really saved: Refilled, Corrected the count, Lost or damaged. "After refill" / "Full bottle" also select Refilled.
+- The count can now be typed (digits only, up to 100,000 as the rules allow), not only changed one by one with - / +. Both buttons have tooltips; the sheet's text sizes were raised from 8-11 to 11-14.
+- A count that was never set no longer shows "Current on hand: 0" and starts empty; it cannot be saved empty.
+- Saving the same count does nothing (no empty entry in the stock log). The change is worked out from the latest count, so a dose taken while the sheet was open is not lost. A slow/offline save says "saved on this phone" (queuedWrite) like the other screens.
+- The list no longer promises what it does not know: stock with no known daily use says days cannot be worked out (it used to say "Sufficient through next refill"); other stock says "Enough for ~N days" or "Sufficient supply". The OK filter and count leave out stock that was never counted.
+- Back button is a real button with a tooltip; Roman-Urdu / TODO comments replaced; 6 unused keys removed (incl. "Pharmacy auto-sync integration pending"), 9 new keys x 5 languages.
+- Tests: `inventory_adjust_test.dart` (30: typing, +/-, reasons, same count, never-set count, latest count, slow save, list claims, 5 languages x 320 / 390 / 768, large text). Full suite 2,718 pass.
+- Checked on the emulator: Inventory list (low / OK / count not set), Adjust Count sheet, After refill -> saved with reason `refill` and delta 28, list updated live.
+- Not checked on the emulator: Set count for a never-counted medicine and the other languages (widget tests cover them).

@@ -1,52 +1,50 @@
-import 'inventory_data.dart';
 import '../../l10n/app_localizations.dart';
+import 'inventory_data.dart';
 
-/// ============================================================
-/// ADJUST INVENTORY COUNT DATA
-///
-/// Adjust Count bottom sheet ke liye data/result layer.
-///
-/// UI kisi specific medicine ka:
-/// • name
-/// • strength
-/// • current count
-/// • package quantity
-/// • unit
-///
-/// hardcode nahi karti.
-///
-/// TODO Backend:
-/// Save hone par existing inventory document ko medicationId se
-/// update karna hai. Duplicate inventory document create NAHI karna.
-/// ============================================================
+/// Why a stock count changes. Saved with the change (the stock rules accept up
+/// to 40 characters), so these are short codes, not free text.
+class InventoryReason {
+  InventoryReason._();
 
+  static const String refill = 'refill';
+  static const String correction = 'manual_adjustment';
+  static const String lostOrDamaged = 'lost_or_damaged';
+}
+
+/// What the Adjust Count sheet returns when the person saves.
 class AdjustInventoryCountResult {
   const AdjustInventoryCountResult({
     required this.medicationId,
     required this.remainingQuantity,
-    this.reason,
+    this.reason = InventoryReason.correction,
   });
 
   final String medicationId;
   final int remainingQuantity;
-  final String? reason;
+
+  /// One of the [InventoryReason] codes.
+  final String reason;
 }
 
-/// Bottom sheet ke quick-adjust options.
+/// A quick way to fill in the count in the Adjust Count sheet.
 class InventoryCountQuickOption {
   const InventoryCountQuickOption({
     required this.label,
     required this.quantity,
+    this.isRefill = false,
   });
 
   final String label;
   final int quantity;
+
+  /// Choosing it also means the stock was refilled.
+  final bool isRefill;
 }
 
 class AdjustInventoryCountData {
   AdjustInventoryCountData._();
 
-  /// Refill ke baad normal package quantity.
+  /// The normal package quantity, as after a refill.
   static InventoryCountQuickOption refillOption(
     AppLocalizations l10n,
     InventoryItem item,
@@ -54,13 +52,12 @@ class AdjustInventoryCountData {
     return InventoryCountQuickOption(
       label: l10n.inventoryAfterRefill(item.packageQuantity),
       quantity: item.packageQuantity,
+      isRefill: true,
     );
   }
 
-  /// Second useful quick option.
-  ///
-  /// Tablet/capsule/dose medicines ke liye half package.
-  /// Bottle inventory ke liye full package.
+  /// A second quick option: the full bottle for bottles, half a package for
+  /// tablets, capsules and doses.
   static InventoryCountQuickOption secondaryOption(
     AppLocalizations l10n,
     InventoryItem item,
@@ -71,6 +68,7 @@ class AdjustInventoryCountData {
       return InventoryCountQuickOption(
         label: l10n.inventoryFullBottle(item.packageQuantity),
         quantity: item.packageQuantity,
+        isRefill: true,
       );
     }
 

@@ -1500,11 +1500,7 @@
   "inventoryRefill": "Refill →",
   "inventoryAdjustCount": "Adjust Count",
   "inventorySufficient": "Sufficient supply",
-  "inventorySufficientNext": "Sufficient through next refill",
   "inventoryEdit": "Edit",
-  "inventoryAutoSyncTitle": "Auto-Sync Pharmacy",
-  "inventoryAutoSyncSubtitle": "Connect your pharmacy for automatic refill updates",
-  "inventoryAutoSyncPending": "Pharmacy auto-sync integration pending",
   "inventoryCountUpdated": "{name} count updated to {count}",
   "@inventoryCountUpdated": {
     "placeholders": {
@@ -1524,8 +1520,6 @@
       }
     }
   },
-  "inventoryAdjustReasonLabel": "Adjustment Reason (Optional)",
-  "inventoryAdjustReasonHint": "Reason for adjustment (optional)...",
   "inventoryAdjustSave": "Save Count",
   "inventoryCurrentOnHand": "Current on hand: {quantity} {unit}",
   "@inventoryCurrentOnHand": {
@@ -2615,5 +2609,19 @@
   "medDetSafetyFailedTitle": "Safety check unavailable",
   "medDetSafetyFailedBody": "Allergies and other medicines could not be read. Check your connection and try again.",
   "medDetNotFoundTitle": "Medicine not found",
-  "medDetNotFoundBody": "This medicine may have been removed, or you may not have access to it."
+  "medDetNotFoundBody": "This medicine may have been removed, or you may not have access to it.",
+  "inventoryDecrease": "Decrease count",
+  "inventoryIncrease": "Increase count",
+  "inventoryCountField": "Count on hand",
+  "inventoryReasonLabel": "Why are you changing it?",
+  "inventoryReasonRefill": "Refilled",
+  "inventoryReasonCorrection": "Corrected the count",
+  "inventoryReasonLost": "Lost or damaged",
+  "inventoryEnoughFor": "Enough for {days}",
+  "@inventoryEnoughFor": {
+    "placeholders": {
+      "days": {"type": "String"}
+    }
+  },
+  "inventoryNoEstimate": "Days left can't be worked out: no daily use is known."
 }

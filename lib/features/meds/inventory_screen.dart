@@ -7,6 +7,7 @@ import '../../core/app_exception.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/medicine_type.dart';
 import '../../core/profile/profile_controller.dart';
+import '../../core/queued_write.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
@@ -130,7 +131,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
         return _items.where((item) => item.isLowStock).toList();
 
       case _InventoryFilter.ok:
-        return _items.where((item) => !item.isLowStock).toList();
+        return _items
+            .where((item) => item.countKnown && !item.isLowStock)
+            .toList();
     }
   }
 
@@ -152,14 +155,30 @@ class _InventoryScreenState extends State<InventoryScreen> {
       return;
     }
 
+    // The count may have changed (a dose was taken) while the sheet was open:
+    // the person said what the count IS now, so work from the latest stock.
+    final latest = _items.firstWhere(
+      (i) => i.medicationId == item.medicationId,
+      orElse: () => item,
+    );
+
+    // Same count as before: nothing to save (and no empty entry in the log).
+    if (latest.countKnown &&
+        latest.remainingQuantity == result.remainingQuantity) {
+      return;
+    }
+
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
     try {
-      await _source.setCount(
-        profileId: profileId,
-        item: item,
-        newQuantity: result.remainingQuantity,
+      final outcome = await queuedWrite(
+        () => _source.setCount(
+          profileId: profileId,
+          item: latest,
+          newQuantity: result.remainingQuantity,
+          reason: result.reason,
+        ),
       );
       // The live list shows the new count by itself.
       messenger
@@ -167,10 +186,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              l10n.inventoryCountUpdated(
-                item.medicineName,
-                result.remainingQuantity,
-              ),
+              outcome == SaveOutcome.queued
+                  ? l10n.savedQueuedNotice
+                  : l10n.inventoryCountUpdated(
+                      item.medicineName,
+                      result.remainingQuantity,
+                    ),
             ),
           ),
         );
@@ -207,8 +228,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   // ============================================================
 
   void _onBottomNavigationTap(int index) {
-    // Inventory Meds feature ka child screen hai.
-    // Shared bottom bar se clicked main tab directly open hoga.
+    // Inventory is a child of the Meds tab: a tap on the shared bottom bar
+    // opens that main tab directly.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MedRemindShell(initialIndex: index)),
       (route) => false,
@@ -255,8 +276,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ],
       ),
 
-      // Shared app-wide bottom navigation.
-      // Inventory Meds flow ka part hai.
+      // The shared bottom navigation of the app.
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: 1,
         onTap: _onBottomNavigationTap,
@@ -278,22 +298,18 @@ class _InventoryScreenState extends State<InventoryScreen> {
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 13),
           child: Row(
             children: [
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).pop();
-                },
-                borderRadius: BorderRadius.circular(22),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(
-                    Icons.arrow_back_rounded,
-                    color: AppColors.surface,
-                    size: 24,
-                  ),
+              IconButton(
+                key: const Key('inventory-back'),
+                onPressed: () => Navigator.of(context).pop(),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppColors.surface,
+                  size: 24,
                 ),
               ),
 
-              const SizedBox(width: 11),
+              const SizedBox(width: 3),
 
               Expanded(
                 child: Text(
@@ -306,9 +322,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 ),
               ),
 
-              // TODO Backend/Auth:
-              // Current signed-in user's profile image yahan
-              // same shared auth/profile source se provide karni hai.
+              // Shows the selected profile's picture.
               const AppAvatar(
                 size: 32,
                 ringColor: AppColors.surface,
@@ -820,6 +834,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
   // OK STOCK ACTIONS
   // ============================================================
 
+  /// What can be said for stock that is not low: only what the count and the
+  /// daily use support.
+  static String _okLine(AppLocalizations l10n, InventoryItem item) {
+    if (!item.hasSupplyEstimate) return l10n.inventoryNoEstimate;
+    final days = item.estimatedDaysRemaining;
+    if (days >= 25) return l10n.inventorySufficient;
+    return l10n.inventoryEnoughFor(l10n.inventorySupplyDays(days));
+  }
+
   Widget _okStockActions(InventoryItem item) {
     final l10n = AppLocalizations.of(context);
     return SizedBox(
@@ -836,9 +859,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
           Expanded(
             child: Text(
-              item.estimatedDaysRemaining >= 25
-                  ? l10n.inventorySufficient
-                  : l10n.inventorySufficientNext,
+              _okLine(l10n, item),
+              key: const Key('inventory-ok-line'),
               style: const TextStyle(
                 color: AppColors.inventoryOk,
                 fontSize: 12,

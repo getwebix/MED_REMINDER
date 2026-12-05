@@ -5042,35 +5042,11 @@ abstract class AppLocalizations {
   /// **'Sufficient supply'**
   String get inventorySufficient;
 
-  /// No description provided for @inventorySufficientNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Sufficient through next refill'**
-  String get inventorySufficientNext;
-
   /// No description provided for @inventoryEdit.
   ///
   /// In en, this message translates to:
   /// **'Edit'**
   String get inventoryEdit;
-
-  /// No description provided for @inventoryAutoSyncTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-Sync Pharmacy'**
-  String get inventoryAutoSyncTitle;
-
-  /// No description provided for @inventoryAutoSyncSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect your pharmacy for automatic refill updates'**
-  String get inventoryAutoSyncSubtitle;
-
-  /// No description provided for @inventoryAutoSyncPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Pharmacy auto-sync integration pending'**
-  String get inventoryAutoSyncPending;
 
   /// No description provided for @inventoryCountUpdated.
   ///
@@ -5083,18 +5059,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{~1 day} other{~{count} days}}'**
   String inventorySupplyDays(int count);
-
-  /// No description provided for @inventoryAdjustReasonLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjustment Reason (Optional)'**
-  String get inventoryAdjustReasonLabel;
-
-  /// No description provided for @inventoryAdjustReasonHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason for adjustment (optional)...'**
-  String get inventoryAdjustReasonHint;
 
   /// No description provided for @inventoryAdjustSave.
   ///
@@ -9211,6 +9175,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This medicine may have been removed, or you may not have access to it.'**
   String get medDetNotFoundBody;
+
+  /// No description provided for @inventoryDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease count'**
+  String get inventoryDecrease;
+
+  /// No description provided for @inventoryIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase count'**
+  String get inventoryIncrease;
+
+  /// No description provided for @inventoryCountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Count on hand'**
+  String get inventoryCountField;
+
+  /// No description provided for @inventoryReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you changing it?'**
+  String get inventoryReasonLabel;
+
+  /// No description provided for @inventoryReasonRefill.
+  ///
+  /// In en, this message translates to:
+  /// **'Refilled'**
+  String get inventoryReasonRefill;
+
+  /// No description provided for @inventoryReasonCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected the count'**
+  String get inventoryReasonCorrection;
+
+  /// No description provided for @inventoryReasonLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost or damaged'**
+  String get inventoryReasonLost;
+
+  /// No description provided for @inventoryEnoughFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Enough for {days}'**
+  String inventoryEnoughFor(String days);
+
+  /// No description provided for @inventoryNoEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left can\'t be worked out: no daily use is known.'**
+  String get inventoryNoEstimate;
 }
 
 class _AppLocalizationsDelegate

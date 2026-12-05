@@ -2985,23 +2985,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inventorySufficient => 'Suministro suficiente';
 
   @override
-  String get inventorySufficientNext =>
-      'Suficiente hasta el próximo reabastecimiento';
-
-  @override
   String get inventoryEdit => 'Editar';
-
-  @override
-  String get inventoryAutoSyncTitle =>
-      'Sincronización automática con la farmacia';
-
-  @override
-  String get inventoryAutoSyncSubtitle =>
-      'Conecta tu farmacia para actualizaciones automáticas de reabastecimiento';
-
-  @override
-  String get inventoryAutoSyncPending =>
-      'Integración de sincronización con farmacia pendiente';
 
   @override
   String inventoryCountUpdated(String name, int count) {
@@ -3018,12 +3002,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get inventoryAdjustReasonLabel => 'Motivo del ajuste (opcional)';
-
-  @override
-  String get inventoryAdjustReasonHint => 'Motivo del ajuste (opcional)...';
 
   @override
   String get inventoryAdjustSave => 'Guardar cantidad';
@@ -5385,4 +5363,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get medDetNotFoundBody =>
       'Es posible que este medicamento se haya eliminado o que no tengas acceso a él.';
+
+  @override
+  String get inventoryDecrease => 'Reducir cantidad';
+
+  @override
+  String get inventoryIncrease => 'Aumentar cantidad';
+
+  @override
+  String get inventoryCountField => 'Cantidad disponible';
+
+  @override
+  String get inventoryReasonLabel => '¿Por qué la cambias?';
+
+  @override
+  String get inventoryReasonRefill => 'Reabastecido';
+
+  @override
+  String get inventoryReasonCorrection => 'Corregí la cantidad';
+
+  @override
+  String get inventoryReasonLost => 'Perdido o dañado';
+
+  @override
+  String inventoryEnoughFor(String days) {
+    return 'Suficiente para $days';
+  }
+
+  @override
+  String get inventoryNoEstimate =>
+      'No se pueden calcular los días restantes: no se conoce el uso diario.';
 }

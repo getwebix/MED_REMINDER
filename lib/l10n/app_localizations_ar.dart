@@ -2941,21 +2941,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inventorySufficient => 'كمية كافية';
 
   @override
-  String get inventorySufficientNext => 'كافٍ حتى إعادة التعبئة التالية';
-
-  @override
   String get inventoryEdit => 'تعديل';
-
-  @override
-  String get inventoryAutoSyncTitle => 'مزامنة تلقائية مع الصيدلية';
-
-  @override
-  String get inventoryAutoSyncSubtitle =>
-      'اربط صيدليتك للحصول على تحديثات تلقائية لإعادة التعبئة';
-
-  @override
-  String get inventoryAutoSyncPending =>
-      'مزامنة الصيدلية التلقائية قيد الانتظار';
 
   @override
   String inventoryCountUpdated(String name, int count) {
@@ -2972,12 +2958,6 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get inventoryAdjustReasonLabel => 'سبب التعديل (اختياري)';
-
-  @override
-  String get inventoryAdjustReasonHint => 'سبب التعديل (اختياري)...';
 
   @override
   String get inventoryAdjustSave => 'حفظ العدد';
@@ -5315,4 +5295,34 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get medDetNotFoundBody =>
       'ربما أُزيل هذا الدواء أو ليس لديك صلاحية الوصول إليه.';
+
+  @override
+  String get inventoryDecrease => 'تقليل الكمية';
+
+  @override
+  String get inventoryIncrease => 'زيادة الكمية';
+
+  @override
+  String get inventoryCountField => 'الكمية الحالية';
+
+  @override
+  String get inventoryReasonLabel => 'لماذا تغيّر الكمية؟';
+
+  @override
+  String get inventoryReasonRefill => 'تمت إعادة التعبئة';
+
+  @override
+  String get inventoryReasonCorrection => 'تصحيح الكمية';
+
+  @override
+  String get inventoryReasonLost => 'فُقد أو تلف';
+
+  @override
+  String inventoryEnoughFor(String days) {
+    return 'تكفي لمدة $days';
+  }
+
+  @override
+  String get inventoryNoEstimate =>
+      'تعذّر حساب الأيام المتبقية: الاستخدام اليومي غير معروف.';
 }

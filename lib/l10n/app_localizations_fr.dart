@@ -2994,22 +2994,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inventorySufficient => 'Stock suffisant';
 
   @override
-  String get inventorySufficientNext =>
-      'Suffisant jusqu\'au prochain renouvellement';
-
-  @override
   String get inventoryEdit => 'Modifier';
-
-  @override
-  String get inventoryAutoSyncTitle => 'Synchronisation auto pharmacie';
-
-  @override
-  String get inventoryAutoSyncSubtitle =>
-      'Connectez votre pharmacie pour des mises à jour automatiques de renouvellement';
-
-  @override
-  String get inventoryAutoSyncPending =>
-      'Intégration de la synchronisation auto pharmacie en attente';
 
   @override
   String inventoryCountUpdated(String name, int count) {
@@ -3026,14 +3011,6 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get inventoryAdjustReasonLabel =>
-      'Motif de l\'ajustement (facultatif)';
-
-  @override
-  String get inventoryAdjustReasonHint =>
-      'Motif de l\'ajustement (facultatif)...';
 
   @override
   String get inventoryAdjustSave => 'Enregistrer la quantité';
@@ -5412,4 +5389,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get medDetNotFoundBody =>
       'Ce médicament a peut-être été supprimé, ou vous n\'y avez pas accès.';
+
+  @override
+  String get inventoryDecrease => 'Diminuer la quantité';
+
+  @override
+  String get inventoryIncrease => 'Augmenter la quantité';
+
+  @override
+  String get inventoryCountField => 'Quantité disponible';
+
+  @override
+  String get inventoryReasonLabel => 'Pourquoi la modifiez-vous ?';
+
+  @override
+  String get inventoryReasonRefill => 'Réapprovisionné';
+
+  @override
+  String get inventoryReasonCorrection => 'Quantité corrigée';
+
+  @override
+  String get inventoryReasonLost => 'Perdu ou abîmé';
+
+  @override
+  String inventoryEnoughFor(String days) {
+    return 'Suffisant pour $days';
+  }
+
+  @override
+  String get inventoryNoEstimate =>
+      'Impossible de calculer les jours restants : l\'usage quotidien est inconnu.';
 }
