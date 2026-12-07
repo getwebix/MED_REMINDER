@@ -1010,3 +1010,16 @@ Community was already translated, tested at logic level and covered by server ru
   (functions/ has no RevenueCat code; the app may not write it). Unless a webhook
   or extension was set up outside the repository, a buyer pays and stays free.
   Do not ship a REVENUECAT_API_KEY until this exists.
+
+## Data layer - step 13e: emulator check (2026-12-07)
+
+- Passed on the Android emulator with the Firebase emulators: dose Taken lowers the
+  stock (3 to 1), a dose never takes more than is left (1 to 0), Undo puts it back;
+  pharmacy saved offline as primary survived closing the app and left one primary;
+  offline chat (4 messages) synced after closing the app; a blood pressure reading
+  and its daily summary were written.
+- Fixed: on the offline bar the clock and battery were white on pale yellow.
+- Tests: 3,597 pass, 2 skipped.
+- Not checked: purchases and restore (no store), doctors, appointments, doctor
+  notes, allergies, symptoms, community, support; a vital saved offline; iOS.
+- The Pro check was switched off with the debug-only PRO_DEBUG_UNLOCK define.

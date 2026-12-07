@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/services/connectivity_service.dart';
 import '../l10n/app_localizations.dart';
@@ -78,23 +79,31 @@ class _OfflineBannerHostState extends State<OfflineBannerHost> {
 
     final Widget bar = !visible
         ? const SizedBox.shrink()
-        : Material(
-            // Colour the status bar area too, so the bar looks like one piece.
-            color: offline ? const Color(0xFFFFF3CD) : const Color(0xFFD7F0E3),
-            child: SafeArea(
-              bottom: false,
-              child: _Bar(
-                key: Key(offline ? 'offline-banner' : 'back-online-banner'),
-                icon: offline
-                    ? Icons.cloud_off_rounded
-                    : Icons.cloud_done_rounded,
-                text: offline ? l10n.offlineBannerText : l10n.offlineBackOnline,
-                background: offline
-                    ? const Color(0xFFFFF3CD)
-                    : const Color(0xFFD7F0E3),
-                foreground: offline
-                    ? const Color(0xFF6B4E00)
-                    : const Color(0xFF0B5B3A),
+        : AnnotatedRegion<SystemUiOverlayStyle>(
+            // The bar is light: the clock and battery must be dark on it.
+            value: SystemUiOverlayStyle.dark,
+            child: Material(
+              // Colour the status bar area too, so the bar looks like one piece.
+              color: offline
+                  ? const Color(0xFFFFF3CD)
+                  : const Color(0xFFD7F0E3),
+              child: SafeArea(
+                bottom: false,
+                child: _Bar(
+                  key: Key(offline ? 'offline-banner' : 'back-online-banner'),
+                  icon: offline
+                      ? Icons.cloud_off_rounded
+                      : Icons.cloud_done_rounded,
+                  text: offline
+                      ? l10n.offlineBannerText
+                      : l10n.offlineBackOnline,
+                  background: offline
+                      ? const Color(0xFFFFF3CD)
+                      : const Color(0xFFD7F0E3),
+                  foreground: offline
+                      ? const Color(0xFF6B4E00)
+                      : const Color(0xFF0B5B3A),
+                ),
               ),
             ),
           );

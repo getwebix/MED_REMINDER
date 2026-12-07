@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/services/connectivity_service.dart';
@@ -90,6 +91,19 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }
+
+  testWidgets('the light bar asks for dark status icons', (tester) async {
+    await pumpHost(tester, first: const [ConnectivityResult.none]);
+    final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('offline-banner')),
+            matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+          )
+          .first,
+    );
+    expect(region.value, SystemUiOverlayStyle.dark);
+  });
 
   testWidgets('online and unknown: no bar', (tester) async {
     await pumpHost(tester);
