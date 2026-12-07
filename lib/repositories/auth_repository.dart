@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../core/dose_zone.dart';
 import '../core/services/session_guard.dart';
 
@@ -109,22 +111,23 @@ class AuthRepository {
       );
       final user = cred.user!;
 
-      // Reload user to get latest emailVerified status
-      await user.reload();
-
-      // Check if email is verified
-      if (!user.emailVerified) {
-        // Sign out — user should not stay logged in
-        await _signOutExpected();
-        throw const AppException(
-          type: AppExceptionType.validation,
-          message: 'Email not verified. Please check your inbox and click the verification link.',
-          code: emailNotVerifiedCode,
-        );
-      }
-
-      final profileId = await _loadSelectedProfileId(uid: user.uid);
-      await _initProfileController(uid: user.uid, profileId: profileId);
+      await completeSignIn(
+        signOut: _signOutExpected,
+        steps: () async {
+          // The latest "e-mail verified" state.
+          await user.reload();
+          // `user` is a snapshot from before the reload.
+          if (!(_auth.currentUser ?? user).emailVerified) {
+            throw const AppException(
+              type: AppExceptionType.validation,
+              message: 'Email not verified.',
+              code: emailNotVerifiedCode,
+            );
+          }
+          final profileId = await _loadSelectedProfileId(uid: user.uid);
+          await _initProfileController(uid: user.uid, profileId: profileId);
+        },
+      );
       return user;
     } on FirebaseAuthException catch (e) {
       throw _mapAuthException(e);
@@ -132,6 +135,8 @@ class AuthRepository {
       throw AppException.fromFirebaseException(e);
     } on AppException {
       rethrow;
+    } on TimeoutException catch (e) {
+      throw AppException(type: AppExceptionType.network, message: '$e');
     } catch (e) {
       throw AppException.unknown('Sign-in failed: $e');
     }
@@ -230,23 +235,19 @@ class AuthRepository {
       );
       final user = cred.user!;
 
-      // Check if already verified
-      await user.reload();
-      if (user.emailVerified) {
-        // Already verified — sign out and inform
+      try {
+        await user.reload();
+        if ((_auth.currentUser ?? user).emailVerified) {
+          throw const AppException(
+            type: AppExceptionType.validation,
+            message: 'Email is already verified.',
+            code: emailAlreadyVerifiedCode,
+          );
+        }
+        await user.sendEmailVerification();
+      } finally {
         await _signOutExpected();
-        throw const AppException(
-          type: AppExceptionType.validation,
-          message: 'Email is already verified. You can log in.',
-          code: emailAlreadyVerifiedCode,
-        );
       }
-
-      // Send verification email
-      await user.sendEmailVerification();
-
-      // Sign out — user should not stay logged in
-      await _signOutExpected();
     } on FirebaseAuthException catch (e) {
       throw _mapAuthException(e);
     } on FirebaseException catch (e) {
@@ -456,6 +457,8 @@ class AuthRepository {
         'updatedAt': FieldValue.serverTimestamp(),
       });
       return fallbackId;
+    } on FirebaseException catch (e) {
+      throw AppException.fromFirebaseException(e);
     } catch (e) {
       throw AppException.unknown('Could not load profile: $e');
     }

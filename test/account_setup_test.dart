@@ -44,6 +44,52 @@ void main() {
     });
   });
 
+  group('after a password sign-in', () {
+    test('success keeps the session', () async {
+      var out = 0;
+      expect(
+        await completeSignIn(steps: () async => 7, signOut: () async => out++),
+        7,
+      );
+      expect(out, 0);
+    });
+
+    test('a failure signs out and passes the error on', () async {
+      var out = 0;
+      await expectLater(
+        completeSignIn<void>(
+          steps: () async => throw const FormatException('x'),
+          signOut: () async => out++,
+        ),
+        throwsFormatException,
+      );
+      expect(out, 1);
+    });
+
+    test('no answer ends as a time-out, signed out', () async {
+      var out = 0;
+      await expectLater(
+        completeSignIn<void>(
+          steps: () => Completer<void>().future,
+          signOut: () async => out++,
+          limit: const Duration(milliseconds: 20),
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(out, 1);
+    });
+
+    test('only unverified password accounts must verify', () {
+      bool need(bool verified, String provider) => needsEmailVerification(
+        emailVerified: verified,
+        providers: [provider],
+      );
+      expect(need(false, 'password'), isTrue);
+      expect(need(true, 'password'), isFalse);
+      expect(need(false, 'google.com'), isFalse);
+    });
+  });
+
   testWidgets('e-mail not sent: says so and goes to Log In', (t) async {
     String? marked;
     await t.pumpWidget(

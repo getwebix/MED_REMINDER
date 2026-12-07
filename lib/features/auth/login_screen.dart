@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
@@ -75,6 +76,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _passwordError = false;
   bool _isLoading = false;
 
+  /// The verification e-mail is being sent again.
+  bool _resending = false;
+
   /// Why the last attempt failed; shown under the form until the person edits.
   Object? _error;
 
@@ -86,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
-    if (_isLoading) return;
+    if (_isLoading || _resending) return;
     FocusScope.of(context).unfocus();
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -109,7 +113,11 @@ class _LoginScreenState extends State<LoginScreen> {
       // Home, or the legal re-consent screen first.
       final home = await widget.resolveHome(uid);
       if (!mounted) return;
-      navigator.pushReplacement(MaterialPageRoute(builder: (_) => home));
+      // Nothing from before signing in stays underneath.
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => home),
+        (route) => false,
+      );
     } catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
@@ -118,11 +126,13 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _resend(String email) async {
+    if (_isLoading || _resending) return;
     final password = await ResendVerificationDialog.show(context, email);
     if (password == null || !mounted) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
+    setState(() => _resending = true);
     try {
       await widget.resendVerification(email, password);
       if (!mounted) return;
@@ -130,6 +140,8 @@ class _LoginScreenState extends State<LoginScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.resendSent)));
     } catch (e) {
       if (mounted) setState(() => _error = e);
+    } finally {
+      if (mounted) setState(() => _resending = false);
     }
   }
 
@@ -220,6 +232,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     hasError: _emailError,
+                    inputFormatters: [LengthLimitingTextInputFormatter(254)],
                     onChanged: (_) {
                       if (_emailError || _error != null) {
                         setState(() {
@@ -280,14 +293,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (_error != null) ...[
                     _ErrorPanel(
                       error: _error!,
-                      onResend: () => _resend(_emailController.text.trim()),
+                      onResend: _resending
+                          ? null
+                          : () => _resend(_emailController.text.trim()),
                     ),
                     const SizedBox(height: 16),
                   ] else
                     const SizedBox(height: 16),
                   CustomButton(
                     label: _isLoading ? l10n.loginLoggingIn : l10n.loginButton,
-                    onPressed: _isLoading ? null : _login,
+                    onPressed: _isLoading || _resending ? null : _login,
                   ),
                   const SizedBox(height: 28),
                   Center(
@@ -338,7 +353,9 @@ class _ErrorPanel extends StatelessWidget {
   const _ErrorPanel({required this.error, required this.onResend});
 
   final Object error;
-  final VoidCallback onResend;
+
+  /// Null while it is already being sent.
+  final VoidCallback? onResend;
 
   @override
   Widget build(BuildContext context) {

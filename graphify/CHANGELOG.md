@@ -868,3 +868,11 @@ Community was already translated, tested at logic level and covered by server ru
 - Name (100) and e-mail (254) fields have limits; the terms checkbox has a spoken label; Roman-Urdu comments removed.
 - Tests: `account_setup_test.dart`. Full suite passes.
 - The repair at sign-in is not yet tried against the emulator (10e).
+
+## Auth and onboarding - step 10c: Log In and e-mail verification (2026-12-07)
+- A sign-in that failed after Firebase accepted the password (profile could not be loaded, no connection) showed an error but left the person signed in. Now it signs out again, gives up after 20 s and reports no connection as such.
+- A restored session of a password account with an unverified e-mail no longer opens the app.
+- Resend verification: always signs out again (also on failure), cannot be started twice, Log In is disabled meanwhile.
+- After log-in no earlier screen (Sign Up) stays underneath. E-mail field limited to 254.
+- Tests added to `account_setup_test.dart`. Full suite passes.
+- Not checked on the emulator; the resend busy state and the new navigation have no test of their own. Google sign-in has code but no button.

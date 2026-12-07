@@ -45,3 +45,30 @@ class VerificationNotSent implements Exception {
   @override
   String toString() => 'VerificationNotSent';
 }
+
+/// Runs what must follow a successful password sign-in. When any of it fails
+/// the person is signed out again: the screen says it did not work, so the
+/// app must not be half signed in (and open by itself at the next start).
+Future<T> completeSignIn<T>({
+  required Future<T> Function() steps,
+  required Future<void> Function() signOut,
+  Duration limit = const Duration(seconds: 20),
+}) async {
+  try {
+    return await steps().timeout(limit);
+  } catch (_) {
+    try {
+      await signOut();
+    } catch (e) {
+      debugPrint('Sign-in: sign-out after a failure failed — ${e.runtimeType}');
+    }
+    rethrow;
+  }
+}
+
+/// A restored session of a password account whose e-mail was never verified
+/// (the app was closed in the middle of sign-up) must not open the app.
+bool needsEmailVerification({
+  required bool emailVerified,
+  required Iterable<String> providers,
+}) => !emailVerified && providers.contains('password');

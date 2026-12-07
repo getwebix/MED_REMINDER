@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import '../../config/remote_config_service.dart';
+import '../../core/account_setup.dart';
 import '../../core/app_gate.dart';
 import '../../core/constants/app_colors.dart';
 import '../../repositories/auth_repository.dart';
@@ -84,7 +85,15 @@ class _SplashScreenState extends State<SplashScreen> {
         return;
       }
 
-      if (user != null) {
+      if (user != null &&
+          needsEmailVerification(
+            emailVerified: user.emailVerified,
+            providers: user.providerData.map((p) => p.providerId),
+          )) {
+        debugPrint('🔥 Auth state: e-mail not verified');
+        AuthRepository.instance.signOut();
+        _navigateSignedOut();
+      } else if (user != null) {
         debugPrint('🔥 Auth state: user signed in');
         _navigateToDashboard(user.uid);
       } else {
