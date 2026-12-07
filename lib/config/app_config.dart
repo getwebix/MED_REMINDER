@@ -58,7 +58,6 @@ class AppConfig {
       case 'prod':
       case 'production':
         return Environment.production;
-      case 'staging':
       default:
         return Environment.staging;
     }
@@ -77,7 +76,6 @@ class AppConfig {
       case Environment.production:
         return prod_options.DefaultFirebaseOptions.currentPlatform;
       case Environment.staging:
-      default:
         return staging_options.DefaultFirebaseOptions.currentPlatform;
     }
   }
@@ -94,7 +92,6 @@ class AppConfig {
       case Environment.production:
         return 'us-central1';
       case Environment.staging:
-      default:
         return 'asia-south1';
     }
   }
@@ -105,7 +102,7 @@ class AppConfig {
   /// Human-readable summary for logging at app startup.
   /// Example: "ENV: staging | Emulator: true | ProjectId: medapp-staging"
   static String get configSummary {
-    final projectId = firebaseOptions.projectId ?? 'unknown';
+    final projectId = firebaseOptions.projectId;
     return 'ENV: ${environment.name} | Emulator: $useEmulator | ProjectId: $projectId';
   }
 }

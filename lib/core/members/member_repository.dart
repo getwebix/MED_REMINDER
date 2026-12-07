@@ -1,17 +1,4 @@
-/// ============================================================
-/// MEMBER MODEL
-///
-/// App/domain layer ka family-member model.
-///
-/// IMPORTANT:
-/// UI ko Drift generated `Member` class directly use nahi karni.
-/// Is domain model ki wajah se:
-///
-/// Local DB now      → MemberProfile
-/// Firebase later    → MemberProfile
-///
-/// UI same rahegi.
-/// ============================================================
+/// A person whose medicines the app keeps.
 class MemberProfile {
   const MemberProfile({
     required this.id,
@@ -24,21 +11,14 @@ class MemberProfile {
     required this.updatedAt,
   });
 
-  /// Stable identity.
-  ///
-  /// Local:
-  /// local_sarah / UUID-like id
-  ///
-  /// Firebase:
-  /// Firestore member document ID.
+  /// The id of the profile document.
   final String id;
 
   final String? accountId;
   final String displayName;
   final String? relationship;
 
-  /// Local file path now.
-  /// Firebase Storage URL later.
+  /// A file on this phone, or an https address.
   final String? profileImagePath;
 
   final bool isActive;
@@ -71,36 +51,26 @@ class MemberProfile {
   }
 }
 
-/// ============================================================
-/// MEMBER REPOSITORY CONTRACT
-///
-/// CURRENT:
-/// LocalMemberRepository → Drift SQLite
-///
-/// FUTURE:
-/// FirebaseMemberRepository → Firestore
-/// ============================================================
+/// Where the family members come from.
 abstract class MemberRepository {
-  /// Active members continuously observe karo.
+  /// The active members, live.
   Stream<List<MemberProfile>> watchActiveMembers();
 
-  /// One-time active member load.
+  /// The active members, once.
   Future<List<MemberProfile>> getActiveMembers();
 
-  /// Stable ID se member load.
+  /// One member by id.
   Future<MemberProfile?> getMemberById(String memberId);
 
-  /// Create ya existing member update.
+  /// Creates or updates a member.
   Future<void> saveMember(MemberProfile member);
 
-  /// Member profile/archive state update.
+  /// Changes whether a member is active.
   Future<void> setMemberActive({
     required String memberId,
     required bool isActive,
   });
 
-  /// Development/local first-run ke liye initial members create.
-  ///
-  /// Existing DB members hon to duplicate create nahi hone chahiye.
+  /// Creates first members where needed.
   Future<void> seedInitialMembersIfNeeded();
 }

@@ -17,10 +17,12 @@ import 'app_exception.dart';
 /// directly — always go through FunctionsClient.call().
 ///
 /// Usage:
+/// ```dart
 ///   final result = await FunctionsClient.call<Map<String, dynamic>>(
 ///     functionName: 'createCaregiverInvite',
 ///     data: {'email': '...'},
 ///   );
+/// ```
 /// ============================================================
 class FunctionsClient {
   // Private constructor — static-only utility class.

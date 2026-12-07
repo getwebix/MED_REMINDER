@@ -341,55 +341,31 @@ class AppException implements Exception {
 
 // Private factory implementations (needed for const factory constructors)
 class _AppExceptionNetwork extends AppException {
-  const _AppExceptionNetwork(String message, {Object? originalError})
-    : super(
-        type: AppExceptionType.network,
-        message: message,
-        originalError: originalError,
-      );
+  const _AppExceptionNetwork(String message, {super.originalError})
+    : super(type: AppExceptionType.network, message: message);
 }
 
 class _AppExceptionPermission extends AppException {
-  const _AppExceptionPermission(String message, {Object? originalError})
-    : super(
-        type: AppExceptionType.permission,
-        message: message,
-        originalError: originalError,
-      );
+  const _AppExceptionPermission(String message, {super.originalError})
+    : super(type: AppExceptionType.permission, message: message);
 }
 
 class _AppExceptionNotFound extends AppException {
-  const _AppExceptionNotFound(String message, {Object? originalError})
-    : super(
-        type: AppExceptionType.notFound,
-        message: message,
-        originalError: originalError,
-      );
+  const _AppExceptionNotFound(String message, {super.originalError})
+    : super(type: AppExceptionType.notFound, message: message);
 }
 
 class _AppExceptionValidation extends AppException {
-  const _AppExceptionValidation(String message, {Object? originalError})
-    : super(
-        type: AppExceptionType.validation,
-        message: message,
-        originalError: originalError,
-      );
+  const _AppExceptionValidation(String message, {super.originalError})
+    : super(type: AppExceptionType.validation, message: message);
 }
 
 class _AppExceptionServer extends AppException {
-  const _AppExceptionServer(String message, {Object? originalError})
-    : super(
-        type: AppExceptionType.server,
-        message: message,
-        originalError: originalError,
-      );
+  const _AppExceptionServer(String message, {super.originalError})
+    : super(type: AppExceptionType.server, message: message);
 }
 
 class _AppExceptionUnknown extends AppException {
-  const _AppExceptionUnknown(String message, {Object? originalError})
-    : super(
-        type: AppExceptionType.unknown,
-        message: message,
-        originalError: originalError,
-      );
+  const _AppExceptionUnknown(String message, {super.originalError})
+    : super(type: AppExceptionType.unknown, message: message);
 }

@@ -41,9 +41,8 @@ abstract class CalendarSource {
 
 /// The real source: Firestore through [DoseRepository].
 class FirebaseCalendarSource implements CalendarSource {
-  FirebaseCalendarSource({DoseRepository? repository, HomeDoseSource? zones})
-    : _repository = repository,
-      _zones = zones ?? HomeDoseSource.firestore();
+  FirebaseCalendarSource({this._repository, HomeDoseSource? zones})
+    : _zones = zones ?? HomeDoseSource.firestore();
 
   final DoseRepository? _repository;
   final HomeDoseSource _zones;

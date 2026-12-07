@@ -24,11 +24,8 @@ abstract class AllergiesSource {
 
 /// The real source: `profiles/{profileId}/allergies` in Firestore.
 class FirebaseAllergiesSource implements AllergiesSource {
-  FirebaseAllergiesSource({
-    FirebaseFirestore? firestore,
-    DateTime Function()? now,
-  }) : _firestore = firestore,
-       _now = now ?? DateTime.now;
+  FirebaseAllergiesSource({this._firestore, DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   final FirebaseFirestore? _firestore;
   final DateTime Function() _now;

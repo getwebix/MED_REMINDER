@@ -1,34 +1,23 @@
-/// ============================================================
-/// LANGUAGE SETTINGS DATA — backend-ready
-///
-/// PURPOSE:
-/// Settings → Language screen ki supported languages list aur copy.
-///
-/// Backend: selected language ko app-wide (per account) persist
-/// kiya jayega aur localization resources load honge.
-/// ============================================================
+/// The languages offered on the Language screen.
 library;
 
 import '../../l10n/app_localizations.dart';
 
-/// Ek supported display language.
+/// One display language.
 class LanguageOption {
   const LanguageOption({required this.code, required this.label});
 
-  /// ISO language code (persist / i18n + flag lookup ke liye).
+  /// ISO language code (saved, and picks the flag).
   final String code;
 
-  /// Display label (native script ke saath).
+  /// The name shown, in its own script.
   final String label;
 }
 
 class LanguageData {
   LanguageData._();
 
-  /// Endonyms (native names) — keyed by ISO language code.
-  ///
-  /// Nayi language add karte waqt yahan uska native naam add karo;
-  /// baaki list AppLocalizations se khud derive hoti hai.
+  /// Native names by language code; add one with each new language.
   static const Map<String, String> _endonyms = {
     'en': 'English',
     'es': 'Español',
@@ -37,9 +26,7 @@ class LanguageData {
     'hi': 'हिन्दी (Hindi)',
   };
 
-  /// Supported languages — AppLocalizations se derive (single source).
-  ///
-  /// Flag icons `LanguageFlag(code: ...)` widget se draw hote hain.
+  /// One entry for each language of the ARB files.
   static List<LanguageOption> get languages => [
     for (final locale in AppLocalizations.supportedLocales)
       LanguageOption(

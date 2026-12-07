@@ -14,6 +14,7 @@
 ///     (immutable audit log)
 ///   - Atomic updates via Firestore batch writes
 /// ============================================================
+library;
 
 /// Inventory item representing current stock of a medication.
 class InventoryItem {

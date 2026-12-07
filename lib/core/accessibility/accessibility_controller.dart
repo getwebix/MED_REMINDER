@@ -1,23 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// ============================================================
-/// ACCESSIBILITY CONTROLLER
-///
-/// App-wide text-size (font scale) state.
-///
-/// Accessibility screen slider yahan value set karta hai aur
-/// main.dart isko MediaQuery.textScaler par apply karta hai — is
-/// tarah text poore app mein scale hota hai.
-///
-/// IMPORTANT:
-/// Scale ko safe bounds (min/max) ke andar rakha jata hai taake
-/// fixed-height rows/headers overflow na hon.
-///
-/// TODO Backend:
-/// Firebase phase mein per-account preference Firestore mein
-/// persist ho sakegi.
-/// ============================================================
+/// App-wide accessibility settings. `main.dart` applies the text size through
+/// MediaQuery, kept inside safe bounds so rows and headers do not overflow.
 class AccessibilityController extends ChangeNotifier {
   AccessibilityController._();
 
@@ -36,7 +21,7 @@ class AccessibilityController extends ChangeNotifier {
   /// Small → Extra Large. Index 2 (Large) = current app default (1.0).
   static const List<double> textScaleSteps = [0.85, 0.95, 1.0, 1.3];
 
-  /// Safe bounds — iske bahar layouts overflow kar sakte hain.
+  /// Safe bounds — layouts can overflow outside them.
   static const double minScaleFactor = 0.85;
   static const double maxScaleFactor = 1.3;
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/invites/family_invite.dart';
 import 'package:med_remind_app/core/profile/profile_controller.dart';
@@ -11,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FakeJoin implements JoinSource {
   FakeJoin({this.invite, this.uid = 'me'});
   FamilyInvite? invite;
-  @override
   String? uid;
   Object? lookupError;
   Object? acceptError;

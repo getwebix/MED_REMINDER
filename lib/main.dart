@@ -48,8 +48,6 @@ import 'widgets/app_lock_gate.dart';
 import 'widgets/offline_banner.dart';
 import 'repositories/auth_repository.dart';
 
-// import 'main_shell.dart';
-
 /// ============================================================
 /// APP ENTRY POINT
 ///
@@ -59,8 +57,8 @@ import 'repositories/auth_repository.dart';
 ///   1.5. Emulator setup (only when --dart-define=USE_EMULATOR=true)
 ///   2. App Check activate
 ///   2.5. Remote Config initialize
-///   3. .env load (optional — AI assistant keys)
-///   4-5. Existing controllers (Profile, Accessibility, Locale)
+///   3. Controllers (profile, accessibility, language)
+///   4. Local dose reminders
 ///
 /// Run flavors:
 ///   - Dev (staging):       flutter run --dart-define=ENV=staging

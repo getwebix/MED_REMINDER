@@ -144,6 +144,22 @@ class FirebasePrescriberRepository {
     }
   }
 
+  /// Number of ACTIVE medications that name this doctor (server-side
+  /// count() query: one read, no documents downloaded).
+  Future<int> linkedMedicationCount(String memberId, String id) async {
+    try {
+      final agg = await DoctorFirestore.profile(_db, memberId)
+          .collection('medications')
+          .where('prescriberId', isEqualTo: id)
+          .where('status', isEqualTo: 'active')
+          .count()
+          .get();
+      return agg.count ?? 0;
+    } on FirebaseException catch (e) {
+      throw AppException.fromFirebaseException(e);
+    }
+  }
+
   /// Deletes the doctor and clears the link from its appointments and
   /// medications first (the doctor is removed last, so a failure half-way
   /// leaves a doctor that can simply be deleted again).

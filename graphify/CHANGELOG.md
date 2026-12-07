@@ -1033,3 +1033,15 @@ Community was already translated, tested at logic level and covered by server ru
 - Removed the unused social button, Roman-Urdu / TODO comments; photo errors log only
   the error type.
 - Tests: 3,601 pass, 2 skipped. Not checked on the emulator (14d).
+
+## Shared widgets and config - step 14b: main, config, dead code (2026-12-07)
+
+- Removed unused code: the local Drift database and its packages (drift, drift_dev,
+  sqlite3_flutter_libs, build_runner), two old repositories, the unused theme file and
+  the made-up demo dose history in calendar_data.
+- Comments in colours, controllers, shell, member and settings data are in English.
+- Analyzer: 34 notes down to 1 (a deprecated call in one test).
+- Fixed a mistake from 13c: createAllergy, deleteAllergy, linkedMedicationCount and
+  listOpen are used by integration_test and are back. The integration tests now
+  analyze cleanly again; they were NOT run.
+- Tests: 3,601 pass, 2 skipped. Debug APK builds. Not run on the emulator (14d).

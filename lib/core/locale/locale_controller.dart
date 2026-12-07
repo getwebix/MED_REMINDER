@@ -3,20 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../l10n/app_localizations.dart';
 
-/// ============================================================
-/// LOCALE CONTROLLER
-///
-/// App-wide display language (locale) state.
-///
-/// Language screen yahan selected locale set karta hai, aur
-/// main.dart MaterialApp.locale ko iske saath bind karta hai —
-/// is tarah poori app ke strings + RTL (Arabic) ek saath change
-/// hote hain.
-///
-/// IMPORTANT:
-/// Locale SharedPreferences se persist hota hai, is liye restart
-/// ke baad bhi user ki language yaad rehti hai.
-/// ============================================================
+/// The app language. `main.dart` binds MaterialApp.locale to it (text and
+/// right-to-left change together); it is kept in SharedPreferences.
 class LocaleController extends ChangeNotifier {
   LocaleController._();
 
@@ -24,10 +12,7 @@ class LocaleController extends ChangeNotifier {
 
   static const String _localeKey = 'app_locale';
 
-  /// Supported locales — gen-l10n se derive (single source of truth).
-  ///
-  /// Nayi language add karni ho to sirf `lib/l10n/app_xx.arb` banao aur
-  /// `flutter gen-l10n` chalao; yeh list khud update ho jayegi.
+  /// The languages of the ARB files (`lib/l10n/app_xx.arb`).
   static const List<Locale> supportedLocales =
       AppLocalizations.supportedLocales;
 

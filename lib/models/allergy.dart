@@ -8,6 +8,7 @@
 ///
 /// Fields: name, severity, description, createdAt
 /// ============================================================
+library;
 
 class Allergy {
   /// Firestore document ID.
@@ -46,7 +47,8 @@ class Allergy {
       name: data['name'] as String? ?? '',
       severity: data['severity'] as String? ?? 'mild',
       description: data['description'] as String?,
-      createdAt: _asDate(data['createdAt'] ?? data['addedAt']) ?? DateTime.now(),
+      createdAt:
+          _asDate(data['createdAt'] ?? data['addedAt']) ?? DateTime.now(),
     );
   }
 

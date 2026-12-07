@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import 'features/home/home_screen.dart';
 import 'features/meds/meds_screen.dart';
@@ -7,29 +7,9 @@ import 'features/calendar/calendar_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'widgets/app_bottom_navigation.dart';
 
-/// ============================================================
-/// MED REMIND MAIN SHELL
-///
-/// PURPOSE:
-/// App ke 5 main tabs ko manage karta hai.
-///
-/// TABS:
-/// 0 -> Home
-/// 1 -> Meds
-/// 2 -> Calendar
-/// 3 -> Reports
-/// 4 -> Settings
-///
-/// ARCHITECTURE:
-/// - Main tab switching yahan hoti hai.
-/// - Shared bottom bar AppBottomNavigation se aati hai.
-/// - IndexedStack tab state preserve karta hai.
-/// - Detail screens initialIndex ke through kisi specific
-///   main tab par wapas aa sakti hain.
-///
-/// IMPORTANT:
-/// Main tab screens apni duplicate bottom navigation NAHI rakhen.
-/// ============================================================
+/// The five main tabs (Home, Meds, Calendar, Reports, Settings). Switching
+/// happens here; an IndexedStack keeps each tab's state. A detail screen comes
+/// back to a tab with [MedRemindShell.initialIndex].
 class MedRemindShell extends StatefulWidget {
   const MedRemindShell({super.key, this.initialIndex = 0});
 

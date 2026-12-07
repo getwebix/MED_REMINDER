@@ -16,7 +16,6 @@ Owner writes in Roman Urdu/English mix; reply in the language the user uses.
 ```bash
 flutter pub get
 flutter gen-l10n                      # after editing lib/l10n/*.arb
-dart run build_runner build --delete-conflicting-outputs   # after editing Drift tables (app_database.dart)
 flutter analyze
 flutter test                          # 1094 unit + widget tests (about 90 s)
 flutter run --dart-define=ENV=staging
@@ -58,7 +57,6 @@ CI: `.github/workflows/firebase.yml` runs the rules tests on PRs and deploys rul
 | Models | `lib/models/*` |
 | Firebase repos | `lib/repositories/*` |
 | Domain interfaces + legacy local Drift repos | `lib/core/**` |
-| Drift DB | `lib/core/database/app_database.dart` (+ generated `.g.dart`) |
 | Services | `lib/core/services/*` (29: scheduler, action queue, push stub, health sync, OCR, export / purge, community, guards) |
 | Pure logic (unit-tested) | `lib/core/{dose_engine,dose_zone,streak_calculator}.dart`, `lib/core/reminders/*`, `lib/core/{ai,community,export,reports,vitals}/` |
 | Screens | `lib/features/<area>/` — see [feature-map.md](feature-map.md) |

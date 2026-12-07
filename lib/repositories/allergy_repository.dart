@@ -22,10 +22,24 @@ class AllergyRepository {
         .toList();
   }
 
+  /// Create a new allergy for a member.
+  /// Returns the new allergy's document ID.
+  Future<String> createAllergy(String memberId, Allergy allergy) async {
+    final allergyWithMember = allergy.copyWith(memberId: memberId);
+    final data = allergyWithMember.toMap();
+    final docRef = await _allergiesRef(memberId).add(data);
+    return docRef.id;
+  }
+
   /// The names of all allergies of the profile. Throws when they cannot be
   /// read: a caller that checks medicines must not take that for "none".
   Future<List<String>> allergenNames(String memberId) async {
     final allergies = await getAllergies(memberId);
     return [for (final a in allergies) a.name];
+  }
+
+  /// Delete an allergy for good.
+  Future<void> deleteAllergy(String memberId, String allergyId) async {
+    await _allergiesRef(memberId).doc(allergyId).delete();
   }
 }

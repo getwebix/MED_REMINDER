@@ -13,6 +13,7 @@
 ///     - expiresAt: timestamp | null
 ///     - renewalEnabled: boolean
 /// ============================================================
+library;
 
 /// The store does not offer the plan that was chosen (so nothing is bought).
 class PlanNotOfferedException implements Exception {

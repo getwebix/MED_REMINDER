@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:med_remind_app/core/doctors/appointment_validator.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/doctors/appointment_models.dart';
