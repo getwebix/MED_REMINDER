@@ -6287,4 +6287,32 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiConsentLater =>
       'Si más adelante se añaden respuestas escritas por IA, antes te volveremos a preguntar.';
+
+  @override
+  String get aiChatSend => 'Enviar';
+
+  @override
+  String get aiLabelBoxed => 'Advertencia en recuadro';
+
+  @override
+  String get aiLabelUses => 'Para qué se usa';
+
+  @override
+  String get aiLabelDoNotUse => 'No usar si';
+
+  @override
+  String get aiLabelWarnings => 'Advertencias';
+
+  @override
+  String get aiLabelSideEffects => 'Efectos secundarios';
+
+  @override
+  String get aiLabelInteractions => 'Interacciones';
+
+  @override
+  String get aiLabelStorage => 'Conservación';
+
+  @override
+  String get aiLabelEnglish =>
+      'El texto oficial de la etiqueta está en inglés.';
 }

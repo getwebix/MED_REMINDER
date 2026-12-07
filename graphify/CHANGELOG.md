@@ -898,3 +898,11 @@ Community was already translated, tested at logic level and covered by server ru
 - The consent screen scrolls as one page (buttons follow the text), checked in 5 languages at 320/390/768 and large text.
 - `ai_assistant_enabled` is deliberately not wired: there is no AI backend to switch off; noted on `AiChatBackend` for when one is added.
 - Full suite passes. Not checked on the emulator (11e).
+
+## AI assistant - step 11b: chat screen (2026-12-07)
+- Opening another chat while an answer was being made put the answer into that chat. Each question now keeps its own conversation.
+- Offline the reply waited for the history write and could spin forever; saving now runs on its own, in order.
+- A chat that could not be opened no longer keeps the previous messages or receives new ones.
+- Typed text is kept while an answer is being made; send, back and suggestion buttons are real buttons with labels.
+- FDA answers have translated section titles and say that the label text is in English.
+- Layout checked in 5 languages at 320/390/768 and large text. Full suite passes. Not checked on the emulator (11e).

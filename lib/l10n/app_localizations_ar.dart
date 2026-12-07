@@ -6214,4 +6214,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiConsentLater =>
       'إذا أضيفت إجابات مكتوبة بالذكاء الاصطناعي لاحقًا، فسنطلب موافقتك مرة أخرى أولًا.';
+
+  @override
+  String get aiChatSend => 'إرسال';
+
+  @override
+  String get aiLabelBoxed => 'تحذير مؤطر';
+
+  @override
+  String get aiLabelUses => 'دواعي الاستعمال';
+
+  @override
+  String get aiLabelDoNotUse => 'لا تستخدمه إذا';
+
+  @override
+  String get aiLabelWarnings => 'تحذيرات';
+
+  @override
+  String get aiLabelSideEffects => 'الآثار الجانبية';
+
+  @override
+  String get aiLabelInteractions => 'التفاعلات الدوائية';
+
+  @override
+  String get aiLabelStorage => 'التخزين';
+
+  @override
+  String get aiLabelEnglish => 'نص النشرة الرسمية باللغة الإنجليزية.';
 }

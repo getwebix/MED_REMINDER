@@ -10675,6 +10675,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If AI-written answers are added later, we will ask you again first.'**
   String get aiConsentLater;
+
+  /// No description provided for @aiChatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get aiChatSend;
+
+  /// No description provided for @aiLabelBoxed.
+  ///
+  /// In en, this message translates to:
+  /// **'Boxed warning'**
+  String get aiLabelBoxed;
+
+  /// No description provided for @aiLabelUses.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is used for'**
+  String get aiLabelUses;
+
+  /// No description provided for @aiLabelDoNotUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not use if'**
+  String get aiLabelDoNotUse;
+
+  /// No description provided for @aiLabelWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get aiLabelWarnings;
+
+  /// No description provided for @aiLabelSideEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Side effects'**
+  String get aiLabelSideEffects;
+
+  /// No description provided for @aiLabelInteractions.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactions'**
+  String get aiLabelInteractions;
+
+  /// No description provided for @aiLabelStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get aiLabelStorage;
+
+  /// No description provided for @aiLabelEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'The official label text is in English.'**
+  String get aiLabelEnglish;
 }
 
 class _AppLocalizationsDelegate

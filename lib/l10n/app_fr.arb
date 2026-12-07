@@ -1796,5 +1796,14 @@
   "signupCreatedNoEmail": "Votre compte a été créé, mais l’e-mail de vérification n’a pas pu être envoyé. Connectez-vous pour le renvoyer.",
   "appBlockedStoreError": "Impossible d’ouvrir la boutique. Ouvrez votre boutique d’applications et mettez MedRemind à jour.",
   "appBlockedStillBlocked": "Rien n’a encore changé. Réessayez plus tard.",
-  "aiConsentLater": "Si des réponses rédigées par IA sont ajoutées plus tard, nous vous redemanderons d’abord votre accord."
+  "aiConsentLater": "Si des réponses rédigées par IA sont ajoutées plus tard, nous vous redemanderons d’abord votre accord.",
+  "aiChatSend": "Envoyer",
+  "aiLabelBoxed": "Mise en garde encadrée",
+  "aiLabelUses": "À quoi il sert",
+  "aiLabelDoNotUse": "Ne pas utiliser si",
+  "aiLabelWarnings": "Mises en garde",
+  "aiLabelSideEffects": "Effets secondaires",
+  "aiLabelInteractions": "Interactions",
+  "aiLabelStorage": "Conservation",
+  "aiLabelEnglish": "Le texte officiel de la notice est en anglais."
 }

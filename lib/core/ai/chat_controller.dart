@@ -38,7 +38,15 @@ class ChatTexts {
     required this.aiUnavailable,
     required this.labelUnavailable,
     required this.labelNotFound,
+    this.sectionTitle,
+    this.labelLanguageNote,
   });
+
+  /// The heading of a label section in the app's language.
+  final String Function(FdaLabelSection section)? sectionTitle;
+
+  /// Said under a label when the app's language is not the label's.
+  final String? labelLanguageNote;
 
   final String emergency;
   final String doseChange;
@@ -48,6 +56,18 @@ class ChatTexts {
   final String aiUnavailable;
   final String labelUnavailable;
   final String Function(String medName) labelNotFound;
+}
+
+/// One conversation while it is open. A question keeps hold of its own
+/// conversation, so its answer is never put into another one.
+class _Conversation {
+  _Conversation([this.id]);
+
+  String? id;
+  String? firstQuestion;
+
+  /// Saves of this conversation, one after the other.
+  Future<void> saving = Future<void>.value();
 }
 
 /// ============================================================
@@ -85,7 +105,7 @@ class ChatController extends ChangeNotifier {
 
   final List<ChatMessage> _messages = [];
   List<ChatMed> _meds = const [];
-  String? _threadId;
+  _Conversation _chat = _Conversation();
   bool _replying = false;
   bool _loadingThread = false;
   bool _loadFailed = false;
@@ -95,7 +115,7 @@ class ChatController extends ChangeNotifier {
 
   List<ChatMessage> get messages => List.unmodifiable(_messages);
   List<ChatMed> get meds => _meds;
-  String? get threadId => _threadId;
+  String? get threadId => _chat.id;
   bool get isReplying => _replying;
   bool get isLoadingThread => _loadingThread;
   bool get loadFailed => _loadFailed;
@@ -124,28 +144,32 @@ class ChatController extends ChangeNotifier {
 
   /// Starts again with an empty chat.
   void newChat() {
+    _chat = _Conversation();
     _messages.clear();
-    _threadId = null;
     _loadFailed = false;
+    _loadingThread = false;
     _replying = false;
     _notify();
   }
 
   /// Opens a saved thread.
   Future<void> openThread(String threadId) async {
+    final chat = _Conversation(threadId);
+    _chat = chat;
+    _messages.clear();
+    _replying = false;
     _loadingThread = true;
     _loadFailed = false;
     _notify();
     try {
       final loaded = await store.loadMessages(threadId);
-      if (_disposed) return;
-      _messages
-        ..clear()
-        ..addAll(loaded);
-      _threadId = threadId;
+      if (_disposed || chat != _chat) return;
+      _messages.addAll(loaded);
     } catch (_) {
-      if (_disposed) return;
+      if (_disposed || chat != _chat) return;
       _loadFailed = true;
+      // Nothing typed now may be added to a chat that could not be read.
+      _chat = _Conversation();
     }
     _loadingThread = false;
     _notify();
@@ -160,21 +184,28 @@ class ChatController extends ChangeNotifier {
     final history = [
       for (final m in _messages) AiChatTurn(isUser: m.isUser, text: m.text),
     ];
+    final chat = _chat;
+    final pid = profileId();
 
     _add(ChatRole.user, text);
     _replying = true;
     _notify();
 
-    await _save(ChatRole.user, text);
+    // Not awaited: offline a write gets no answer until the connection is
+    // back, and the reply must not wait for it.
+    _save(chat, pid, ChatRole.user, text);
 
     final answer = await _answer(text, history, texts);
     if (_disposed) return;
 
-    _add(ChatRole.assistant, answer);
-    _replying = false;
-    _notify();
+    if (chat == _chat) {
+      _add(ChatRole.assistant, answer);
+      _replying = false;
+      _notify();
+    }
 
-    await _save(ChatRole.assistant, answer);
+    _save(chat, pid, ChatRole.assistant, answer);
+    await chat.saving.timeout(const Duration(seconds: 5), onTimeout: () {});
   }
 
   // ------------------------------------------------------------
@@ -248,8 +279,11 @@ class ChatController extends ChangeNotifier {
         if (body == null) {
           return '${t.labelNotFound(name)}\n\n${t.disclaimer}';
         }
-        return '${q.section.title} — ${label.displayName ?? name}:\n'
+        final title = t.sectionTitle?.call(q.section) ?? q.section.title;
+        final note = t.labelLanguageNote;
+        return '$title — ${label.displayName ?? name}:\n'
             '$body\n\n'
+            '${note == null ? '' : '$note\n'}'
             '${label.citation}\n'
             '${label.sourceUrl}\n\n'
             '${t.disclaimer}';
@@ -260,23 +294,24 @@ class ChatController extends ChangeNotifier {
   // saving
   // ------------------------------------------------------------
 
-  Future<void> _save(ChatRole role, String text) async {
-    final pid = profileId();
+  /// Queues one message of [chat] for saving.
+  void _save(_Conversation chat, String? pid, ChatRole role, String text) {
     if (pid == null || pid.isEmpty) return;
-    try {
-      var id = _threadId;
-      if (id == null) {
+    if (role == ChatRole.user) chat.firstQuestion ??= text;
+    chat.saving = chat.saving.then((_) async {
+      try {
         // The thread is started with the first question; its title comes
-        // from it. If this fails the chat goes on and is tried again with
-        // the next message.
-        id = await store.createThread(profileId: pid, firstQuestion: text);
-        _threadId = id;
+        // from it. If this fails it is tried again with the next message.
+        final id = chat.id ??= await store.createThread(
+          profileId: pid,
+          firstQuestion: chat.firstQuestion ?? text,
+        );
+        await store.addMessage(threadId: id, role: role, text: text);
+      } catch (_) {
+        _saveWarning = true;
+        _notify();
       }
-      await store.addMessage(threadId: id, role: role, text: text);
-    } catch (_) {
-      _saveWarning = true;
-      _notify();
-    }
+    });
   }
 
   void _add(ChatRole role, String text) {

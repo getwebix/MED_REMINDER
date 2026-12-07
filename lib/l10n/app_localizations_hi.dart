@@ -6224,4 +6224,31 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiConsentLater =>
       'अगर बाद में AI से लिखे उत्तर जोड़े गए, तो पहले आपसे दोबारा पूछा जाएगा।';
+
+  @override
+  String get aiChatSend => 'भेजें';
+
+  @override
+  String get aiLabelBoxed => 'बॉक्स वाली चेतावनी';
+
+  @override
+  String get aiLabelUses => 'किस काम आती है';
+
+  @override
+  String get aiLabelDoNotUse => 'इन स्थितियों में न लें';
+
+  @override
+  String get aiLabelWarnings => 'चेतावनियाँ';
+
+  @override
+  String get aiLabelSideEffects => 'दुष्प्रभाव';
+
+  @override
+  String get aiLabelInteractions => 'दवाओं की परस्पर क्रिया';
+
+  @override
+  String get aiLabelStorage => 'भंडारण';
+
+  @override
+  String get aiLabelEnglish => 'आधिकारिक लेबल का पाठ अंग्रेज़ी में है।';
 }

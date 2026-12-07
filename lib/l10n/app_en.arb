@@ -3072,5 +3072,14 @@
   "signupCreatedNoEmail": "Your account was created, but we could not send the verification e-mail. Log in to send it again.",
   "appBlockedStoreError": "Could not open the store. Open your app store and update MedRemind.",
   "appBlockedStillBlocked": "Nothing has changed yet. Please try again later.",
-  "aiConsentLater": "If AI-written answers are added later, we will ask you again first."
+  "aiConsentLater": "If AI-written answers are added later, we will ask you again first.",
+  "aiChatSend": "Send",
+  "aiLabelBoxed": "Boxed warning",
+  "aiLabelUses": "What it is used for",
+  "aiLabelDoNotUse": "Do not use if",
+  "aiLabelWarnings": "Warnings",
+  "aiLabelSideEffects": "Side effects",
+  "aiLabelInteractions": "Interactions",
+  "aiLabelStorage": "Storage",
+  "aiLabelEnglish": "The official label text is in English."
 }

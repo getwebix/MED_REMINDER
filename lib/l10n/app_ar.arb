@@ -1796,5 +1796,14 @@
   "signupCreatedNoEmail": "تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق. سجّل الدخول لإرسالها مرة أخرى.",
   "appBlockedStoreError": "تعذر فتح المتجر. افتح متجر التطبيقات وحدّث MedRemind.",
   "appBlockedStillBlocked": "لم يتغير شيء بعد. يرجى المحاولة لاحقًا.",
-  "aiConsentLater": "إذا أضيفت إجابات مكتوبة بالذكاء الاصطناعي لاحقًا، فسنطلب موافقتك مرة أخرى أولًا."
+  "aiConsentLater": "إذا أضيفت إجابات مكتوبة بالذكاء الاصطناعي لاحقًا، فسنطلب موافقتك مرة أخرى أولًا.",
+  "aiChatSend": "إرسال",
+  "aiLabelBoxed": "تحذير مؤطر",
+  "aiLabelUses": "دواعي الاستعمال",
+  "aiLabelDoNotUse": "لا تستخدمه إذا",
+  "aiLabelWarnings": "تحذيرات",
+  "aiLabelSideEffects": "الآثار الجانبية",
+  "aiLabelInteractions": "التفاعلات الدوائية",
+  "aiLabelStorage": "التخزين",
+  "aiLabelEnglish": "نص النشرة الرسمية باللغة الإنجليزية."
 }

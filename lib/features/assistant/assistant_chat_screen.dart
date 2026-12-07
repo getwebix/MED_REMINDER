@@ -122,6 +122,8 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
   }
 
   Future<void> _send(String text) async {
+    // Keep what was typed while an answer is still being made.
+    if (_c.isReplying || _c.isLoadingThread || text.trim().isEmpty) return;
     final texts = ChatTextsL10n.of(AppLocalizations.of(context));
     _input.clear();
     await _c.send(text, texts);
@@ -157,7 +159,14 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
           children: [
             _buildHeader(),
             Expanded(child: _buildStream()),
-            _buildInputArea(),
+            // With very large text the input and its note scroll instead of
+            // pushing past the screen.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+              ),
+              child: SingleChildScrollView(child: _buildInputArea()),
+            ),
           ],
         ),
       ),
@@ -181,13 +190,14 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
       ),
       child: SafeArea(
         bottom: false,
-        child: SizedBox(
-          height: 72,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(
               children: [
                 IconButton(
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(
                     Icons.arrow_back_rounded,
@@ -213,12 +223,13 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         l10n.aiChatTitle,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 18,
@@ -228,7 +239,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                       ),
                       Text(
                         l10n.aiChatStatus,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
@@ -444,13 +455,15 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
               color: AppColors.permissionsSecondary,
             ),
             const SizedBox(width: 6),
-            Text(
-              l10n.aiChatSuggested.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.66,
-                color: AppColors.permissionsSecondary,
+            Flexible(
+              child: Text(
+                l10n.aiChatSuggested.toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.66,
+                  color: AppColors.permissionsSecondary,
+                ),
               ),
             ),
           ],
@@ -461,33 +474,19 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
           runSpacing: 8,
           children: [
             for (final q in questions)
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => _send(q),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 9,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.all(Radius.circular(999)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.permissionsCardShadow,
-                        blurRadius: 4,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    q,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.permissionsSecondary,
-                    ),
-                  ),
+              ActionChip(
+                onPressed: _c.isReplying ? null : () => _send(q),
+                backgroundColor: AppColors.surface,
+                side: BorderSide.none,
+                shape: const StadiumBorder(),
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                // A long question wraps instead of being cut off.
+                label: Text(q, softWrap: true, maxLines: 4),
+                labelStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.permissionsSecondary,
                 ),
               ),
           ],
@@ -581,18 +580,18 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
   }
 
   Widget _buildFullBanner(AppLocalizations l10n) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Text(
-            l10n.aiChatFull,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.permissionsSecondary,
-            ),
+        Text(
+          l10n.aiChatFull,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 13,
+            color: AppColors.permissionsSecondary,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(height: 8),
         ElevatedButton(
           key: const Key('chat-full-new'),
           onPressed: _c.newChat,
@@ -611,8 +610,8 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
       borderRadius: BorderRadius.all(Radius.circular(24)),
       borderSide: BorderSide.none,
     );
-    return SizedBox(
-      height: 48,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
       child: TextField(
         key: const Key('chat-input'),
         controller: _input,
@@ -648,20 +647,20 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
   }
 
   Widget _buildSendButton() {
-    return GestureDetector(
+    return IconButton(
       key: const Key('chat-send'),
-      onTap: () => _send(_input.text),
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: _c.isReplying
-              ? AppColors.permissionsSecondary
-              : AppColors.permissionsGreen,
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(Icons.send, size: 22, color: AppColors.surface),
+      tooltip: AppLocalizations.of(context).aiChatSend,
+      onPressed: _c.isReplying || _c.isLoadingThread
+          ? null
+          : () => _send(_input.text),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.permissionsGreen,
+        foregroundColor: AppColors.surface,
+        disabledBackgroundColor: AppColors.permissionsSecondary,
+        disabledForegroundColor: AppColors.surface,
+        fixedSize: const Size(48, 48),
       ),
+      icon: const Icon(Icons.send, size: 22),
     );
   }
 }

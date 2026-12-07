@@ -1803,5 +1803,14 @@
   "signupCreatedNoEmail": "आपका खाता बन गया, पर सत्यापन ई-मेल नहीं भेजा जा सका। दोबारा भेजने के लिए लॉग इन करें।",
   "appBlockedStoreError": "स्टोर नहीं खुल सका। अपना ऐप स्टोर खोलकर MedRemind अपडेट करें।",
   "appBlockedStillBlocked": "अभी कुछ नहीं बदला है। कृपया बाद में फिर कोशिश करें।",
-  "aiConsentLater": "अगर बाद में AI से लिखे उत्तर जोड़े गए, तो पहले आपसे दोबारा पूछा जाएगा।"
+  "aiConsentLater": "अगर बाद में AI से लिखे उत्तर जोड़े गए, तो पहले आपसे दोबारा पूछा जाएगा।",
+  "aiChatSend": "भेजें",
+  "aiLabelBoxed": "बॉक्स वाली चेतावनी",
+  "aiLabelUses": "किस काम आती है",
+  "aiLabelDoNotUse": "इन स्थितियों में न लें",
+  "aiLabelWarnings": "चेतावनियाँ",
+  "aiLabelSideEffects": "दुष्प्रभाव",
+  "aiLabelInteractions": "दवाओं की परस्पर क्रिया",
+  "aiLabelStorage": "भंडारण",
+  "aiLabelEnglish": "आधिकारिक लेबल का पाठ अंग्रेज़ी में है।"
 }

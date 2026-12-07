@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,15 @@ import 'package:med_remind_app/core/ai/label_question_router.dart';
 import 'package:med_remind_app/features/assistant/assistant_chat_screen.dart';
 import 'package:med_remind_app/features/assistant/assistant_history_screen.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
+
+class SlowStore extends MemStore {
+  /// Like Firestore offline: the write never answers.
+  @override
+  Future<String> createThread({
+    required String profileId,
+    required String firstQuestion,
+  }) => Completer<String>().future;
+}
 
 class MemStore implements ChatStore {
   final Map<String, ChatThread> threads = {};
@@ -454,4 +465,94 @@ void main() {
       });
     });
   });
+
+  group('conversation safety', () {
+    final texts = ChatTexts(
+      emergency: 'e',
+      doseChange: 'd',
+      diagnosis: 'g',
+      replyBlocked: 'b',
+      disclaimer: 'x',
+      aiUnavailable: 'no ai',
+      labelUnavailable: 'u',
+      labelNotFound: (n) => n,
+    );
+
+    test('an answer stays with the chat that asked', () async {
+      final label = Completer<FdaLookupResult>();
+      final store = MemStore()
+        ..seed('old', 'Old', [(ChatRole.user, 'Earlier')]);
+      final c = ChatController(
+        store: store,
+        backend: const UnavailableAiBackend(),
+        profileId: () => 'p1',
+        loadMeds: () async => const [metformin],
+        lookupLabel: ({rxcui, name}) => label.future,
+        loadContext: () async => '',
+      );
+      await c.init();
+      final sending = c.send('side effects of metformin', texts);
+      await c.openThread('old');
+      label.complete(const FdaLabelNotFound());
+      await sending;
+
+      expect([for (final m in c.messages) m.text], ['Earlier']);
+      expect(store.messages['old'], hasLength(1));
+      expect(store.messages['n1'], hasLength(2));
+    });
+
+    testWidgets('offline: the reply does not wait for the save', (t) async {
+      bigScreen(t);
+      await t.pumpWidget(
+        app(AssistantChatScreen(controller: controller(SlowStore()))),
+      );
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('chat-input')), 'Hello there');
+      await t.tap(find.byKey(const Key('chat-send')));
+      await t.pump();
+      await t.pump(const Duration(seconds: 6));
+      expect(find.textContaining('AI-written answers'), findsOneWidget);
+    });
+  });
+
+  for (final code in ['en', 'es', 'fr', 'ar', 'hi']) {
+    for (final (width, scale) in [
+      (320.0, 1.0),
+      (390.0, 1.0),
+      (768.0, 1.0),
+      (320.0, 2.0),
+    ]) {
+      testWidgets('chat $code $width x$scale: no overflow', (t) async {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = Size(width, 700);
+        addTearDown(t.view.reset);
+        final full = MemStore()
+          ..seed('full', 'Full', [
+            for (var i = 0; i < ChatLimits.maxMessagesPerThread; i++)
+              (ChatRole.user, 'msg $i'),
+          ]);
+        for (final thread in [null, 'full']) {
+          await t.pumpWidget(
+            MaterialApp(
+              key: ValueKey(thread),
+              locale: Locale(code),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: AssistantChatScreen(
+                threadId: thread,
+                controller: controller(full),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+        }
+      });
+    }
+  }
 }
