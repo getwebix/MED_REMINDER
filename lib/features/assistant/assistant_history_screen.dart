@@ -94,16 +94,21 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         scrollable: true,
+        backgroundColor: AppColors.surface,
         title: Text(l10n.aiHistoryDeleteTitle),
         content: Text(l10n.aiHistoryDeleteBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.permissionsSecondary,
+            ),
             child: Text(l10n.cancel),
           ),
           TextButton(
             key: const Key('history-confirm-delete'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: Text(l10n.aiHistoryDelete),
           ),
         ],

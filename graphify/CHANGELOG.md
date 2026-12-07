@@ -919,3 +919,9 @@ Community was already translated, tested at logic level and covered by server ru
 - With one medicine on the list, a question naming another medicine showed the listed one's label without saying so. The answer now says which medicine it is about.
 - The check is a keyword net and cannot be complete. It also errs on the safe side: "can metformin cause a stroke?" gets the emergency message.
 - Dose-change and diagnosis rules were not probed. Phrases need review by native speakers and a clinician. Full suite passes.
+
+## AI assistant - step 11e: emulator check (2026-12-07)
+- Checked on the Android emulator (English): consent text and agree, an emergency phrase, a suggested question answered from the live openFDA label with source, history, deleting the open chat (a new chat appears).
+- Fixed: "Not now" and the delete dialog used the default purple theme colours (not re-checked on the device).
+- Seen, not changed: the label excerpt is raw FDA text (manufacturer phone numbers, section numbers) and is cut after about 700 characters.
+- Not checked on device: other languages, offline.

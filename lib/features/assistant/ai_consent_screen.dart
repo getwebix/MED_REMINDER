@@ -133,6 +133,9 @@ class _AiConsentScreenState extends State<AiConsentScreen> {
                         onPressed: _saving
                             ? null
                             : () => Navigator.of(context).pop(false),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.permissionsSecondary,
+                        ),
                         child: Text(l10n.aiConsentNotNow),
                       ),
                     ],
