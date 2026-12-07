@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/legal_service.dart';
@@ -88,6 +89,14 @@ class _LegalReconsentScreenState extends State<LegalReconsentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Dark status-bar icons on this light screen, whatever the last one used.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     return PopScope(

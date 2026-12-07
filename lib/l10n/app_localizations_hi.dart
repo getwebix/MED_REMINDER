@@ -3326,24 +3326,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sectionQuietHours => 'शांत घंटे';
 
   @override
-  String get alertDoseTitle => 'खुराक रिमाइंडर';
-
-  @override
-  String get alertDoseSubtitle => 'प्रत्येक खुराक के समय रिमाइंड करें';
-
-  @override
-  String get alertRefillTitle => 'रिफिल अलर्ट';
-
-  @override
-  String get alertRefillSubtitle => 'जब आपूर्ति कम हो जाए';
-
-  @override
-  String get alertCaregiverTitle => 'केयरगिवर अलर्ट';
-
-  @override
-  String get alertCaregiverSubtitle => 'खुराक छूटने पर परिवार को सूचित करें';
-
-  @override
   String get escalationLabel => 'फिर से रिमाइंड करें';
 
   @override
@@ -3370,51 +3352,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String minutesFormat(int minutes) {
     return '$minutes मिनट';
   }
-
-  @override
-  String get permTitle => 'खुराक रिमाइंडर सक्षम करें';
-
-  @override
-  String get permSubtitle =>
-      'MedRemind को खुराक रिमाइंडर भेजने की अनुमति चाहिए — सही समय पर, भले ही ऐप बंद हो।';
-
-  @override
-  String get permCardNotificationsTitle => 'नोटिफिकेशन दिखाएं';
-
-  @override
-  String get permCardNotificationsSubtitle =>
-      'Taken / Skip / Snooze बटन के साथ खुराक रिमाइंडर प्राप्त करें।';
-
-  @override
-  String get permCardExactAlarmsTitle => 'सटीक अलार्म सेट करें';
-
-  @override
-  String get permCardExactAlarmsSubtitle =>
-      'रिमाइंडर खुराक के सही समय पर बजेंगे (एंड्रॉइड 12+ के लिए आवश्यक)।';
-
-  @override
-  String get permBatteryTitle => 'बैटरी अनुकूलन (Xiaomi / Oppo / Samsung)';
-
-  @override
-  String get permBatterySubtitle =>
-      'कुछ फोन निर्माता बैकग्राउंड ऐप्स को आक्रामक रूप से मार देते हैं। अगर रिमाइंडर नहीं बज रहे, तो बैटरी सेटिंग में MedRemind को व्हाइटलिस्ट करें।';
-
-  @override
-  String get permStatusGranted => 'अनुमति दी गई — रिमाइंडर चालू हैं।';
-
-  @override
-  String get permStatusDenied =>
-      'अनुमति अस्वीकार की गई — बाद में सेटिंग्स से सक्षम कर सकते हैं।';
-
-  @override
-  String get permStatusError =>
-      'अनुमति सत्यापित नहीं की जा सकी — फिर से कोशिश करें।';
-
-  @override
-  String get permBtnContinue => 'फिर भी जारी रखें';
-
-  @override
-  String get permBtnSkip => 'अभी छोड़ें';
 
   @override
   String get appBlockedUpdateTitle => 'अपडेट आवश्यक है';

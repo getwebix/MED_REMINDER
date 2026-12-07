@@ -884,3 +884,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Consent offline: after 10 s the person goes on (the write is queued) instead of "could not save".
 - Password reset: 20 s limit, e-mail limited to 254. Roman-Urdu comments removed from Remote Config service.
 - Tests: `gate_screens_test.dart`. Full suite passes. Not checked on the emulator; the forced Remote Config fetch has no test.
+
+## Auth and onboarding - step 10e: emulator check and clean-up (2026-12-07)
+- Checked on the Android emulator (English): welcome slides and Skip, sign-up, log-in refused while unverified, repair of a deleted `users` document, terms consent, setup steps, Home, log-out, password reset, restart opens Log In.
+- Fixed: after log-out the status-bar icons were white on the light Log In screen (Log In, Sign Up and consent now set dark icons).
+- Removed 19 unused `alert*` / `perm*` translation keys; no untranslated messages are reported now. Full suite passes.
+- Seen, not changed: Terms and Privacy still show "not available yet" until real addresses are set.
+- Not checked on device: resend e-mail, opening the reset link, update/maintenance screens, offline, other languages.

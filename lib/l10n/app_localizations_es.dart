@@ -3348,24 +3348,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sectionQuietHours => 'Horas de silencio';
 
   @override
-  String get alertDoseTitle => 'Dose Reminders';
-
-  @override
-  String get alertDoseSubtitle => 'Remind me at each dose time';
-
-  @override
-  String get alertRefillTitle => 'Refill Alerts';
-
-  @override
-  String get alertRefillSubtitle => 'When supply runs low';
-
-  @override
-  String get alertCaregiverTitle => 'Caregiver Alerts';
-
-  @override
-  String get alertCaregiverSubtitle => 'Alert family if a dose is missed';
-
-  @override
   String get escalationLabel => 'Recordar de nuevo después de';
 
   @override
@@ -3392,51 +3374,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String minutesFormat(int minutes) {
     return '$minutes minutos';
   }
-
-  @override
-  String get permTitle => 'Enable Dose Reminders';
-
-  @override
-  String get permSubtitle =>
-      'MedRemind needs your permission to send dose reminders — at the right time, even when the app is closed.';
-
-  @override
-  String get permCardNotificationsTitle => 'Show notifications';
-
-  @override
-  String get permCardNotificationsSubtitle =>
-      'Receive dose reminders with Taken / Skip / Snooze buttons.';
-
-  @override
-  String get permCardExactAlarmsTitle => 'Set exact alarms';
-
-  @override
-  String get permCardExactAlarmsSubtitle =>
-      'Reminders fire at the exact dose time (required on Android 12+).';
-
-  @override
-  String get permBatteryTitle =>
-      'Battery optimisation (Xiaomi / Oppo / Samsung)';
-
-  @override
-  String get permBatterySubtitle =>
-      'Some phone makers kill background apps aggressively. If reminders don\'t fire, whitelist MedRemind in battery settings.';
-
-  @override
-  String get permStatusGranted => 'Permissions granted — reminders are on.';
-
-  @override
-  String get permStatusDenied =>
-      'Permissions denied — you can enable them later in Settings.';
-
-  @override
-  String get permStatusError => 'Could not verify permissions — try again.';
-
-  @override
-  String get permBtnContinue => 'Continue Anyway';
-
-  @override
-  String get permBtnSkip => 'Skip for now';
 
   @override
   String get appBlockedUpdateTitle => 'Actualización necesaria';
