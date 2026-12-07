@@ -293,23 +293,6 @@ class AuthRepository {
     }
   }
 
-  Future<void> deleteAccount() async {
-    try {
-      final user = _auth.currentUser;
-      if (user == null) throw AppException.permission('Not signed in');
-      final uid = user.uid;
-      await _db.collection('users').doc(uid).delete();
-      await user.delete();
-      await _googleSignIn.signOut();
-    } on FirebaseAuthException catch (e) {
-      throw _mapAuthException(e);
-    } on FirebaseException catch (e) {
-      throw AppException.fromFirebaseException(e);
-    } catch (e) {
-      throw AppException.unknown('Account deletion failed: $e');
-    }
-  }
-
   // ============================================================
   // LEGAL ACCEPTANCE (M13 step 2)
   // ============================================================

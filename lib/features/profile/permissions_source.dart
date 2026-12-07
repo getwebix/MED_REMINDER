@@ -134,5 +134,15 @@ class FirebasePermissionsSource implements PermissionsSource {
           'updatedAt': FieldValue.serverTimestamp(),
         })
         .timeout(_timeout);
+    try {
+      await _profile(profileId)
+          .collection('inviteClaims')
+          .doc(uid)
+          .delete()
+          .timeout(_timeout);
+    } catch (e) {
+      // The access is gone; only the join record stayed.
+      debugPrint('Permissions: join record not removed (${e.runtimeType})');
+    }
   }
 }

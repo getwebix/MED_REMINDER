@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -133,9 +135,12 @@ class FirebaseInviteSource implements InviteSource {
           relationship: relationship,
           inviterUid: uid,
         );
+      } on TimeoutException {
+        // The write may still arrive; a second code would make two invites.
+        rethrow;
       } catch (e) {
         lastError = e;
-        debugPrint('Invite: create attempt $attempt failed — $e');
+        debugPrint('Invite: create attempt $attempt failed (${e.runtimeType})');
       }
     }
     throw lastError ?? StateError('Invite could not be created');

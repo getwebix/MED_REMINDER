@@ -976,3 +976,12 @@ Community was already translated, tested at logic level and covered by server ru
 - Stock: lowered only when a count was entered and the amount is whole (before, an empty count could go negative). Undo puts back what that dose took. A stock failure no longer reports the dose as not logged.
 - Editing a medicine's name, amount, unit or taper steps remakes the upcoming doses (they kept the old values).
 - Tests added; full suite passes. Not run on the emulator. Fractional doses are not counted in stock.
+
+## Data layer - step 13b: account, profile, family and settings data (2026-12-07)
+- Language/accessibility sync: a failed read looked like "nothing saved", so this phone's values could overwrite the saved ones. A failed read is an error now.
+- A slow invite was retried with a new code, which could create two invites.
+- Removing a family member also removes the name they joined with.
+- Removed unused code: an account delete that left health data behind, and five unused repository files.
+- Developer notes in the profile files rewritten in English.
+- Full suite passes. No new tests (these paths need a server) and not run on the emulator.
+- Open: a dependent profile created on a very slow connection can be created twice if retried.

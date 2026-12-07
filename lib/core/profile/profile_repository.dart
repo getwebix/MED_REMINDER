@@ -1,18 +1,5 @@
-/// ============================================================
-/// PROFILE REPOSITORY CONTRACT
-///
-/// UI aur ProfileController directly SharedPreferences,
-/// device files, Firestore ya Firebase Storage ko access nahi karenge.
-///
-/// CURRENT:
-/// ProfileRepository → LocalProfileRepository
-///
-/// FUTURE:
-/// ProfileRepository → FirebaseProfileRepository
-///
-/// Is contract ki wajah se backend migration ke waqt screens,
-/// AppAvatar aur profile UI ko rewrite nahi karna padega.
-/// ============================================================
+/// What the app keeps on the phone about the selected profile. The only
+/// implementation is `LocalProfileRepository`.
 
 class StoredProfile {
   const StoredProfile({
@@ -21,22 +8,12 @@ class StoredProfile {
     this.profileImagePath,
   });
 
-  /// Stable profile/member identity.
-  ///
-  /// Local phase:
-  /// e.g. member_sarah
-  ///
-  /// Firebase phase:
-  /// Firestore member document ID.
+  /// The id of the profile document.
   final String memberId;
 
   final String displayName;
 
-  /// Local phase:
-  /// Device/app documents file path.
-  ///
-  /// Firebase phase:
-  /// Firebase Storage download URL.
+  /// A file on this phone, or an https address.
   final String? profileImagePath;
 
   StoredProfile copyWith({
@@ -55,41 +32,25 @@ class StoredProfile {
   }
 }
 
-/// ============================================================
-/// PROFILE REPOSITORY
-/// ============================================================
 abstract class ProfileRepository {
-  /// App start par last selected profile load kare.
+  /// The profile selected last time.
   Future<StoredProfile?> loadSelectedProfile();
 
-  /// Selected/current profile metadata persist kare.
   Future<void> saveSelectedProfile(StoredProfile profile);
 
-  /// Gallery/camera ki temporary/source image ko app ke permanent
-  /// profile storage mein copy kare aur stored path return kare.
-  ///
-  /// Firebase implementation later:
-  /// Firebase Storage upload karke download URL return karegi.
+  /// Copies a picked picture into the app's own storage; returns its path.
   Future<String> saveProfileImage({
     required String memberId,
     required String sourcePath,
   });
 
-  /// Current member ki profile image remove kare.
-  ///
-  /// Local implementation:
-  /// Saved device file delete kare.
-  ///
-  /// Firebase implementation:
-  /// Storage file delete + Firestore profileImageUrl clear kare.
+  /// Deletes the profile's picture.
   Future<void> removeProfileImage({
     required String memberId,
     String? currentImagePath,
   });
 
-  /// Last selected family-member/profile identity persist kare.
   Future<void> saveSelectedMemberId(String memberId);
 
-  /// App restart par last selected member restore kare.
   Future<String?> loadSelectedMemberId();
 }

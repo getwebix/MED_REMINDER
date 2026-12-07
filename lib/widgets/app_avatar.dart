@@ -5,33 +5,13 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../core/profile/profile_controller.dart';
 
-/// ============================================================
-/// APP AVATAR — centralized profile image renderer
+/// The one place a profile picture is drawn. [imagePath] (an asset, a file or
+/// an http address) wins; without it the selected profile's picture is used
+/// when [useSelectedProfileImage] is true, otherwise a person icon. A missing
+/// or broken picture shows the icon.
 ///
-/// IMAGE SUPPORT:
-/// 1. Explicit [imagePath] diya ho → wahi image use hogi
-/// 2. [imagePath] na diya ho aur [useSelectedProfileImage] true ho
-///    → current selected profile ki image
-/// 3. [useSelectedProfileImage] false ho aur imagePath null ho
-///    → fallback person icon
-/// 4. assets/... → Image.asset
-/// 5. http / https → Image.network
-/// 6. Device/app local file path → Image.file
-/// 7. Missing/broken image → fallback icon
-///
-/// IMPORTANT:
-/// Family-member avatars ke liye [useSelectedProfileImage] false
-/// use karo. Isse Sarah ki selected/global image Mom/Jake ke
-/// null image path par leak nahi hogi.
-///
-/// CURRENT STORAGE:
-/// LocalProfileRepository image ko app documents directory mein
-/// save karta hai.
-///
-/// FUTURE:
-/// FirebaseProfileRepository Firebase Storage URL provide karegi.
-/// AppAvatar ko rewrite nahi karna padega.
-/// ============================================================
+/// For family members pass [useSelectedProfileImage] false, so the selected
+/// profile's picture is not shown for someone without one.
 class AppAvatar extends StatelessWidget {
   const AppAvatar({
     super.key,

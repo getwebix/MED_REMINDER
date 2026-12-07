@@ -6,17 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'profile_repository.dart';
 
-/// ============================================================
-/// LOCAL PROFILE REPOSITORY
-///
-/// Current development storage:
-/// - SharedPreferences → profile metadata / selected member
-/// - App Documents directory → actual profile image files
-///
-/// FUTURE:
-/// Is class ko FirebaseProfileRepository se replace karna hoga.
-/// UI, AppAvatar aur ProfileController ko rewrite nahi karna padega.
-/// ============================================================
+/// The selected profile in SharedPreferences, its picture as a file in the
+/// app's documents folder.
 class LocalProfileRepository implements ProfileRepository {
   const LocalProfileRepository();
 
@@ -65,7 +56,7 @@ class LocalProfileRepository implements ProfileRepository {
       return null;
     }
 
-    // Local file delete/missing ho chuki ho to stale path use na karein.
+    // A deleted file is forgotten.
     if (imagePath != null && imagePath.trim().isNotEmpty) {
       final imageFile = File(imagePath);
 
@@ -101,10 +92,6 @@ class LocalProfileRepository implements ProfileRepository {
     } else {
       await preferences.setString(_imagePathKey, imagePath);
     }
-
-    // TODO Backend:
-    // FirebaseProfileRepository mein same operation stable memberId ke
-    // against Firestore member document update karega.
   }
 
   // ============================================================
@@ -150,18 +137,13 @@ class LocalProfileRepository implements ProfileRepository {
 
     final destinationPath = p.join(profileDirectory.path, fileName);
 
-    // Purani locally stored image files clean kar dein.
+    // Remove the older pictures of this profile.
     await _deleteOldMemberImages(
       directory: profileDirectory,
       memberId: cleanMemberId,
     );
 
     final copiedFile = await sourceFile.copy(destinationPath);
-
-    // TODO Backend / Firebase Storage:
-    // FirebaseProfileRepository mein sourcePath ki image upload hogi,
-    // Storage download URL return hoga aur Firestore profileImageUrl
-    // update hoga.
 
     return copiedFile.path;
   }
@@ -203,12 +185,6 @@ class LocalProfileRepository implements ProfileRepository {
     if (savedMemberId == memberId) {
       await preferences.remove(_imagePathKey);
     }
-
-    // TODO Backend / Firebase Storage:
-    // Firebase version:
-    // - Storage image delete
-    // - Firestore profileImageUrl clear
-    // - selected profile stream automatically refresh
   }
 
   // ============================================================
@@ -274,7 +250,7 @@ class LocalProfileRepository implements ProfileRepository {
         try {
           await entity.delete();
         } on FileSystemException {
-          // Cleanup failure ko profile image save flow fail nahi karna chahiye.
+          // A failed clean-up must not fail the save.
         }
       }
     }

@@ -72,22 +72,15 @@ class SettingsRepository {
   // APP PREFERENCES — language + accessibility (M13 step 3)
   // ============================================================
 
-  /// Reads language / accessibility preferences. Never throws: any failure
-  /// (offline, permission, missing doc) returns an empty [AppPreferences]
-  /// meaning "nothing known on the server".
+  /// Reads language / accessibility preferences. A missing document or field
+  /// is an empty [AppPreferences]. A failed read THROWS: treating it as empty
+  /// would send this phone's values over the person's saved ones.
   Future<AppPreferences> getAppPreferences(String uid) async {
-    try {
-      final snap = await _userDoc(uid).get();
-      final data = snap.data() as Map<String, dynamic>?;
-      final settings = data?['settings'];
-      if (settings is! Map) return const AppPreferences();
-      return AppPreferences.fromSettingsMap(
-        Map<String, dynamic>.from(settings),
-      );
-    } on FirebaseException catch (e) {
-      debugPrint('SettingsRepository: getAppPreferences failed: $e');
-      return const AppPreferences();
-    }
+    final snap = await _userDoc(uid).get();
+    final data = snap.data() as Map<String, dynamic>?;
+    final settings = data?['settings'];
+    if (settings is! Map) return const AppPreferences();
+    return AppPreferences.fromSettingsMap(Map<String, dynamic>.from(settings));
   }
 
   /// Saves ONLY the non-null fields of [prefs] (dotted paths), leaving the
