@@ -65,30 +65,17 @@ class OcrService {
   Future<String> readText(File imageFile) async {
     try {
       if (!await imageFile.exists()) {
-        debugPrint('OCR: image does not exist');
-        return '';
+        throw const FileSystemException('The picture is missing');
       }
 
       final input = InputImage.fromFile(imageFile);
 
       final RecognizedText result = await _textRecognizer.processImage(input);
 
-      final text = result.text.trim();
-
-      debugPrint('');
-      debugPrint('==============================');
-      debugPrint('RAW OCR TEXT');
-      debugPrint('==============================');
-      debugPrint(text);
-      debugPrint('==============================');
-      debugPrint('');
-
-      return text;
-    } catch (e, stack) {
-      debugPrint('OCR ERROR: $e');
-      debugPrint('$stack');
-
-      return '';
+      return result.text.trim();
+    } catch (e) {
+      debugPrint('OCR failed (${e.runtimeType})');
+      rethrow;
     }
   }
 

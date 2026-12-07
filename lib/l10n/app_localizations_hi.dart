@@ -6276,4 +6276,50 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get accountPurgeLoginRemains =>
       'आपका डेटा हटा दिया गया है और आप साइन आउट हो गए हैं, पर आपका साइन-इन (ईमेल और पासवर्ड) हटाया नहीं जा सका। इसे हटवाने के लिए सहायता से संपर्क करें।';
+
+  @override
+  String get scanCameraDenied => 'कैमरे की अनुमति नहीं है';
+
+  @override
+  String get scanOpenSettings => 'सेटिंग खोलें';
+
+  @override
+  String get photoTitle => 'प्रोफ़ाइल फ़ोटो';
+
+  @override
+  String get photoSubtitle => 'फ़ोटो इसी फ़ोन पर रहती है।';
+
+  @override
+  String get photoGallery => 'गैलरी से चुनें';
+
+  @override
+  String get photoGalleryHint => 'इस फ़ोन की कोई फ़ोटो चुनें';
+
+  @override
+  String get photoCamera => 'फ़ोटो लें';
+
+  @override
+  String get photoCameraHint => 'कैमरा इस्तेमाल करें';
+
+  @override
+  String get photoRemove => 'फ़ोटो हटाएँ';
+
+  @override
+  String get photoRemoveHint => 'डिफ़ॉल्ट आइकन दिखाएँ';
+
+  @override
+  String get photoUpdated => 'प्रोफ़ाइल फ़ोटो अपडेट हो गई';
+
+  @override
+  String get photoRemoved => 'प्रोफ़ाइल फ़ोटो हटा दी गई';
+
+  @override
+  String get photoUpdateFailed => 'फ़ोटो अपडेट नहीं हो सकी। फिर कोशिश करें।';
+
+  @override
+  String get photoRemoveFailed => 'फ़ोटो हटाई नहीं जा सकी। फिर कोशिश करें।';
+
+  @override
+  String get photoAccessDenied =>
+      'अनुमति नहीं मिली। आप फ़ोन की सेटिंग में अनुमति दे सकते हैं।';
 }

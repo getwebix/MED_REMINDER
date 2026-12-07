@@ -1812,5 +1812,20 @@
   "notifActionSnooze": "Posponer",
   "notifChannelDose": "Recordatorios de dosis",
   "notifChannelDoseDesc": "Recordatorios programados de medicamentos",
-  "accountPurgeLoginRemains": "Tus datos se eliminaron y se cerró la sesión, pero no se pudo quitar tu acceso (correo y contraseña). Contacta con soporte para eliminarlo."
+  "accountPurgeLoginRemains": "Tus datos se eliminaron y se cerró la sesión, pero no se pudo quitar tu acceso (correo y contraseña). Contacta con soporte para eliminarlo.",
+  "scanCameraDenied": "No se permite el acceso a la cámara",
+  "scanOpenSettings": "Abrir ajustes",
+  "photoTitle": "Foto de perfil",
+  "photoSubtitle": "La foto se guarda en este teléfono.",
+  "photoGallery": "Elegir de la galería",
+  "photoGalleryHint": "Usa una foto de este teléfono",
+  "photoCamera": "Hacer una foto",
+  "photoCameraHint": "Usar la cámara",
+  "photoRemove": "Quitar foto",
+  "photoRemoveHint": "Mostrar el icono predeterminado",
+  "photoUpdated": "Foto de perfil actualizada",
+  "photoRemoved": "Foto de perfil eliminada",
+  "photoUpdateFailed": "No se pudo actualizar la foto. Inténtalo de nuevo.",
+  "photoRemoveFailed": "No se pudo quitar la foto. Inténtalo de nuevo.",
+  "photoAccessDenied": "No se permitió el acceso. Puedes permitirlo en los ajustes del teléfono."
 }

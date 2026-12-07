@@ -3095,5 +3095,20 @@
   "notifActionSnooze": "Snooze",
   "notifChannelDose": "Dose reminders",
   "notifChannelDoseDesc": "Scheduled medication reminders",
-  "accountPurgeLoginRemains": "Your data was deleted and you are signed out, but your sign-in (e-mail and password) could not be removed. Please contact support to remove it."
+  "accountPurgeLoginRemains": "Your data was deleted and you are signed out, but your sign-in (e-mail and password) could not be removed. Please contact support to remove it.",
+  "scanCameraDenied": "Camera access is not allowed",
+  "scanOpenSettings": "Open settings",
+  "photoTitle": "Profile photo",
+  "photoSubtitle": "The photo is kept on this phone.",
+  "photoGallery": "Choose from gallery",
+  "photoGalleryHint": "Pick a photo on this phone",
+  "photoCamera": "Take a photo",
+  "photoCameraHint": "Use the camera",
+  "photoRemove": "Remove photo",
+  "photoRemoveHint": "Show the default icon",
+  "photoUpdated": "Profile photo updated",
+  "photoRemoved": "Profile photo removed",
+  "photoUpdateFailed": "Could not update the photo. Please try again.",
+  "photoRemoveFailed": "Could not remove the photo. Please try again.",
+  "photoAccessDenied": "Access was not allowed. You can allow it in your phone’s settings."
 }

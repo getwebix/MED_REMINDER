@@ -6362,4 +6362,53 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountPurgeLoginRemains =>
       'Vos données ont été supprimées et vous êtes déconnecté, mais votre identifiant (e-mail et mot de passe) n’a pas pu être retiré. Contactez l’assistance pour le supprimer.';
+
+  @override
+  String get scanCameraDenied =>
+      'L’accès à l’appareil photo n’est pas autorisé';
+
+  @override
+  String get scanOpenSettings => 'Ouvrir les réglages';
+
+  @override
+  String get photoTitle => 'Photo de profil';
+
+  @override
+  String get photoSubtitle => 'La photo reste sur ce téléphone.';
+
+  @override
+  String get photoGallery => 'Choisir dans la galerie';
+
+  @override
+  String get photoGalleryHint => 'Utiliser une photo de ce téléphone';
+
+  @override
+  String get photoCamera => 'Prendre une photo';
+
+  @override
+  String get photoCameraHint => 'Utiliser l’appareil photo';
+
+  @override
+  String get photoRemove => 'Supprimer la photo';
+
+  @override
+  String get photoRemoveHint => 'Afficher l’icône par défaut';
+
+  @override
+  String get photoUpdated => 'Photo de profil mise à jour';
+
+  @override
+  String get photoRemoved => 'Photo de profil supprimée';
+
+  @override
+  String get photoUpdateFailed =>
+      'Impossible de mettre à jour la photo. Réessayez.';
+
+  @override
+  String get photoRemoveFailed =>
+      'Impossible de supprimer la photo. Réessayez.';
+
+  @override
+  String get photoAccessDenied =>
+      'L’accès n’a pas été autorisé. Vous pouvez l’autoriser dans les réglages du téléphone.';
 }

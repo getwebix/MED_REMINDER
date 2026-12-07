@@ -10771,6 +10771,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your data was deleted and you are signed out, but your sign-in (e-mail and password) could not be removed. Please contact support to remove it.'**
   String get accountPurgeLoginRemains;
+
+  /// No description provided for @scanCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is not allowed'**
+  String get scanCameraDenied;
+
+  /// No description provided for @scanOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get scanOpenSettings;
+
+  /// No description provided for @photoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get photoTitle;
+
+  /// No description provided for @photoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is kept on this phone.'**
+  String get photoSubtitle;
+
+  /// No description provided for @photoGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get photoGallery;
+
+  /// No description provided for @photoGalleryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a photo on this phone'**
+  String get photoGalleryHint;
+
+  /// No description provided for @photoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoCamera;
+
+  /// No description provided for @photoCameraHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the camera'**
+  String get photoCameraHint;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get photoRemove;
+
+  /// No description provided for @photoRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the default icon'**
+  String get photoRemoveHint;
+
+  /// No description provided for @photoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get photoUpdated;
+
+  /// No description provided for @photoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get photoRemoved;
+
+  /// No description provided for @photoUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the photo. Please try again.'**
+  String get photoUpdateFailed;
+
+  /// No description provided for @photoRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove the photo. Please try again.'**
+  String get photoRemoveFailed;
+
+  /// No description provided for @photoAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Access was not allowed. You can allow it in your phone’s settings.'**
+  String get photoAccessDenied;
 }
 
 class _AppLocalizationsDelegate

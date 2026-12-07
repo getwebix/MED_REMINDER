@@ -26,6 +26,10 @@ class CameraService {
 
   bool get flashOn => _flashOn;
 
+  /// The last [initialize] failed because camera access is not allowed.
+  bool get permissionDenied => _permissionDenied;
+  bool _permissionDenied = false;
+
   bool get isCapturing => _isCapturing;
 
   double get aspectRatio {
@@ -48,6 +52,7 @@ class CameraService {
       _initialized = false;
       _flashOn = false;
       _isCapturing = false;
+      _permissionDenied = false;
 
       _cameras = await availableCameras();
 
@@ -64,7 +69,7 @@ class CameraService {
       _controller = CameraController(
         camera,
 
-        // Prescription OCR ke liye high quality.
+        // High quality for reading prescriptions.
         ResolutionPreset.high,
 
         enableAudio: false,
@@ -82,12 +87,12 @@ class CameraService {
         // Some devices may not expose flash.
       }
 
-      // OCR/document scanning ke liye autofocus useful hai.
+      // Autofocus helps when reading documents.
       try {
         await _controller!.setFocusMode(FocusMode.auto);
       } catch (_) {}
 
-      // Exposure ko auto rehne dein.
+      // Keep exposure automatic.
       try {
         await _controller!.setExposureMode(ExposureMode.auto);
       } catch (_) {}
@@ -107,6 +112,7 @@ class CameraService {
       );
 
       _initialized = false;
+      _permissionDenied = e.code.startsWith('CameraAccess');
 
       return false;
     } catch (e, stackTrace) {
@@ -188,43 +194,6 @@ class CameraService {
   }
 
   // ============================================================
-  // NORMAL RAW/FULL CAPTURE
-  //
-  // Kept for compatibility.
-  // ============================================================
-
-  Future<XFile?> capture() async {
-    if (!isReady) {
-      return null;
-    }
-
-    if (_isCapturing || _controller!.value.isTakingPicture) {
-      return null;
-    }
-
-    try {
-      _isCapturing = true;
-
-      final XFile photo = await _controller!.takePicture();
-
-      return photo;
-    } on CameraException catch (e) {
-      debugPrint(
-        'Capture CameraException: '
-        '${e.code} ${e.description}',
-      );
-
-      return null;
-    } catch (e) {
-      debugPrint('Capture error: $e');
-
-      return null;
-    } finally {
-      _isCapturing = false;
-    }
-  }
-
-  // ============================================================
   // DOCUMENT CAPTURE
   //
   // Recommended for:
@@ -233,13 +202,7 @@ class CameraService {
   // - Medicine bottles
   // - Printed documents
   //
-  // DIFFERENCE FROM captureSquare():
-  //
-  // captureSquare:
-  // full sensor -> center square crop
-  //
-  // captureDocument:
-  // full sensor -> orientation fix -> optional resize
+  // Full sensor -> orientation fix -> optional resize
   //
   // NO square crop.
   // NO top/bottom prescription loss.
@@ -316,7 +279,7 @@ class CameraService {
       //
       // We only reduce extremely large images.
       // Long side ~2400px gives OCR much more detail
-      // than the old square 1400px output.
+      // than a small square picture.
       // --------------------------------------------------------
 
       const int maxLongSide = 2400;
@@ -372,6 +335,11 @@ class CameraService {
         '${outputFile.path}',
       );
 
+      // The camera's own copy must not stay behind.
+      try {
+        await sourceFile.delete();
+      } catch (_) {}
+
       return XFile(outputFile.path);
     } on CameraException catch (e) {
       debugPrint(
@@ -391,94 +359,6 @@ class CameraService {
     }
   }
 
-  // ============================================================
-  // SQUARE CAPTURE
-  //
-  // Kept for backward compatibility.
-  // New ScanLabelScreen should use captureDocument().
-  // ============================================================
-
-  Future<XFile?> captureSquare() async {
-    if (!isReady) {
-      return null;
-    }
-
-    if (_isCapturing || _controller!.value.isTakingPicture) {
-      return null;
-    }
-
-    try {
-      _isCapturing = true;
-
-      final XFile photo = await _controller!.takePicture();
-
-      final File sourceFile = File(photo.path);
-
-      final Uint8List bytes = await sourceFile.readAsBytes();
-
-      img.Image? decoded = img.decodeImage(bytes);
-
-      if (decoded == null) {
-        debugPrint('Could not decode captured image.');
-
-        return photo;
-      }
-
-      decoded = img.bakeOrientation(decoded);
-
-      final int squareSize = decoded.width < decoded.height
-          ? decoded.width
-          : decoded.height;
-
-      final int cropX = (decoded.width - squareSize) ~/ 2;
-
-      final int cropY = (decoded.height - squareSize) ~/ 2;
-
-      final img.Image cropped = img.copyCrop(
-        decoded,
-        x: cropX,
-        y: cropY,
-        width: squareSize,
-        height: squareSize,
-      );
-
-      img.Image outputImage = cropped;
-
-      if (cropped.width > 1400) {
-        outputImage = img.copyResize(
-          cropped,
-          width: 1400,
-          height: 1400,
-          interpolation: img.Interpolation.linear,
-        );
-      }
-
-      final Directory directory = await getTemporaryDirectory();
-
-      final String outputPath =
-          '${directory.path}/'
-          'med_square_'
-          '${DateTime.now().millisecondsSinceEpoch}'
-          '.jpg';
-
-      final File outputFile = File(outputPath);
-
-      await outputFile.writeAsBytes(
-        img.encodeJpg(outputImage, quality: 95),
-        flush: true,
-      );
-
-      return XFile(outputFile.path);
-    } catch (e, stackTrace) {
-      debugPrint('Square capture error: $e');
-
-      debugPrint('$stackTrace');
-
-      return null;
-    } finally {
-      _isCapturing = false;
-    }
-  }
   // ============================================================
   // LIVE IMAGE STREAM
   // ============================================================
@@ -578,27 +458,11 @@ class CameraService {
   // Full prescription/gallery image remains available to OCR.
   // ============================================================
 
-  Future<XFile?> pickFromGallery() async {
-    try {
-      final ImagePicker picker = ImagePicker();
-
-      final XFile? photo = await picker.pickImage(
-        source: ImageSource.gallery,
-
-        // High OCR quality
-        imageQuality: 95,
-
-        // No cropWidth/cropHeight:
-        // preserve full document.
-      );
-
-      return photo;
-    } catch (e) {
-      debugPrint('Gallery picker error: $e');
-
-      return null;
-    }
-  }
+  Future<XFile?> pickFromGallery() => ImagePicker().pickImage(
+    source: ImageSource.gallery,
+    // No crop: the whole document stays readable.
+    imageQuality: 95,
+  );
 
   // ============================================================
   // DISPOSE

@@ -6266,4 +6266,50 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get accountPurgeLoginRemains =>
       'تم حذف بياناتك وتسجيل خروجك، لكن تعذّر حذف بيانات الدخول (البريد الإلكتروني وكلمة المرور). يرجى التواصل مع الدعم لإزالتها.';
+
+  @override
+  String get scanCameraDenied => 'الوصول إلى الكاميرا غير مسموح';
+
+  @override
+  String get scanOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get photoTitle => 'صورة الملف الشخصي';
+
+  @override
+  String get photoSubtitle => 'تُحفظ الصورة على هذا الهاتف.';
+
+  @override
+  String get photoGallery => 'اختيار من المعرض';
+
+  @override
+  String get photoGalleryHint => 'اختر صورة من هذا الهاتف';
+
+  @override
+  String get photoCamera => 'التقاط صورة';
+
+  @override
+  String get photoCameraHint => 'استخدام الكاميرا';
+
+  @override
+  String get photoRemove => 'إزالة الصورة';
+
+  @override
+  String get photoRemoveHint => 'عرض الأيقونة الافتراضية';
+
+  @override
+  String get photoUpdated => 'تم تحديث صورة الملف الشخصي';
+
+  @override
+  String get photoRemoved => 'تمت إزالة صورة الملف الشخصي';
+
+  @override
+  String get photoUpdateFailed => 'تعذر تحديث الصورة. حاول مرة أخرى.';
+
+  @override
+  String get photoRemoveFailed => 'تعذرت إزالة الصورة. حاول مرة أخرى.';
+
+  @override
+  String get photoAccessDenied =>
+      'لم يُسمح بالوصول. يمكنك السماح به من إعدادات الهاتف.';
 }

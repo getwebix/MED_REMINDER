@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/app_avatar.dart';
 import '../../core/services/camera_service.dart';
 import '../../core/services/ocr_service.dart';
+import '../../core/services/reminder_permission_service.dart';
 import '../../models/drug.dart';
 import '../../repositories/drug_repository.dart';
 import '../../models/medication_scan_result.dart';
@@ -891,7 +893,9 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
 
   String _cameraStatusText(AppLocalizations l10n) {
     if (_cameraFailed) {
-      return l10n.scanCameraUnavailable;
+      return _camera.permissionDenied
+          ? l10n.scanCameraDenied
+          : l10n.scanCameraUnavailable;
     }
 
     if (!_cameraReady) {
@@ -1076,43 +1080,60 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
       color: AppColors.textPrimary.withValues(alpha: 0.45),
       alignment: Alignment.center,
       child: _cameraFailed
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.no_photography_outlined,
-                  color: Colors.white,
-                  size: 42,
-                ),
-
-                const SizedBox(height: 10),
-
-                Text(
-                  l10n.scanCameraUnavailable,
-                  style: const TextStyle(
+          ? SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.no_photography_outlined,
                     color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    size: 42,
                   ),
-                ),
 
-                const SizedBox(height: 12),
+                  const SizedBox(height: 10),
 
-                FilledButton(
-                  key: const Key('scan-camera-retry'),
-                  onPressed: () {
-                    setState(() {
-                      _cameraFailed = false;
-                    });
-
-                    _initCamera();
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.formAccent,
+                  Text(
+                    _camera.permissionDenied
+                        ? l10n.scanCameraDenied
+                        : l10n.scanCameraUnavailable,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  child: Text(l10n.scanTryAgain),
-                ),
-              ],
+
+                  const SizedBox(height: 12),
+
+                  FilledButton(
+                    key: const Key('scan-camera-retry'),
+                    onPressed: () {
+                      setState(() {
+                        _cameraFailed = false;
+                      });
+
+                      _initCamera();
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.formAccent,
+                    ),
+                    child: Text(l10n.scanTryAgain),
+                  ),
+                  if (_camera.permissionDenied &&
+                      defaultTargetPlatform == TargetPlatform.android)
+                    TextButton(
+                      key: const Key('scan-open-settings'),
+                      onPressed:
+                          ReminderPermissionService.instance.openSettings,
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(l10n.scanOpenSettings),
+                    ),
+                ],
+              ),
             )
           : const CircularProgressIndicator(color: Colors.white),
     );

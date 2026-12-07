@@ -6341,4 +6341,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get accountPurgeLoginRemains =>
       'Tus datos se eliminaron y se cerró la sesión, pero no se pudo quitar tu acceso (correo y contraseña). Contacta con soporte para eliminarlo.';
+
+  @override
+  String get scanCameraDenied => 'No se permite el acceso a la cámara';
+
+  @override
+  String get scanOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get photoTitle => 'Foto de perfil';
+
+  @override
+  String get photoSubtitle => 'La foto se guarda en este teléfono.';
+
+  @override
+  String get photoGallery => 'Elegir de la galería';
+
+  @override
+  String get photoGalleryHint => 'Usa una foto de este teléfono';
+
+  @override
+  String get photoCamera => 'Hacer una foto';
+
+  @override
+  String get photoCameraHint => 'Usar la cámara';
+
+  @override
+  String get photoRemove => 'Quitar foto';
+
+  @override
+  String get photoRemoveHint => 'Mostrar el icono predeterminado';
+
+  @override
+  String get photoUpdated => 'Foto de perfil actualizada';
+
+  @override
+  String get photoRemoved => 'Foto de perfil eliminada';
+
+  @override
+  String get photoUpdateFailed =>
+      'No se pudo actualizar la foto. Inténtalo de nuevo.';
+
+  @override
+  String get photoRemoveFailed =>
+      'No se pudo quitar la foto. Inténtalo de nuevo.';
+
+  @override
+  String get photoAccessDenied =>
+      'No se permitió el acceso. Puedes permitirlo en los ajustes del teléfono.';
 }

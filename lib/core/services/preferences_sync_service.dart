@@ -8,6 +8,7 @@ import '../../repositories/auth_repository.dart';
 import '../../repositories/settings_repository.dart';
 import '../accessibility/accessibility_controller.dart';
 import '../locale/locale_controller.dart';
+import 'connectivity_service.dart';
 
 /// ============================================================
 /// PREFERENCES SYNC SERVICE — M13 step 3
@@ -62,7 +63,18 @@ class PreferencesSyncService {
         unawaited(_attach(user.uid));
       }
     }, onError: (Object e) => debugPrint('PreferencesSync: auth error — $e'));
+    // A start without a connection is tried again when it is back.
+    ConnectivityService.instance.status.addListener(() {
+      final uid = AuthRepository.instance.currentUid;
+      if (!ConnectivityService.instance.isOffline &&
+          uid != null &&
+          uid != _uid) {
+        unawaited(_attach(uid));
+      }
+    });
   }
+
+  bool _attaching = false;
 
   AppPreferences _readLocal() => AppPreferences(
     language: LocaleController.instance.localeCode,
@@ -73,6 +85,8 @@ class PreferencesSyncService {
   );
 
   Future<void> _attach(String uid) async {
+    if (_attaching) return;
+    _attaching = true;
     _detach();
     try {
       final remote = await SettingsRepository.instance
@@ -105,6 +119,8 @@ class PreferencesSyncService {
     } catch (e) {
       // Offline / timeout: keep local values, retry on next sign-in/start.
       debugPrint('PreferencesSync: pull failed, keeping local — $e');
+    } finally {
+      _attaching = false;
     }
   }
 

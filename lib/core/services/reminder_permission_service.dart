@@ -82,6 +82,9 @@ class ReminderPermissionService {
     }
   }
 
+  /// The app's own page in the phone's settings (Android).
+  Future<void> openSettings() async => _call<bool>('openAppSettings');
+
   Future<void> markAutostartShown() async {
     try {
       await (await SharedPreferences.getInstance()).setBool(

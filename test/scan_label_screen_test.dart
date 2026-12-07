@@ -26,6 +26,11 @@ class FakeCamera implements CameraService {
     return ready;
   }
 
+  bool denied = false;
+
+  @override
+  bool get permissionDenied => denied;
+
   @override
   Widget preview() => const SizedBox.expand(key: Key('fake-preview'));
 
@@ -178,6 +183,15 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('camera access refused: says so and offers settings', (
+      t,
+    ) async {
+      await open(t, camera: FakeCamera(ready: false)..denied = true);
+      await t.pumpAndSettle();
+      expect(find.text('Camera access is not allowed'), findsWidgets);
+      expect(find.byKey(const Key('scan-open-settings')), findsOneWidget);
     });
 
     testWidgets('no camera: it says so; Try again asks the camera again', (

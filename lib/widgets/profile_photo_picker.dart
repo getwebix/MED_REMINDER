@@ -1,39 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/profile/profile_controller.dart';
+import '../l10n/app_localizations.dart';
 
-/// ============================================================
-/// PROFILE PHOTO PICKER
-///
-/// Reusable profile-photo flow.
-///
-/// CURRENT LOCAL FLOW:
-/// Gallery / Camera
-///      ↓
-/// image_picker
-///      ↓
-/// ProfileController
-///      ↓
-/// LocalProfileRepository
-///      ↓
-/// App Documents directory
-///      ↓
-/// All AppAvatar widgets update
-///
-/// FUTURE FIREBASE FLOW:
-/// Gallery / Camera
-///      ↓
-/// ProfileController
-///      ↓
-/// FirebaseProfileRepository
-///      ↓
-/// Firebase Storage + Firestore
-///
-/// UI ko storage implementation change karne ki zarurat nahi hogi.
-/// ============================================================
-
+/// The sheet for choosing, taking or removing the profile photo. The picture
+/// is kept on this phone only.
 Future<void> showProfilePhotoPicker(BuildContext context) async {
   final action = await showModalBottomSheet<_ProfilePhotoAction>(
     context: context,
@@ -81,6 +55,7 @@ Future<void> _pickAndSaveImage(
   BuildContext context, {
   required ImageSource source,
 }) async {
+  final l10n = AppLocalizations.of(context);
   try {
     final picker = ImagePicker();
 
@@ -103,13 +78,7 @@ Future<void> _pickAndSaveImage(
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Profile photo updated successfully ✓')),
-      );
-
-    // TODO Backend / Firebase Storage:
-    // FirebaseProfileRepository active hone par isi controller call ke
-    // through image Storage par upload aur Firestore URL update hoga.
+      ..showSnackBar(SnackBar(content: Text(l10n.photoUpdated)));
   } catch (error) {
     if (!context.mounted) {
       return;
@@ -118,8 +87,12 @@ Future<void> _pickAndSaveImage(
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Could not update profile photo. Please try again.'),
+        SnackBar(
+          content: Text(
+            error is PlatformException && error.code.contains('denied')
+                ? l10n.photoAccessDenied
+                : l10n.photoUpdateFailed,
+          ),
         ),
       );
 
@@ -132,6 +105,7 @@ Future<void> _pickAndSaveImage(
 // ============================================================
 
 Future<void> _removeProfileImage(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
   try {
     await ProfileController.instance.removeProfileImage();
 
@@ -141,7 +115,7 @@ Future<void> _removeProfileImage(BuildContext context) async {
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Profile photo removed')));
+      ..showSnackBar(SnackBar(content: Text(l10n.photoRemoved)));
   } catch (error) {
     if (!context.mounted) {
       return;
@@ -149,11 +123,7 @@ Future<void> _removeProfileImage(BuildContext context) async {
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Could not remove profile photo. Please try again.'),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text(l10n.photoRemoveFailed)));
 
     debugPrint('Profile image removal failed: $error');
   }
@@ -170,93 +140,97 @@ class _ProfilePhotoPickerSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasProfileImage = ProfileController.instance.profileImagePath != null;
 
+    final l10n = AppLocalizations.of(context);
+
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 42,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.outline,
-                  borderRadius: BorderRadius.circular(10),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.outline,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
-            ),
 
-            const SizedBox(height: 18),
+              const SizedBox(height: 18),
 
-            const Text(
-              'Profile Photo',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
+              Text(
+                l10n.photoTitle,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
 
-            const SizedBox(height: 5),
+              const SizedBox(height: 5),
 
-            Text(
-              'Choose how you want to update your profile photo.',
-              style: TextStyle(color: AppColors.formSubtitle, fontSize: 14),
-            ),
+              Text(
+                l10n.photoSubtitle,
+                style: TextStyle(color: AppColors.formSubtitle, fontSize: 14),
+              ),
 
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-            _PhotoActionTile(
-              icon: Icons.photo_library_outlined,
-              title: 'Choose from Gallery',
-              subtitle: 'Select a photo already on this device',
-              onTap: () {
-                Navigator.of(context).pop(_ProfilePhotoAction.gallery);
-              },
-            ),
+              _PhotoActionTile(
+                icon: Icons.photo_library_outlined,
+                title: l10n.photoGallery,
+                subtitle: l10n.photoGalleryHint,
+                onTap: () {
+                  Navigator.of(context).pop(_ProfilePhotoAction.gallery);
+                },
+              ),
 
-            const SizedBox(height: 10),
-
-            _PhotoActionTile(
-              icon: Icons.camera_alt_outlined,
-              title: 'Take a Photo',
-              subtitle: 'Use your camera to take a new photo',
-              onTap: () {
-                Navigator.of(context).pop(_ProfilePhotoAction.camera);
-              },
-            ),
-
-            if (hasProfileImage) ...[
               const SizedBox(height: 10),
 
               _PhotoActionTile(
-                icon: Icons.delete_outline_rounded,
-                title: 'Remove Photo',
-                subtitle: 'Return to the default profile icon',
-                destructive: true,
+                icon: Icons.camera_alt_outlined,
+                title: l10n.photoCamera,
+                subtitle: l10n.photoCameraHint,
                 onTap: () {
-                  Navigator.of(context).pop(_ProfilePhotoAction.remove);
+                  Navigator.of(context).pop(_ProfilePhotoAction.camera);
                 },
               ),
-            ],
 
-            const SizedBox(height: 12),
+              if (hasProfileImage) ...[
+                const SizedBox(height: 10),
 
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text(
-                'Cancel',
-                style: TextStyle(
-                  color: AppColors.formAccent,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                _PhotoActionTile(
+                  icon: Icons.delete_outline_rounded,
+                  title: l10n.photoRemove,
+                  subtitle: l10n.photoRemoveHint,
+                  destructive: true,
+                  onTap: () {
+                    Navigator.of(context).pop(_ProfilePhotoAction.remove);
+                  },
+                ),
+              ],
+
+              const SizedBox(height: 12),
+
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  l10n.cancel,
+                  style: const TextStyle(
+                    color: AppColors.formAccent,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

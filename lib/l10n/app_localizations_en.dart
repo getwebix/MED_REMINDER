@@ -6288,4 +6288,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountPurgeLoginRemains =>
       'Your data was deleted and you are signed out, but your sign-in (e-mail and password) could not be removed. Please contact support to remove it.';
+
+  @override
+  String get scanCameraDenied => 'Camera access is not allowed';
+
+  @override
+  String get scanOpenSettings => 'Open settings';
+
+  @override
+  String get photoTitle => 'Profile photo';
+
+  @override
+  String get photoSubtitle => 'The photo is kept on this phone.';
+
+  @override
+  String get photoGallery => 'Choose from gallery';
+
+  @override
+  String get photoGalleryHint => 'Pick a photo on this phone';
+
+  @override
+  String get photoCamera => 'Take a photo';
+
+  @override
+  String get photoCameraHint => 'Use the camera';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoRemoveHint => 'Show the default icon';
+
+  @override
+  String get photoUpdated => 'Profile photo updated';
+
+  @override
+  String get photoRemoved => 'Profile photo removed';
+
+  @override
+  String get photoUpdateFailed =>
+      'Could not update the photo. Please try again.';
+
+  @override
+  String get photoRemoveFailed =>
+      'Could not remove the photo. Please try again.';
+
+  @override
+  String get photoAccessDenied =>
+      'Access was not allowed. You can allow it in your phone’s settings.';
 }

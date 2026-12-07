@@ -953,3 +953,13 @@ Community was already translated, tested at logic level and covered by server ru
 - "Log In Again" signs out the normal way (reminders cancelled, push token removed).
 - Tests added; full suite passes. The new deletions were checked against the rules by reading only, not run on the emulator.
 - Not changed: support tickets cannot be deleted by the app (rules); community posts stay by design; app content shows in the recent-apps preview.
+
+## Core services - step 12d: camera, scan, photo, health sync, settings sync (2026-12-07)
+- The full text read from a prescription was printed to the log. Removed.
+- A reading or gallery failure looked like "no text" or "cancelled"; the error is shown now.
+- The camera's original picture stayed in temporary storage after a scan; deleted. Unused capture methods removed.
+- Camera access refused: the scan screen says so and (Android) opens the app's settings.
+- Profile photo sheet was English only; translated, scrolls, and says when access was refused.
+- Health sync: 30 s limit, so offline it no longer spins for ever.
+- Language and accessibility settings: syncing is retried when the connection returns.
+- Tests added; full suite passes. Not device-checked; the settings retry has no test.

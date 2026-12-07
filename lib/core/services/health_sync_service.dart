@@ -14,7 +14,7 @@ import '../vitals/vital_types.dart';
 /// Orchestration only: everything platform- or Firebase-specific is injected
 /// ([HealthDataSource], [HealthSyncStateStore], the importer and the Pro check),
 /// so the flow is unit-tested with fakes. The real wiring is
-/// [HealthSyncService.standard] (see health_plugin_source.dart).
+/// `buildHealthSyncService` (see health_plugin_source.dart).
 ///
 /// Health sync is a Pro feature: the Pro check runs FIRST, before the
 /// platform is touched, and fails closed.
@@ -76,6 +76,7 @@ class HealthSyncService {
     required this.isPro,
     required this.importer,
     DateTime Function()? clock,
+    this.limit = const Duration(seconds: 30),
   }) : _clock = clock ?? DateTime.now;
 
   final HealthDataSource source;
@@ -87,6 +88,9 @@ class HealthSyncService {
   final Future<SyncResult> Function(String memberId, List<VitalReading> r)
   importer;
   final DateTime Function() _clock;
+
+  /// Longest wait for reading and for saving: offline a save never answers.
+  final Duration limit;
 
   /// Health Connect only lets an app read the last 30 days by default.
   static const int firstSyncDays = 30;
@@ -120,14 +124,14 @@ class HealthSyncService {
           ? now.subtract(const Duration(days: firstSyncDays))
           : last.subtract(overlap);
 
-      final samples = await source.read(from, now);
+      final samples = await source.read(from, now).timeout(limit);
       final mapped = HealthSyncMapper.map(samples, source.source);
 
       var imported = 0;
       var skipped = 0;
       var rejected = 0;
       if (mapped.readings.isNotEmpty) {
-        final result = await importer(memberId, mapped.readings);
+        final result = await importer(memberId, mapped.readings).timeout(limit);
         imported = result.written;
         skipped = result.skippedExisting + result.duplicatesInBatch;
         rejected = result.rejected;
@@ -145,7 +149,7 @@ class HealthSyncService {
         truncated: mapped.truncated,
       );
     } catch (e) {
-      debugPrint('HealthSyncService: sync failed — $e');
+      debugPrint('HealthSyncService: sync failed (${e.runtimeType})');
       return const HealthSyncReport(HealthSyncOutcome.failed);
     } finally {
       _running = false;

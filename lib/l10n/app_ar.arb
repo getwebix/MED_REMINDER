@@ -1812,5 +1812,20 @@
   "notifActionSnooze": "غفوة",
   "notifChannelDose": "تذكيرات الجرعات",
   "notifChannelDoseDesc": "تذكيرات الأدوية المجدولة",
-  "accountPurgeLoginRemains": "تم حذف بياناتك وتسجيل خروجك، لكن تعذّر حذف بيانات الدخول (البريد الإلكتروني وكلمة المرور). يرجى التواصل مع الدعم لإزالتها."
+  "accountPurgeLoginRemains": "تم حذف بياناتك وتسجيل خروجك، لكن تعذّر حذف بيانات الدخول (البريد الإلكتروني وكلمة المرور). يرجى التواصل مع الدعم لإزالتها.",
+  "scanCameraDenied": "الوصول إلى الكاميرا غير مسموح",
+  "scanOpenSettings": "فتح الإعدادات",
+  "photoTitle": "صورة الملف الشخصي",
+  "photoSubtitle": "تُحفظ الصورة على هذا الهاتف.",
+  "photoGallery": "اختيار من المعرض",
+  "photoGalleryHint": "اختر صورة من هذا الهاتف",
+  "photoCamera": "التقاط صورة",
+  "photoCameraHint": "استخدام الكاميرا",
+  "photoRemove": "إزالة الصورة",
+  "photoRemoveHint": "عرض الأيقونة الافتراضية",
+  "photoUpdated": "تم تحديث صورة الملف الشخصي",
+  "photoRemoved": "تمت إزالة صورة الملف الشخصي",
+  "photoUpdateFailed": "تعذر تحديث الصورة. حاول مرة أخرى.",
+  "photoRemoveFailed": "تعذرت إزالة الصورة. حاول مرة أخرى.",
+  "photoAccessDenied": "لم يُسمح بالوصول. يمكنك السماح به من إعدادات الهاتف."
 }
