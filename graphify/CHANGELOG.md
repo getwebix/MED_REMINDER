@@ -844,3 +844,12 @@ Community was already translated, tested at logic level and covered by server ru
 - Overflow fixes: Blocked row and comment header at 320 px with large text. Menus have a name; the comments count is a heading.
 - Tests: `community_post_screens_test.dart` (unconfirmed comment, discard question, unread block list, 5 languages x 320 / 390 / 768 + large text). Full suite passes.
 - Not checked on the emulator (planned in 9d).
+
+## Community - step 9d: Moderation, safety dialogs, two-account emulator check (2026-12-07)
+- "Dismiss reports" removed the reports at one tap with no way back; it now asks, and warns when the post is hidden (without a report it cannot be shown again from this screen).
+- "All clear" only when nothing more can be loaded; "Load more" button; failed refresh says so; stale "loading more" cannot stick; buttons are off while an action runs.
+- Report, block, warning, discard and moderation dialogs scroll with large text; the report card header wraps.
+- Tests: confirm/cancel for dismiss, hidden-post warning, moderation layout in 5 languages x 320 / 390 / 768 + large text. Full suite passes.
+- **Emulator, two accounts:** profile, post (discard question), comment (input sits right above the keyboard), upvote, save, report, moderator hide, dismiss question, saved list showing the hidden post as unavailable, show again, "All clear", block, unblock. The hidden-post warning was added after the run (widget test only).
+- Not checked on the device: offline behaviour, moderator delete, comment edit/report, other languages, a non-moderator not seeing hidden posts.
+- Noted for step 10: an account whose `users/{uid}` document is missing (made outside the app) cannot log in and only sees "Something went wrong".

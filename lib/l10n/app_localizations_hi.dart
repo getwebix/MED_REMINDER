@@ -6219,4 +6219,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get communitySavedAllBlocked =>
       'आपकी सहेजी गई पोस्ट उन लोगों की हैं जिन्हें आपने ब्लॉक किया है।';
+
+  @override
+  String get communityDismissTitle => 'ये रिपोर्ट खारिज करें?';
+
+  @override
+  String get communityDismissBody =>
+      'पोस्ट या टिप्पणी बनी रहेगी। रिपोर्ट हट जाएँगी और वापस नहीं लाई जा सकेंगी।';
+
+  @override
+  String get communityDismissHiddenBody =>
+      'यह पोस्ट छिपी रहेगी। रिपोर्ट के बिना आप इसे यहाँ से दोबारा नहीं दिखा सकेंगे। दिखाना हो तो रद्द करके पहले इसे दोबारा दिखाने का विकल्प चुनें।';
 }

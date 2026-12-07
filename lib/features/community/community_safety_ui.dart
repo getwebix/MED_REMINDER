@@ -145,6 +145,7 @@ class _ReportDialogState extends State<_ReportDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.communityReportTitle),
       content: RadioGroup<CommunityReportReason>(
         groupValue: _reason,
@@ -191,6 +192,7 @@ Future<bool> confirmCommunityBlock(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       title: Text(l10n.communityBlockTitle(name)),
       content: Text(l10n.communityBlockBody),
       actions: [
@@ -236,6 +238,7 @@ Future<bool> confirmCommunityDiscard(BuildContext context) async {
   final discard = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       title: Text(l10n.communityDiscardTitle),
       actions: [
         TextButton(
@@ -283,6 +286,7 @@ Future<bool?> _showWarning(BuildContext context, CommunityVerdict verdict) {
     context: context,
     builder: (ctx) => AlertDialog(
       key: Key(selfHarm ? 'warning-self-harm' : 'warning-medical'),
+      scrollable: true,
       title: Text(
         selfHarm
             ? l10n.communityWarnSelfHarmTitle

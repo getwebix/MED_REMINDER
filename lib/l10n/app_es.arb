@@ -1776,5 +1776,8 @@
   "communityMoreOptions": "Más opciones",
   "communityCommentUnconfirmed": "No pudimos confirmar tu comentario. Aún puede enviarse cuando vuelvas a tener conexión; revisa los comentarios antes de enviarlo otra vez.",
   "communityCommentsAllBlocked": "Los comentarios de aquí son de personas que bloqueaste.",
-  "communitySavedAllBlocked": "Tus publicaciones guardadas son de personas que bloqueaste."
+  "communitySavedAllBlocked": "Tus publicaciones guardadas son de personas que bloqueaste.",
+  "communityDismissTitle": "¿Descartar estos reportes?",
+  "communityDismissBody": "La publicación o el comentario se mantiene. Los reportes se eliminan y no se pueden recuperar.",
+  "communityDismissHiddenBody": "Esta publicación seguirá oculta. Sin reportes ya no podrás volver a mostrarla desde aquí. Para mostrarla, cancela y elige primero mostrarla de nuevo."
 }

@@ -10669,6 +10669,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your saved posts are from people you blocked.'**
   String get communitySavedAllBlocked;
+
+  /// No description provided for @communityDismissTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss these reports?'**
+  String get communityDismissTitle;
+
+  /// No description provided for @communityDismissBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The post or comment stays. The reports are removed and cannot be brought back.'**
+  String get communityDismissBody;
+
+  /// No description provided for @communityDismissHiddenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This post stays hidden. Without a report you can no longer show it again from here. To show it, cancel and choose Show post again first.'**
+  String get communityDismissHiddenBody;
 }
 
 class _AppLocalizationsDelegate

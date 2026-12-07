@@ -6210,4 +6210,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get communitySavedAllBlocked => 'منشوراتك المحفوظة من أشخاص حظرتهم.';
+
+  @override
+  String get communityDismissTitle => 'تجاهل هذه البلاغات؟';
+
+  @override
+  String get communityDismissBody =>
+      'يبقى المنشور أو التعليق. تُزال البلاغات ولا يمكن استعادتها.';
+
+  @override
+  String get communityDismissHiddenBody =>
+      'سيبقى هذا المنشور مخفيًا. دون بلاغ لن يمكنك إظهاره من هنا مجددًا. لإظهاره، ألغِ ثم اختر إظهاره أولًا.';
 }

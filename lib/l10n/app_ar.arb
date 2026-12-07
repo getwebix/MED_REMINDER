@@ -1776,5 +1776,8 @@
   "communityMoreOptions": "خيارات إضافية",
   "communityCommentUnconfirmed": "لم نتمكن من تأكيد تعليقك. قد يُرسل عند عودة الاتصال، لذا تحقق من التعليقات قبل إرساله مرة أخرى.",
   "communityCommentsAllBlocked": "التعليقات هنا من أشخاص حظرتهم.",
-  "communitySavedAllBlocked": "منشوراتك المحفوظة من أشخاص حظرتهم."
+  "communitySavedAllBlocked": "منشوراتك المحفوظة من أشخاص حظرتهم.",
+  "communityDismissTitle": "تجاهل هذه البلاغات؟",
+  "communityDismissBody": "يبقى المنشور أو التعليق. تُزال البلاغات ولا يمكن استعادتها.",
+  "communityDismissHiddenBody": "سيبقى هذا المنشور مخفيًا. دون بلاغ لن يمكنك إظهاره من هنا مجددًا. لإظهاره، ألغِ ثم اختر إظهاره أولًا."
 }

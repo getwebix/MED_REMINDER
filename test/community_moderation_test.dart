@@ -444,8 +444,29 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('mod-dismiss-g1/p1')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('mod-cancel')));
+      await tester.pumpAndSettle();
+      expect(store.log, isEmpty);
+      await tester.tap(find.byKey(const Key('mod-dismiss-g1/p1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('mod-confirm-dismiss')));
+      await tester.pumpAndSettle();
       expect(store.log, ['deleteReports:p1:-']);
       expect(find.byKey(const Key('mod-empty')), findsOneWidget);
+    });
+
+    testWidgets('dismissing a hidden post warns that it stays hidden', (
+      tester,
+    ) async {
+      posts.posts['g1/p1'] = p.postOf('p1', other);
+      store.all.add(report('a', 'p1'));
+      await tester.pumpWidget(screen());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('mod-hide-g1/p1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('mod-dismiss-g1/p1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('This post stays hidden'), findsOneWidget);
     });
 
     testWidgets('an already removed item offers only "Dismiss reports"', (
@@ -494,6 +515,49 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('mod-empty')), findsOneWidget);
     });
+  });
+
+  group('moderation layout', () {
+    for (final lang in ['en', 'es', 'fr', 'ar', 'hi']) {
+      for (final (width, scale) in [
+        (320.0, 1.0),
+        (390.0, 1.0),
+        (768.0, 1.0),
+        (320.0, 1.6),
+      ]) {
+        testWidgets('$lang ${width.toInt()} x$scale', (tester) async {
+          tester.view.devicePixelRatio = 1;
+          tester.view.physicalSize = Size(width, 700);
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          posts.posts['g1/p1'] = p.postOf('p1', other);
+          store.all.add(
+            report('a', 'p1', reason: CommunityReportReason.medical),
+          );
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: Locale(lang),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: CommunityModerationScreen(
+                store: store,
+                postStore: posts,
+                feedStore: feed,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.ensureVisible(
+            find.byKey(const Key('mod-dismiss-g1/p1')),
+          );
+          await tester.tap(find.byKey(const Key('mod-dismiss-g1/p1')));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   });
 
   group('the Moderation button', () {

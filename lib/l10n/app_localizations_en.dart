@@ -6228,4 +6228,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get communitySavedAllBlocked =>
       'Your saved posts are from people you blocked.';
+
+  @override
+  String get communityDismissTitle => 'Dismiss these reports?';
+
+  @override
+  String get communityDismissBody =>
+      'The post or comment stays. The reports are removed and cannot be brought back.';
+
+  @override
+  String get communityDismissHiddenBody =>
+      'This post stays hidden. Without a report you can no longer show it again from here. To show it, cancel and choose Show post again first.';
 }

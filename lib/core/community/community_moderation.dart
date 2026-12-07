@@ -122,6 +122,9 @@ class CommunityModerationController extends ChangeNotifier {
   bool loadingMore = false;
   bool loadMoreFailed = false;
 
+  /// The last refresh failed and the older list is still shown.
+  bool refreshFailed = false;
+
   Object? _cursor;
   int _generation = 0;
   bool _disposed = false;
@@ -130,6 +133,9 @@ class CommunityModerationController extends ChangeNotifier {
     final gen = ++_generation;
     if (entries.isEmpty) status = CommunityModerationStatus.loading;
     loadMoreFailed = false;
+    refreshFailed = false;
+    // An older "load more" answer is ignored now, so it is not running.
+    loadingMore = false;
     _notify();
     try {
       final page = await _store.reports(limit: pageSize);
@@ -142,7 +148,11 @@ class CommunityModerationController extends ChangeNotifier {
     } catch (e) {
       if (gen != _generation) return;
       debugPrint('CommunityModerationController.refresh failed — $e');
-      if (entries.isEmpty) status = CommunityModerationStatus.failed;
+      if (entries.isEmpty) {
+        status = CommunityModerationStatus.failed;
+      } else {
+        refreshFailed = true;
+      }
     }
     _notify();
   }

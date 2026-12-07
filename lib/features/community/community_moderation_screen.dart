@@ -45,14 +45,12 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
   @override
   void initState() {
     super.initState();
-    _c =
-        CommunityModerationController(
-            widget.store ?? CommunityModerationService.store,
-            widget.postStore ?? CommunityPostService.store,
-            widget.feedStore ?? CommunityFeedService.instance,
-          )
-          ..addListener(_changed)
-          ..refresh();
+    _c = CommunityModerationController(
+      widget.store ?? CommunityModerationService.store,
+      widget.postStore ?? CommunityPostService.store,
+      widget.feedStore ?? CommunityFeedService.instance,
+    )..addListener(_changed);
+    _refresh();
     _scroll.addListener(() {
       if (_scroll.hasClients && _scroll.position.extentAfter < 400) {
         _c.loadMore();
@@ -73,7 +71,20 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  /// Entries with an action running, so a second tap does nothing.
+  final Set<String> _busy = {};
+
+  Future<void> _refresh() async {
+    await _c.refresh();
+    if (!mounted || !_c.refreshFailed) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.communityRefreshFailed)));
+  }
+
+  Future<void> _run(String key, Future<void> Function() action) async {
+    if (_busy.contains(key)) return;
+    setState(() => _busy.add(key));
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -82,7 +93,39 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.communityModerationFailed)),
       );
+    } finally {
+      if (mounted) setState(() => _busy.remove(key));
     }
+  }
+
+  Future<void> _dismiss(CommunityModerationEntry e) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.communityDismissTitle),
+        // A hidden post with no report left cannot be shown again from here.
+        content: Text(
+          !e.isComment && (e.post?.hidden ?? false)
+              ? l10n.communityDismissHiddenBody
+              : l10n.communityDismissBody,
+        ),
+        actions: [
+          TextButton(
+            key: const Key('mod-cancel'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('mod-confirm-dismiss'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.communityDismissReports),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) await _run(e.key, () => _c.dismiss(e));
   }
 
   Future<void> _delete(CommunityModerationEntry e) async {
@@ -90,6 +133,7 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(
           e.isComment
               ? l10n.communityDeleteCommentTitle
@@ -113,7 +157,7 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
         ],
       ),
     );
-    if (ok == true) await _run(() => _c.deleteTarget(e));
+    if (ok == true && mounted) await _run(e.key, () => _c.deleteTarget(e));
   }
 
   @override
@@ -144,33 +188,11 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
           message: l10n.communityLoadFailed,
           retryLabel: l10n.communityRetry,
           retryKey: const Key('mod-retry'),
-          onRetry: _c.refresh,
+          onRetry: _refresh,
         );
       case CommunityModerationStatus.ready:
-        if (_c.entries.isEmpty) {
-          return RefreshIndicator(
-            onRefresh: _c.refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: 300,
-                  child: Center(
-                    child: Text(
-                      l10n.communityModerationEmpty,
-                      key: const Key('mod-empty'),
-                      style: const TextStyle(
-                        color: AppColors.permissionsSecondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
         return RefreshIndicator(
-          onRefresh: _c.refresh,
+          onRefresh: _refresh,
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
@@ -212,7 +234,24 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
         ),
       );
     }
-    return const SizedBox(height: 8);
+    if (_c.hasMore) {
+      return TextButton(
+        key: const Key('mod-load-more'),
+        onPressed: _c.loadMore,
+        child: Text(l10n.communityLoadMore),
+      );
+    }
+    if (_c.entries.isNotEmpty) return const SizedBox(height: 8);
+    // "All clear" only when there is nothing left to load.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 96, horizontal: 8),
+      child: Text(
+        l10n.communityModerationEmpty,
+        key: const Key('mod-empty'),
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: AppColors.permissionsSecondary),
+      ),
+    );
   }
 
   String _reasonLabel(AppLocalizations l10n, CommunityReportReason r) =>
@@ -239,10 +278,13 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              children: [
+                Text(
                   e.isComment
                       ? l10n.communityReportedComment
                       : l10n.communityReportedPost,
@@ -252,17 +294,17 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
                     color: AppColors.permissionsSecondary,
                   ),
                 ),
-              ),
-              Text(
-                l10n.communityReportsCount(e.reports.length),
-                key: Key('mod-count-${e.key}'),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.permissionsErrorText,
+                Text(
+                  l10n.communityReportsCount(e.reports.length),
+                  key: Key('mod-count-${e.key}'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.permissionsErrorText,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -323,7 +365,9 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
               if (!e.isComment && !e.isGone)
                 TextButton(
                   key: Key('mod-hide-${e.key}'),
-                  onPressed: () => _run(() => _c.setHidden(e, !hidden)),
+                  onPressed: _busy.contains(e.key)
+                      ? null
+                      : () => _run(e.key, () => _c.setHidden(e, !hidden)),
                   child: Text(
                     hidden ? l10n.communityUnhidePost : l10n.communityHidePost,
                   ),
@@ -331,7 +375,7 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
               if (!e.isGone)
                 TextButton(
                   key: Key('mod-delete-${e.key}'),
-                  onPressed: () => _delete(e),
+                  onPressed: _busy.contains(e.key) ? null : () => _delete(e),
                   child: Text(
                     l10n.communityDelete,
                     style: const TextStyle(
@@ -341,7 +385,7 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
                 ),
               TextButton(
                 key: Key('mod-dismiss-${e.key}'),
-                onPressed: () => _run(() => _c.dismiss(e)),
+                onPressed: _busy.contains(e.key) ? null : () => _dismiss(e),
                 child: Text(l10n.communityDismissReports),
               ),
             ],

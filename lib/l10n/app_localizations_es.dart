@@ -6279,4 +6279,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get communitySavedAllBlocked =>
       'Tus publicaciones guardadas son de personas que bloqueaste.';
+
+  @override
+  String get communityDismissTitle => '¿Descartar estos reportes?';
+
+  @override
+  String get communityDismissBody =>
+      'La publicación o el comentario se mantiene. Los reportes se eliminan y no se pueden recuperar.';
+
+  @override
+  String get communityDismissHiddenBody =>
+      'Esta publicación seguirá oculta. Sin reportes ya no podrás volver a mostrarla desde aquí. Para mostrarla, cancela y elige primero mostrarla de nuevo.';
 }

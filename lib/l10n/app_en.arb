@@ -3070,5 +3070,8 @@
   "communityMoreOptions": "More options",
   "communityCommentUnconfirmed": "We could not confirm your comment. It may still be sent when you are back online, so check the comments before sending again.",
   "communityCommentsAllBlocked": "The comments here are from people you blocked.",
-  "communitySavedAllBlocked": "Your saved posts are from people you blocked."
+  "communitySavedAllBlocked": "Your saved posts are from people you blocked.",
+  "communityDismissTitle": "Dismiss these reports?",
+  "communityDismissBody": "The post or comment stays. The reports are removed and cannot be brought back.",
+  "communityDismissHiddenBody": "This post stays hidden. Without a report you can no longer show it again from here. To show it, cancel and choose Show post again first."
 }

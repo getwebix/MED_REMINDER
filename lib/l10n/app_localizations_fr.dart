@@ -6302,4 +6302,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get communitySavedAllBlocked =>
       'Vos publications enregistrées viennent de personnes que vous avez bloquées.';
+
+  @override
+  String get communityDismissTitle => 'Rejeter ces signalements ?';
+
+  @override
+  String get communityDismissBody =>
+      'La publication ou le commentaire reste. Les signalements sont supprimés définitivement.';
+
+  @override
+  String get communityDismissHiddenBody =>
+      'Cette publication restera masquée. Sans signalement, vous ne pourrez plus la réafficher d’ici. Pour l’afficher, annulez et choisissez d’abord de la réafficher.';
 }

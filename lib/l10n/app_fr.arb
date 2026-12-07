@@ -1776,5 +1776,8 @@
   "communityMoreOptions": "Plus d’options",
   "communityCommentUnconfirmed": "Nous n’avons pas pu confirmer votre commentaire. Il peut encore être envoyé au retour de la connexion ; vérifiez les commentaires avant de le renvoyer.",
   "communityCommentsAllBlocked": "Les commentaires ici viennent de personnes que vous avez bloquées.",
-  "communitySavedAllBlocked": "Vos publications enregistrées viennent de personnes que vous avez bloquées."
+  "communitySavedAllBlocked": "Vos publications enregistrées viennent de personnes que vous avez bloquées.",
+  "communityDismissTitle": "Rejeter ces signalements ?",
+  "communityDismissBody": "La publication ou le commentaire reste. Les signalements sont supprimés définitivement.",
+  "communityDismissHiddenBody": "Cette publication restera masquée. Sans signalement, vous ne pourrez plus la réafficher d’ici. Pour l’afficher, annulez et choisissez d’abord de la réafficher."
 }
