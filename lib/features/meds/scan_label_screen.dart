@@ -816,35 +816,37 @@ class _ScanLabelScreenState extends State<ScanLabelScreen> {
                       ),
                     ),
 
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      height: 24,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: _statusChipColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const _ReadyDot(),
+                    // No "ready" while there is no camera and no picture.
+                    if (!_cameraFailed || _capturedPhoto != null)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        height: 24,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _statusChipColor,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const _ReadyDot(),
 
-                          const SizedBox(width: 5),
+                            const SizedBox(width: 5),
 
-                          Text(
-                            _statusChipText(l10n),
-                            key: const Key('scan-status'),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: _spacing(context, 0.5),
+                            Text(
+                              _statusChipText(l10n),
+                              key: const Key('scan-status'),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: _spacing(context, 0.5),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

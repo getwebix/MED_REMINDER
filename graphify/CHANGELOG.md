@@ -963,3 +963,9 @@ Community was already translated, tested at logic level and covered by server ru
 - Health sync: 30 s limit, so offline it no longer spins for ever.
 - Language and accessibility settings: syncing is retried when the connection returns.
 - Tests added; full suite passes. Not device-checked; the settings retry has no test.
+
+## Core services - step 12e: emulator check (2026-12-07)
+- Worked on the emulator: a dose reminder rang; its Taken button was applied when the app was opened; reminders were still set after a restart; app lock on a cold start and unlock; camera refused screen and Open settings; account deletion with invitations and a shared profile.
+- Fixed: the app was named med_remind_app (Android) / Med Remind App (iOS), now MedRemind; "From a label scan" shown after Enter manually (and typed fields could be cleared); READY badge without camera access; unreadable status bar icons on the lock screen. These fixes were not re-checked on the emulator.
+- Seen once, not reproduced in two more runs: the first deletion attempt failed on the profile record (rules error on a record already gone, just after a restart); Try Again finished it.
+- Open: launcher icon is the Flutter default; a dose marked from a notification is stamped with the time the app is opened; Skip and Snooze buttons and battery savers not checked.

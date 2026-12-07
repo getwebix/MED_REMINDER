@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/app_navigator.dart';
 import '../core/constants/app_colors.dart';
@@ -99,83 +100,87 @@ class _AppLockScreenState extends State<AppLockScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return PopScope(
-      canPop: false,
-      child: Material(
-        color: AppColors.background,
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Icon(
-                        Icons.lock_rounded,
-                        size: 72,
-                        color: AppColors.brandTeal,
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        l10n.appLockTitle,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.permissionsHeader,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
+    // Dark status bar icons on the light lock screen.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: PopScope(
+        canPop: false,
+        child: Material(
+          color: AppColors.background,
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Icon(
+                          Icons.lock_rounded,
+                          size: 72,
+                          color: AppColors.brandTeal,
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        _failed
-                            ? l10n.appLockNotVerified
-                            : l10n.appLockSubtitle,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: _failed
-                              ? AppColors.interactionWarningRed
-                              : AppColors.shareSecondaryText,
-                          fontSize: 14,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 28),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 52),
-                        child: ElevatedButton.icon(
-                          onPressed: _busy ? null : _unlock,
-                          icon: const Icon(Icons.fingerprint_rounded),
-                          label: Text(
-                            l10n.appLockUnlock,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.brandTeal,
-                            foregroundColor: AppColors.surface,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: _busy ? null : _signOut,
-                        child: Text(
-                          l10n.appLockSignOut,
+                        const SizedBox(height: 24),
+                        Text(
+                          l10n.appLockTitle,
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: AppColors.shareSecondaryText,
+                            color: AppColors.permissionsHeader,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 12),
+                        Text(
+                          _failed
+                              ? l10n.appLockNotVerified
+                              : l10n.appLockSubtitle,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: _failed
+                                ? AppColors.interactionWarningRed
+                                : AppColors.shareSecondaryText,
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 52),
+                          child: ElevatedButton.icon(
+                            onPressed: _busy ? null : _unlock,
+                            icon: const Icon(Icons.fingerprint_rounded),
+                            label: Text(
+                              l10n.appLockUnlock,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.brandTeal,
+                              foregroundColor: AppColors.surface,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: _busy ? null : _signOut,
+                          child: Text(
+                            l10n.appLockSignOut,
+                            style: const TextStyle(
+                              color: AppColors.shareSecondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

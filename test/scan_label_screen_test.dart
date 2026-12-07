@@ -192,6 +192,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Camera access is not allowed'), findsWidgets);
       expect(find.byKey(const Key('scan-open-settings')), findsOneWidget);
+    expect(find.byKey(const Key('scan-status')), findsNothing);
     });
 
     testWidgets('no camera: it says so; Try again asks the camera again', (

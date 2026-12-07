@@ -127,6 +127,8 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
   }
 
   void _fillFromScan(MedicationScanResult scan) {
+    // "Enter manually" on the scanner: nothing was read, keep what is typed.
+    if (scan.drugName.isEmpty) return;
     _fields.name.text = scan.drugName;
     _fields.strength.text = scan.strength;
     _fields.form.text = scan.doseForm;
