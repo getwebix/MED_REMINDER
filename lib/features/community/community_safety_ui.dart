@@ -230,6 +230,33 @@ Future<bool> confirmCommunityBlock(
   }
 }
 
+/// "Discard what you wrote?" True when the user chose to discard.
+Future<bool> confirmCommunityDiscard(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final discard = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.communityDiscardTitle),
+      actions: [
+        TextButton(
+          key: const Key('compose-keep'),
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(l10n.communityKeepWriting),
+        ),
+        TextButton(
+          key: const Key('compose-discard'),
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(
+            l10n.communityDiscard,
+            style: const TextStyle(color: AppColors.permissionsErrorText),
+          ),
+        ),
+      ],
+    ),
+  );
+  return discard == true;
+}
+
 /// Runs [action] (first without, then possibly with the user's OK). When the
 /// text needs a warning the user sees it first. Returns false when the user
 /// went back; other errors are thrown for the caller to show.

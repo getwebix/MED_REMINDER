@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/async_state.dart';
@@ -40,7 +42,8 @@ class _CommunityBlockedScreenState extends State<CommunityBlockedScreen> {
   Future<void> _load() async {
     setState(() => _state = const AsyncState.loading());
     final next = await AsyncState.guard<List<CommunityBlockedPerson>>(() async {
-      await _safety.blocks.load();
+      // An unread list must not look like "you blocked nobody".
+      if (!await _safety.blocks.load()) throw TimeoutException('blocks');
       return _safety.blocks.people(
         widget.feedStore ?? CommunityFeedService.instance,
       );
@@ -55,7 +58,8 @@ class _CommunityBlockedScreenState extends State<CommunityBlockedScreen> {
       await _safety.blocks.unblock(p.id);
       if (mounted) {
         final left = [
-          for (final x in _state.valueOrNull ?? const <CommunityBlockedPerson>[])
+          for (final x
+              in _state.valueOrNull ?? const <CommunityBlockedPerson>[])
             if (x.id != p.id) x,
         ];
         setState(
@@ -126,19 +130,26 @@ class _CommunityBlockedScreenState extends State<CommunityBlockedScreen> {
                   children: [
                     CommunityAvatar(avatarKey: p.profile?.avatar, size: 36),
                     const SizedBox(width: 10),
+                    // The button moves under a long name instead of overflowing.
                     Expanded(
-                      child: Text(
-                        p.profile?.pseudonym ?? l10n.communityDeletedAuthor,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.permissionsHeader,
-                        ),
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            p.profile?.pseudonym ?? l10n.communityDeletedAuthor,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.permissionsHeader,
+                            ),
+                          ),
+                          TextButton(
+                            key: Key('unblock-${p.id}'),
+                            onPressed: () => _unblock(p),
+                            child: Text(l10n.communityUnblock),
+                          ),
+                        ],
                       ),
-                    ),
-                    TextButton(
-                      key: Key('unblock-${p.id}'),
-                      onPressed: () => _unblock(p),
-                      child: Text(l10n.communityUnblock),
                     ),
                   ],
                 ),

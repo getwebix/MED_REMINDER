@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/community/community_feed.dart';
@@ -149,6 +151,7 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
       setState(() {
         if (fresh == null || fresh.hidden) {
           _gone = true;
+          _changed = true; // so the list behind drops it too
         } else {
           _item = CommunityFeedItem(fresh, _item.author);
         }
@@ -242,7 +245,7 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
       }
       _input.clear();
       setState(() => _sending = false);
-      await _comments.reloadThroughEnd();
+      await _reloadComments();
       if (mounted && _scroll.hasClients) {
         _scroll.animateTo(
           _scroll.position.maxScrollExtent,
@@ -254,45 +257,46 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
       if (!mounted) return;
       setState(() {
         _sending = false;
-        _inputError = communityActionError(
-          l10n,
-          e,
-          max: CommunityLimits.commentBodyMax,
-        );
+        // No answer: the comment may still be sent later from this phone.
+        _inputError = e is TimeoutException
+            ? l10n.communityCommentUnconfirmed
+            : communityActionError(
+                l10n,
+                e,
+                max: CommunityLimits.commentBodyMax,
+              );
       });
     }
   }
 
-  Future<void> _editComment(CommunityComment c) async {
+  /// Reload the comments after a change; say so when that did not work.
+  Future<void> _reloadComments() async {
+    await _comments.reloadThroughEnd();
+    if (!mounted || !_comments.refreshFailed) return;
     final l10n = AppLocalizations.of(context);
-    final text = await showDialog<String>(
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.communityRefreshFailed)));
+  }
+
+  /// The dialog saves by itself, so refused or failed text is not lost.
+  Future<void> _editComment(CommunityComment c) async {
+    final saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => _EditCommentDialog(initial: c.body),
-    );
-    if (text == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final done = await submitWithWarnings(
-        context,
-        (confirmed) => _actions.editComment(
-          _post.groupId,
-          _post.id,
-          c,
-          text,
-          confirmed: confirmed,
-        ),
-      );
-      if (!done) return;
-      await _comments.reloadThroughEnd();
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            communityActionError(l10n, e, max: CommunityLimits.commentBodyMax),
+      builder: (ctx) => _EditCommentDialog(
+        initial: c.body,
+        save: (context, text) => submitWithWarnings(
+          context,
+          (confirmed) => _actions.editComment(
+            _post.groupId,
+            _post.id,
+            c,
+            text,
+            confirmed: confirmed,
           ),
         ),
-      );
-    }
+      ),
+    );
+    if (saved == true && mounted) await _reloadComments();
   }
 
   Future<void> _deleteComment(CommunityComment c) async {
@@ -301,7 +305,7 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
     if (!await _confirmDelete(l10n.communityDeleteCommentTitle)) return;
     try {
       await _actions.deleteComment(_post.groupId, _post.id, c);
-      await _comments.reloadThroughEnd();
+      await _reloadComments();
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text(communityActionError(l10n, e))),
@@ -317,12 +321,22 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
     final l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
       key: key,
+      tooltip: l10n.communityMoreOptions,
       onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
       itemBuilder: (_) => [
         PopupMenuItem(value: 'edit', child: Text(l10n.communityEdit)),
         PopupMenuItem(value: 'delete', child: Text(l10n.communityDelete)),
       ],
     );
+  }
+
+  /// Back: ask first when a comment is half written.
+  Future<void> _leave() async {
+    final navigator = Navigator.of(context);
+    if (_input.text.trim().isNotEmpty && !_gone) {
+      if (!await confirmCommunityDiscard(context) || !mounted) return;
+    }
+    navigator.pop(_changed);
   }
 
   @override
@@ -332,7 +346,7 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) Navigator.of(context).pop(_changed);
+        if (!didPop) _leave();
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -402,15 +416,18 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
       ),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          c.count == null
-              ? l10n.communityCommentsTitle
-              : l10n.communityCommentsCount(c.count!),
-          key: const Key('comments-header'),
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppColors.permissionsHeader,
+        child: Semantics(
+          header: true,
+          child: Text(
+            c.count == null
+                ? l10n.communityCommentsTitle
+                : l10n.communityCommentsCount(c.count!),
+            key: const Key('comments-header'),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.permissionsHeader,
+            ),
           ),
         ),
       ),
@@ -439,12 +456,17 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
           ),
         );
       case CommunityCommentsStatus.ready:
-        if (c.items.isEmpty) {
+        if (c.items.isEmpty &&
+            !c.hasMore &&
+            !c.loadingMore &&
+            !c.loadMoreFailed) {
           children.add(
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                l10n.communityNoComments,
+                c.allBlocked
+                    ? l10n.communityCommentsAllBlocked
+                    : l10n.communityNoComments,
                 key: const Key('comments-empty'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.permissionsSecondary),
@@ -474,6 +496,14 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
               ),
+            ),
+          );
+        } else if (c.hasMore) {
+          children.add(
+            TextButton(
+              key: const Key('comments-load-more'),
+              onPressed: c.loadMore,
+              child: Text(l10n.communityLoadMore),
             ),
           );
         }
@@ -509,22 +539,29 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
               CommunityAvatar(avatarKey: author?.avatar, size: 28),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  author?.pseudonym ?? l10n.communityDeletedAuthor,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: author == null
-                        ? AppColors.permissionsSecondary
-                        : AppColors.permissionsHeader,
-                  ),
-                ),
-              ),
-              Text(
-                c.editedAt != null ? '$ago · ${l10n.communityEdited}' : ago,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.permissionsSecondary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      author?.pseudonym ?? l10n.communityDeletedAuthor,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: author == null
+                            ? AppColors.permissionsSecondary
+                            : AppColors.permissionsHeader,
+                      ),
+                    ),
+                    Text(
+                      c.editedAt != null
+                          ? '$ago · ${l10n.communityEdited}'
+                          : ago,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.permissionsSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (mine)
@@ -564,12 +601,7 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
       color: AppColors.surface,
       elevation: 6,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          12,
-          8,
-          8,
-          8 + MediaQuery.of(context).viewInsets.bottom,
-        ),
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -584,7 +616,7 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
                 decoration: InputDecoration(
                   hintText: l10n.communityCommentHint,
                   errorText: _inputError,
-                  errorMaxLines: 2,
+                  errorMaxLines: 8,
                   counterText: '',
                   isDense: true,
                   border: const OutlineInputBorder(
@@ -619,9 +651,12 @@ class _CommunityPostScreenState extends State<CommunityPostScreen> {
 }
 
 class _EditCommentDialog extends StatefulWidget {
-  const _EditCommentDialog({required this.initial});
+  const _EditCommentDialog({required this.initial, required this.save});
 
   final String initial;
+
+  /// Saves the text. False when the user went back from a warning.
+  final Future<bool> Function(BuildContext context, String text) save;
 
   @override
   State<_EditCommentDialog> createState() => _EditCommentDialogState();
@@ -631,6 +666,8 @@ class _EditCommentDialogState extends State<_EditCommentDialog> {
   late final TextEditingController _c = TextEditingController(
     text: widget.initial,
   );
+  bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -638,18 +675,50 @@ class _EditCommentDialogState extends State<_EditCommentDialog> {
     super.dispose();
   }
 
+  Future<void> _save() async {
+    if (_saving) return;
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final done = await widget.save(context, _c.text);
+      if (!mounted) return;
+      if (done) {
+        navigator.pop(true);
+      } else {
+        setState(() => _saving = false);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = communityActionError(
+          l10n,
+          e,
+          max: CommunityLimits.commentBodyMax,
+        );
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.communityEditComment),
       content: TextField(
         key: const Key('edit-comment-text'),
         controller: _c,
+        enabled: !_saving,
         autofocus: true,
         minLines: 2,
         maxLines: 6,
         maxLength: CommunityLimits.commentBodyMax,
+        decoration: InputDecoration(errorText: _error, errorMaxLines: 6),
       ),
       actions: [
         TextButton(
@@ -658,7 +727,7 @@ class _EditCommentDialogState extends State<_EditCommentDialog> {
         ),
         TextButton(
           key: const Key('edit-comment-save'),
-          onPressed: () => Navigator.of(context).pop(_c.text),
+          onPressed: _saving ? null : _save,
           child: Text(l10n.communitySave),
         ),
       ],

@@ -1773,5 +1773,8 @@
   "communityDiscardTitle": "¿Descartar lo que escribiste?",
   "communityDiscard": "Descartar",
   "communityKeepWriting": "Seguir escribiendo",
-  "communityMoreOptions": "Más opciones"
+  "communityMoreOptions": "Más opciones",
+  "communityCommentUnconfirmed": "No pudimos confirmar tu comentario. Aún puede enviarse cuando vuelvas a tener conexión; revisa los comentarios antes de enviarlo otra vez.",
+  "communityCommentsAllBlocked": "Los comentarios de aquí son de personas que bloqueaste.",
+  "communitySavedAllBlocked": "Tus publicaciones guardadas son de personas que bloqueaste."
 }

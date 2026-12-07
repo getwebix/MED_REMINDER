@@ -3067,5 +3067,8 @@
   "communityDiscardTitle": "Discard what you wrote?",
   "communityDiscard": "Discard",
   "communityKeepWriting": "Keep writing",
-  "communityMoreOptions": "More options"
+  "communityMoreOptions": "More options",
+  "communityCommentUnconfirmed": "We could not confirm your comment. It may still be sent when you are back online, so check the comments before sending again.",
+  "communityCommentsAllBlocked": "The comments here are from people you blocked.",
+  "communitySavedAllBlocked": "Your saved posts are from people you blocked."
 }

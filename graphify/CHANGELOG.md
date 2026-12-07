@@ -833,3 +833,14 @@ Community was already translated, tested at logic level and covered by server ru
 - "1 votes" fixed (plural forms, 5 languages); vote/save buttons back to full size; the "..." menu has a name; "Groups" is a heading.
 - Tests: `community_feed_screens_test.dart` (unconfirmed post, discard question, failed refresh, plurals, 5 languages x 320 / 390 / 768 + large text). Full suite passes.
 - Not checked on the emulator (planned in 9d). Not changed: a vote or save made offline can show "could not update" and still be sent later.
+
+## Community - step 9c: Post, comments, saved, blocked (2026-12-07)
+- **Blocked people could say "You have not blocked anyone" when the list could not be read;** it now shows the error with Try again.
+- **Comment input jumped too high with the keyboard** (keyboard height added twice, found by reading the code).
+- **Editing a comment lost the new text** when it was refused or failed; the dialog now stays open with the message.
+- A comment with no answer is called unconfirmed (it may be sent later), not "could not save". Leaving with a half-written comment asks first.
+- No false "No comments yet" / "no saved posts" while more can load; all-blocked has its own text; "Load more" buttons; a failed reload says so; a stale "loading more" can no longer stay stuck.
+- Saved list reloads after returning from a post. A deleted or hidden post now also refreshes the list behind it.
+- Overflow fixes: Blocked row and comment header at 320 px with large text. Menus have a name; the comments count is a heading.
+- Tests: `community_post_screens_test.dart` (unconfirmed comment, discard question, unread block list, 5 languages x 320 / 390 / 768 + large text). Full suite passes.
+- Not checked on the emulator (planned in 9d).

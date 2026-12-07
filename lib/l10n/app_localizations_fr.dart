@@ -6290,4 +6290,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get communityMoreOptions => 'Plus d’options';
+
+  @override
+  String get communityCommentUnconfirmed =>
+      'Nous n’avons pas pu confirmer votre commentaire. Il peut encore être envoyé au retour de la connexion ; vérifiez les commentaires avant de le renvoyer.';
+
+  @override
+  String get communityCommentsAllBlocked =>
+      'Les commentaires ici viennent de personnes que vous avez bloquées.';
+
+  @override
+  String get communitySavedAllBlocked =>
+      'Vos publications enregistrées viennent de personnes que vous avez bloquées.';
 }

@@ -6267,4 +6267,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get communityMoreOptions => 'Más opciones';
+
+  @override
+  String get communityCommentUnconfirmed =>
+      'No pudimos confirmar tu comentario. Aún puede enviarse cuando vuelvas a tener conexión; revisa los comentarios antes de enviarlo otra vez.';
+
+  @override
+  String get communityCommentsAllBlocked =>
+      'Los comentarios de aquí son de personas que bloqueaste.';
+
+  @override
+  String get communitySavedAllBlocked =>
+      'Tus publicaciones guardadas son de personas que bloqueaste.';
 }

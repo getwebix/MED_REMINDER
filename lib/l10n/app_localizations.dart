@@ -10651,6 +10651,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More options'**
   String get communityMoreOptions;
+
+  /// No description provided for @communityCommentUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm your comment. It may still be sent when you are back online, so check the comments before sending again.'**
+  String get communityCommentUnconfirmed;
+
+  /// No description provided for @communityCommentsAllBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The comments here are from people you blocked.'**
+  String get communityCommentsAllBlocked;
+
+  /// No description provided for @communitySavedAllBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved posts are from people you blocked.'**
+  String get communitySavedAllBlocked;
 }
 
 class _AppLocalizationsDelegate

@@ -102,30 +102,8 @@ class _CommunityComposeScreenState extends State<CommunityComposeScreen> {
   bool get _dirty => _text.text.trim() != (widget.existing?.body ?? '').trim();
 
   Future<void> _confirmLeave() async {
-    final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.communityDiscardTitle),
-        actions: [
-          TextButton(
-            key: const Key('compose-keep'),
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.communityKeepWriting),
-          ),
-          TextButton(
-            key: const Key('compose-discard'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(
-              l10n.communityDiscard,
-              style: const TextStyle(color: AppColors.permissionsErrorText),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (discard == true && mounted) navigator.pop();
+    if (await confirmCommunityDiscard(context) && mounted) navigator.pop();
   }
 
   @override

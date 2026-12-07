@@ -6207,4 +6207,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get communityMoreOptions => 'और विकल्प';
+
+  @override
+  String get communityCommentUnconfirmed =>
+      'आपकी टिप्पणी की पुष्टि नहीं हो सकी। कनेक्शन लौटने पर यह भेजी जा सकती है, इसलिए दोबारा भेजने से पहले टिप्पणियाँ देख लें।';
+
+  @override
+  String get communityCommentsAllBlocked =>
+      'यहाँ की टिप्पणियाँ उन लोगों की हैं जिन्हें आपने ब्लॉक किया है।';
+
+  @override
+  String get communitySavedAllBlocked =>
+      'आपकी सहेजी गई पोस्ट उन लोगों की हैं जिन्हें आपने ब्लॉक किया है।';
 }

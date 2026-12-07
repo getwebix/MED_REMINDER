@@ -6200,4 +6200,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get communityMoreOptions => 'خيارات إضافية';
+
+  @override
+  String get communityCommentUnconfirmed =>
+      'لم نتمكن من تأكيد تعليقك. قد يُرسل عند عودة الاتصال، لذا تحقق من التعليقات قبل إرساله مرة أخرى.';
+
+  @override
+  String get communityCommentsAllBlocked => 'التعليقات هنا من أشخاص حظرتهم.';
+
+  @override
+  String get communitySavedAllBlocked => 'منشوراتك المحفوظة من أشخاص حظرتهم.';
 }

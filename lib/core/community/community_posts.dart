@@ -274,6 +274,12 @@ class CommunityCommentsController extends ChangeNotifier {
   bool loadingMore = false;
   bool loadMoreFailed = false;
 
+  /// The last refresh failed and the older comments are still shown.
+  bool refreshFailed = false;
+
+  /// Something is loaded but all of it is from blocked people.
+  bool get allBlocked => _all.isNotEmpty && items.isEmpty;
+
   /// null until known, or when the count could not be read.
   int? count;
 
@@ -286,6 +292,9 @@ class CommunityCommentsController extends ChangeNotifier {
     final gen = ++_generation;
     if (_all.isEmpty) status = CommunityCommentsStatus.loading;
     loadMoreFailed = false;
+    refreshFailed = false;
+    // An older "load more" answer is ignored now, so it is not running.
+    loadingMore = false;
     _notify();
     try {
       final page = await _posts.comments(groupId, postId, limit: pageSize);
@@ -298,7 +307,11 @@ class CommunityCommentsController extends ChangeNotifier {
     } catch (e) {
       if (gen != _generation) return;
       debugPrint('CommunityCommentsController.refresh failed — $e');
-      if (_all.isEmpty) status = CommunityCommentsStatus.failed;
+      if (_all.isEmpty) {
+        status = CommunityCommentsStatus.failed;
+      } else {
+        refreshFailed = true;
+      }
       _notify();
       return;
     }

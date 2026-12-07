@@ -297,6 +297,12 @@ class CommunitySavedController extends ChangeNotifier {
   bool loadingMore = false;
   bool loadMoreFailed = false;
 
+  /// The last refresh failed and the older list is still shown.
+  bool refreshFailed = false;
+
+  /// Something is loaded but all of it is from blocked people.
+  bool get allBlocked => _all.isNotEmpty && entries.isEmpty;
+
   Object? _cursor;
   int _generation = 0;
   bool _disposed = false;
@@ -305,6 +311,8 @@ class CommunitySavedController extends ChangeNotifier {
     final gen = ++_generation;
     if (_all.isEmpty) status = CommunitySavedStatus.loading;
     loadMoreFailed = false;
+    refreshFailed = false;
+    loadingMore = false;
     _notify();
     try {
       final page = await _saves.page(limit: pageSize);
@@ -317,7 +325,11 @@ class CommunitySavedController extends ChangeNotifier {
     } catch (e) {
       if (gen != _generation) return;
       debugPrint('CommunitySavedController.refresh failed — $e');
-      if (_all.isEmpty) status = CommunitySavedStatus.failed;
+      if (_all.isEmpty) {
+        status = CommunitySavedStatus.failed;
+      } else {
+        refreshFailed = true;
+      }
     }
     _notify();
   }

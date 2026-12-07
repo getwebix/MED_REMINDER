@@ -1773,5 +1773,8 @@
   "communityDiscardTitle": "تجاهل ما كتبته؟",
   "communityDiscard": "تجاهل",
   "communityKeepWriting": "متابعة الكتابة",
-  "communityMoreOptions": "خيارات إضافية"
+  "communityMoreOptions": "خيارات إضافية",
+  "communityCommentUnconfirmed": "لم نتمكن من تأكيد تعليقك. قد يُرسل عند عودة الاتصال، لذا تحقق من التعليقات قبل إرساله مرة أخرى.",
+  "communityCommentsAllBlocked": "التعليقات هنا من أشخاص حظرتهم.",
+  "communitySavedAllBlocked": "منشوراتك المحفوظة من أشخاص حظرتهم."
 }

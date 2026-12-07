@@ -1773,5 +1773,8 @@
   "communityDiscardTitle": "Abandonner votre texte ?",
   "communityDiscard": "Abandonner",
   "communityKeepWriting": "Continuer à écrire",
-  "communityMoreOptions": "Plus d’options"
+  "communityMoreOptions": "Plus d’options",
+  "communityCommentUnconfirmed": "Nous n’avons pas pu confirmer votre commentaire. Il peut encore être envoyé au retour de la connexion ; vérifiez les commentaires avant de le renvoyer.",
+  "communityCommentsAllBlocked": "Les commentaires ici viennent de personnes que vous avez bloquées.",
+  "communitySavedAllBlocked": "Vos publications enregistrées viennent de personnes que vous avez bloquées."
 }

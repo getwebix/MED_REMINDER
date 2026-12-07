@@ -91,8 +91,8 @@ class CommunityBlocksController extends ChangeNotifier {
 
   /// Reads the list from the server (every time the community is opened, so
   /// a different account on this phone never sees another's list). A failure
-  /// leaves the list as it was.
-  Future<void> load() async {
+  /// leaves the list as it was and returns false.
+  Future<bool> load() async {
     try {
       final fresh = await _store.all();
       _ids
@@ -100,8 +100,10 @@ class CommunityBlocksController extends ChangeNotifier {
         ..addAll(fresh);
       _loaded = true;
       _notify();
+      return true;
     } catch (e) {
       debugPrint('CommunityBlocksController.load failed — $e');
+      return false;
     }
   }
 

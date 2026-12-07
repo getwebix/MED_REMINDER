@@ -63,15 +63,13 @@ class _CommunitySavedScreenState extends State<CommunitySavedScreen> {
     _safety = widget.safety ?? CommunitySafetyService.instance;
     _safety.blocks.addListener(_changed);
     _safety.blocks.ensureLoaded();
-    _saved =
-        CommunitySavedController(
-            widget.bookmarkStore ?? CommunityReactionService.bookmarks,
-            widget.postStore ?? CommunityPostService.store,
-            widget.feedStore ?? CommunityFeedService.instance,
-            blocked: () => _safety.blocks.ids,
-          )
-          ..addListener(_changed)
-          ..refresh();
+    _saved = CommunitySavedController(
+      widget.bookmarkStore ?? CommunityReactionService.bookmarks,
+      widget.postStore ?? CommunityPostService.store,
+      widget.feedStore ?? CommunityFeedService.instance,
+      blocked: () => _safety.blocks.ids,
+    )..addListener(_changed);
+    _refresh();
     _scroll.addListener(() {
       if (_scroll.hasClients && _scroll.position.extentAfter < 400) {
         _saved.loadMore();
@@ -94,6 +92,14 @@ class _CommunitySavedScreenState extends State<CommunitySavedScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _refresh() async {
+    await _saved.refresh();
+    if (!mounted || !_saved.refreshFailed) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.communityRefreshFailed)));
+  }
+
   Future<void> _remove(CommunitySavedEntry e) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -106,7 +112,7 @@ class _CommunitySavedScreenState extends State<CommunitySavedScreen> {
   }
 
   Future<void> _open(CommunitySavedEntry e) async {
-    final changed = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => CommunityPostScreen(
           item: e.item!,
@@ -120,7 +126,8 @@ class _CommunitySavedScreenState extends State<CommunitySavedScreen> {
         ),
       ),
     );
-    if (changed == true) _saved.refresh();
+    // It may have been edited, deleted, un-saved or its author blocked there.
+    if (mounted) await _refresh();
   }
 
   @override
@@ -151,33 +158,11 @@ class _CommunitySavedScreenState extends State<CommunitySavedScreen> {
           message: l10n.communityLoadFailed,
           retryLabel: l10n.communityRetry,
           retryKey: const Key('saved-retry'),
-          onRetry: _saved.refresh,
+          onRetry: _refresh,
         );
       case CommunitySavedStatus.ready:
-        if (_saved.entries.isEmpty) {
-          return RefreshIndicator(
-            onRefresh: _saved.refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: 300,
-                  child: Center(
-                    child: Text(
-                      l10n.communitySavedEmpty,
-                      key: const Key('saved-empty'),
-                      style: const TextStyle(
-                        color: AppColors.permissionsSecondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
         return RefreshIndicator(
-          onRefresh: _saved.refresh,
+          onRefresh: _refresh,
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
@@ -258,6 +243,24 @@ class _CommunitySavedScreenState extends State<CommunitySavedScreen> {
         ),
       );
     }
-    return const SizedBox(height: 8);
+    if (_saved.hasMore) {
+      return TextButton(
+        key: const Key('saved-load-more'),
+        onPressed: _saved.loadMore,
+        child: Text(l10n.communityLoadMore),
+      );
+    }
+    if (_saved.entries.isNotEmpty) return const SizedBox(height: 8);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 96, horizontal: 8),
+      child: Text(
+        _saved.allBlocked
+            ? l10n.communitySavedAllBlocked
+            : l10n.communitySavedEmpty,
+        key: const Key('saved-empty'),
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: AppColors.permissionsSecondary),
+      ),
+    );
   }
 }
