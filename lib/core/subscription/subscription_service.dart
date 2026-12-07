@@ -70,6 +70,13 @@ class SubscriptionService {
     if (!_initialized) throw const SubscriptionUnavailableException();
   }
 
+  /// Ties the store account to the signed-in person. Without this RevenueCat
+  /// files a purchase under an anonymous id that no account can be found by.
+  Future<void> identify(String uid) async {
+    _ensureConfigured();
+    await Purchases.logIn(uid);
+  }
+
   /// Get current customer info from RevenueCat.
   Future<CustomerInfo> getCustomerInfo() async {
     _ensureConfigured();

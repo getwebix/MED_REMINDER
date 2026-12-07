@@ -93,6 +93,9 @@ class FirebaseSubscriptionRepository implements SubscriptionRepository {
         throw const PlanNotOfferedException();
       }
 
+      // The purchase belongs to this account.
+      await SubscriptionService.instance.identify(uid);
+
       // Initiate purchase flow via RevenueCat
       await SubscriptionService.instance.purchasePackage(package);
 
@@ -162,21 +165,14 @@ class FirebaseSubscriptionRepository implements SubscriptionRepository {
     }
   }
 
-  /// Restore previous purchases (e.g., after app reinstall).
+  /// Restore previous purchases (e.g., after app reinstall). A failure
+  /// throws: it must not be reported as "no purchases found".
   @override
   Future<SubscriptionInfo?> restorePurchases(String uid) async {
-    try {
-      await SubscriptionService.instance.restorePurchases();
-      // RevenueCat webhook will sync to Firestore
-      // Return updated subscription from Firestore
-      return await getSubscription(uid);
-    } on SubscriptionUnavailableException {
-      // Let the UI say purchases are unavailable instead of "none found".
-      rethrow;
-    } catch (e) {
-      debugPrint('M12: restorePurchases failed: $e');
-      return null;
-    }
+    await SubscriptionService.instance.identify(uid);
+    await SubscriptionService.instance.restorePurchases();
+    // The server record is what decides the plan.
+    return loadSubscription(uid);
   }
 
   /// Check if user has premium access right now.

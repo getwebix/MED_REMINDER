@@ -997,3 +997,16 @@ Community was already translated, tested at logic level and covered by server ru
 - Open: after a plan ends, deleting a doctor who has appointments is refused by the
   rules; a caregiver sees "remove allergy" although only the owner may; a vital
   saved offline gets its daily summary only if the app stays open until it syncs.
+
+## Data layer - step 13d: community, chat, subscription, support (2026-12-07)
+
+- Subscription: purchase and restore now tell RevenueCat which account is signed in.
+  Before, a purchase went to an anonymous id.
+- Restore: a failure (offline, store error) is no longer shown as "no purchases found".
+- Chat: offline, every message is queued, not only the first thread write.
+- Community and support: read, no change.
+- Tests: 3,596 pass, 2 skipped. Not checked on the emulator or against a store.
+- BLOCKER before selling: nothing in this repository writes customers/{uid}
+  (functions/ has no RevenueCat code; the app may not write it). Unless a webhook
+  or extension was set up outside the repository, a buyer pays and stays free.
+  Do not ship a REVENUECAT_API_KEY until this exists.

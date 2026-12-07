@@ -5,6 +5,7 @@ import '../core/ai/chat_controller.dart';
 import '../core/ai/chat_models.dart';
 import '../core/ai/chat_title.dart';
 import '../core/app_exception.dart';
+import '../core/queued_write.dart';
 
 /// ============================================================
 /// CHAT REPOSITORY — M18 step 4
@@ -67,12 +68,15 @@ class ChatRepository implements ChatStore {
     }
     try {
       final ref = _threads(uid).doc();
-      await ref.set({
-        'profileId': profileId,
-        'title': ChatTitle.fromQuestion(firstQuestion),
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      // Offline the server does not answer; the next message must not wait.
+      await queuedWrite(
+        () => ref.set({
+          'profileId': profileId,
+          'title': ChatTitle.fromQuestion(firstQuestion),
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }),
+      );
       return ref.id;
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
@@ -105,7 +109,7 @@ class ChatRepository implements ChatStore {
         'createdAt': FieldValue.serverTimestamp(),
       });
       batch.update(threadRef, {'updatedAt': FieldValue.serverTimestamp()});
-      await batch.commit();
+      await queuedWrite(batch.commit);
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
     }
