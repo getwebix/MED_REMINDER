@@ -31,15 +31,8 @@ class AppAvatar extends StatelessWidget {
   /// - https://firebase...
   final String? imagePath;
 
-  /// true:
-  /// [imagePath] null ho to currently selected ProfileController
-  /// image use hogi.
-  ///
-  /// false:
-  /// [imagePath] null ho to fallback icon use hoga.
-  ///
-  /// Family member lists mein false use karo taake har member
-  /// ki image isolated rahe.
+  /// Whether the selected profile's picture is used when [imagePath] is null.
+  /// False in family member lists, so each member keeps their own picture.
   final bool useSelectedProfileImage;
 
   final IconData icon;
@@ -49,8 +42,7 @@ class AppAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Explicit/member-only avatar ko global ProfileController ki
-    // changes listen karne ki zarurat nahi.
+    // A member's own picture does not follow the selected profile.
     if (!useSelectedProfileImage) {
       return _buildAvatar(imagePath);
     }
