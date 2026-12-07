@@ -3,10 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/welcome_seen.dart';
+import '../../l10n/app_localizations.dart';
 import '../auth/signup_screen.dart';
 
+/// The welcome slides, shown the first time on this phone.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, this.signUpBuilder});
+
+  /// For tests: what Skip / Get Started opens (default: Create Account).
+  @visibleForTesting
+  final WidgetBuilder? signUpBuilder;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -18,30 +25,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
   bool _precacheDone = false;
 
-  final List<Map<String, String>> _pages = [
-    {
-      'image': 'assets/images/onboarding_1.jpg',
-      'title': 'Never Miss a Dose',
-      'subtitle': 'Get timely reminders for every medication — for you and your whole family — automatically.',
-    },
-    {
-      'image': 'assets/images/onboarding_2.jpg',
-      'title': 'Stay on Track',
-      'subtitle': 'Keep your medication schedule organized — simple, clear, and reliable — every day.',
-    },
-    {
-      'image': 'assets/images/onboarding_3.jpg',
-      'title': 'Care for Your Family',
-      'subtitle': 'Manage medication reminders for your loved ones — all from one place — easily.',
-    },
-    {
-      'image': 'assets/images/onboarding_4.jpg',
-      'title': 'Your Health, Simplified',
-      'subtitle': 'Build healthier medication habits — with reminders that fit — your routine.',
-    },
+  static const List<String> _images = [
+    'assets/images/onboarding_1.jpg',
+    'assets/images/onboarding_2.jpg',
+    'assets/images/onboarding_3.jpg',
+    'assets/images/onboarding_4.jpg',
   ];
 
-  bool get _isLastPage => _currentPage == _pages.length - 1;
+  /// Title and text of slide [i] in the app language.
+  (String, String) _words(AppLocalizations l10n, int i) => switch (i) {
+    0 => (l10n.onboardTitle1, l10n.onboardBody1),
+    1 => (l10n.onboardTitle2, l10n.onboardBody2),
+    2 => (l10n.onboardTitle3, l10n.onboardBody3),
+    _ => (l10n.onboardTitle4, l10n.onboardBody4),
+  };
+
+  bool get _isLastPage => _currentPage == _images.length - 1;
 
   @override
   void didChangeDependencies() {
@@ -51,8 +50,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     _precacheDone = true;
 
-    for (final page in _pages) {
-      precacheImage(AssetImage(page['image']!), context);
+    for (final image in _images) {
+      precacheImage(AssetImage(image), context);
     }
 
     precacheImage(
@@ -69,10 +68,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _goToSignup() {
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => const SignupScreen()));
+  bool _leaving = false;
+
+  Future<void> _goToSignup() async {
+    if (_leaving) return;
+    _leaving = true;
+    final navigator = Navigator.of(context);
+    await WelcomeSeen.mark();
+    if (!mounted) return;
+    navigator.pushReplacement(
+      MaterialPageRoute(
+        builder: widget.signUpBuilder ?? (_) => const SignupScreen(),
+      ),
+    );
   }
 
   void _nextPage() {
@@ -95,6 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: LayoutBuilder(
@@ -130,11 +139,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
           if (tablet) {
             if (landscape) {
-              // iPad/tablet landscape
               heroHeight = height * 0.58;
             } else {
-              // iPad Mini / iPad / iPad Pro portrait
-              // Mobile jaisi hero proportion
               heroHeight = height * 0.54;
             }
           } else if (compactPhone) {
@@ -143,8 +149,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             heroHeight = height * 0.48;
           }
 
-          // Only phones need this clamp.
-          // Tablet ko clamp nahi karenge, warna iPad Pro par chota ho jayega.
           if (!tablet) {
             heroHeight = heroHeight.clamp(230.0, 440.0);
           }
@@ -245,14 +249,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               // =================================================
               PageView.builder(
                 controller: _pageController,
-                itemCount: _pages.length,
+                itemCount: _images.length,
                 onPageChanged: (index) {
                   setState(() {
                     _currentPage = index;
                   });
                 },
                 itemBuilder: (context, index) {
-                  final page = _pages[index];
+                  final (title, subtitle) = _words(l10n, index);
 
                   return Column(
                     children: [
@@ -272,15 +276,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             // ====================================
 
                             Image.asset(
-                              page['image']!,
+                              _images[index],
                               width: heroWidth,
                               height: heroHeight,
 
-                              // Tablet/iPad:
-                              // complete image visible.
-                              //
-                              // Phone:
-                              // preserve existing design.
                               fit: BoxFit.cover,
 
                               alignment: Alignment.center,
@@ -340,103 +339,108 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ),
 
-                      // ==========================================
-                      // DOTS
-                      // ==========================================
-                      SizedBox(height: dotsGap),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              SizedBox(height: dotsGap),
 
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(_pages.length, (i) {
-                          final active = i == _currentPage;
-
-                          return GestureDetector(
-                            onTap: () {
-                              _pageController.animateToPage(
-                                i,
-                                duration: const Duration(milliseconds: 350),
-                                curve: Curves.easeOutCubic,
-                              );
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeOut,
-                              margin: EdgeInsets.symmetric(
-                                horizontal: tablet ? 5 : 4,
-                              ),
-                              width: active
-                                  ? largeTablet
-                                        ? 38
+                              // Position marker; swipe or Next moves between slides.
+                              Semantics(
+                                label: l10n.onboardPage(
+                                  index + 1,
+                                  _images.length,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(_images.length, (i) {
+                                    final active = i == _currentPage;
+                                    final dot = largeTablet
+                                        ? 11.0
                                         : tablet
-                                        ? 32
-                                        : 27
-                                  : largeTablet
-                                  ? 11
-                                  : tablet
-                                  ? 9
-                                  : 8,
-                              height: largeTablet
-                                  ? 11
-                                  : tablet
-                                  ? 9
-                                  : 8,
-                              decoration: BoxDecoration(
-                                color: active
-                                    ? AppColors.primary
-                                    : AppColors.dotInactive,
-                                borderRadius: BorderRadius.circular(100),
+                                        ? 9.0
+                                        : 8.0;
+
+                                    return AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 250,
+                                      ),
+                                      curve: Curves.easeOut,
+                                      margin: EdgeInsets.symmetric(
+                                        horizontal: tablet ? 5 : 4,
+                                      ),
+                                      width: active ? dot * 3.4 : dot,
+                                      height: dot,
+                                      decoration: BoxDecoration(
+                                        color: active
+                                            ? AppColors.primary
+                                            : AppColors.dotInactive,
+                                        borderRadius: BorderRadius.circular(
+                                          100,
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
                               ),
-                            ),
-                          );
-                        }),
-                      ),
 
-                      SizedBox(height: titleGap),
+                              SizedBox(height: titleGap),
 
-                      // ==========================================
-                      // TITLE
-                      // ==========================================
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: titleMaxWidth),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Text(
-                            page['title']!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: titleSize,
-                              height: 1.1,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.8,
-                            ),
+                              // ==========================================
+                              // TITLE
+                              // ==========================================
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: titleMaxWidth,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                  ),
+                                  child: Text(
+                                    title,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontSize: titleSize,
+                                      height: 1.1,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.8,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              SizedBox(height: subtitleGap),
+
+                              // ==========================================
+                              // SUBTITLE
+                              // ==========================================
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: subtitleMaxWidth,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                  ),
+                                  child: Text(
+                                    subtitle,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: AppColors.textTeal,
+                                      fontSize: subtitleSize,
+                                      height: 1.5,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-
-                      SizedBox(height: subtitleGap),
-
-                      // ==========================================
-                      // SUBTITLE
-                      // ==========================================
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: subtitleMaxWidth),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Text(
-                            page['subtitle']!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.textTeal,
-                              fontSize: subtitleSize,
-                              height: 1.5,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const Spacer(),
+                      const SizedBox(height: 8),
 
                       // ==========================================
                       // BUTTON
@@ -446,10 +450,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         minimum: EdgeInsets.only(
                           bottom: math.max(tablet ? 20 : 12, bottomSafe),
                         ),
-                        child: SizedBox(
-                          width: buttonWidth,
-                          height: buttonHeight,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: buttonWidth,
+                            maxWidth: buttonWidth,
+                            minHeight: buttonHeight,
+                          ),
                           child: ElevatedButton(
+                            key: const Key('onboard-next'),
                             onPressed: _nextPage,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
@@ -464,16 +472,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ),
                               ),
                             ),
-                            child: Text(
-                              _isLastPage ? 'Get Started →' : 'Next →',
-                              style: TextStyle(
-                                fontSize: largeTablet
-                                    ? 20
-                                    : tablet
-                                    ? 18
-                                    : 16,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            // The arrow follows the text direction.
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _isLastPage
+                                        ? l10n.onboardStart
+                                        : l10n.onboardNext,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: largeTablet
+                                          ? 20
+                                          : tablet
+                                          ? 18
+                                          : 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.arrow_forward, size: 20),
+                              ],
                             ),
                           ),
                         ),
@@ -486,15 +507,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               // =================================================
               // BRAND
               // =================================================
-              Positioned(
+              PositionedDirectional(
                 top: overlayTop,
-                left: horizontalMargin,
+                start: horizontalMargin,
                 child: Container(
                   height: largeTablet
                       ? 58
                       : tablet
                       ? 52
                       : 47,
+                  constraints: BoxConstraints(maxWidth: width * 0.55),
                   padding: EdgeInsets.symmetric(
                     horizontal: largeTablet
                         ? 20
@@ -538,17 +560,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         },
                       ),
                       SizedBox(width: tablet ? 11 : 9),
-                      Text(
-                        'MedRemind',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: largeTablet
-                              ? 20
-                              : tablet
-                              ? 17
-                              : 15.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
+                      Flexible(
+                        child: Text(
+                          'MedRemind',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textScaler: TextScaler.noScaling,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: largeTablet
+                                ? 20
+                                : tablet
+                                ? 17
+                                : 15.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                       ),
                     ],
@@ -559,20 +586,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               // =================================================
               // SKIP
               // =================================================
-              Positioned(
-                top: overlayTop + (tablet ? 5 : 4),
-                right: horizontalMargin,
+              PositionedDirectional(
+                top: overlayTop + 1,
+                end: horizontalMargin,
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
+                    key: const Key('onboard-skip'),
                     onTap: _goToSignup,
                     borderRadius: BorderRadius.circular(30),
                     child: Container(
-                      height: largeTablet
-                          ? 48
-                          : tablet
-                          ? 42
-                          : 39,
+                      constraints: BoxConstraints(
+                        minHeight: largeTablet ? 48 : 45,
+                      ),
                       padding: EdgeInsets.symmetric(
                         horizontal: largeTablet
                             ? 21
@@ -580,21 +606,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ? 18
                             : 16,
                       ),
-                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.95),
                         borderRadius: BorderRadius.circular(30),
                       ),
-                      child: Text(
-                        'Skip',
-                        style: TextStyle(
-                          color: AppColors.textTeal,
-                          fontSize: largeTablet
-                              ? 17
-                              : tablet
-                              ? 15
-                              : 14,
-                          fontWeight: FontWeight.w500,
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: Text(
+                          l10n.onboardSkip,
+                          style: TextStyle(
+                            color: AppColors.textTeal,
+                            fontSize: largeTablet
+                                ? 17
+                                : tablet
+                                ? 15
+                                : 14,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),

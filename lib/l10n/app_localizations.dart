@@ -10687,6 +10687,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This post stays hidden. Without a report you can no longer show it again from here. To show it, cancel and choose Show post again first.'**
   String get communityDismissHiddenBody;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Health. Your Family. On Time.'**
+  String get splashTagline;
+
+  /// No description provided for @splashFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 MedRemind · Secure & Private'**
+  String get splashFooter;
+
+  /// No description provided for @onboardTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Never Miss a Dose'**
+  String get onboardTitle1;
+
+  /// No description provided for @onboardBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Get reminders for every medicine, for you and your family.'**
+  String get onboardBody1;
+
+  /// No description provided for @onboardTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay on Track'**
+  String get onboardTitle2;
+
+  /// No description provided for @onboardBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your medicine schedule simple and clear, every day.'**
+  String get onboardBody2;
+
+  /// No description provided for @onboardTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Care for Your Family'**
+  String get onboardTitle3;
+
+  /// No description provided for @onboardBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage reminders for your loved ones from one place.'**
+  String get onboardBody3;
+
+  /// No description provided for @onboardTitle4.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Health, Simplified'**
+  String get onboardTitle4;
+
+  /// No description provided for @onboardBody4.
+  ///
+  /// In en, this message translates to:
+  /// **'Build healthy habits with reminders that fit your routine.'**
+  String get onboardBody4;
+
+  /// No description provided for @onboardNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardNext;
+
+  /// No description provided for @onboardStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardStart;
+
+  /// No description provided for @onboardSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardSkip;
+
+  /// No description provided for @onboardPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String onboardPage(int page, int total);
 }
 
 class _AppLocalizationsDelegate

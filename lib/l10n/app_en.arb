@@ -3073,5 +3073,20 @@
   "communitySavedAllBlocked": "Your saved posts are from people you blocked.",
   "communityDismissTitle": "Dismiss these reports?",
   "communityDismissBody": "The post or comment stays. The reports are removed and cannot be brought back.",
-  "communityDismissHiddenBody": "This post stays hidden. Without a report you can no longer show it again from here. To show it, cancel and choose Show post again first."
+  "communityDismissHiddenBody": "This post stays hidden. Without a report you can no longer show it again from here. To show it, cancel and choose Show post again first.",
+  "splashTagline": "Your Health. Your Family. On Time.",
+  "splashFooter": "© 2026 MedRemind · Secure & Private",
+  "onboardTitle1": "Never Miss a Dose",
+  "onboardBody1": "Get reminders for every medicine, for you and your family.",
+  "onboardTitle2": "Stay on Track",
+  "onboardBody2": "Keep your medicine schedule simple and clear, every day.",
+  "onboardTitle3": "Care for Your Family",
+  "onboardBody3": "Manage reminders for your loved ones from one place.",
+  "onboardTitle4": "Your Health, Simplified",
+  "onboardBody4": "Build healthy habits with reminders that fit your routine.",
+  "onboardNext": "Next",
+  "onboardStart": "Get Started",
+  "onboardSkip": "Skip",
+  "onboardPage": "Page {page} of {total}",
+  "@onboardPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}}
 }

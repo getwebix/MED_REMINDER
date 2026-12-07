@@ -6239,4 +6239,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get communityDismissHiddenBody =>
       'This post stays hidden. Without a report you can no longer show it again from here. To show it, cancel and choose Show post again first.';
+
+  @override
+  String get splashTagline => 'Your Health. Your Family. On Time.';
+
+  @override
+  String get splashFooter => '© 2026 MedRemind · Secure & Private';
+
+  @override
+  String get onboardTitle1 => 'Never Miss a Dose';
+
+  @override
+  String get onboardBody1 =>
+      'Get reminders for every medicine, for you and your family.';
+
+  @override
+  String get onboardTitle2 => 'Stay on Track';
+
+  @override
+  String get onboardBody2 =>
+      'Keep your medicine schedule simple and clear, every day.';
+
+  @override
+  String get onboardTitle3 => 'Care for Your Family';
+
+  @override
+  String get onboardBody3 =>
+      'Manage reminders for your loved ones from one place.';
+
+  @override
+  String get onboardTitle4 => 'Your Health, Simplified';
+
+  @override
+  String get onboardBody4 =>
+      'Build healthy habits with reminders that fit your routine.';
+
+  @override
+  String get onboardNext => 'Next';
+
+  @override
+  String get onboardStart => 'Get Started';
+
+  @override
+  String get onboardSkip => 'Skip';
+
+  @override
+  String onboardPage(int page, int total) {
+    return 'Page $page of $total';
+  }
 }

@@ -9,24 +9,26 @@ import '../../repositories/auth_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/welcome_seen.dart';
+import '../../l10n/app_localizations.dart';
 import 'app_blocked_screen.dart';
-import 'onboarding_screen.dart';
 import 'post_auth_router.dart';
+import 'signed_out_start.dart';
 
-/// ============================================================
-/// SPLASH SCREEN (M2 — Auth-based routing)
-///
-/// Listens to Firebase Auth state changes:
-///   - No user → OnboardingScreen (Welcome Carousel)
-///   - Signed-in user → MedRemindShell (Dashboard)
-///
-/// M2 Plan: "Splash listens to authStateChanges(): no user goes
-/// to Welcome Carousel / Log In, a signed-in user goes to the
-/// Dashboard. Don't store tokens yourself, because the Firebase
-/// SDK persists and refreshes them securely."
-/// ============================================================
+/// The first screen. It waits for Firebase Auth and then opens:
+///   - the update / maintenance screen when Remote Config says so,
+///   - the app for a signed-in user,
+///   - the welcome slides the first time, Log In after that.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.authChanges, this.signedOutPage});
+
+  /// For tests: the auth stream (default: Firebase).
+  @visibleForTesting
+  final Stream<User?>? authChanges;
+
+  /// For tests: what a signed-out person sees.
+  @visibleForTesting
+  final Future<Widget> Function()? signedOutPage;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -36,8 +38,7 @@ class _SplashScreenState extends State<SplashScreen> {
   StreamSubscription<User?>? _authSubscription;
   bool _hasNavigated = false;
 
-  // Branding delay — let users see the splash for at least 2 seconds
-  // before routing, regardless of how fast auth state resolves.
+  /// The splash stays at least this long.
   static const Duration _brandingDelay = Duration(seconds: 2);
 
   @override
@@ -52,17 +53,15 @@ class _SplashScreenState extends State<SplashScreen> {
     super.dispose();
   }
 
-  // ───────────────────────────────────────────────────────────
-  // Auth State Listener
-  // ───────────────────────────────────────────────────────────
-
   void _listenToAuthState() {
-    _authSubscription = AuthRepository.instance.authStateChanges.listen(
+    final changes =
+        widget.authChanges ?? AuthRepository.instance.authStateChanges;
+    _authSubscription = changes.listen(
       _onAuthStateChanged,
       onError: (Object error) {
-        // On error, default to onboarding (logged-out state)
+        // Treated as signed out.
         debugPrint('⚠️ Auth state stream error: $error');
-        _navigateToOnboarding();
+        _navigateSignedOut();
       },
     );
   }
@@ -89,126 +88,133 @@ class _SplashScreenState extends State<SplashScreen> {
         debugPrint('🔥 Auth state: user signed in');
         _navigateToDashboard(user.uid);
       } else {
-        debugPrint('🔥 Auth state: no user → onboarding');
-        _navigateToOnboarding();
+        debugPrint('🔥 Auth state: no user');
+        _navigateSignedOut();
       }
     });
   }
 
-  // ───────────────────────────────────────────────────────────
-  // Navigation helpers
-  // ───────────────────────────────────────────────────────────
-
   Future<void> _navigateToDashboard(String uid) async {
     if (_hasNavigated || !mounted) return;
     _hasNavigated = true;
+    // Someone already uses this phone: no welcome slides after signing out.
+    await WelcomeSeen.mark();
 
-    // M13 step 2: dashboard, or the legal re-consent screen first.
+    // The app, or the legal re-consent screen first.
     final home = await resolvePostAuthHome(uid);
     if (!mounted) return;
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => home),
-    );
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => home));
   }
 
-  void _navigateToOnboarding() {
+  Future<void> _navigateSignedOut() async {
     if (_hasNavigated || !mounted) return;
     _hasNavigated = true;
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => const OnboardingScreen()),
-    );
-  }
+    final page = await (widget.signedOutPage ?? signedOutStart)();
+    if (!mounted) return;
 
-  // ───────────────────────────────────────────────────────────
-  // UI (unchanged)
-  // ───────────────────────────────────────────────────────────
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => page));
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            const Spacer(),
+        // Centred when there is room, scrolls when there is not.
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: box.maxHeight,
+                minWidth: box.maxWidth,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 24),
 
-            // Center Logo Card (Image ke sath)
-            Center(
-              child: Container(
-                width: 180,
-                height: 180,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 24,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Image.asset(
-                    'assets/images/med_reminder_logo.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => const Icon(
-                      Icons.shield_rounded,
-                      size: 72,
-                      color: AppColors.brandTeal,
+                  // Logo card
+                  Center(
+                    child: Container(
+                      width: 180,
+                      height: 180,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 24,
+                            spreadRadius: 2,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Image.asset(
+                          'assets/images/med_reminder_logo.png',
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                                Icons.shield_rounded,
+                                size: 72,
+                                color: AppColors.brandTeal,
+                              ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+
+                  const SizedBox(height: 32),
+
+                  // Tagline
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      l10n.splashTagline,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.brandTeal,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 32),
+
+                  const _LoadingDots(),
+
+                  const SizedBox(height: 48),
+
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                    child: Text(
+                      l10n.splashFooter,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.permissionsSecondary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-
-            const SizedBox(height: 32),
-
-            // Tagline
-            const Text(
-              'Your Health. Your Family. On Time.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: AppColors.brandTeal,
-              ),
-            ),
-
-            const SizedBox(height: 32),
-
-            // ===== Animated Loading Dots =====
-            const _LoadingDots(),
-
-            const Spacer(),
-
-            // Footer
-            const Padding(
-              padding: EdgeInsets.only(bottom: 16.0),
-              child: Text(
-                '© 2026 MedRemind · Secure & Private',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-// ============================================
-//  Animated Loading Dots Widget
-//  Dots sequence mein bounce + fade hote hain
-// ============================================
+/// Three dots that bounce one after another.
 class _LoadingDots extends StatefulWidget {
   const _LoadingDots();
 
@@ -226,12 +232,12 @@ class _LoadingDotsState extends State<_LoadingDots>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
-    )..repeat(); // hamesha chalta rahega
+    )..repeat();
   }
 
   @override
   void dispose() {
-    _controller.dispose(); // memory leak se bachao
+    _controller.dispose();
     super.dispose();
   }
 
@@ -243,16 +249,15 @@ class _LoadingDotsState extends State<_LoadingDots>
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(3, (i) {
-            // Har dot apne cycle mein 1/3 aage shifted hai
             final phase = (_controller.value + i / 3) % 1.0;
-            final wave = math.sin(phase * math.pi); // 0 → 1 → 0
+            final wave = math.sin(phase * math.pi);
 
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 5),
               child: Opacity(
-                opacity: 0.3 + 0.7 * wave, // dim → bright → dim
+                opacity: 0.3 + 0.7 * wave,
                 child: Transform.translate(
-                  offset: Offset(0, -6 * wave), // neeche → upar → neeche
+                  offset: Offset(0, -6 * wave),
                   child: Container(
                     width: 10,
                     height: 10,

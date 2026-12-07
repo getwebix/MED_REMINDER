@@ -1779,5 +1779,19 @@
   "communitySavedAllBlocked": "منشوراتك المحفوظة من أشخاص حظرتهم.",
   "communityDismissTitle": "تجاهل هذه البلاغات؟",
   "communityDismissBody": "يبقى المنشور أو التعليق. تُزال البلاغات ولا يمكن استعادتها.",
-  "communityDismissHiddenBody": "سيبقى هذا المنشور مخفيًا. دون بلاغ لن يمكنك إظهاره من هنا مجددًا. لإظهاره، ألغِ ثم اختر إظهاره أولًا."
+  "communityDismissHiddenBody": "سيبقى هذا المنشور مخفيًا. دون بلاغ لن يمكنك إظهاره من هنا مجددًا. لإظهاره، ألغِ ثم اختر إظهاره أولًا.",
+  "splashTagline": "صحتك. عائلتك. في الوقت المحدد.",
+  "splashFooter": "© 2026 MedRemind · آمن وخاص",
+  "onboardTitle1": "لا تفوّت أي جرعة",
+  "onboardBody1": "تذكيرات لكل دواء، لك ولعائلتك.",
+  "onboardTitle2": "ابقَ على المسار",
+  "onboardBody2": "جدول أدوية بسيط وواضح، كل يوم.",
+  "onboardTitle3": "اعتنِ بعائلتك",
+  "onboardBody3": "أدر تذكيرات أحبائك من مكان واحد.",
+  "onboardTitle4": "صحتك بشكل أبسط",
+  "onboardBody4": "ابنِ عادات صحية بتذكيرات تناسب روتينك.",
+  "onboardNext": "التالي",
+  "onboardStart": "ابدأ الآن",
+  "onboardSkip": "تخطٍّ",
+  "onboardPage": "الصفحة {page} من {total}"
 }

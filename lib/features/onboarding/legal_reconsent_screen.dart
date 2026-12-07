@@ -5,7 +5,7 @@ import '../../core/services/legal_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../widgets/legal_doc_sheet.dart';
-import 'onboarding_screen.dart';
+import 'signed_out_start.dart';
 
 /// ============================================================
 /// LEGAL RE-CONSENT SCREEN (M13 step 2)
@@ -47,9 +47,8 @@ class _LegalReconsentScreenState extends State<LegalReconsentScreen> {
           .accept(widget.uid)
           .timeout(const Duration(seconds: 10));
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: widget.next),
-      );
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute(builder: widget.next));
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -71,9 +70,10 @@ class _LegalReconsentScreenState extends State<LegalReconsentScreen> {
     } catch (_) {
       // Fall through: still leave this screen.
     }
+    final start = await signedOutStart();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+      MaterialPageRoute(builder: (_) => start),
       (route) => false,
     );
   }

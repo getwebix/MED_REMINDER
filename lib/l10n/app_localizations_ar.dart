@@ -6221,4 +6221,48 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get communityDismissHiddenBody =>
       'سيبقى هذا المنشور مخفيًا. دون بلاغ لن يمكنك إظهاره من هنا مجددًا. لإظهاره، ألغِ ثم اختر إظهاره أولًا.';
+
+  @override
+  String get splashTagline => 'صحتك. عائلتك. في الوقت المحدد.';
+
+  @override
+  String get splashFooter => '© 2026 MedRemind · آمن وخاص';
+
+  @override
+  String get onboardTitle1 => 'لا تفوّت أي جرعة';
+
+  @override
+  String get onboardBody1 => 'تذكيرات لكل دواء، لك ولعائلتك.';
+
+  @override
+  String get onboardTitle2 => 'ابقَ على المسار';
+
+  @override
+  String get onboardBody2 => 'جدول أدوية بسيط وواضح، كل يوم.';
+
+  @override
+  String get onboardTitle3 => 'اعتنِ بعائلتك';
+
+  @override
+  String get onboardBody3 => 'أدر تذكيرات أحبائك من مكان واحد.';
+
+  @override
+  String get onboardTitle4 => 'صحتك بشكل أبسط';
+
+  @override
+  String get onboardBody4 => 'ابنِ عادات صحية بتذكيرات تناسب روتينك.';
+
+  @override
+  String get onboardNext => 'التالي';
+
+  @override
+  String get onboardStart => 'ابدأ الآن';
+
+  @override
+  String get onboardSkip => 'تخطٍّ';
+
+  @override
+  String onboardPage(int page, int total) {
+    return 'الصفحة $page من $total';
+  }
 }

@@ -1779,5 +1779,19 @@
   "communitySavedAllBlocked": "Vos publications enregistrées viennent de personnes que vous avez bloquées.",
   "communityDismissTitle": "Rejeter ces signalements ?",
   "communityDismissBody": "La publication ou le commentaire reste. Les signalements sont supprimés définitivement.",
-  "communityDismissHiddenBody": "Cette publication restera masquée. Sans signalement, vous ne pourrez plus la réafficher d’ici. Pour l’afficher, annulez et choisissez d’abord de la réafficher."
+  "communityDismissHiddenBody": "Cette publication restera masquée. Sans signalement, vous ne pourrez plus la réafficher d’ici. Pour l’afficher, annulez et choisissez d’abord de la réafficher.",
+  "splashTagline": "Votre santé. Votre famille. À l’heure.",
+  "splashFooter": "© 2026 MedRemind · Sûr et privé",
+  "onboardTitle1": "Ne manquez aucune dose",
+  "onboardBody1": "Des rappels pour chaque médicament, pour vous et votre famille.",
+  "onboardTitle2": "Gardez le cap",
+  "onboardBody2": "Un programme de médicaments simple et clair, chaque jour.",
+  "onboardTitle3": "Prenez soin des vôtres",
+  "onboardBody3": "Gérez les rappels de vos proches depuis un seul endroit.",
+  "onboardTitle4": "Votre santé, simplifiée",
+  "onboardBody4": "Prenez de bonnes habitudes avec des rappels adaptés à votre routine.",
+  "onboardNext": "Suivant",
+  "onboardStart": "Commencer",
+  "onboardSkip": "Passer",
+  "onboardPage": "Page {page} sur {total}"
 }

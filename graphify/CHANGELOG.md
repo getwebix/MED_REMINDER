@@ -853,3 +853,11 @@ Community was already translated, tested at logic level and covered by server ru
 - **Emulator, two accounts:** profile, post (discard question), comment (input sits right above the keyboard), upvote, save, report, moderator hide, dismiss question, saved list showing the hidden post as unavailable, show again, "All clear", block, unblock. The hidden-post warning was added after the run (widget test only).
 - Not checked on the device: offline behaviour, moderator delete, comment edit/report, other languages, a non-moderator not seeing hidden posts.
 - Noted for step 10: an account whose `users/{uid}` document is missing (made outside the app) cannot log in and only sees "Something went wrong".
+
+## Auth and onboarding - step 10a: Splash, welcome slides (2026-12-07)
+- A signed-out person saw the welcome slides and Create Account again every time. Now: first time on the phone slides then Create Account; after that Log In (`WelcomeSeen`, `signedOutStart`), also after declining new legal terms.
+- Splash and the four slides were English only; now in 5 languages. Slide texts were shortened and reworded.
+- Slides: text scrolls when it does not fit, the arrow and Skip follow the text direction, Skip is 45 px, the page dots are a labelled marker (no longer tiny tap targets). Splash scrolls when it does not fit.
+- Removed the unused `create_account_screen.dart` (its Create Account button did nothing) and Roman-Urdu comments in these files.
+- Tests: `welcome_screens_test.dart`. Full suite passes.
+- Not checked on the emulator (planned in 10e).

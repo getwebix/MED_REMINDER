@@ -6230,4 +6230,49 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get communityDismissHiddenBody =>
       'यह पोस्ट छिपी रहेगी। रिपोर्ट के बिना आप इसे यहाँ से दोबारा नहीं दिखा सकेंगे। दिखाना हो तो रद्द करके पहले इसे दोबारा दिखाने का विकल्प चुनें।';
+
+  @override
+  String get splashTagline => 'आपकी सेहत। आपका परिवार। समय पर।';
+
+  @override
+  String get splashFooter => '© 2026 MedRemind · सुरक्षित और निजी';
+
+  @override
+  String get onboardTitle1 => 'कोई खुराक न छूटे';
+
+  @override
+  String get onboardBody1 => 'हर दवा के रिमाइंडर, आपके और आपके परिवार के लिए।';
+
+  @override
+  String get onboardTitle2 => 'सही राह पर रहें';
+
+  @override
+  String get onboardBody2 => 'हर दिन दवाओं का आसान और साफ़ कार्यक्रम।';
+
+  @override
+  String get onboardTitle3 => 'परिवार का ख़याल रखें';
+
+  @override
+  String get onboardBody3 => 'अपनों के रिमाइंडर एक ही जगह से संभालें।';
+
+  @override
+  String get onboardTitle4 => 'आपकी सेहत, आसान';
+
+  @override
+  String get onboardBody4 =>
+      'अपनी दिनचर्या के अनुसार रिमाइंडर से अच्छी आदतें बनाएँ।';
+
+  @override
+  String get onboardNext => 'आगे';
+
+  @override
+  String get onboardStart => 'शुरू करें';
+
+  @override
+  String get onboardSkip => 'छोड़ें';
+
+  @override
+  String onboardPage(int page, int total) {
+    return 'पेज $page / $total';
+  }
 }

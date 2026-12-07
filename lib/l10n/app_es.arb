@@ -1779,5 +1779,19 @@
   "communitySavedAllBlocked": "Tus publicaciones guardadas son de personas que bloqueaste.",
   "communityDismissTitle": "¿Descartar estos reportes?",
   "communityDismissBody": "La publicación o el comentario se mantiene. Los reportes se eliminan y no se pueden recuperar.",
-  "communityDismissHiddenBody": "Esta publicación seguirá oculta. Sin reportes ya no podrás volver a mostrarla desde aquí. Para mostrarla, cancela y elige primero mostrarla de nuevo."
+  "communityDismissHiddenBody": "Esta publicación seguirá oculta. Sin reportes ya no podrás volver a mostrarla desde aquí. Para mostrarla, cancela y elige primero mostrarla de nuevo.",
+  "splashTagline": "Tu salud. Tu familia. A tiempo.",
+  "splashFooter": "© 2026 MedRemind · Seguro y privado",
+  "onboardTitle1": "No olvides ninguna dosis",
+  "onboardBody1": "Recibe recordatorios de cada medicamento, para ti y tu familia.",
+  "onboardTitle2": "Mantén el rumbo",
+  "onboardBody2": "Un horario de medicamentos simple y claro, cada día.",
+  "onboardTitle3": "Cuida a tu familia",
+  "onboardBody3": "Gestiona los recordatorios de tus seres queridos desde un solo lugar.",
+  "onboardTitle4": "Tu salud, más fácil",
+  "onboardBody4": "Crea buenos hábitos con recordatorios que se adaptan a tu rutina.",
+  "onboardNext": "Siguiente",
+  "onboardStart": "Empezar",
+  "onboardSkip": "Omitir",
+  "onboardPage": "Página {page} de {total}"
 }
