@@ -5758,13 +5758,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nsSubtitle =>
-      'Permite las notificaciones para que MedRemind te recuerde tus dosis, reposiciones y citas.';
+      'Permite las notificaciones para que MedRemind te recuerde tus dosis y citas.';
 
   @override
   String get nsBenefitDose => 'Recordatorios de dosis a la hora programada';
-
-  @override
-  String get nsBenefitRefill => 'Avisos de reposición antes de que se acaben';
 
   @override
   String get nsBenefitAppointment => 'Recordatorios antes de tus citas médicas';

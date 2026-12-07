@@ -41,7 +41,8 @@ void main() {
   testWidgets('says only what the app really does', (t) async {
     await open(t);
     expect(find.textContaining('Dose reminders'), findsOneWidget);
-    expect(find.textContaining('Refill alerts'), findsOneWidget);
+    // There is no refill notification (low stock shows inside the app only).
+    expect(find.textContaining('Refill'), findsNothing);
     expect(find.textContaining('doctor appointments'), findsOneWidget);
     // These were promised before but are not done by this app.
     expect(find.textContaining('Caregiver alerts'), findsNothing);

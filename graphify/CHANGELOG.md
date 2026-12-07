@@ -935,3 +935,11 @@ Community was already translated, tested at logic level and covered by server ru
 - Taken / Skip / Snooze and the channel name are translated and follow a language change.
 - Tests: `reminder_reliability_test.dart`. Full suite passes. Not checked on a device (12e); the scheduler itself and the sign-out cancel have no direct test.
 - Open, not changed: only the profile being viewed gets alarms; alarms cover about two days, so an app left unopened stops reminding.
+
+## Core services - step 12b: appointment reminders and push (2026-12-07)
+- The notification setup screen promised refill alerts; no refill notification exists (low stock shows inside the app only). Claim removed.
+- One appointment reminder the phone refused cancelled the rest; each is now set on its own, and "failed" is reported only when none could be set.
+- Signing out left this phone's push token on the account; it is removed (3 s limit). The saved app version is the real one.
+- Appointment channel names were already translated.
+- Full suite passes. Token removal has no test; nothing checked on a device. A new sign-in registers the token again only at the next app start.
+- Owner decision pending: plan screens still sell "caregiver alerts" and "refill alerts", which do not exist as notifications.

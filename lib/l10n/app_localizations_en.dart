@@ -5708,13 +5708,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nsSubtitle =>
-      'Allow notifications so MedRemind can remind you about your doses, refills and appointments.';
+      'Allow notifications so MedRemind can remind you about your doses and appointments.';
 
   @override
   String get nsBenefitDose => 'Dose reminders at your scheduled times';
-
-  @override
-  String get nsBenefitRefill => 'Refill alerts before you run out';
 
   @override
   String get nsBenefitAppointment =>

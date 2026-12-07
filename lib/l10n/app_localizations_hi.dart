@@ -5700,13 +5700,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get nsSubtitle =>
-      'नोटिफ़िकेशन की अनुमति दें ताकि MedRemind आपको खुराक, रिफ़िल और अपॉइंटमेंट की याद दिला सके।';
+      'सूचनाओं की अनुमति दें ताकि MedRemind आपको खुराक और अपॉइंटमेंट याद दिला सके।';
 
   @override
   String get nsBenefitDose => 'तय समय पर खुराक के रिमाइंडर';
-
-  @override
-  String get nsBenefitRefill => 'दवा ख़त्म होने से पहले रिफ़िल अलर्ट';
 
   @override
   String get nsBenefitAppointment => 'डॉक्टर की अपॉइंटमेंट से पहले रिमाइंडर';

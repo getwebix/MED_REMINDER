@@ -5782,13 +5782,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nsSubtitle =>
-      'Autorisez les notifications pour que MedRemind vous rappelle vos doses, vos renouvellements et vos rendez-vous.';
+      'Autorisez les notifications pour que MedRemind vous rappelle vos prises et rendez-vous.';
 
   @override
   String get nsBenefitDose => 'Rappels de dose aux heures prévues';
-
-  @override
-  String get nsBenefitRefill => 'Alertes de renouvellement avant la rupture';
 
   @override
   String get nsBenefitAppointment => 'Rappels avant vos rendez-vous médicaux';

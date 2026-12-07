@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../../repositories/device_token_repository.dart';
+import 'app_info_service.dart';
 
 /// Push notification service seam.
 ///
@@ -61,8 +62,7 @@ class LocalOnlyPushService implements PushService {
         uid: uid,
         token: token,
         platform: Platform.operatingSystem, // 'android'
-        appVersion:
-            '1.0.0', // keep constant; package_info dep avoided per YAGNI
+        appVersion: AppInfoService.instance.version,
         timezone: await DoseZone.phoneZoneName(),
       );
 
@@ -77,9 +77,14 @@ class LocalOnlyPushService implements PushService {
 
   @override
   Future<void> removeToken(String uid) async {
-    if (_currentToken == null || _currentUid != uid) return;
     try {
-      await DeviceTokenRepository.instance.removeToken(uid, _currentToken!);
+      // This object may not be the one that registered the token.
+      final token = _currentUid == uid
+          ? _currentToken
+          // ignore: deprecated_member_use
+          : await _messaging.getToken();
+      if (token == null) return;
+      await DeviceTokenRepository.instance.removeToken(uid, token);
       _currentToken = null;
       _currentUid = null;
       debugPrint('LocalOnlyPushService: FCM token removed');

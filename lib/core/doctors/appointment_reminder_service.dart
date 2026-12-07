@@ -111,17 +111,25 @@ class AppointmentReminderService {
 
     final payload = payloadFor(profileId, appointment.id);
     var count = 0;
+    Object? failure;
     for (final r in ReminderPlanner.upcoming(appointment, now: now)) {
-      await _backend.schedule(
-        id: r.notificationId,
-        title: title,
-        body: body,
-        at: r.fireAt,
-        payload: payload,
-        appointmentStart: appointment.startsAt,
-      );
-      count++;
+      // One reminder the phone refuses must not take the others with it.
+      try {
+        await _backend.schedule(
+          id: r.notificationId,
+          title: title,
+          body: body,
+          at: r.fireAt,
+          payload: payload,
+          appointmentStart: appointment.startsAt,
+        );
+        count++;
+      } catch (e) {
+        failure = e;
+      }
     }
+    // None could be set: that is a failure, not "nothing to set".
+    if (count == 0 && failure != null) throw failure;
     return count;
   }
 
@@ -183,13 +191,17 @@ class AppointmentReminderService {
 
     var scheduled = 0;
     for (final p in plans) {
-      scheduled += await schedule(
-        p.appointment,
-        profileId: profileId,
-        title: p.title,
-        body: p.body,
-        now: now,
-      );
+      try {
+        scheduled += await schedule(
+          p.appointment,
+          profileId: profileId,
+          title: p.title,
+          body: p.body,
+          now: now,
+        );
+      } catch (_) {
+        // The other appointments still get their reminders.
+      }
     }
     return AppointmentSyncResult(scheduled: scheduled, cancelled: cancelled);
   }

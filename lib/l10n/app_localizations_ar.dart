@@ -5697,13 +5697,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nsSubtitle =>
-      'اسمح بالإشعارات لكي يذكّرك MedRemind بجرعاتك وإعادة التعبئة ومواعيدك.';
+      'اسمح بالإشعارات حتى يذكّرك MedRemind بجرعاتك ومواعيدك.';
 
   @override
   String get nsBenefitDose => 'تذكيرات الجرعات في أوقاتها المحددة';
-
-  @override
-  String get nsBenefitRefill => 'تنبيهات إعادة التعبئة قبل نفاد الدواء';
 
   @override
   String get nsBenefitAppointment => 'تذكيرات قبل مواعيدك الطبية';

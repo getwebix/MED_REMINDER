@@ -90,7 +90,6 @@ class _NotificationSetupScreenState extends State<NotificationSetupScreen> {
 
     final benefits = <(IconData, String)>[
       (Icons.alarm_rounded, l10n.nsBenefitDose),
-      (Icons.medical_services_rounded, l10n.nsBenefitRefill),
       (Icons.event_available_rounded, l10n.nsBenefitAppointment),
       (Icons.notifications_active_rounded, l10n.nsBenefitRepeat),
     ];

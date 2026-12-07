@@ -9803,7 +9803,7 @@ abstract class AppLocalizations {
   /// No description provided for @nsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow notifications so MedRemind can remind you about your doses, refills and appointments.'**
+  /// **'Allow notifications so MedRemind can remind you about your doses and appointments.'**
   String get nsSubtitle;
 
   /// No description provided for @nsBenefitDose.
@@ -9811,12 +9811,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dose reminders at your scheduled times'**
   String get nsBenefitDose;
-
-  /// No description provided for @nsBenefitRefill.
-  ///
-  /// In en, this message translates to:
-  /// **'Refill alerts before you run out'**
-  String get nsBenefitRefill;
 
   /// No description provided for @nsBenefitAppointment.
   ///
