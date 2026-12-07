@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -33,6 +34,10 @@ class ReminderActionQueue {
 
   bool _replaying = false;
 
+  /// How long a replayed write is waited for.
+  @visibleForTesting
+  Duration writeLimit = const Duration(seconds: 8);
+
   /// Test seams: who is signed in, and where a replayed action goes.
   @visibleForTesting
   String? Function()? uidProvider;
@@ -67,6 +72,8 @@ class ReminderActionQueue {
     _replaying = true;
     try {
       final prefs = await SharedPreferences.getInstance();
+      // Taps are written by another isolate; read what is on disk now.
+      await prefs.reload();
       final queued = prefs.getStringList(_key) ?? <String>[];
       if (queued.isEmpty) return;
 
@@ -93,7 +100,12 @@ class ReminderActionQueue {
         remaining.add(jsonEncode(entry));
       }
 
-      await prefs.setStringList(_key, remaining);
+      // Keep anything tapped while this pass was running.
+      await prefs.reload();
+      final added = (prefs.getStringList(_key) ?? <String>[]).where(
+        (raw) => !queued.contains(raw),
+      );
+      await prefs.setStringList(_key, [...remaining, ...added]);
       final applied = queued.length - remaining.length;
       if (applied > 0) {
         debugPrint(
@@ -123,32 +135,42 @@ class ReminderActionQueue {
     try {
       switch (action) {
         case 'taken':
-          await repository.logDose(
-            profileId: profileId,
-            doseId: doseId,
-            status: DoseStatus.taken,
-            loggedBy: uid,
-          );
+          await repository
+              .logDose(
+                profileId: profileId,
+                doseId: doseId,
+                status: DoseStatus.taken,
+                loggedBy: uid,
+              )
+              .timeout(writeLimit);
         case 'skipped':
-          await repository.logDose(
-            profileId: profileId,
-            doseId: doseId,
-            status: DoseStatus.skipped,
-            loggedBy: uid,
-            reasonCode: MissedDoseReason.forgot,
-          );
+          // No reason is recorded: the button does not ask for one.
+          await repository
+              .logDose(
+                profileId: profileId,
+                doseId: doseId,
+                status: DoseStatus.skipped,
+                loggedBy: uid,
+              )
+              .timeout(writeLimit);
         case 'snooze':
-          await repository.snoozeDose(
-            profileId: profileId,
-            doseId: doseId,
-            snoozeDuration: Duration(
-              minutes: data['snoozeMinutes'] as int? ?? snoozeMinutes,
-            ),
-          );
+          await repository
+              .snoozeDose(
+                profileId: profileId,
+                doseId: doseId,
+                snoozeDuration: Duration(
+                  minutes: data['snoozeMinutes'] as int? ?? snoozeMinutes,
+                ),
+              )
+              .timeout(writeLimit);
         default:
           return true; // unknown action — drop it
       }
       debugPrint('ReminderActionQueue: $action applied to $doseId');
+      return true;
+    } on TimeoutException {
+      // Offline: Firestore holds the write and sends it later. Applying it
+      // again would only repeat it.
       return true;
     } on AppException catch (e) {
       // notFound: dose deleted. validation: malformed ids/fields — retrying

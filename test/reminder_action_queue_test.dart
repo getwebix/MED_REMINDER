@@ -71,10 +71,10 @@ void main() {
     expect(await stored(), isEmpty);
   });
 
-  test('skipped is replayed with the reason "forgot"', () async {
+  test('skipped is replayed without a made-up reason', () async {
     await enqueue('skipped');
     await queue.replay();
-    expect(fake.calls, ['skipped:p1:d1:u1:forgot']);
+    expect(fake.calls, ['skipped:p1:d1:u1:null']);
   });
 
   test('snooze uses the stored minutes, default 10', () async {

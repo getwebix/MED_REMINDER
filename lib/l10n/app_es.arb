@@ -317,7 +317,7 @@
   "settingsAboutTrailing": "v1.2.0",
   "settingsPro": "PRO",
   "settingsLogoutTitle": "¿Cerrar sesión?",
-  "settingsLogoutMessage": "Deberás iniciar sesión de nuevo para acceder a tu plan de cuidados.",
+  "settingsLogoutMessage": "Los recordatorios de este teléfono se detendrán hasta que vuelvas a iniciar sesión.",
   "settingsSignOutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
   "subPlanFree": "Gratis",
   "subStatusNone": "Sin suscripción activa",
@@ -1807,5 +1807,10 @@
   "aiLabelStorage": "Conservación",
   "aiLabelEnglish": "El texto oficial de la etiqueta está en inglés.",
   "aiHistoryDeleteUnconfirmed": "No pudimos confirmar la eliminación. Revisa tu conexión y vuelve a abrir esta lista.",
-  "aiChatAssumedMedicine": "Esto es sobre {name}, el medicamento de tu lista. Para otro medicamento, consulta a tu farmacéutico."
+  "aiChatAssumedMedicine": "Esto es sobre {name}, el medicamento de tu lista. Para otro medicamento, consulta a tu farmacéutico.",
+  "notifActionTaken": "Tomada",
+  "notifActionSkip": "Omitir",
+  "notifActionSnooze": "Posponer",
+  "notifChannelDose": "Recordatorios de dosis",
+  "notifChannelDoseDesc": "Recordatorios programados de medicamentos"
 }

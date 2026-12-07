@@ -365,7 +365,7 @@
   "settingsAboutTrailing": "v1.2.0",
   "settingsPro": "PRO",
   "settingsLogoutTitle": "Log out?",
-  "settingsLogoutMessage": "You will need to sign in again to access your care plan.",
+  "settingsLogoutMessage": "Reminders on this phone will stop until you sign in again.",
   "settingsSignOutFailed": "Could not sign out. Please try again.",
   "subPlanFree": "Free",
   "subStatusNone": "No active subscription",
@@ -3090,5 +3090,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "notifActionTaken": "Taken",
+  "notifActionSkip": "Skip",
+  "notifActionSnooze": "Snooze",
+  "notifChannelDose": "Dose reminders",
+  "notifChannelDoseDesc": "Scheduled medication reminders"
 }

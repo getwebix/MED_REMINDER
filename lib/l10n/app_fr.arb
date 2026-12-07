@@ -317,7 +317,7 @@
   "settingsAboutTrailing": "v1.2.0",
   "settingsPro": "PRO",
   "settingsLogoutTitle": "Se déconnecter ?",
-  "settingsLogoutMessage": "Vous devrez vous reconnecter pour accéder à votre plan de soins.",
+  "settingsLogoutMessage": "Les rappels sur ce téléphone s’arrêteront jusqu’à votre prochaine connexion.",
   "settingsSignOutFailed": "Impossible de se déconnecter. Réessayez.",
   "subPlanFree": "Gratuit",
   "subStatusNone": "Aucun abonnement actif",
@@ -1807,5 +1807,10 @@
   "aiLabelStorage": "Conservation",
   "aiLabelEnglish": "Le texte officiel de la notice est en anglais.",
   "aiHistoryDeleteUnconfirmed": "La suppression n’a pas pu être confirmée. Vérifiez votre connexion et rouvrez cette liste.",
-  "aiChatAssumedMedicine": "Ceci concerne {name}, le médicament de votre liste. Pour un autre médicament, demandez à votre pharmacien."
+  "aiChatAssumedMedicine": "Ceci concerne {name}, le médicament de votre liste. Pour un autre médicament, demandez à votre pharmacien.",
+  "notifActionTaken": "Pris",
+  "notifActionSkip": "Ignorer",
+  "notifActionSnooze": "Reporter",
+  "notifChannelDose": "Rappels de prise",
+  "notifChannelDoseDesc": "Rappels de médicaments programmés"
 }

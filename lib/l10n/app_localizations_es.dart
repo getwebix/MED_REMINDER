@@ -1113,7 +1113,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsLogoutMessage =>
-      'Deberás iniciar sesión de nuevo para acceder a tu plan de cuidados.';
+      'Los recordatorios de este teléfono se detendrán hasta que vuelvas a iniciar sesión.';
 
   @override
   String get settingsSignOutFailed =>
@@ -6324,4 +6324,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String aiChatAssumedMedicine(String name) {
     return 'Esto es sobre $name, el medicamento de tu lista. Para otro medicamento, consulta a tu farmacéutico.';
   }
+
+  @override
+  String get notifActionTaken => 'Tomada';
+
+  @override
+  String get notifActionSkip => 'Omitir';
+
+  @override
+  String get notifActionSnooze => 'Posponer';
+
+  @override
+  String get notifChannelDose => 'Recordatorios de dosis';
+
+  @override
+  String get notifChannelDoseDesc =>
+      'Recordatorios programados de medicamentos';
 }

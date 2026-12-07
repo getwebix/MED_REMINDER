@@ -268,9 +268,12 @@ Future<void> main() async {
   // ───────────────────────────────────────────────────────────
   await ReminderScheduler.instance.init();
   // Notification taps recorded while the app was away.
-  await ReminderActionQueue.instance.replay();
-
-  unawaited(ReminderScheduler.instance.rescheduleAll());
+  // Not awaited: the first screen must not wait for writes.
+  unawaited(
+    ReminderActionQueue.instance.replay().whenComplete(
+      ReminderScheduler.instance.rescheduleAll,
+    ),
+  );
 
   // Debug-only proof: flutter run --dart-define=NOTIF_TEST=true
   if (kDebugMode && const bool.fromEnvironment('NOTIF_TEST')) {

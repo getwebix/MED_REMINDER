@@ -1106,7 +1106,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLogoutMessage =>
-      'You will need to sign in again to access your care plan.';
+      'Reminders on this phone will stop until you sign in again.';
 
   @override
   String get settingsSignOutFailed => 'Could not sign out. Please try again.';
@@ -6272,4 +6272,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiChatAssumedMedicine(String name) {
     return 'This is about $name, the medicine on your list. For another medicine, ask your pharmacist.';
   }
+
+  @override
+  String get notifActionTaken => 'Taken';
+
+  @override
+  String get notifActionSkip => 'Skip';
+
+  @override
+  String get notifActionSnooze => 'Snooze';
+
+  @override
+  String get notifChannelDose => 'Dose reminders';
+
+  @override
+  String get notifChannelDoseDesc => 'Scheduled medication reminders';
 }

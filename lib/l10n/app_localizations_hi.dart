@@ -1111,7 +1111,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsLogoutMessage =>
-      'अपनी देखभाल योजना तक पहुँचने के लिए आपको फिर से साइन इन करना होगा।';
+      'दोबारा साइन इन करने तक इस फ़ोन पर रिमाइंडर बंद रहेंगे।';
 
   @override
   String get settingsSignOutFailed =>
@@ -6260,4 +6260,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String aiChatAssumedMedicine(String name) {
     return 'यह जानकारी $name के बारे में है, जो आपकी सूची की दवा है। किसी और दवा के लिए अपने फार्मासिस्ट से पूछें।';
   }
+
+  @override
+  String get notifActionTaken => 'ले ली';
+
+  @override
+  String get notifActionSkip => 'छोड़ें';
+
+  @override
+  String get notifActionSnooze => 'बाद में';
+
+  @override
+  String get notifChannelDose => 'खुराक रिमाइंडर';
+
+  @override
+  String get notifChannelDoseDesc => 'तय दवा रिमाइंडर';
 }

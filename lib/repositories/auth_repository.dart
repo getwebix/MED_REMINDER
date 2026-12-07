@@ -10,6 +10,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../core/account_setup.dart';
 import '../core/app_exception.dart';
+import '../core/services/reminder_scheduler.dart';
 import '../config/remote_config_service.dart';
 import '../core/profile/profile_controller.dart';
 
@@ -201,6 +202,8 @@ class AuthRepository {
   }
 
   Future<void> signOut() async {
+    // Leaving on purpose: this account's reminders stop on this phone.
+    await ReminderScheduler.instance.cancelEverything();
     try {
       await _googleSignIn.signOut();
       await _signOutExpected();

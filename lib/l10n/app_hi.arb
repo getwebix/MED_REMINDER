@@ -317,7 +317,7 @@
   "settingsAboutTrailing": "v1.2.0",
   "settingsPro": "प्रो",
   "settingsLogoutTitle": "लॉग आउट करें?",
-  "settingsLogoutMessage": "अपनी देखभाल योजना तक पहुँचने के लिए आपको फिर से साइन इन करना होगा।",
+  "settingsLogoutMessage": "दोबारा साइन इन करने तक इस फ़ोन पर रिमाइंडर बंद रहेंगे।",
   "settingsSignOutFailed": "साइन आउट नहीं हो सका। कृपया फिर कोशिश करें।",
   "subPlanFree": "मुफ़्त",
   "subStatusNone": "कोई सक्रिय सदस्यता नहीं",
@@ -1814,5 +1814,10 @@
   "aiLabelStorage": "भंडारण",
   "aiLabelEnglish": "आधिकारिक लेबल का पाठ अंग्रेज़ी में है।",
   "aiHistoryDeleteUnconfirmed": "हटाने की पुष्टि नहीं हो सकी। अपना कनेक्शन जाँचें और यह सूची दोबारा खोलें।",
-  "aiChatAssumedMedicine": "यह जानकारी {name} के बारे में है, जो आपकी सूची की दवा है। किसी और दवा के लिए अपने फार्मासिस्ट से पूछें।"
+  "aiChatAssumedMedicine": "यह जानकारी {name} के बारे में है, जो आपकी सूची की दवा है। किसी और दवा के लिए अपने फार्मासिस्ट से पूछें।",
+  "notifActionTaken": "ले ली",
+  "notifActionSkip": "छोड़ें",
+  "notifActionSnooze": "बाद में",
+  "notifChannelDose": "खुराक रिमाइंडर",
+  "notifChannelDoseDesc": "तय दवा रिमाइंडर"
 }

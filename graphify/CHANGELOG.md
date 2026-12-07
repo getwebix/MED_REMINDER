@@ -925,3 +925,13 @@ Community was already translated, tested at logic level and covered by server ru
 - Fixed: "Not now" and the delete dialog used the default purple theme colours (not re-checked on the device).
 - Seen, not changed: the label excerpt is raw FDA text (manufacturer phone numbers, section numbers) and is cut after about 700 characters.
 - Not checked on device: other languages, offline.
+
+## Core services - step 12a: dose reminders (2026-12-07)
+- Offline, steps that write to Firestore get no answer: rescheduling could hang for good, and a queued notification tap could keep the app from starting. Every step now has a limit and the replay no longer blocks startup.
+- A change made while reminders were being rescheduled was lost; one more run now follows.
+- Taps made by the notification background process could be missed or overwritten; the queue is re-read from disk.
+- Signing out (and account deletion) left the account's reminders ringing; they are now cancelled and the log-out dialog says so. An expired session does not cancel them.
+- Skip from a notification recorded the reason "forgot" that nobody chose; no reason is recorded now.
+- Taken / Skip / Snooze and the channel name are translated and follow a language change.
+- Tests: `reminder_reliability_test.dart`. Full suite passes. Not checked on a device (12e); the scheduler itself and the sign-out cancel have no direct test.
+- Open, not changed: only the profile being viewed gets alarms; alarms cover about two days, so an app left unopened stops reminding.

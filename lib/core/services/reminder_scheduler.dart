@@ -13,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../locale/locale_controller.dart';
 import '../notification_privacy.dart';
+import '../reminders/coalesced_run.dart';
 import '../reminders/dose_alarm_planner.dart';
 import '../reminders/quiet_hours.dart';
 import '../profile/profile_controller.dart';
@@ -44,8 +45,6 @@ class ReminderScheduler with WidgetsBindingObserver {
   static final ReminderScheduler instance = ReminderScheduler._();
 
   static const String _channelId = 'dose_reminders';
-  static const String _channelName = 'Dose reminders';
-  static const String _channelDescription = 'Scheduled medication reminders';
   static const String _icon = 'ic_stat_medication';
 
   /// Escalation repeats (PDF M8: default 10 min, from settings).
@@ -56,39 +55,41 @@ class ReminderScheduler with WidgetsBindingObserver {
   int _escalationMinutes = 10;
   bool _doseEnabled = true;
 
-  static const List<AndroidNotificationAction> _actions = [
-    AndroidNotificationAction('taken', 'Taken'),
-    AndroidNotificationAction('skipped', 'Skip'),
-    AndroidNotificationAction('snooze', 'Snooze'),
-  ];
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(LocaleController.instance.locale);
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
-  Future<void>? _rescheduling;
+  late final CoalescedRun _reschedules = CoalescedRun(_runReschedule);
   String? _lastProfileId;
 
   // M21 step 4: "private" shows only a generic line on a locked screen (the
   // phone's own setting decides); "public" is used only when the user chose to
   // show the medicine name.
-  static NotificationDetails _detailsFor(bool hide) => NotificationDetails(
-    android: AndroidNotificationDetails(
-      _channelId,
-      _channelName,
-      channelDescription: _channelDescription,
-      icon: _icon,
-      importance: Importance.max,
-      priority: Priority.high,
-      category: AndroidNotificationCategory.reminder,
-      enableVibration: true,
-      actions: _actions,
-      visibility: hide
-          ? NotificationVisibility.private
-          : NotificationVisibility.public,
-    ),
-    iOS: const DarwinNotificationDetails(),
-  );
+  static NotificationDetails _detailsFor(bool hide, AppLocalizations l10n) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          l10n.notifChannelDose,
+          channelDescription: l10n.notifChannelDoseDesc,
+          icon: _icon,
+          importance: Importance.max,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.reminder,
+          enableVibration: true,
+          actions: [
+            AndroidNotificationAction('taken', l10n.notifActionTaken),
+            AndroidNotificationAction('skipped', l10n.notifActionSkip),
+            AndroidNotificationAction('snooze', l10n.notifActionSnooze),
+          ],
+          visibility: hide
+              ? NotificationVisibility.private
+              : NotificationVisibility.public,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
@@ -119,22 +120,42 @@ class ReminderScheduler with WidgetsBindingObserver {
       onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
-    await _android?.createNotificationChannel(
-      const AndroidNotificationChannel(
-        _channelId,
-        _channelName,
-        description: _channelDescription,
-        importance: Importance.max,
-        playSound: true,
-        enableVibration: true,
-      ),
-    );
+    await _createChannel();
+    // Buttons and texts of waiting reminders follow the app's language.
+    LocaleController.instance.addListener(_onLanguageChanged);
 
     _initialized = true;
     WidgetsBinding.instance.addObserver(this);
     _lastProfileId = ProfileController.instance.memberId;
     ProfileController.instance.addListener(_onProfileChanged);
     debugPrint('ReminderScheduler: ready (tz: ${tz.local.name})');
+  }
+
+  Future<void> _createChannel() async {
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        _channelId,
+        _l10n.notifChannelDose,
+        description: _l10n.notifChannelDoseDesc,
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+      ),
+    );
+  }
+
+  void _onLanguageChanged() {
+    unawaited(_createChannel().then((_) => rescheduleAll()));
+  }
+
+  /// Removes every waiting notification. Used when the person signs out or
+  /// deletes the account: their medicines must not appear on this phone after.
+  Future<void> cancelEverything() async {
+    try {
+      await _plugin.cancelAll();
+    } catch (e) {
+      debugPrint('ReminderScheduler: cancel all failed (${e.runtimeType})');
+    }
   }
 
   /// Reminders must follow the selected member (caregiver switching profiles).
@@ -247,25 +268,20 @@ class ReminderScheduler with WidgetsBindingObserver {
   // ────────────────────────────────────────────────────────────
 
   /// Cancels every pending reminder and schedules the next 48 h again.
-  /// Idempotent: concurrent calls share the same run.
-  Future<void> rescheduleAll() {
-    final running = _rescheduling;
-    if (running != null) return running;
-
-    final future = _runReschedule();
-    _rescheduling = future;
-    return future;
-  }
+  /// Calls made during a run cause one more run afterwards.
+  Future<void> rescheduleAll() => _reschedules();
 
   Future<void> _runReschedule() async {
     try {
       await _reschedule();
     } catch (e) {
       debugPrint('ReminderScheduler: reschedule failed: $e');
-    } finally {
-      _rescheduling = null;
     }
   }
+
+  /// Offline a Firestore write (and sometimes a read) gets no answer. Every
+  /// step has a limit, so the alarms are still set from what the phone has.
+  static const Duration _stepLimit = Duration(seconds: 8);
 
   Future<void> _reschedule() async {
     if (!_initialized) await init();
@@ -282,7 +298,9 @@ class ReminderScheduler with WidgetsBindingObserver {
     try {
       final uid = AuthRepository.instance.currentUid;
       if (uid != null && uid.isNotEmpty) {
-        final settings = await SettingsRepository.instance.getSettings(uid);
+        final settings = await SettingsRepository.instance
+            .getSettings(uid)
+            .timeout(_stepLimit);
         _escalationMinutes = settings.escalationMinutes;
         _doseEnabled = settings.doseEnabled;
         PluginAppointmentBackend.quietHours = QuietHours.fromParts(
@@ -301,9 +319,9 @@ class ReminderScheduler with WidgetsBindingObserver {
 
     // Close out overdue doses first (Spark has no scheduled functions).
     try {
-      final missed = await DoseRepository.instance.markOverdueDosesMissed(
-        profileId,
-      );
+      final missed = await DoseRepository.instance
+          .markOverdueDosesMissed(profileId)
+          .timeout(_stepLimit);
       if (missed > 0) {
         debugPrint('ReminderScheduler: $missed overdue dose(s) marked missed');
       }
@@ -312,15 +330,19 @@ class ReminderScheduler with WidgetsBindingObserver {
     }
 
     // Keep the 14-day dose window filled (finding 1); cheap, throttled.
-    await MedicationRepository.instance.topUpDoses(profileId);
+    try {
+      await MedicationRepository.instance
+          .topUpDoses(profileId)
+          .timeout(_stepLimit);
+    } catch (e) {
+      debugPrint('ReminderScheduler: top-up not finished (${e.runtimeType})');
+    }
 
     final now = DateTime.now();
     // Query is day-granular, so this returns today 00:00 → day after tomorrow.
-    final doses = await DoseRepository.instance.getDosesForDateRange(
-      profileId,
-      now,
-      now.add(const Duration(days: 1)),
-    );
+    final doses = await DoseRepository.instance
+        .getDosesForDateRange(profileId, now, now.add(const Duration(days: 1)))
+        .timeout(_stepLimit);
 
     final plan = DoseAlarmPlanner.plan(
       doses: doses,
@@ -360,7 +382,9 @@ class ReminderScheduler with WidgetsBindingObserver {
     );
 
     // Appointment reminders follow the same triggers (start, resume, profile).
-    await AppointmentReminders.instance.syncProfile(profileId);
+    await AppointmentReminders.instance
+        .syncProfile(profileId)
+        .timeout(_stepLimit);
   }
 
   Future<int> _schedule({
@@ -378,14 +402,14 @@ class ReminderScheduler with WidgetsBindingObserver {
       return 0;
     }
     final hide = NotificationPrivacy.instance.hideNames;
-    final l10n = lookupAppLocalizations(LocaleController.instance.locale);
+    final l10n = _l10n;
     try {
       await _plugin.zonedSchedule(
         id: id,
         title: ReminderText.title(l10n, hide: hide, medName: dose.medName),
         body: ReminderText.body(l10n, hide: hide, doseLabel: dose.doseLabel),
         scheduledDate: tz.TZDateTime.from(at.toLocal(), tz.local),
-        notificationDetails: _detailsFor(hide),
+        notificationDetails: _detailsFor(hide, l10n),
         androidScheduleMode: mode,
         payload: payload,
       );

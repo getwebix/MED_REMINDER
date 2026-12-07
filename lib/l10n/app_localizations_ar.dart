@@ -1099,7 +1099,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLogoutMessage =>
-      'ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى خطة الرعاية.';
+      'ستتوقف التذكيرات على هذا الهاتف إلى أن تسجّل الدخول مرة أخرى.';
 
   @override
   String get settingsSignOutFailed => 'تعذّر تسجيل الخروج. حاول مرة أخرى.';
@@ -6250,4 +6250,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String aiChatAssumedMedicine(String name) {
     return 'هذه المعلومات عن $name، الدواء الموجود في قائمتك. لدواء آخر، اسأل الصيدلي.';
   }
+
+  @override
+  String get notifActionTaken => 'تم أخذها';
+
+  @override
+  String get notifActionSkip => 'تخطي';
+
+  @override
+  String get notifActionSnooze => 'غفوة';
+
+  @override
+  String get notifChannelDose => 'تذكيرات الجرعات';
+
+  @override
+  String get notifChannelDoseDesc => 'تذكيرات الأدوية المجدولة';
 }

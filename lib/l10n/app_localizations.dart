@@ -2003,7 +2003,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLogoutMessage.
   ///
   /// In en, this message translates to:
-  /// **'You will need to sign in again to access your care plan.'**
+  /// **'Reminders on this phone will stop until you sign in again.'**
   String get settingsLogoutMessage;
 
   /// No description provided for @settingsSignOutFailed.
@@ -10741,6 +10741,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is about {name}, the medicine on your list. For another medicine, ask your pharmacist.'**
   String aiChatAssumedMedicine(String name);
+
+  /// No description provided for @notifActionTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get notifActionTaken;
+
+  /// No description provided for @notifActionSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get notifActionSkip;
+
+  /// No description provided for @notifActionSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get notifActionSnooze;
+
+  /// No description provided for @notifChannelDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose reminders'**
+  String get notifChannelDose;
+
+  /// No description provided for @notifChannelDoseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled medication reminders'**
+  String get notifChannelDoseDesc;
 }
 
 class _AppLocalizationsDelegate

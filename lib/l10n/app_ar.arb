@@ -317,7 +317,7 @@
   "settingsAboutTrailing": "v1.2.0",
   "settingsPro": "احترافي",
   "settingsLogoutTitle": "تسجيل الخروج؟",
-  "settingsLogoutMessage": "ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى خطة الرعاية.",
+  "settingsLogoutMessage": "ستتوقف التذكيرات على هذا الهاتف إلى أن تسجّل الدخول مرة أخرى.",
   "settingsSignOutFailed": "تعذّر تسجيل الخروج. حاول مرة أخرى.",
   "subPlanFree": "مجاني",
   "subStatusNone": "لا يوجد اشتراك نشط",
@@ -1807,5 +1807,10 @@
   "aiLabelStorage": "التخزين",
   "aiLabelEnglish": "نص النشرة الرسمية باللغة الإنجليزية.",
   "aiHistoryDeleteUnconfirmed": "تعذر تأكيد الحذف. تحقق من اتصالك وافتح هذه القائمة مرة أخرى.",
-  "aiChatAssumedMedicine": "هذه المعلومات عن {name}، الدواء الموجود في قائمتك. لدواء آخر، اسأل الصيدلي."
+  "aiChatAssumedMedicine": "هذه المعلومات عن {name}، الدواء الموجود في قائمتك. لدواء آخر، اسأل الصيدلي.",
+  "notifActionTaken": "تم أخذها",
+  "notifActionSkip": "تخطي",
+  "notifActionSnooze": "غفوة",
+  "notifChannelDose": "تذكيرات الجرعات",
+  "notifChannelDoseDesc": "تذكيرات الأدوية المجدولة"
 }

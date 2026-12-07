@@ -1,3 +1,4 @@
+import 'reminder_scheduler.dart';
 import 'session_guard.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -134,6 +135,7 @@ class AccountPurgeService {
       }
 
       try {
+        await ReminderScheduler.instance.cancelEverything();
         await GoogleSignIn().signOut();
       } catch (_) {}
       await FirebaseAuth.instance.signOut();
