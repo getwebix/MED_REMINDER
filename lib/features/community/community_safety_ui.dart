@@ -40,7 +40,7 @@ class CommunitySafetyMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
-      tooltip: '',
+      tooltip: l10n.communityMoreOptions,
       icon: const Icon(
         Icons.more_vert_rounded,
         color: AppColors.permissionsSecondary,

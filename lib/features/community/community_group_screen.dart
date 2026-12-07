@@ -106,9 +106,13 @@ class _CommunityGroupScreenState extends State<CommunityGroupScreen> {
   }
 
   /// Reload the first page and look up the user's votes / saves again.
-  Future<void> _refresh() {
+  Future<void> _refresh() async {
     _reactions.forgetAll();
-    return _feed.refresh();
+    await _feed.refresh();
+    if (!mounted || !_feed.refreshFailed) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.communityRefreshFailed)));
   }
 
   void _onScroll() {
@@ -178,34 +182,14 @@ class _CommunityGroupScreenState extends State<CommunityGroupScreen> {
           child: CircularProgressIndicator(key: Key('feed-loading')),
         );
       case CommunityFeedStatus.failed:
-        return _message(
-          icon: Icons.cloud_off_rounded,
-          text: l10n.communityLoadFailed,
-          retry: l10n.communityRetry,
+        return ErrorRetryView(
+          message: l10n.communityLoadFailed,
+          retryLabel: l10n.communityRetry,
+          retryKey: const Key('feed-retry'),
+          onRetry: _refresh,
         );
       case CommunityFeedStatus.ready:
-        if (_feed.items.isEmpty) {
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: 300,
-                  child: Center(
-                    child: Text(
-                      l10n.communityFeedEmpty,
-                      key: const Key('feed-empty'),
-                      style: const TextStyle(
-                        color: AppColors.permissionsSecondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
+        final items = _feed.items;
         return RefreshIndicator(
           onRefresh: _refresh,
           child: Align(
@@ -217,28 +201,26 @@ class _CommunityGroupScreenState extends State<CommunityGroupScreen> {
                 controller: _scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-                itemCount: _feed.items.length + 1,
+                itemCount: items.length + 1,
                 itemBuilder: (context, i) {
-                  if (i < _feed.items.length) {
-                    final item = _feed.items[i];
-                    return CommunityPostCard(
-                      item: item,
-                      now: widget.now,
-                      reactions: _reactions,
-                      menu: _reactions.knowsMe && !_reactions.isMine(item.post)
-                          ? CommunitySafetyMenu(
-                              key: Key('safety-${item.post.id}'),
-                              safety: _safety,
-                              groupId: item.post.groupId,
-                              postId: item.post.id,
-                              authorId: item.post.authorId,
-                              authorName: item.author?.pseudonym,
-                            )
-                          : null,
-                      onTap: () => _open(item),
-                    );
-                  }
-                  return _footer(l10n);
+                  if (i == items.length) return _footer(l10n);
+                  final item = items[i];
+                  return CommunityPostCard(
+                    item: item,
+                    now: widget.now,
+                    reactions: _reactions,
+                    menu: _reactions.knowsMe && !_reactions.isMine(item.post)
+                        ? CommunitySafetyMenu(
+                            key: Key('safety-${item.post.id}'),
+                            safety: _safety,
+                            groupId: item.post.groupId,
+                            postId: item.post.id,
+                            authorId: item.post.authorId,
+                            authorName: item.author?.pseudonym,
+                          )
+                        : null,
+                    onTap: () => _open(item),
+                  );
                 },
               ),
             ),
@@ -247,12 +229,14 @@ class _CommunityGroupScreenState extends State<CommunityGroupScreen> {
     }
   }
 
+  /// Below the posts: next-page spinner, retry or button. With no posts to
+  /// show and nothing more to load, the reason the list is empty.
   Widget _footer(AppLocalizations l10n) {
     if (_feed.loadMoreFailed) {
       return TextButton(
         key: const Key('feed-load-more-retry'),
         onPressed: _feed.loadMore,
-        child: Text(l10n.communityLoadMoreFailed),
+        child: Text(l10n.communityLoadMoreFailed, textAlign: TextAlign.center),
       );
     }
     if (_feed.loadingMore) {
@@ -270,19 +254,22 @@ class _CommunityGroupScreenState extends State<CommunityGroupScreen> {
         ),
       );
     }
-    return const SizedBox(height: 8);
-  }
-
-  Widget _message({
-    required IconData icon,
-    required String text,
-    required String retry,
-  }) {
-    return ErrorRetryView(
-      message: text,
-      retryLabel: retry,
-      retryKey: const Key('feed-retry'),
-      onRetry: _refresh,
+    if (_feed.hasMore) {
+      return TextButton(
+        key: const Key('feed-load-more'),
+        onPressed: _feed.loadMore,
+        child: Text(l10n.communityLoadMore),
+      );
+    }
+    if (_feed.items.isNotEmpty) return const SizedBox(height: 8);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 96, horizontal: 8),
+      child: Text(
+        _feed.allBlocked ? l10n.communityAllBlocked : l10n.communityFeedEmpty,
+        key: const Key('feed-empty'),
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: AppColors.permissionsSecondary),
+      ),
     );
   }
 }

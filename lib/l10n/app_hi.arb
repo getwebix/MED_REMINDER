@@ -1221,7 +1221,7 @@
   "communityAgoHours": "{n} घंटे पहले",
   "communityAgoDays": "{n} दिन पहले",
   "communityLoadMoreFailed": "और लोड नहीं हो सका। फिर कोशिश करने के लिए टैप करें।",
-  "communityVotesLabel": "{n} वोट",
+  "communityVotesLabel": "{n, plural, =1{1 वोट} other{{n} वोट}}",
   "communityNewPost": "नई पोस्ट",
   "communityEditPost": "पोस्ट बदलें",
   "communityPostHint": "समूह के साथ कुछ साझा करें…",
@@ -1791,5 +1791,13 @@
   "fsInviteSub": "आपको उन्हें देने के लिए एक कोड मिलता है। वे उसे अपने फ़ोन पर दर्ज करते हैं",
   "fsFinish": "सेटअप पूरा करें",
   "communityAvatarOption": "अवतार {n}",
-  "communityRulesNote": "विनम्र रहें। चिकित्सा सलाह न दें और न माँगें। पोस्ट की रिपोर्ट की जा सकती है, और जो इन नियमों को तोड़े उसे मॉडरेटर हटा सकते हैं।"
+  "communityRulesNote": "विनम्र रहें। चिकित्सा सलाह न दें और न माँगें। पोस्ट की रिपोर्ट की जा सकती है, और जो इन नियमों को तोड़े उसे मॉडरेटर हटा सकते हैं।",
+  "communityLoadMore": "और लोड करें",
+  "communityRefreshFailed": "रीफ़्रेश नहीं हो सका। पहले लोड की गई पोस्ट दिख रही हैं।",
+  "communityAllBlocked": "यहाँ की पोस्ट उन लोगों की हैं जिन्हें आपने ब्लॉक किया है।",
+  "communityPostUnconfirmed": "आपकी पोस्ट की पुष्टि नहीं हो सकी। कनेक्शन लौटने पर यह भेजी जा सकती है, इसलिए दोबारा पोस्ट करने से पहले समूह देख लें।",
+  "communityDiscardTitle": "लिखा हुआ हटा दें?",
+  "communityDiscard": "हटा दें",
+  "communityKeepWriting": "लिखते रहें",
+  "communityMoreOptions": "और विकल्प"
 }

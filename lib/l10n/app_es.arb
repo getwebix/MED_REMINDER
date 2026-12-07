@@ -1195,7 +1195,7 @@
   "communityAgoHours": "hace {n} h",
   "communityAgoDays": "hace {n} d",
   "communityLoadMoreFailed": "No se pudo cargar más. Toca para reintentar.",
-  "communityVotesLabel": "{n} votos",
+  "communityVotesLabel": "{n, plural, =1{1 voto} other{{n} votos}}",
   "communityNewPost": "Nueva publicación",
   "communityEditPost": "Editar publicación",
   "communityPostHint": "Comparte algo con el grupo…",
@@ -1765,5 +1765,13 @@
   "fsInviteSub": "Obtienes un código para dárselo. Lo introducen en su propio teléfono",
   "fsFinish": "Terminar la configuración",
   "communityAvatarOption": "Avatar {n}",
-  "communityRulesNote": "Sé amable. No des ni pidas consejo médico. Las publicaciones se pueden denunciar y los moderadores pueden eliminar lo que incumpla estas normas."
+  "communityRulesNote": "Sé amable. No des ni pidas consejo médico. Las publicaciones se pueden denunciar y los moderadores pueden eliminar lo que incumpla estas normas.",
+  "communityLoadMore": "Cargar más",
+  "communityRefreshFailed": "No se pudo actualizar. Se muestran las publicaciones cargadas antes.",
+  "communityAllBlocked": "Las publicaciones de aquí son de personas que bloqueaste.",
+  "communityPostUnconfirmed": "No pudimos confirmar tu publicación. Aún puede enviarse cuando vuelvas a tener conexión; revisa el grupo antes de publicar otra vez.",
+  "communityDiscardTitle": "¿Descartar lo que escribiste?",
+  "communityDiscard": "Descartar",
+  "communityKeepWriting": "Seguir escribiendo",
+  "communityMoreOptions": "Más opciones"
 }

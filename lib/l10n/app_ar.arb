@@ -1195,7 +1195,7 @@
   "communityAgoHours": "منذ {n} س",
   "communityAgoDays": "منذ {n} ي",
   "communityLoadMoreFailed": "تعذر تحميل المزيد. اضغط للمحاولة مرة أخرى.",
-  "communityVotesLabel": "{n} أصوات",
+  "communityVotesLabel": "{n, plural, =0{لا أصوات} =1{صوت واحد} =2{صوتان} few{{n} أصوات} many{{n} صوتًا} other{{n} صوت}}",
   "communityNewPost": "منشور جديد",
   "communityEditPost": "تعديل المنشور",
   "communityPostHint": "شارك شيئًا مع المجموعة…",
@@ -1765,5 +1765,13 @@
   "fsInviteSub": "تحصل على رمز لتعطيه لهم. يُدخلونه على هاتفهم",
   "fsFinish": "إنهاء الإعداد",
   "communityAvatarOption": "الصورة الرمزية {n}",
-  "communityRulesNote": "كن لطيفًا. لا تقدّم نصيحة طبية ولا تطلبها. يمكن الإبلاغ عن المنشورات، وقد يزيل المشرفون ما يخالف هذه القواعد."
+  "communityRulesNote": "كن لطيفًا. لا تقدّم نصيحة طبية ولا تطلبها. يمكن الإبلاغ عن المنشورات، وقد يزيل المشرفون ما يخالف هذه القواعد.",
+  "communityLoadMore": "تحميل المزيد",
+  "communityRefreshFailed": "تعذر التحديث. تظهر المنشورات التي حُمّلت سابقًا.",
+  "communityAllBlocked": "المنشورات هنا من أشخاص حظرتهم.",
+  "communityPostUnconfirmed": "لم نتمكن من تأكيد منشورك. قد يُرسل عند عودة الاتصال، لذا تحقق من المجموعة قبل النشر مرة أخرى.",
+  "communityDiscardTitle": "تجاهل ما كتبته؟",
+  "communityDiscard": "تجاهل",
+  "communityKeepWriting": "متابعة الكتابة",
+  "communityMoreOptions": "خيارات إضافية"
 }

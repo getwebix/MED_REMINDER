@@ -4169,7 +4169,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String communityVotesLabel(int n) {
-    return '$n वोट';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n वोट',
+      one: '1 वोट',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6174,4 +6180,31 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get communityRulesNote =>
       'विनम्र रहें। चिकित्सा सलाह न दें और न माँगें। पोस्ट की रिपोर्ट की जा सकती है, और जो इन नियमों को तोड़े उसे मॉडरेटर हटा सकते हैं।';
+
+  @override
+  String get communityLoadMore => 'और लोड करें';
+
+  @override
+  String get communityRefreshFailed =>
+      'रीफ़्रेश नहीं हो सका। पहले लोड की गई पोस्ट दिख रही हैं।';
+
+  @override
+  String get communityAllBlocked =>
+      'यहाँ की पोस्ट उन लोगों की हैं जिन्हें आपने ब्लॉक किया है।';
+
+  @override
+  String get communityPostUnconfirmed =>
+      'आपकी पोस्ट की पुष्टि नहीं हो सकी। कनेक्शन लौटने पर यह भेजी जा सकती है, इसलिए दोबारा पोस्ट करने से पहले समूह देख लें।';
+
+  @override
+  String get communityDiscardTitle => 'लिखा हुआ हटा दें?';
+
+  @override
+  String get communityDiscard => 'हटा दें';
+
+  @override
+  String get communityKeepWriting => 'लिखते रहें';
+
+  @override
+  String get communityMoreOptions => 'और विकल्प';
 }

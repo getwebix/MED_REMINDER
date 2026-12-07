@@ -2057,7 +2057,7 @@
     }
   },
   "communityLoadMoreFailed": "Could not load more. Tap to try again.",
-  "communityVotesLabel": "{n} votes",
+  "communityVotesLabel": "{n, plural, =1{1 vote} other{{n} votes}}",
   "@communityVotesLabel": {
     "placeholders": {
       "n": {
@@ -3059,5 +3059,13 @@
       "n": {"type": "int"}
     }
   },
-  "communityRulesNote": "Be kind. Do not give or ask for medical advice. Posts can be reported, and moderators may remove what breaks these rules."
+  "communityRulesNote": "Be kind. Do not give or ask for medical advice. Posts can be reported, and moderators may remove what breaks these rules.",
+  "communityLoadMore": "Load more",
+  "communityRefreshFailed": "Could not refresh. Showing the posts loaded earlier.",
+  "communityAllBlocked": "The posts here are from people you blocked.",
+  "communityPostUnconfirmed": "We could not confirm your post. It may still be sent when you are back online, so check the group before posting again.",
+  "communityDiscardTitle": "Discard what you wrote?",
+  "communityDiscard": "Discard",
+  "communityKeepWriting": "Keep writing",
+  "communityMoreOptions": "More options"
 }

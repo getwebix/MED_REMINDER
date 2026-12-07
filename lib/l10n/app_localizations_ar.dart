@@ -4131,7 +4131,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String communityVotesLabel(int n) {
-    return '$n أصوات';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n صوت',
+      many: '$n صوتًا',
+      few: '$n أصوات',
+      two: 'صوتان',
+      one: 'صوت واحد',
+      zero: 'لا أصوات',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6164,4 +6174,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get communityRulesNote =>
       'كن لطيفًا. لا تقدّم نصيحة طبية ولا تطلبها. يمكن الإبلاغ عن المنشورات، وقد يزيل المشرفون ما يخالف هذه القواعد.';
+
+  @override
+  String get communityLoadMore => 'تحميل المزيد';
+
+  @override
+  String get communityRefreshFailed =>
+      'تعذر التحديث. تظهر المنشورات التي حُمّلت سابقًا.';
+
+  @override
+  String get communityAllBlocked => 'المنشورات هنا من أشخاص حظرتهم.';
+
+  @override
+  String get communityPostUnconfirmed =>
+      'لم نتمكن من تأكيد منشورك. قد يُرسل عند عودة الاتصال، لذا تحقق من المجموعة قبل النشر مرة أخرى.';
+
+  @override
+  String get communityDiscardTitle => 'تجاهل ما كتبته؟';
+
+  @override
+  String get communityDiscard => 'تجاهل';
+
+  @override
+  String get communityKeepWriting => 'متابعة الكتابة';
+
+  @override
+  String get communityMoreOptions => 'خيارات إضافية';
 }

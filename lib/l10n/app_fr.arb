@@ -1195,7 +1195,7 @@
   "communityAgoHours": "il y a {n} h",
   "communityAgoDays": "il y a {n} j",
   "communityLoadMoreFailed": "Impossible de charger plus. Touchez pour réessayer.",
-  "communityVotesLabel": "{n} votes",
+  "communityVotesLabel": "{n, plural, =1{1 vote} other{{n} votes}}",
   "communityNewPost": "Nouvelle publication",
   "communityEditPost": "Modifier la publication",
   "communityPostHint": "Partagez quelque chose avec le groupe…",
@@ -1765,5 +1765,13 @@
   "fsInviteSub": "Vous obtenez un code à leur donner. Ils le saisissent sur leur propre téléphone",
   "fsFinish": "Terminer la configuration",
   "communityAvatarOption": "Avatar {n}",
-  "communityRulesNote": "Soyez bienveillant. Ne donnez ni ne demandez de conseil médical. Les publications peuvent être signalées et les modérateurs peuvent supprimer ce qui enfreint ces règles."
+  "communityRulesNote": "Soyez bienveillant. Ne donnez ni ne demandez de conseil médical. Les publications peuvent être signalées et les modérateurs peuvent supprimer ce qui enfreint ces règles.",
+  "communityLoadMore": "Charger plus",
+  "communityRefreshFailed": "Actualisation impossible. Les publications déjà chargées sont affichées.",
+  "communityAllBlocked": "Les publications ici viennent de personnes que vous avez bloquées.",
+  "communityPostUnconfirmed": "Nous n’avons pas pu confirmer votre publication. Elle peut encore être envoyée au retour de la connexion ; vérifiez le groupe avant de republier.",
+  "communityDiscardTitle": "Abandonner votre texte ?",
+  "communityDiscard": "Abandonner",
+  "communityKeepWriting": "Continuer à écrire",
+  "communityMoreOptions": "Plus d’options"
 }

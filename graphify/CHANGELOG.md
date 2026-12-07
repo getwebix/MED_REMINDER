@@ -824,3 +824,12 @@ Community was already translated, tested at logic level and covered by server ru
 - Failures to open the community or to check for moderator rights are now logged (never shown raw; the screen already showed a plain message with Try again).
 - Tests: `community_gate_profile_screens_test.dart` (the rules note, no repeat when editing, avatar semantics and size, failed save keeps the text, cannot-open message, the sign-out clearing, 5 languages x 320 / 390 / 768, large text); the 24 existing profile tests still pass. Full suite passes.
 - Not checked on the emulator in this part; the whole community will be run with two accounts in 9d.
+
+## Community - step 9b: Groups, feed, post card, new post (2026-12-07)
+- **A post with no answer was called "could not save":** offline, Firestore may keep the write on the phone and send it later, so trying again could post twice. A new post now says it could not be confirmed and to check the group first.
+- **False "No posts in this group yet":** it could show while more pages were still loading or after loading them failed (blocked authors). The empty text now appears only when nothing more can be loaded, and says so when everything is from blocked people.
+- **A failed pull-to-refresh was silent;** it now says the older posts are being shown. A "Load more" button covers lists too short to scroll.
+- **Leaving the post editor lost the text without asking;** it now asks.
+- "1 votes" fixed (plural forms, 5 languages); vote/save buttons back to full size; the "..." menu has a name; "Groups" is a heading.
+- Tests: `community_feed_screens_test.dart` (unconfirmed post, discard question, failed refresh, plurals, 5 languages x 320 / 390 / 768 + large text). Full suite passes.
+- Not checked on the emulator (planned in 9d). Not changed: a vote or save made offline can show "could not update" and still be sent later.

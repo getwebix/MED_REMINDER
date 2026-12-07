@@ -188,7 +188,6 @@ class CommunityReactionBar extends StatelessWidget {
                 tooltip: voted
                     ? l10n.communityRemoveUpvote
                     : l10n.communityUpvote,
-                visualDensity: VisualDensity.compact,
                 onPressed: busy
                     ? null
                     : () => _run(
@@ -229,7 +228,6 @@ class CommunityReactionBar extends StatelessWidget {
               tooltip: saved
                   ? l10n.communityUnsavePost
                   : l10n.communitySavePost,
-              visualDensity: VisualDensity.compact,
               onPressed: () => _run(
                 context,
                 () => reactions.toggleSave(post),

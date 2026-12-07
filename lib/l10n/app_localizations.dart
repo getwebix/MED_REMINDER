@@ -7181,7 +7181,7 @@ abstract class AppLocalizations {
   /// No description provided for @communityVotesLabel.
   ///
   /// In en, this message translates to:
-  /// **'{n} votes'**
+  /// **'{n, plural, =1{1 vote} other{{n} votes}}'**
   String communityVotesLabel(int n);
 
   /// No description provided for @communityNewPost.
@@ -10603,6 +10603,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Be kind. Do not give or ask for medical advice. Posts can be reported, and moderators may remove what breaks these rules.'**
   String get communityRulesNote;
+
+  /// No description provided for @communityLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get communityLoadMore;
+
+  /// No description provided for @communityRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh. Showing the posts loaded earlier.'**
+  String get communityRefreshFailed;
+
+  /// No description provided for @communityAllBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The posts here are from people you blocked.'**
+  String get communityAllBlocked;
+
+  /// No description provided for @communityPostUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm your post. It may still be sent when you are back online, so check the group before posting again.'**
+  String get communityPostUnconfirmed;
+
+  /// No description provided for @communityDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard what you wrote?'**
+  String get communityDiscardTitle;
+
+  /// No description provided for @communityDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get communityDiscard;
+
+  /// No description provided for @communityKeepWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep writing'**
+  String get communityKeepWriting;
+
+  /// No description provided for @communityMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get communityMoreOptions;
 }
 
 class _AppLocalizationsDelegate

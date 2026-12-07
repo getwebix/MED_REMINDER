@@ -83,12 +83,15 @@ class _CommunityGroupsListState extends State<CommunityGroupsList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.communityGroupsTitle,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppColors.permissionsHeader,
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.communityGroupsTitle,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.permissionsHeader,
+            ),
           ),
         ),
         const SizedBox(height: 8),

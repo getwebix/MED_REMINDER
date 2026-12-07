@@ -4212,7 +4212,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String communityVotesLabel(int n) {
-    return '$n votes';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n votes',
+      one: '1 vote',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6257,4 +6263,31 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get communityRulesNote =>
       'Soyez bienveillant. Ne donnez ni ne demandez de conseil médical. Les publications peuvent être signalées et les modérateurs peuvent supprimer ce qui enfreint ces règles.';
+
+  @override
+  String get communityLoadMore => 'Charger plus';
+
+  @override
+  String get communityRefreshFailed =>
+      'Actualisation impossible. Les publications déjà chargées sont affichées.';
+
+  @override
+  String get communityAllBlocked =>
+      'Les publications ici viennent de personnes que vous avez bloquées.';
+
+  @override
+  String get communityPostUnconfirmed =>
+      'Nous n’avons pas pu confirmer votre publication. Elle peut encore être envoyée au retour de la connexion ; vérifiez le groupe avant de republier.';
+
+  @override
+  String get communityDiscardTitle => 'Abandonner votre texte ?';
+
+  @override
+  String get communityDiscard => 'Abandonner';
+
+  @override
+  String get communityKeepWriting => 'Continuer à écrire';
+
+  @override
+  String get communityMoreOptions => 'Plus d’options';
 }

@@ -71,6 +71,12 @@ class CommunityFeedController extends ChangeNotifier {
     ];
   }
 
+  /// Something is loaded but all of it is from blocked people.
+  bool get allBlocked => _all.isNotEmpty && items.isEmpty;
+
+  /// The last refresh failed and the older posts are still shown.
+  bool refreshFailed = false;
+
   bool hasMore = false;
   bool loadingMore = false;
 
@@ -88,6 +94,9 @@ class CommunityFeedController extends ChangeNotifier {
     final gen = ++_generation;
     status = _all.isEmpty ? CommunityFeedStatus.loading : status;
     loadMoreFailed = false;
+    refreshFailed = false;
+    // An older "load more" answer is ignored now, so it is not running.
+    loadingMore = false;
     _notify();
     try {
       final page = await _store.posts(groupId, limit: pageSize);
@@ -100,7 +109,11 @@ class CommunityFeedController extends ChangeNotifier {
     } catch (e) {
       if (gen != _generation) return;
       debugPrint('CommunityFeedController.refresh failed — $e');
-      if (_all.isEmpty) status = CommunityFeedStatus.failed;
+      if (_all.isEmpty) {
+        status = CommunityFeedStatus.failed;
+      } else {
+        refreshFailed = true;
+      }
     }
     _notify();
     await _fillIfBlocked();

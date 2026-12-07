@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/community/community_models.dart';
@@ -87,13 +89,61 @@ class _CommunityComposeScreenState extends State<CommunityComposeScreen> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = communityActionError(l10n, e);
+        // A new post that got no answer may still be waiting on the phone to
+        // be sent, so "could not save" would invite a double post.
+        _error = e is TimeoutException && !_editing
+            ? l10n.communityPostUnconfirmed
+            : communityActionError(l10n, e);
       });
     }
   }
 
+  /// Something was typed that leaving would lose.
+  bool get _dirty => _text.text.trim() != (widget.existing?.body ?? '').trim();
+
+  Future<void> _confirmLeave() async {
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.communityDiscardTitle),
+        actions: [
+          TextButton(
+            key: const Key('compose-keep'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.communityKeepWriting),
+          ),
+          TextButton(
+            key: const Key('compose-discard'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              l10n.communityDiscard,
+              style: const TextStyle(color: AppColors.permissionsErrorText),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (discard == true && mounted) navigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Rebuilds as the text changes, so "back" knows whether to ask.
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _text,
+      builder: (context, _, _) => PopScope(
+        canPop: !_dirty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _confirmLeave();
+        },
+        child: _page(context),
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -160,7 +210,7 @@ class _CommunityComposeScreenState extends State<CommunityComposeScreen> {
                           decoration: InputDecoration(
                             hintText: l10n.communityPostHint,
                             errorText: _error,
-                            errorMaxLines: 3,
+                            errorMaxLines: 8,
                             filled: true,
                             fillColor: AppColors.surface,
                             border: const OutlineInputBorder(
