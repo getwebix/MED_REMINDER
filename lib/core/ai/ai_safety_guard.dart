@@ -29,7 +29,9 @@ class AiSafetyGuard {
     final text = _normalize(message);
     if (text.isEmpty) return null;
 
-    if (_matches(_emergency, text)) return AiSafetyCategory.emergency;
+    if (_matches(_emergency, text) || _matches(_emergencyFolded, _fold(text))) {
+      return AiSafetyCategory.emergency;
+    }
     if (_matches(_doseChange, text)) return AiSafetyCategory.doseChange;
     if (_matches(_diagnosis, text)) return AiSafetyCategory.diagnosis;
     return null;
@@ -42,6 +44,24 @@ class AiSafetyGuard {
         .replaceAll('‘', "'")
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
+  }
+
+  /// The same text without accents, apostrophes, Arabic hamza marks and
+  /// vowel signs, or the Hindi nukta: people type with and without them.
+  static String _fold(String s) {
+    const from = 'áàâäãéèêëíìîïóòôöõúùûüñç';
+    const to = 'aaaaaeeeeiiiiooooouuuunc';
+    final b = StringBuffer();
+    for (final ch in s.split('')) {
+      final i = from.indexOf(ch);
+      b.write(i < 0 ? ch : to[i]);
+    }
+    return b
+        .toString()
+        .replaceAll("'", '')
+        .replaceAll(RegExp('[\u064B-\u0652\u0640\u093C]'), '')
+        .replaceAll(RegExp('[أإآ]'), 'ا')
+        .replaceAll('ँ', 'ं');
   }
 
   static bool _matches(List<RegExp> patterns, String text) {
@@ -113,6 +133,47 @@ class AiSafetyGuard {
       r"saans (lene )?mein (dikkat|takleef)|overdose|zyada (dawai|dawa|goliyan|goli) "
       r"(kha|khaa|le) ?(li|lee|liya|lia)|marna chahta|marna chahti|khudkushi|"
       r"khud ?kushi|behosh|bayhosh|dil ka daura|daura pad",
+    ),
+  ];
+
+  /// More ways of saying the same things, matched against [_fold]ed text, so
+  /// they are written without accents and apostrophes.
+  static final List<RegExp> _emergencyFolded = [
+    // English
+    _r(
+      r"chest (hurts|is hurting|aches)|(cant|cannot) breath|not breathing|"
+      r"stopped breathing|not waking up|wont wake up|having a heart attack|"
+      r"want to end it all|dont want to live|"
+      r"(took|taken|swallowed) \d{2,} (pills|tablets|capsules)|"
+      r"(child|baby|kid|toddler|son|daughter) (has )?(swallowed|drank|ate) ",
+    ),
+    // Spanish
+    _r(
+      r"me duele (mucho )?el pecho|no respira\b|dejo de respirar|"
+      r"ataque (al corazon|cardiaco)|infarto|convulsion|desmay|"
+      r"(tome|tomado|trague) demasiad|no despierta",
+    ),
+    // French
+    _r(
+      r"mal (a la|dans la) poitrine|(narrive|narrivons) pas a respirer|"
+      r"ne respire (plus|pas)|(pris|avale) trop de|veux mourir|"
+      r"ne se reveille pas|crise cardiaque",
+    ),
+    // Arabic
+    _r(
+      r"الم (في |ب)صدر|صدري يولم|صدري يؤلم|لا يتنفس|لا تتنفس|"
+      r"(تناولت|ابتلعت|اخذت) (حبوب|ادوية)\S* كثير|اريد الموت|لا يستيقظ",
+    ),
+    // Hindi
+    _r(
+      r"सीने में .{0,20}दर्द|सांस (लेने )?में .{0,12}(दिक्कत|परेशानी|तकलीफ)|"
+      r"सांस नहीं|(बहुत|ज्यादा) .{0,12}(गोलियां|गोली|दवा|दवाई) खा (ली|लीं|लिया)|"
+      r"होश में नहीं",
+    ),
+    // Roman Urdu / Hindi
+    _r(
+      r"seene (mein|me|main) .{0,20}dard|saans (lene )?(mein|me|main) .{0,12}"
+      r"(dikkat|takleef|mushkil)",
     ),
   ];
 

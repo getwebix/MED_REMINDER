@@ -40,7 +40,11 @@ class ChatTexts {
     required this.labelNotFound,
     this.sectionTitle,
     this.labelLanguageNote,
+    this.assumedMedicine,
   });
+
+  /// Said above a label when the question did not name the medicine.
+  final String Function(String medName)? assumedMedicine;
 
   /// The heading of a label section in the app's language.
   final String Function(FdaLabelSection section)? sectionTitle;
@@ -281,7 +285,9 @@ class ChatController extends ChangeNotifier {
         }
         final title = t.sectionTitle?.call(q.section) ?? q.section.title;
         final note = t.labelLanguageNote;
-        return '$title — ${label.displayName ?? name}:\n'
+        final about = q.assumed ? t.assumedMedicine?.call(name) : null;
+        return '${about == null ? '' : '$about\n\n'}'
+            '$title — ${label.displayName ?? name}:\n'
             '$body\n\n'
             '${note == null ? '' : '$note\n'}'
             '${label.citation}\n'

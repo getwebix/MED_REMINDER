@@ -3082,5 +3082,13 @@
   "aiLabelInteractions": "Interactions",
   "aiLabelStorage": "Storage",
   "aiLabelEnglish": "The official label text is in English.",
-  "aiHistoryDeleteUnconfirmed": "We could not confirm the deletion. Check your connection and open this list again."
+  "aiHistoryDeleteUnconfirmed": "We could not confirm the deletion. Check your connection and open this list again.",
+  "aiChatAssumedMedicine": "This is about {name}, the medicine on your list. For another medicine, ask your pharmacist.",
+  "@aiChatAssumedMedicine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -6255,4 +6255,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiHistoryDeleteUnconfirmed =>
       'हटाने की पुष्टि नहीं हो सकी। अपना कनेक्शन जाँचें और यह सूची दोबारा खोलें।';
+
+  @override
+  String aiChatAssumedMedicine(String name) {
+    return 'यह जानकारी $name के बारे में है, जो आपकी सूची की दवा है। किसी और दवा के लिए अपने फार्मासिस्ट से पूछें।';
+  }
 }

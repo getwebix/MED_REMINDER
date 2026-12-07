@@ -6319,4 +6319,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiHistoryDeleteUnconfirmed =>
       'No pudimos confirmar la eliminación. Revisa tu conexión y vuelve a abrir esta lista.';
+
+  @override
+  String aiChatAssumedMedicine(String name) {
+    return 'Esto es sobre $name, el medicamento de tu lista. Para otro medicamento, consulta a tu farmacéutico.';
+  }
 }

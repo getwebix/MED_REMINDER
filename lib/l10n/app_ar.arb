@@ -1806,5 +1806,6 @@
   "aiLabelInteractions": "التفاعلات الدوائية",
   "aiLabelStorage": "التخزين",
   "aiLabelEnglish": "نص النشرة الرسمية باللغة الإنجليزية.",
-  "aiHistoryDeleteUnconfirmed": "تعذر تأكيد الحذف. تحقق من اتصالك وافتح هذه القائمة مرة أخرى."
+  "aiHistoryDeleteUnconfirmed": "تعذر تأكيد الحذف. تحقق من اتصالك وافتح هذه القائمة مرة أخرى.",
+  "aiChatAssumedMedicine": "هذه المعلومات عن {name}، الدواء الموجود في قائمتك. لدواء آخر، اسأل الصيدلي."
 }

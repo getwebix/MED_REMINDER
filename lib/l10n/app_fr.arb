@@ -1806,5 +1806,6 @@
   "aiLabelInteractions": "Interactions",
   "aiLabelStorage": "Conservation",
   "aiLabelEnglish": "Le texte officiel de la notice est en anglais.",
-  "aiHistoryDeleteUnconfirmed": "La suppression n’a pas pu être confirmée. Vérifiez votre connexion et rouvrez cette liste."
+  "aiHistoryDeleteUnconfirmed": "La suppression n’a pas pu être confirmée. Vérifiez votre connexion et rouvrez cette liste.",
+  "aiChatAssumedMedicine": "Ceci concerne {name}, le médicament de votre liste. Pour un autre médicament, demandez à votre pharmacien."
 }

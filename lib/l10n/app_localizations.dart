@@ -10735,6 +10735,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not confirm the deletion. Check your connection and open this list again.'**
   String get aiHistoryDeleteUnconfirmed;
+
+  /// No description provided for @aiChatAssumedMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'This is about {name}, the medicine on your list. For another medicine, ask your pharmacist.'**
+  String aiChatAssumedMedicine(String name);
 }
 
 class _AppLocalizationsDelegate

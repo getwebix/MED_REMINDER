@@ -913,3 +913,9 @@ Community was already translated, tested at logic level and covered by server ru
 - Deleting the chat that is open behind the history now starts a new chat there.
 - Large text: no fixed heights, scrolling dialog; back tooltip. Layout checked in 5 languages.
 - Full suite passes. Not checked on the emulator; the offline cache check has no test of its own. Only the newest 50 chats are listed.
+
+## AI assistant - step 11d: safety rules and label answers (2026-12-07)
+- A probe showed the emergency check missed many everyday phrasings in all five languages (e.g. "my chest hurts", "I cant breathe", "ataque al corazón", "je veux mourir"). Added patterns and matching without accents, apostrophes, Arabic hamza marks and Hindi nukta; 30 phrases are now tests.
+- With one medicine on the list, a question naming another medicine showed the listed one's label without saying so. The answer now says which medicine it is about.
+- The check is a keyword net and cannot be complete. It also errs on the safe side: "can metformin cause a stroke?" gets the emergency message.
+- Dose-change and diagnosis rules were not probed. Phrases need review by native speakers and a clinician. Full suite passes.

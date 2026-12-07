@@ -15,6 +15,7 @@ class ChatTextsL10n {
     aiUnavailable: l10n.aiChatUnavailable,
     labelUnavailable: l10n.aiChatLabelUnavailable,
     labelNotFound: (name) => l10n.aiChatLabelNotFound(name),
+    assumedMedicine: (name) => l10n.aiChatAssumedMedicine(name),
     sectionTitle: (section) => switch (section) {
       FdaLabelSection.boxedWarning => l10n.aiLabelBoxed,
       FdaLabelSection.indications => l10n.aiLabelUses,

@@ -11,7 +11,15 @@ class ChatMed {
 
 /// A question the official FDA label can answer.
 class LabelQuestion {
-  const LabelQuestion({required this.med, required this.section});
+  const LabelQuestion({
+    required this.med,
+    required this.section,
+    this.assumed = false,
+  });
+
+  /// The question named none of the user's medicines; [med] is their only one.
+  /// The answer must say which medicine it is about.
+  final bool assumed;
 
   final ChatMed med;
   final FdaLabelSection section;
@@ -43,7 +51,7 @@ class LabelQuestionRouter {
 
     // "What are the side effects?" with a single medicine on the list.
     if (meds.length == 1) {
-      return LabelQuestion(med: meds.first, section: section);
+      return LabelQuestion(med: meds.first, section: section, assumed: true);
     }
     return null;
   }
