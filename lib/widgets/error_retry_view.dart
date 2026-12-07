@@ -86,7 +86,7 @@ class ErrorRetryView extends StatelessWidget {
                     TextButton(
                       key: const Key('error-sign-in'),
                       onPressed: onSignInAgain,
-                      child: Text(signInAgainLabel ?? l10n.appErrorRetry),
+                      child: Text(signInAgainLabel ?? l10n.appErrorSignInAgain),
                     ),
                 ],
               ),

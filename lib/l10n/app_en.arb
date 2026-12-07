@@ -3110,5 +3110,8 @@
   "photoRemoved": "Profile photo removed",
   "photoUpdateFailed": "Could not update the photo. Please try again.",
   "photoRemoveFailed": "Could not remove the photo. Please try again.",
-  "photoAccessDenied": "Access was not allowed. You can allow it in your phone’s settings."
+  "photoAccessDenied": "Access was not allowed. You can allow it in your phone’s settings.",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "loadingLabel": "Loading"
 }

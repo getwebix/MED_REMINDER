@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/constants/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
 /// Field design variants:
 /// - [FieldVariant.filled]   → Login style: borderless, soft fill
@@ -68,7 +69,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // ===== LABEL (sirf diya gaya ho) =====
         if (widget.label != null) ...[
           Text(
             widget.label!,
@@ -81,8 +81,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
           const SizedBox(height: 7),
         ],
 
-        SizedBox(
-          height: isBordered ? 53 : null,
+        // A minimum, so large text is not cut off.
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: isBordered ? 53 : 0),
           child: TextField(
             controller: widget.controller,
             autofocus: widget.autofocus,
@@ -115,6 +116,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
               ),
               suffixIcon: widget.isPassword
                   ? IconButton(
+                      tooltip: _obscure
+                          ? AppLocalizations.of(context).passwordShow
+                          : AppLocalizations.of(context).passwordHide,
                       icon: Icon(
                         _obscure
                             ? Icons.visibility_outlined

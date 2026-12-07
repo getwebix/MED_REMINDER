@@ -3,35 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../l10n/app_localizations.dart';
 
-/// ============================================================
-/// APP BOTTOM NAVIGATION
-///
-/// PURPOSE:
-/// Puri app ke liye ek single reusable bottom navigation bar.
-///
-/// TABS:
-/// 0 → Home
-/// 1 → Meds
-/// 2 → Calendar
-/// 3 → Reports
-/// 4 → Settings
-///
-/// IMPORTANT:
-/// Ye widget sirf bottom navigation ka UI handle karta hai.
-/// Actual screen/tab switching MedRemindShell handle karega.
-///
-/// BENEFIT:
-/// • Same font size everywhere
-/// • Same icons everywhere
-/// • Same colors everywhere
-/// • Same spacing everywhere
-/// • Duplicate bottom bars ki zarurat nahi
-///
-/// TODO Navigation:
-/// Future mein agar routing Navigator 2.0 / go_router par move hoti hai,
-/// tab bhi feature screens ko change karne ke bajaye navigation
-/// callback central level par update ki ja sakti hai.
-/// ============================================================
+/// The app's one bottom bar: Home, Meds, Calendar, Reports, Settings. Only the
+/// look is here; `MedRemindShell` switches the tabs.
 class AppBottomNavigation extends StatelessWidget {
   const AppBottomNavigation({
     super.key,

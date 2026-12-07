@@ -529,7 +529,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        AppToggleSwitch(key: key, value: value, onChanged: onChanged),
+        AppToggleSwitch(
+          key: key,
+          value: value,
+          onChanged: onChanged,
+          label: title,
+        ),
       ],
     );
   }

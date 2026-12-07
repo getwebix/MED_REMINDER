@@ -1827,5 +1827,8 @@
   "photoRemoved": "Foto de perfil eliminada",
   "photoUpdateFailed": "No se pudo actualizar la foto. Inténtalo de nuevo.",
   "photoRemoveFailed": "No se pudo quitar la foto. Inténtalo de nuevo.",
-  "photoAccessDenied": "No se permitió el acceso. Puedes permitirlo en los ajustes del teléfono."
+  "photoAccessDenied": "No se permitió el acceso. Puedes permitirlo en los ajustes del teléfono.",
+  "passwordShow": "Mostrar contraseña",
+  "passwordHide": "Ocultar contraseña",
+  "loadingLabel": "Cargando"
 }

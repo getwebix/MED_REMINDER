@@ -10861,6 +10861,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Access was not allowed. You can allow it in your phone’s settings.'**
   String get photoAccessDenied;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordHide;
+
+  /// No description provided for @loadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loadingLabel;
 }
 
 class _AppLocalizationsDelegate

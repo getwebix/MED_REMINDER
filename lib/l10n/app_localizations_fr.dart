@@ -6411,4 +6411,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get photoAccessDenied =>
       'L’accès n’a pas été autorisé. Vous pouvez l’autoriser dans les réglages du téléphone.';
+
+  @override
+  String get passwordShow => 'Afficher le mot de passe';
+
+  @override
+  String get passwordHide => 'Masquer le mot de passe';
+
+  @override
+  String get loadingLabel => 'Chargement';
 }

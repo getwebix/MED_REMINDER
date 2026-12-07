@@ -6312,4 +6312,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get photoAccessDenied =>
       'لم يُسمح بالوصول. يمكنك السماح به من إعدادات الهاتف.';
+
+  @override
+  String get passwordShow => 'إظهار كلمة المرور';
+
+  @override
+  String get passwordHide => 'إخفاء كلمة المرور';
+
+  @override
+  String get loadingLabel => 'جارٍ التحميل';
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Apple ka asli logo (vector — har size par crisp)
+/// The Apple logo (vector, sharp at any size).
 class AppleLogo extends StatelessWidget {
   const AppleLogo({
     super.key,
@@ -23,7 +23,7 @@ class AppleLogo extends StatelessWidget {
   }
 }
 
-/// Google ka asli colorful G logo (vector)
+/// The Google "G" logo (vector).
 class GoogleLogo extends StatelessWidget {
   const GoogleLogo({super.key, this.size = 22});
 

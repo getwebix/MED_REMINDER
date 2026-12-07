@@ -1023,3 +1023,13 @@ Community was already translated, tested at logic level and covered by server ru
 - Not checked: purchases and restore (no store), doctors, appointments, doctor
   notes, allergies, symptoms, community, support; a vital saved offline; iOS.
 - The Pro check was switched off with the debug-only PRO_DEBUG_UNLOCK define.
+
+## Shared widgets and config - step 14a: shared widgets (2026-12-07)
+
+- Settings switches: 48x48 touch area (was 44x24) and read out with their name.
+- Password eye has a translated tooltip; the bordered text field grows with large text.
+- Read-only plan banner is a real button (48px, 12pt text); loading rows are announced.
+- The sign-in-again button no longer defaults to "Try again".
+- Removed the unused social button, Roman-Urdu / TODO comments; photo errors log only
+  the error type.
+- Tests: 3,601 pass, 2 skipped. Not checked on the emulator (14d).

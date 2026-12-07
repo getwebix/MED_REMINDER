@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
 
-/// Primary buttons — do styles:
-/// - [CustomButton]         → Login: pill, primary green
-/// - [CustomButton.classic] → Signup/Reset: rounded, formAccent
+/// Primary buttons in two styles:
+/// - [CustomButton]: the pill of the log in screen
+/// - [CustomButton.classic]: the rounded one of sign up and reset
 enum _ButtonKind { pill, classic }
 
 class CustomButton extends StatelessWidget {
@@ -20,8 +20,7 @@ class CustomButton extends StatelessWidget {
        elevation = null,
        fontSize = null;
 
-  /// Signup-style button.
-  /// Optional params se exact UI tune karo — defaults signup style:
+  /// The sign up style; the optional values tune its shape.
   const CustomButton.classic({
     super.key,
     required this.label,
@@ -34,15 +33,14 @@ class CustomButton extends StatelessWidget {
     this.fontSize = 16,
   }) : _kind = _ButtonKind.classic;
 
-  // ================= FIELDS =================
   final String label;
   final VoidCallback? onPressed;
   final IconData? trailingIcon;
   final double height;
   final bool isEnabled;
-  final _ButtonKind _kind; // ← YE LINE TUMHARI FILE MEIN THI HI NAHI!
+  final _ButtonKind _kind;
 
-  // Sirf classic variant inhe use karta hai:
+  // Used by the classic style only.
   final double? radius;
   final double? elevation;
   final double? fontSize;
@@ -96,62 +94,6 @@ class CustomButton extends StatelessWidget {
                 Icon(trailingIcon, size: 20),
               ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Social login buttons — do styles:
-/// - [SocialVariant.pill]     → Login: white outlined pill (full width)
-/// - [SocialVariant.outlined] → Signup: light border, 12px (Apple + Google)
-enum SocialVariant { pill, outlined }
-
-class SocialButton extends StatelessWidget {
-  const SocialButton({
-    super.key,
-    required this.label,
-    required this.icon,
-    this.onPressed,
-    this.height = 56,
-    this.variant = SocialVariant.pill,
-  });
-
-  final String label;
-  final Widget icon;
-  final VoidCallback? onPressed;
-  final double height;
-  final SocialVariant variant;
-
-  @override
-  Widget build(BuildContext context) {
-    final isPill = variant == SocialVariant.pill;
-
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: icon,
-        label: Text(
-          label,
-          style: TextStyle(
-            fontSize: isPill ? 16 : 15,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.textPrimary,
-          side: BorderSide(
-            color: isPill ? AppColors.divider : AppColors.outline,
-            width: 1,
-          ),
-          padding: isPill ? null : EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(isPill ? height / 2 : 12),
           ),
         ),
       ),

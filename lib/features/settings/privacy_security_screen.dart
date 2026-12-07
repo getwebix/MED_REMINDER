@@ -310,7 +310,12 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        AppToggleSwitch(key: switchKey, value: value, onChanged: onChanged),
+        AppToggleSwitch(
+          key: switchKey,
+          value: value,
+          onChanged: onChanged,
+          label: title,
+        ),
       ],
     );
   }

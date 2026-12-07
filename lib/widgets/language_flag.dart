@@ -41,20 +41,12 @@ class LanguageFlagImage extends StatelessWidget {
   }
 }
 
-/// ============================================================
-/// LANGUAGE FLAG — round country flag icon
-///
-/// Emoji flags ke bajaye CustomPainter se draw hota hai, taake
-/// flag circle ko bilkul fill kare (emoji glyph mein padding hoti
-/// hai jo round fit ko kharab karti hai).
-///
-/// Flag 3:2 aspect mein draw hota hai aur square canvas par cover
-/// (center-crop) kiya jata hai — phir circle mein clip.
-/// ============================================================
+/// A round flag drawn in code, so it fills the circle exactly. It is drawn 3:2,
+/// centre-cropped to a square and clipped.
 class LanguageFlag extends StatelessWidget {
   const LanguageFlag({super.key, required this.code, this.size = 30});
 
-  /// ISO language code — flag isi se chunte hain.
+  /// The language code that picks the flag.
   final String code;
 
   final double size;
@@ -82,7 +74,7 @@ class _FlagPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Cover: 3:2 flag ko square par center-crop karo (bilkul fit).
+    // Centre-crop the 3:2 flag to the square.
     final h = size.height;
     final w = h * 1.5;
     final rect = Rect.fromLTWH((size.width - w) / 2, 0, w, h);

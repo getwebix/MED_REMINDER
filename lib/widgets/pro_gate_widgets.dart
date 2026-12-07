@@ -56,35 +56,51 @@ class ProReadOnlyBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return GestureDetector(
-      onTap: () => showProRequiredDialog(context),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
+    final radius = BorderRadius.circular(10);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        button: true,
+        child: Material(
           color: AppColors.upcomingBackground,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.textTeal.withValues(alpha: 0.25)),
-        ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.lock_outline_rounded,
-              size: 16,
-              color: AppColors.textTeal,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                l10n.proReadOnlyBanner,
-                style: const TextStyle(
-                  color: AppColors.textTeal,
-                  fontSize: 11,
-                  height: 1.35,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: AppColors.textTeal.withValues(alpha: 0.25)),
+          ),
+          child: InkWell(
+            onTap: () => showProRequiredDialog(context),
+            borderRadius: radius,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 16,
+                      color: AppColors.textTeal,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.proReadOnlyBanner,
+                        style: const TextStyle(
+                          color: AppColors.textTeal,
+                          fontSize: 12,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

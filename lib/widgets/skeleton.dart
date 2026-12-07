@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/accessibility/accessibility_controller.dart';
 import '../core/constants/app_colors.dart';
+import '../l10n/app_localizations.dart';
 
 /// A grey placeholder block that pulses softly while data loads. M20 step 4.
 ///
@@ -78,6 +79,7 @@ class SkeletonList extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
+      label: AppLocalizations.of(context).loadingLabel,
       child: Column(
         key: const Key('skeleton-list'),
         children: [

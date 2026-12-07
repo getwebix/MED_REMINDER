@@ -6322,4 +6322,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get photoAccessDenied =>
       'अनुमति नहीं मिली। आप फ़ोन की सेटिंग में अनुमति दे सकते हैं।';
+
+  @override
+  String get passwordShow => 'पासवर्ड दिखाएँ';
+
+  @override
+  String get passwordHide => 'पासवर्ड छिपाएँ';
+
+  @override
+  String get loadingLabel => 'लोड हो रहा है';
 }

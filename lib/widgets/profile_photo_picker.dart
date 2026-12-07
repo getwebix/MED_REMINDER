@@ -96,7 +96,7 @@ Future<void> _pickAndSaveImage(
         ),
       );
 
-    debugPrint('Profile image selection failed: $error');
+    debugPrint('Profile image selection failed (${error.runtimeType})');
   }
 }
 
@@ -125,7 +125,7 @@ Future<void> _removeProfileImage(BuildContext context) async {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.photoRemoveFailed)));
 
-    debugPrint('Profile image removal failed: $error');
+    debugPrint('Profile image removal failed (${error.runtimeType})');
   }
 }
 

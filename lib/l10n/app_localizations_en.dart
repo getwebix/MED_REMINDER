@@ -6336,4 +6336,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoAccessDenied =>
       'Access was not allowed. You can allow it in your phone’s settings.';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get loadingLabel => 'Loading';
 }
