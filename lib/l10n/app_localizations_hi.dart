@@ -6275,4 +6275,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String onboardPage(int page, int total) {
     return 'पेज $page / $total';
   }
+
+  @override
+  String get signupCreatedNoEmail =>
+      'आपका खाता बन गया, पर सत्यापन ई-मेल नहीं भेजा जा सका। दोबारा भेजने के लिए लॉग इन करें।';
 }

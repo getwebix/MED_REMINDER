@@ -8,8 +8,7 @@ import '../core/constants/app_colors.dart';
 /// - [FieldVariant.bordered] → Signup style: label + border
 enum FieldVariant { filled, bordered }
 
-/// App-wide text field — dono designs EK hi class se.
-/// Password eye-toggle andar encapsulated hai.
+/// App-wide text field for both designs, with the password eye built in.
 class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
@@ -39,13 +38,13 @@ class CustomTextField extends StatefulWidget {
   final bool hasError;
   final ValueChanged<String>? onChanged;
 
-  /// Keyboard ka "done/action" button dabane par chale
+  /// Runs when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Screen/sheet khulte hi field par cursor aa jaye
+  /// Focus the field as soon as it appears.
   final bool autofocus;
 
-  /// Text formatting rules — sirf digits, max length, etc.
+  /// Input rules (digits only, maximum length, ...).
   final List<TextInputFormatter>? inputFormatters;
 
   @override
@@ -53,7 +52,7 @@ class CustomTextField extends StatefulWidget {
 }
 
 class _CustomTextFieldState extends State<CustomTextField> {
-  bool _obscure = true; // sirf ISI class ko pata — encapsulation!
+  bool _obscure = true;
 
   @override
   Widget build(BuildContext context) {

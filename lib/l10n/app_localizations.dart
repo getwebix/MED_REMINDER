@@ -10771,6 +10771,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page} of {total}'**
   String onboardPage(int page, int total);
+
+  /// No description provided for @signupCreatedNoEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was created, but we could not send the verification e-mail. Log in to send it again.'**
+  String get signupCreatedNoEmail;
 }
 
 class _AppLocalizationsDelegate

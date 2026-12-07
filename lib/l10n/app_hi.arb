@@ -1819,5 +1819,6 @@
   "onboardNext": "आगे",
   "onboardStart": "शुरू करें",
   "onboardSkip": "छोड़ें",
-  "onboardPage": "पेज {page} / {total}"
+  "onboardPage": "पेज {page} / {total}",
+  "signupCreatedNoEmail": "आपका खाता बन गया, पर सत्यापन ई-मेल नहीं भेजा जा सका। दोबारा भेजने के लिए लॉग इन करें।"
 }

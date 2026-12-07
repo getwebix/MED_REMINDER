@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../core/account_setup.dart';
 import '../core/app_exception.dart';
 import '../config/remote_config_service.dart';
 import '../core/profile/profile_controller.dart';
@@ -59,34 +60,29 @@ class AuthRepository {
       }
 
       final name = displayName?.trim() ?? '';
+      final address = user.email ?? email.trim();
 
-      if (name.isNotEmpty) {
-        await user.updateDisplayName(name);
-      }
-
-      // Verification email pehle send karo.
-      await user.sendEmailVerification();
-      debugPrint('Verification email requested');
-
-      // Firestore profile creation.
-      await _createUserDocument(
-        uid: user.uid,
-        email: user.email ?? email.trim(),
-        displayName: name,
-        photoURL: '',
-        authProvider: 'password',
+      final sent = await finishNewAccount(
+        sendVerification: user.sendEmailVerification,
+        saveData: () async {
+          if (name.isNotEmpty) await user.updateDisplayName(name);
+          await _createUserDocument(
+            uid: user.uid,
+            email: address,
+            displayName: name,
+            photoURL: '',
+            authProvider: 'password',
+          );
+          final profileId = await _createSelfProfile(
+            uid: user.uid,
+            displayName: name,
+            email: address,
+          );
+          await _initProfileController(uid: user.uid, profileId: profileId);
+        },
+        signOut: _signOutExpected,
       );
-
-      final profileId = await _createSelfProfile(
-        uid: user.uid,
-        displayName: name,
-        email: user.email ?? email.trim(),
-      );
-
-      await _initProfileController(uid: user.uid, profileId: profileId);
-
-      // Verification se pehle authenticated session end karo.
-      await _signOutExpected();
+      if (!sent) throw VerificationNotSent(user.uid);
 
       return user;
     } on FirebaseAuthException catch (e) {
@@ -94,6 +90,8 @@ class AuthRepository {
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
     } on AppException {
+      rethrow;
+    } on VerificationNotSent {
       rethrow;
     } catch (e) {
       throw AppException.unknown('Signup failed: $e');
@@ -218,13 +216,8 @@ class AuthRepository {
     }
   }
 
-  // ──────────────────────────────────────────────────────────────
-  //  RESEND EMAIL VERIFICATION
-  //  User ne sign up kiya but verification email nahi mila →
-  //  ye method dobara email bhejti hai.
-  //  Note: User ko pehle sign in karna padega taaki hum currentUser
-  //  access kar sakein (Firebase Auth requirement).
-  // ──────────────────────────────────────────────────────────────
+  /// Sends the verification e-mail again. Firebase only allows this for a
+  /// signed-in user, so it signs in for a moment and out again.
   Future<void> resendEmailVerification({
     required String email,
     required String password,
@@ -351,6 +344,7 @@ class AuthRepository {
     required String displayName,
     required String photoURL,
     required String authProvider,
+    bool acceptedTerms = true,
   }) async {
     final now = FieldValue.serverTimestamp();
     // An IANA name ("Asia/Karachi"): doses are generated in this zone.
@@ -361,15 +355,19 @@ class AuthRepository {
       'displayName': displayName,
       'timezone': timezone,
       'settings': {},
-      'legalVersions': {
-        'terms': RemoteConfigService.instance.termsVersion,
-        'privacy': RemoteConfigService.instance.privacyVersion,
-      },
       'aiConsentAt': null,
-      'legal': {
-        'termsVersion': RemoteConfigService.instance.termsVersion,
-        'privacyVersion': RemoteConfigService.instance.privacyVersion,
-        'acceptedAt': now,
+      // Only recorded when the person has just agreed. Without it the app
+      // asks once (LegalGate).
+      if (acceptedTerms) ...{
+        'legalVersions': {
+          'terms': RemoteConfigService.instance.termsVersion,
+          'privacy': RemoteConfigService.instance.privacyVersion,
+        },
+        'legal': {
+          'termsVersion': RemoteConfigService.instance.termsVersion,
+          'privacyVersion': RemoteConfigService.instance.privacyVersion,
+          'acceptedAt': now,
+        },
       },
       'selectedMemberId': null,
       'selectedDisplayName': null,
@@ -421,6 +419,19 @@ class AuthRepository {
   Future<String> _loadSelectedProfileId({required String uid}) async {
     try {
       final userDoc = await _db.collection('users').doc(uid).get();
+      // Sign-up may have been cut off after the account was made: create the
+      // missing document now (only when the server says it is missing).
+      if (!userDoc.exists && !userDoc.metadata.isFromCache) {
+        final user = _auth.currentUser;
+        await _createUserDocument(
+          uid: uid,
+          email: user?.email ?? '',
+          displayName: user?.displayName ?? '',
+          photoURL: '',
+          authProvider: 'password',
+          acceptedTerms: false,
+        );
+      }
       final data = userDoc.data() ?? {};
       final selectedId = data['selectedMemberId'] as String?;
       if (selectedId != null && selectedId.isNotEmpty) return selectedId;

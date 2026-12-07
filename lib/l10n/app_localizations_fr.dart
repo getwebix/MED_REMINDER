@@ -6361,4 +6361,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String onboardPage(int page, int total) {
     return 'Page $page sur $total';
   }
+
+  @override
+  String get signupCreatedNoEmail =>
+      'Votre compte a été créé, mais l’e-mail de vérification n’a pas pu être envoyé. Connectez-vous pour le renvoyer.';
 }

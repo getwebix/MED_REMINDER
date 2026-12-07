@@ -861,3 +861,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Removed the unused `create_account_screen.dart` (its Create Account button did nothing) and Roman-Urdu comments in these files.
 - Tests: `welcome_screens_test.dart`. Full suite passes.
 - Not checked on the emulator (planned in 10e).
+
+## Auth and onboarding - step 10b: Sign-up (2026-12-07)
+- **Half-made accounts:** if anything failed after Firebase created the account (verification e-mail, database write, offline), sign-up said it failed, a retry said "e-mail already in use", and log-in could end in "Something went wrong". Now the account counts as created, the other steps are best effort with a 15 s limit (`finishNewAccount`), and a missing `users` document is created at the next sign-in or app start. That repaired document records no legal acceptance, so the app asks for it.
+- A verification e-mail that could not be sent now says so and points to Log In.
+- Name (100) and e-mail (254) fields have limits; the terms checkbox has a spoken label; Roman-Urdu comments removed.
+- Tests: `account_setup_test.dart`. Full suite passes.
+- The repair at sign-in is not yet tried against the emulator (10e).

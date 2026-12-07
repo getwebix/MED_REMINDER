@@ -1793,5 +1793,6 @@
   "onboardNext": "التالي",
   "onboardStart": "ابدأ الآن",
   "onboardSkip": "تخطٍّ",
-  "onboardPage": "الصفحة {page} من {total}"
+  "onboardPage": "الصفحة {page} من {total}",
+  "signupCreatedNoEmail": "تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق. سجّل الدخول لإرسالها مرة أخرى."
 }

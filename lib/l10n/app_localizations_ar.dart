@@ -6265,4 +6265,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String onboardPage(int page, int total) {
     return 'الصفحة $page من $total';
   }
+
+  @override
+  String get signupCreatedNoEmail =>
+      'تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق. سجّل الدخول لإرسالها مرة أخرى.';
 }

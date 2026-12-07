@@ -1793,5 +1793,6 @@
   "onboardNext": "Suivant",
   "onboardStart": "Commencer",
   "onboardSkip": "Passer",
-  "onboardPage": "Page {page} sur {total}"
+  "onboardPage": "Page {page} sur {total}",
+  "signupCreatedNoEmail": "Votre compte a été créé, mais l’e-mail de vérification n’a pas pu être envoyé. Connectez-vous pour le renvoyer."
 }

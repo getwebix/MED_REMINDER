@@ -3088,5 +3088,6 @@
   "onboardStart": "Get Started",
   "onboardSkip": "Skip",
   "onboardPage": "Page {page} of {total}",
-  "@onboardPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}}
+  "@onboardPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "signupCreatedNoEmail": "Your account was created, but we could not send the verification e-mail. Log in to send it again."
 }

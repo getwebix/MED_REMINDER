@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/account_setup.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/email_format.dart';
 import '../../core/password_policy.dart';
@@ -139,20 +140,20 @@ class _SignupScreenState extends State<SignupScreen> {
 
     setState(() => _isLoading = true);
     try {
-      final uid = await widget.signUp(
-        email: email,
-        password: password,
-        name: name,
-      );
+      var message = l10n.signupCreated;
+      String uid;
+      try {
+        uid = await widget.signUp(email: email, password: password, name: name);
+      } on VerificationNotSent catch (e) {
+        uid = e.uid;
+        message = l10n.signupCreatedNoEmail;
+      }
       // The first-time setup runs at the first sign-in after verification.
       await widget.onAccountCreated(uid);
       if (!mounted) return;
 
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.signupCreated),
-          duration: const Duration(seconds: 6),
-        ),
+        SnackBar(content: Text(message), duration: const Duration(seconds: 6)),
       );
       navigator.pushAndRemoveUntil(
         MaterialPageRoute(builder: widget.loginBuilder),
@@ -308,6 +309,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     variant: FieldVariant.bordered,
                     textInputAction: TextInputAction.next,
                     hasError: _nameError,
+                    inputFormatters: [LengthLimitingTextInputFormatter(100)],
                     onChanged: (_) => _clearErrorsOnEdit(name: true),
                   ),
                   if (_nameError)
@@ -325,6 +327,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     hasError: _emailError,
+                    inputFormatters: [LengthLimitingTextInputFormatter(254)],
                     onChanged: (_) => _clearErrorsOnEdit(email: true),
                   ),
                   if (_emailError)
@@ -372,6 +375,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     value: _agreeToTerms,
                     enabled: !_isLoading,
                     spans: _agreeSpans(l10n),
+                    label: l10n.signupAgree(l10n.aboutTerms, l10n.aboutPrivacy),
                     onChanged: (v) => setState(() => _agreeToTerms = v),
                   ),
                   const SizedBox(height: 16),
@@ -601,12 +605,16 @@ class _AgreeRow extends StatelessWidget {
     required this.value,
     required this.enabled,
     required this.spans,
+    required this.label,
     required this.onChanged,
   });
 
   final bool value;
   final bool enabled;
   final List<InlineSpan> spans;
+
+  /// What a screen reader says for the checkbox.
+  final String label;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -621,6 +629,7 @@ class _AgreeRow extends StatelessWidget {
           child: Checkbox(
             key: const Key('signup-agree'),
             value: value,
+            semanticLabel: label,
             activeColor: AppColors.formAccent,
             checkColor: Colors.white,
             side: const BorderSide(color: AppColors.formIcon, width: 1.2),
