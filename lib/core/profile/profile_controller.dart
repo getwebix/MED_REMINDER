@@ -80,6 +80,14 @@ class ProfileController extends ChangeNotifier {
     }
   }
 
+  /// No profile is selected any more (the account left this phone).
+  void clear() {
+    _memberId = null;
+    _displayName = '';
+    _profileImagePath = null;
+    notifyListeners();
+  }
+
   /// Switches the app to another profile.
   Future<void> selectProfile({
     String? memberId,

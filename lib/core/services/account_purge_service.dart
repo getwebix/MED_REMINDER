@@ -1,5 +1,6 @@
 import 'reminder_scheduler.dart';
 import 'session_guard.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -18,6 +19,19 @@ class FirestorePurgeStore implements PurgeStore {
 
   static const int _page = 100;
 
+  /// Offline a delete never answers; the screen must not spin for ever.
+  static const Duration _limit = Duration(seconds: 20);
+
+  @override
+  Future<List<String>> inviteCodes(String uid) async {
+    final snap = await _db
+        .collection('invites')
+        .where('inviterUid', isEqualTo: uid)
+        .get()
+        .timeout(_limit);
+    return [for (final d in snap.docs) d.id];
+  }
+
   @override
   Future<List<String>> ownedProfileIds(String uid) async {
     // Rules only allow queries they can prove readable, so query by
@@ -25,7 +39,8 @@ class FirestorePurgeStore implements PurgeStore {
     final snap = await _db
         .collection('profiles')
         .where('memberUids', arrayContains: uid)
-        .get();
+        .get()
+        .timeout(_limit);
     return [
       for (final d in snap.docs)
         if (d.data()['ownerUid'] == uid) d.id,
@@ -37,7 +52,8 @@ class FirestorePurgeStore implements PurgeStore {
     final snap = await _db
         .collection('profiles')
         .where('memberUids', arrayContains: uid)
-        .get();
+        .get()
+        .timeout(_limit);
     return [
       for (final d in snap.docs)
         if (d.data()['ownerUid'] != uid) d.id,
@@ -48,27 +64,36 @@ class FirestorePurgeStore implements PurgeStore {
   Future<void> leaveProfile(String profileId, String uid) {
     // Dotted paths so only this user's entries are touched; the security rule
     // (validSelfLeave) rejects anything that changes somebody else's access.
-    return _db.collection('profiles').doc(profileId).update({
-      'memberUids': FieldValue.arrayRemove([uid]),
-      'healthUids': FieldValue.arrayRemove([uid]),
-      FieldPath(['roles', uid]): FieldValue.delete(),
-      FieldPath(['permissions', uid]): FieldValue.delete(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
+    return _db
+        .collection('profiles')
+        .doc(profileId)
+        .update({
+          'memberUids': FieldValue.arrayRemove([uid]),
+          'healthUids': FieldValue.arrayRemove([uid]),
+          FieldPath(['roles', uid]): FieldValue.delete(),
+          FieldPath(['permissions', uid]): FieldValue.delete(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        })
+        .timeout(_limit);
   }
 
   @override
   Future<List<String>> listIds(String collectionPath) async {
-    final snap = await _db.collection(collectionPath).limit(_page).get();
+    final snap = await _db
+        .collection(collectionPath)
+        .limit(_page)
+        .get()
+        .timeout(_limit);
     return [for (final d in snap.docs) d.id];
   }
 
   @override
-  Future<void> deleteDoc(String docPath) => _db.doc(docPath).delete();
+  Future<void> deleteDoc(String docPath) =>
+      _db.doc(docPath).delete().timeout(_limit);
 
   @override
   Future<String?> communityProfileId(String uid) async {
-    final snap = await _db.collection('users').doc(uid).get();
+    final snap = await _db.collection('users').doc(uid).get().timeout(_limit);
     final id = snap.data()?['communityProfileId'];
     return id is String && id.isNotEmpty ? id : null;
   }
@@ -83,6 +108,10 @@ enum PurgeOutcome {
 
   /// The user must sign in again first; nothing was deleted.
   needsRecentLogin,
+
+  /// The data is deleted and the user signed out, but the sign-in itself
+  /// (e-mail and password) could not be removed.
+  loginRemains,
 
   /// A step failed; already-deleted data stays deleted, retry continues.
   failed,
@@ -127,11 +156,15 @@ class AccountPurgeService {
       }
 
       SessionGuard.expectSignOut();
+      var loginRemoved = true;
       try {
-        await user.delete();
-      } on FirebaseAuthException catch (e) {
+        await user.delete().timeout(const Duration(seconds: 20));
+      } catch (e) {
         // Data is already gone. Signing out is all that is left to do.
-        debugPrint('AccountPurgeService: auth delete failed (${e.code})');
+        loginRemoved = false;
+        debugPrint(
+          'AccountPurgeService: auth delete failed (${e.runtimeType})',
+        );
       }
 
       try {
@@ -140,7 +173,7 @@ class AccountPurgeService {
       } catch (_) {}
       await FirebaseAuth.instance.signOut();
       AccountDeletionService.instance.status.value = DeletionStatus.none;
-      return PurgeOutcome.done;
+      return loginRemoved ? PurgeOutcome.done : PurgeOutcome.loginRemains;
     } finally {
       _running = false;
     }

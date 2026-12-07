@@ -37,6 +37,9 @@ abstract class PurgeStore {
   /// The user's random community id (`users/{uid}.communityProfileId`), or
   /// null when they never joined the community. (M19 step 1)
   Future<String?> communityProfileId(String uid) async => null;
+
+  /// Codes of the family invitations this user made.
+  Future<List<String>> inviteCodes(String uid) async => const [];
 }
 
 class PurgeSummary {
@@ -95,12 +98,19 @@ class AccountDeletionEngine {
     for (final id in memberOf) {
       onProgress?.call('leave:$id');
       await _store.leaveProfile(id, uid);
+      // The name this user joined with.
+      await _delete('profiles/$id/inviteClaims/$uid');
     }
 
     final profileIds = await _store.ownedProfileIds(uid);
     for (final id in profileIds) {
       onProgress?.call('profile:$id');
       await _purgeProfile(id, onProgress);
+    }
+
+    onProgress?.call('invites');
+    for (final code in await _store.inviteCodes(uid)) {
+      await _delete('invites/$code');
     }
 
     onProgress?.call('chats');

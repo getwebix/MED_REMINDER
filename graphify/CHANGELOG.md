@@ -943,3 +943,13 @@ Community was already translated, tested at logic level and covered by server ru
 - Appointment channel names were already translated.
 - Full suite passes. Token removal has no test; nothing checked on a device. A new sign-in registers the token again only at the next app start.
 - Owner decision pending: plan screens still sell "caregiver alerts" and "refill alerts", which do not exist as notifications.
+
+## Core services - step 12c: app lock, sign-out, account deletion (2026-12-07)
+- After sign-out the selected profile (name, picture) and the deletion status stayed for the next account. Forgotten when the account leaves or changes.
+- Lock screen scrolls at large text; the covered screens are no longer read by screen readers or focusable.
+- Deletion screen: 20 s limit per server step (offline it spun for ever); an unexpected error offers Try Again.
+- If the data is deleted but the sign-in cannot be removed, the app now says so instead of finishing as if done.
+- Deletion also removes the family invitations the person made and their join records.
+- "Log In Again" signs out the normal way (reminders cancelled, push token removed).
+- Tests added; full suite passes. The new deletions were checked against the rules by reading only, not run on the emulator.
+- Not changed: support tickets cannot be deleted by the app (rules); community posts stay by design; app content shows in the recent-apps preview.

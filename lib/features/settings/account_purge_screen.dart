@@ -1,12 +1,11 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/account_deletion_service.dart';
 import '../../core/services/account_purge_service.dart';
-import '../../core/services/session_guard.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
+import '../../repositories/auth_repository.dart';
 import '../onboarding/splash_screen.dart';
 
 /// Shown right after sign-in when the 7-day wait of an account deletion is
@@ -49,7 +48,7 @@ class AccountPurgeScreen extends StatefulWidget {
   State<AccountPurgeScreen> createState() => _AccountPurgeScreenState();
 }
 
-enum _View { running, needsLogin, failed }
+enum _View { running, needsLogin, failed, loginRemains }
 
 class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
   _View _view = _View.running;
@@ -63,11 +62,13 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
 
   Future<void> _run() async {
     setState(() => _view = _View.running);
-    final outcome =
-        await (widget.run ??
-            () => AccountPurgeService.instance.run(
-              onProgress: (s) => debugPrint('Purge: $s'),
-            ))();
+    PurgeOutcome outcome;
+    try {
+      outcome = await (widget.run ?? AccountPurgeService.instance.run)();
+    } catch (e) {
+      debugPrint('Purge failed (${e.runtimeType})');
+      outcome = PurgeOutcome.failed;
+    }
     if (!mounted) return;
 
     switch (outcome) {
@@ -78,6 +79,8 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
         _goToApp();
       case PurgeOutcome.needsRecentLogin:
         setState(() => _view = _View.needsLogin);
+      case PurgeOutcome.loginRemains:
+        setState(() => _view = _View.loginRemains);
       case PurgeOutcome.failed:
         setState(() => _view = _View.failed);
     }
@@ -104,8 +107,7 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
   Future<void> _loginAgain() async {
     setState(() => _busy = true);
     try {
-      SessionGuard.expectSignOut();
-      await (widget.signOut ?? FirebaseAuth.instance.signOut)();
+      await (widget.signOut ?? AuthRepository.instance.signOut)();
     } catch (_) {}
     if (mounted) _goToStart();
   }
@@ -138,75 +140,96 @@ class _AccountPurgeScreenState extends State<AccountPurgeScreen> {
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_view == _View.running) ...[
-                      const CircularProgressIndicator(
-                        key: Key('purge-running'),
-                        color: AppColors.formAccent,
-                      ),
-                      const SizedBox(height: 24),
-                      Text(
-                        l10n.accountPurgeRunning,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.permissionsHeader,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_view == _View.running) ...[
+                        const CircularProgressIndicator(
+                          key: Key('purge-running'),
+                          color: AppColors.formAccent,
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.accountPurgeRunningHint,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.permissionsSecondary,
-                          fontSize: 14,
+                        const SizedBox(height: 24),
+                        Text(
+                          l10n.accountPurgeRunning,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.permissionsHeader,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                    ] else ...[
-                      const Icon(
-                        Icons.shield_outlined,
-                        size: 48,
-                        color: AppColors.permissionsErrorIcon,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        _view == _View.needsLogin
-                            ? l10n.accountPurgeNeedsLogin
-                            : l10n.accountPurgeFailed,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.permissionsHeader,
-                          fontSize: 15,
-                          height: 1.4,
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.accountPurgeRunningHint,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.permissionsSecondary,
+                            fontSize: 14,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                      _button(
-                        key: const Key('purge-primary'),
-                        label: _view == _View.needsLogin
-                            ? l10n.accountPurgeLoginButton
-                            : l10n.accountPurgeRetry,
-                        color: AppColors.permissionsErrorIcon,
-                        textColor: AppColors.surface,
-                        onTap: _view == _View.needsLogin ? _loginAgain : _run,
-                      ),
-                      const SizedBox(height: 10),
-                      _button(
-                        key: const Key('purge-cancel'),
-                        label: l10n.accountDeleteCancel,
-                        color: AppColors.permissionsChipFill,
-                        textColor: AppColors.permissionsHeader,
-                        onTap: _cancelDeletion,
-                      ),
+                      ] else if (_view == _View.loginRemains) ...[
+                        Text(
+                          l10n.accountPurgeLoginRemains,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.permissionsHeader,
+                            fontSize: 15,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        _button(
+                          key: const Key('purge-close'),
+                          label: MaterialLocalizations.of(context)
+                              .okButtonLabel,
+                          color: AppColors.permissionsChipFill,
+                          textColor: AppColors.permissionsHeader,
+                          onTap: _goToStart,
+                        ),
+                      ] else ...[
+                        const Icon(
+                          Icons.shield_outlined,
+                          size: 48,
+                          color: AppColors.permissionsErrorIcon,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _view == _View.needsLogin
+                              ? l10n.accountPurgeNeedsLogin
+                              : l10n.accountPurgeFailed,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.permissionsHeader,
+                            fontSize: 15,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        _button(
+                          key: const Key('purge-primary'),
+                          label: _view == _View.needsLogin
+                              ? l10n.accountPurgeLoginButton
+                              : l10n.accountPurgeRetry,
+                          color: AppColors.permissionsErrorIcon,
+                          textColor: AppColors.surface,
+                          onTap: _view == _View.needsLogin ? _loginAgain : _run,
+                        ),
+                        const SizedBox(height: 10),
+                        _button(
+                          key: const Key('purge-cancel'),
+                          label: l10n.accountDeleteCancel,
+                          color: AppColors.permissionsChipFill,
+                          textColor: AppColors.permissionsHeader,
+                          onTap: _cancelDeletion,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -6262,4 +6262,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifChannelDoseDesc => 'تذكيرات الأدوية المجدولة';
+
+  @override
+  String get accountPurgeLoginRemains =>
+      'تم حذف بياناتك وتسجيل خروجك، لكن تعذّر حذف بيانات الدخول (البريد الإلكتروني وكلمة المرور). يرجى التواصل مع الدعم لإزالتها.';
 }

@@ -6284,4 +6284,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifChannelDoseDesc => 'Scheduled medication reminders';
+
+  @override
+  String get accountPurgeLoginRemains =>
+      'Your data was deleted and you are signed out, but your sign-in (e-mail and password) could not be removed. Please contact support to remove it.';
 }

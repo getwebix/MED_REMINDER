@@ -10765,6 +10765,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scheduled medication reminders'**
   String get notifChannelDoseDesc;
+
+  /// No description provided for @accountPurgeLoginRemains.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was deleted and you are signed out, but your sign-in (e-mail and password) could not be removed. Please contact support to remove it.'**
+  String get accountPurgeLoginRemains;
 }
 
 class _AppLocalizationsDelegate

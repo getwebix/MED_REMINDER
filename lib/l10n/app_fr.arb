@@ -1811,5 +1811,6 @@
   "notifActionSkip": "Ignorer",
   "notifActionSnooze": "Reporter",
   "notifChannelDose": "Rappels de prise",
-  "notifChannelDoseDesc": "Rappels de médicaments programmés"
+  "notifChannelDoseDesc": "Rappels de médicaments programmés",
+  "accountPurgeLoginRemains": "Vos données ont été supprimées et vous êtes déconnecté, mais votre identifiant (e-mail et mot de passe) n’a pas pu être retiré. Contactez l’assistance pour le supprimer."
 }

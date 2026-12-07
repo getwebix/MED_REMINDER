@@ -6358,4 +6358,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notifChannelDoseDesc => 'Rappels de médicaments programmés';
+
+  @override
+  String get accountPurgeLoginRemains =>
+      'Vos données ont été supprimées et vous êtes déconnecté, mais votre identifiant (e-mail et mot de passe) n’a pas pu être retiré. Contactez l’assistance pour le supprimer.';
 }

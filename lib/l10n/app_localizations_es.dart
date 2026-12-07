@@ -6337,4 +6337,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get notifChannelDoseDesc =>
       'Recordatorios programados de medicamentos';
+
+  @override
+  String get accountPurgeLoginRemains =>
+      'Tus datos se eliminaron y se cerró la sesión, pero no se pudo quitar tu acceso (correo y contraseña). Contacta con soporte para eliminarlo.';
 }

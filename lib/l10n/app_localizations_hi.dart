@@ -6272,4 +6272,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifChannelDoseDesc => 'तय दवा रिमाइंडर';
+
+  @override
+  String get accountPurgeLoginRemains =>
+      'आपका डेटा हटा दिया गया है और आप साइन आउट हो गए हैं, पर आपका साइन-इन (ईमेल और पासवर्ड) हटाया नहीं जा सका। इसे हटवाने के लिए सहायता से संपर्क करें।';
 }

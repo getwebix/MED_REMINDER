@@ -3094,5 +3094,6 @@
   "notifActionSkip": "Skip",
   "notifActionSnooze": "Snooze",
   "notifChannelDose": "Dose reminders",
-  "notifChannelDoseDesc": "Scheduled medication reminders"
+  "notifChannelDoseDesc": "Scheduled medication reminders",
+  "accountPurgeLoginRemains": "Your data was deleted and you are signed out, but your sign-in (e-mail and password) could not be removed. Please contact support to remove it."
 }

@@ -29,6 +29,23 @@ class LocalProfileRepository implements ProfileRepository {
   static const String _imagePathKey = 'profile.imagePath';
   static const String _selectedMemberIdKey = 'profile.selectedMemberId';
 
+  /// Removes the saved selection, so the next account does not start with it.
+  static Future<void> forgetSelection() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      for (final key in [
+        _memberIdKey,
+        _displayNameKey,
+        _imagePathKey,
+        _selectedMemberIdKey,
+      ]) {
+        await preferences.remove(key);
+      }
+    } catch (_) {
+      // Sign-in replaces the selection anyway.
+    }
+  }
+
   // ============================================================
   // LOAD SELECTED PROFILE
   // ============================================================

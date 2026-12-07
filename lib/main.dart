@@ -27,7 +27,7 @@ import 'config/remote_config_service.dart';
 // EXISTING CONTROLLERS
 // ──────────────────────────────────────────────────────────────
 import 'core/safe_log.dart';
-import 'core/services/community_session.dart';
+import 'core/services/account_session.dart';
 import 'core/services/app_check_setup.dart';
 import 'core/services/app_guards.dart';
 import 'core/accessibility/accessibility_controller.dart';
@@ -255,11 +255,12 @@ Future<void> main() async {
   String? lastUid = FirebaseAuth.instance.currentUser?.uid;
   FirebaseAuth.instance.authStateChanges().listen((user) {
     AppLockService.instance.handleAuthChanged(user != null);
-    // Another account (or none): the community profile and block list of the
-    // previous one are forgotten.
+    // The account left or changed: forget what belonged to it. Signing in
+    // from signed out is left alone (the sign-in is choosing its profile).
     if (user?.uid != lastUid) {
+      final previous = lastUid;
       lastUid = user?.uid;
-      CommunitySession.clear();
+      if (previous != null) unawaited(AccountSession.forget());
     }
   });
 

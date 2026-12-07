@@ -1811,5 +1811,6 @@
   "notifActionSkip": "Omitir",
   "notifActionSnooze": "Posponer",
   "notifChannelDose": "Recordatorios de dosis",
-  "notifChannelDoseDesc": "Recordatorios programados de medicamentos"
+  "notifChannelDoseDesc": "Recordatorios programados de medicamentos",
+  "accountPurgeLoginRemains": "Tus datos se eliminaron y se cerró la sesión, pero no se pudo quitar tu acceso (correo y contraseña). Contacta con soporte para eliminarlo."
 }

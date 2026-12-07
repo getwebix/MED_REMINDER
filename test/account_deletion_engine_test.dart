@@ -5,6 +5,11 @@ import 'package:med_remind_app/core/account_deletion_engine.dart';
 /// [pageSize] children of a collection path. Records the delete order and can
 /// fail on demand.
 class FakeStore implements PurgeStore {
+  List<String> invites = [];
+
+  @override
+  Future<List<String>> inviteCodes(String uid) async => invites;
+
   FakeStore(
     Iterable<String> docs, {
     this.owned = const [],
@@ -274,7 +279,10 @@ void main() {
       expect(summary.leftProfiles, 1);
       expect(store.docs, contains('profiles/pShared'));
       expect(store.docs, contains('profiles/pShared/doses/q'));
-      expect(store.deleteOrder.where((d) => d.contains('pShared')), isEmpty);
+      // Only this user's own join record goes.
+      expect(store.deleteOrder.where((d) => d.contains('pShared')), [
+        'profiles/pShared/inviteClaims/u1',
+      ]);
     },
   );
 
@@ -287,5 +295,12 @@ void main() {
     );
     expect(store.deleteOrder, isEmpty);
     expect(store.docs, contains('users/u1'));
+  });
+
+  test('the invitations this user made are removed', () async {
+    final store = FakeStore([...data, 'invites/ABC'], owned: ['p1'])
+      ..invites = ['ABC'];
+    await AccountDeletionEngine(store).purge('u1');
+    expect(store.docs, isNot(contains('invites/ABC')));
   });
 }
