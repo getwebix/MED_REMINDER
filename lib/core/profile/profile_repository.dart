@@ -1,5 +1,6 @@
 /// What the app keeps on the phone about the selected profile. The only
 /// implementation is `LocalProfileRepository`.
+library;
 
 class StoredProfile {
   const StoredProfile({

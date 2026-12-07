@@ -235,13 +235,16 @@ class DoseRepository {
   }
 
   /// How much one taken dose changes the stock, or null when it cannot be
-  /// counted: no stock entered, no dose amount, or a part of a unit.
+  /// counted: no stock entered or left, no dose amount, or a part of a unit.
+  /// Never more than what is left, so the count cannot go below zero.
   static int? stockDelta({num? quantityOnHand, num? doseAmount}) {
     if (quantityOnHand == null || doseAmount == null || doseAmount <= 0) {
       return null;
     }
     if (doseAmount != doseAmount.roundToDouble()) return null;
-    return -doseAmount.toInt();
+    if (quantityOnHand <= 0) return null;
+    final take = doseAmount.toInt();
+    return -(take < quantityOnHand ? take : quantityOnHand.toInt());
   }
 
   Future<void> _takeFromStock(String profileId, String doseId) async {

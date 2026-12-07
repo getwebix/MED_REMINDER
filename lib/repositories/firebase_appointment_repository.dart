@@ -50,12 +50,12 @@ class FirebaseAppointmentRepository {
         DoctorFirestore.toModelMap(d.data() ?? {}, fallback: DateTime.now()),
       );
 
-  /// Saves a new appointment (it must be in the future) and returns it with
-  /// its id. The id is needed to schedule reminders.
   /// A fresh id, made on the phone (no network). Pass it to [add] so a screen
   /// knows the id even when the save is still waiting for the connection.
   String newId(String memberId) => _col(memberId).doc().id;
 
+  /// Saves a new appointment (it must be in the future) and returns it with
+  /// its id. The id is needed to schedule reminders.
   Future<Appointment> add(String memberId, Appointment a, {String? id}) async {
     DoctorFirestore.requireUid();
     _validate(a, requireFuture: true);

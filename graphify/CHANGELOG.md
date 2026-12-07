@@ -985,3 +985,15 @@ Community was already translated, tested at logic level and covered by server ru
 - Developer notes in the profile files rewritten in English.
 - Full suite passes. No new tests (these paths need a server) and not run on the emulator.
 - Open: a dependent profile created on a very slow connection can be created twice if retried.
+
+## Data layer - step 13c: health records (2026-12-07)
+
+- Pharmacy: the save and the primary choice are one write. Before, a save waiting
+  for the connection could lose the choice or leave two primary pharmacies.
+- Stock: a taken dose takes at most what is left, so the count does not go below zero.
+- Removed unused methods (allergy create/update/delete, pharmacy get/delete, open
+  doctor notes list, linked medicine count) and fixed misplaced doc comments.
+- Tests: 3,595 pass, 2 skipped. Not checked on the emulator (13e).
+- Open: after a plan ends, deleting a doctor who has appointments is refused by the
+  rules; a caregiver sees "remove allergy" although only the owner may; a vital
+  saved offline gets its daily summary only if the app stays open until it syncs.

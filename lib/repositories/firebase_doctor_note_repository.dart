@@ -44,10 +44,10 @@ class FirebaseDoctorNoteRepository {
         DoctorFirestore.toModelMap(d.data() ?? {}, fallback: DateTime.now()),
       );
 
-  /// Adds an open note and returns it with its id.
   /// A fresh id, made on the phone (no network). See the appointment repo.
   String newId(String memberId) => _col(memberId).doc().id;
 
+  /// Adds an open note and returns it with its id.
   Future<DoctorNote> add(
     String memberId,
     String body, {
@@ -88,10 +88,6 @@ class FirebaseDoctorNoteRepository {
       throw AppException.fromFirebaseException(e);
     }
   }
-
-  /// Notes still to ask the doctor (`doneAt == null`).
-  Future<List<DoctorNote>> listOpen(String memberId) async =>
-      (await list(memberId)).where((n) => n.isOpen).toList();
 
   /// How many notes are still open (`doneAt == null`): one server-side
   /// count() query, no documents downloaded.

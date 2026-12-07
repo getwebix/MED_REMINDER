@@ -50,10 +50,10 @@ class FirebasePrescriberRepository {
         DoctorFirestore.toModelMap(d.data() ?? {}, fallback: DateTime.now()),
       );
 
-  /// Saves a doctor and returns it with its id.
   /// A fresh id, made on the phone (no network). See the appointment repo.
   String newId(String memberId) => _col(memberId).doc().id;
 
+  /// Saves a doctor and returns it with its id.
   Future<Prescriber> add(String memberId, Prescriber p, {String? id}) async {
     DoctorFirestore.requireUid();
     _validate(p);
@@ -139,22 +139,6 @@ class FirebasePrescriberRepository {
           }),
       ];
       await DoctorFirestore.commitInChunks(_db, ops);
-    } on FirebaseException catch (e) {
-      throw AppException.fromFirebaseException(e);
-    }
-  }
-
-  /// Number of ACTIVE medications that name this doctor (server-side
-  /// count() query: one read, no documents downloaded).
-  Future<int> linkedMedicationCount(String memberId, String id) async {
-    try {
-      final agg = await DoctorFirestore.profile(_db, memberId)
-          .collection('medications')
-          .where('prescriberId', isEqualTo: id)
-          .where('status', isEqualTo: 'active')
-          .count()
-          .get();
-      return agg.count ?? 0;
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
     }

@@ -57,24 +57,26 @@ class FirebasePharmacySource implements PharmacySource {
   @override
   Future<void> save(String profileId, AddEditPharmacyResult result) async {
     final id = result.pharmacyId;
+    final existing = await _repository.getPharmacies(profileId);
 
     if (id != null) {
-      await _repository.updatePharmacy(profileId, id, {
-        'name': result.name,
-        'phone': result.phone,
-        'address': result.address,
-        'linkedMedicationIds': result.linkedMedicationIds,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-      // Only one pharmacy is primary: choosing this one clears the others.
-      if (result.isPrimary) {
-        await _repository.setPrimaryPharmacy(profileId, id, '');
-      }
+      await _repository.updatePharmacy(
+        profileId,
+        id,
+        {
+          'name': result.name,
+          'phone': result.phone,
+          'address': result.address,
+          'linkedMedicationIds': result.linkedMedicationIds,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        existing: existing,
+        makePrimary: result.isPrimary,
+      );
       return;
     }
 
-    final existing = await _repository.getPharmacies(profileId);
-    final newId = await _repository.createPharmacy(
+    await _repository.createPharmacy(
       profileId,
       Pharmacy(
         id: '',
@@ -82,13 +84,12 @@ class FirebasePharmacySource implements PharmacySource {
         name: result.name,
         phone: result.phone,
         address: result.address,
-        // The first pharmacy is always the primary one.
-        isPrimary: existing.isEmpty,
+        isPrimary: false,
         linkedMedicationIds: result.linkedMedicationIds,
       ),
+      existing: existing,
+      // The first pharmacy is always the primary one.
+      makePrimary: existing.isEmpty || result.isPrimary,
     );
-    if (existing.isNotEmpty && result.isPrimary) {
-      await _repository.setPrimaryPharmacy(profileId, newId, '');
-    }
   }
 }

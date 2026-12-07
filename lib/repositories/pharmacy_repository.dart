@@ -1,13 +1,5 @@
-/// ============================================================
-/// PHARMACY REPOSITORY
-/// ============================================================
-///
-/// CRUD for pharmacies stored under:
-///   profiles/{memberId}/pharmacies/{pharmacyId}
-///
-/// Fields: name, phone, address, isPrimary,
-///         linkedMedicationIds, openingHours (list of maps)
-/// ============================================================
+/// The pharmacies of a profile: profiles/{memberId}/pharmacies/{pharmacyId}.
+library;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -132,10 +124,6 @@ class Pharmacy {
   }
 }
 
-/// ============================================================
-/// PHARMACY REPOSITORY IMPLEMENTATION
-/// ============================================================
-
 class PharmacyRepository {
   PharmacyRepository._();
   static final PharmacyRepository instance = PharmacyRepository._();
@@ -162,54 +150,71 @@ class PharmacyRepository {
         .toList();
   }
 
-  /// One-time fetch of a single pharmacy.
-  Future<Pharmacy?> getPharmacy(String memberId, String pharmacyId) async {
-    final doc = await _pharmaciesRef(memberId).doc(pharmacyId).get();
-    if (!doc.exists) return null;
-    return Pharmacy.fromMap(doc.id, doc.data()!);
+  /// Which `isPrimary` flags have to change so that only [chosenId] is the
+  /// primary one. [chosenId] itself is always included.
+  static Map<String, bool> primaryChanges(
+    List<Pharmacy> existing,
+    String chosenId,
+  ) => {
+    for (final p in existing)
+      if (p.isPrimary && p.id != chosenId) p.id: false,
+    chosenId: true,
+  };
+
+  /// Adds a pharmacy and returns its id. With [makePrimary] the others stop
+  /// being primary in the same write, so a save that waits for the connection
+  /// cannot leave two primaries or lose the choice.
+  Future<String> createPharmacy(
+    String memberId,
+    Pharmacy pharmacy, {
+    List<Pharmacy> existing = const [],
+    bool makePrimary = false,
+  }) async {
+    final ref = _pharmaciesRef(memberId).doc();
+    final batch = _firestore.batch();
+    batch.set(
+      ref,
+      pharmacy
+          .copyWith(
+            memberId: memberId,
+            isPrimary: makePrimary || pharmacy.isPrimary,
+          )
+          .toMap(),
+    );
+    if (makePrimary) {
+      for (final change in primaryChanges(existing, ref.id).entries) {
+        if (change.key == ref.id) continue;
+        batch.update(_pharmaciesRef(memberId).doc(change.key), {
+          'isPrimary': change.value,
+        });
+      }
+    }
+    await batch.commit();
+    return ref.id;
   }
 
-  /// Create a new pharmacy for a member.
-  /// Returns the new pharmacy's document ID.
-  Future<String> createPharmacy(String memberId, Pharmacy pharmacy) async {
-    // Ensure memberId matches
-    final pharmacyWithMember = pharmacy.copyWith(memberId: memberId);
-    final data = pharmacyWithMember.toMap();
-    final docRef = await _pharmaciesRef(memberId).add(data);
-    return docRef.id;
-  }
-
-  /// Update an existing pharmacy.
+  /// Changes a pharmacy; with [makePrimary], in the same write, it becomes the
+  /// only primary one.
   Future<void> updatePharmacy(
     String memberId,
     String pharmacyId,
-    Map<String, dynamic> data,
-  ) async {
-    await _pharmaciesRef(memberId).doc(pharmacyId).update(data);
-  }
-
-  /// Delete a pharmacy (hard delete — Firestore).
-  Future<void> deletePharmacy(String memberId, String pharmacyId) async {
-    await _pharmaciesRef(memberId).doc(pharmacyId).delete();
-  }
-
-  /// Set a pharmacy as primary (update isPrimary flag on all, then set this one).
-  Future<void> setPrimaryPharmacy(
-    String memberId,
-    String pharmacyId,
-    String previousPrimaryId,
-  ) async {
-    // Reset all to non-primary
-    final pharmacies = await getPharmacies(memberId);
+    Map<String, dynamic> data, {
+    List<Pharmacy> existing = const [],
+    bool makePrimary = false,
+  }) async {
     final batch = _firestore.batch();
-
-    for (final ph in pharmacies) {
-      batch.update(_pharmaciesRef(memberId).doc(ph.id), {'isPrimary': false});
+    batch.update(_pharmaciesRef(memberId).doc(pharmacyId), {
+      ...data,
+      if (makePrimary) 'isPrimary': true,
+    });
+    if (makePrimary) {
+      for (final change in primaryChanges(existing, pharmacyId).entries) {
+        if (change.key == pharmacyId) continue;
+        batch.update(_pharmaciesRef(memberId).doc(change.key), {
+          'isPrimary': change.value,
+        });
+      }
     }
-
-    // Set the selected one as primary
-    batch.update(_pharmaciesRef(memberId).doc(pharmacyId), {'isPrimary': true});
-
     await batch.commit();
   }
 }

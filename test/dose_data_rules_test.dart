@@ -7,6 +7,9 @@ import 'package:med_remind_app/repositories/medication_repository.dart';
 void main() {
   test('stock changes only when it can be counted', () {
     expect(DoseRepository.stockDelta(quantityOnHand: 30, doseAmount: 2), -2);
+    // Only what is left is taken; the count never goes below zero.
+    expect(DoseRepository.stockDelta(quantityOnHand: 1, doseAmount: 2), -1);
+    expect(DoseRepository.stockDelta(quantityOnHand: 0, doseAmount: 1), isNull);
     // No stock entered: nothing to count down from.
     expect(DoseRepository.stockDelta(doseAmount: 1), isNull);
     expect(DoseRepository.stockDelta(quantityOnHand: 30), isNull);
