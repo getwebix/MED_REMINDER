@@ -3788,21 +3788,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiConsentIntro =>
-      'يجيب المساعد عن أسئلة عامة حول أدويتك. ولذلك يتم إرسال أسئلتك وملخص صغير لمعلومات أدويتك إلى خدمة ذكاء اصطناعي عند المحادثة.';
+      'يعرض المساعد إرشادات آمنة ومعلومات من النشرات الدوائية الرسمية لأدويتك. الإجابات المكتوبة بالذكاء الاصطناعي غير متاحة بعد، لذلك لا يُرسل أي شيء إلى خدمة ذكاء اصطناعي.';
 
   @override
-  String get aiConsentSentTitle => 'ما الذي تتم مشاركته';
+  String get aiConsentSentTitle => 'ما يتم حفظه ومشاركته';
 
   @override
   String get aiConsentSentBody =>
-      'أدويتك الحالية ومواعيدها، والتزامك بالجرعات خلال آخر 30 يومًا، وحساسيتك، والسؤال الذي تكتبه.';
+      'تُحفظ محادثاتك في حسابك في MedRemind إلى أن تحذفها. للبحث عن نشرة دواء، يُرسل اسم الدواء إلى خدمة النشرات العامة التابعة لإدارة الغذاء والدواء الأمريكية (openFDA).';
 
   @override
-  String get aiConsentNeverTitle => 'ما الذي لا تتم مشاركته أبدًا';
+  String get aiConsentNeverTitle => 'ما لا يُرسل مع البحث';
 
   @override
   String get aiConsentNeverBody =>
-      'اسمك أو تاريخ ميلادك أو بريدك الإلكتروني أو رقم هاتفك أو أي بيانات اتصال أخرى.';
+      'اسمك أو تاريخ ميلادك أو بريدك أو رقم هاتفك أو أي تفاصيل أخرى عنك.';
 
   @override
   String get aiConsentLimits =>
@@ -3822,7 +3822,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiSettingTitle => 'مساعد الذكاء الاصطناعي';
 
   @override
-  String get aiSettingSubtitle => 'السماح للمساعد باستخدام ملخص لأدويتك';
+  String get aiSettingSubtitle => 'استخدام المساعد وحفظ محادثاته في حسابك';
 
   @override
   String get aiSettingWithdrawn => 'تم إيقاف مساعد الذكاء الاصطناعي';
@@ -3845,10 +3845,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiDisclaimer => 'معلومات عامة فقط وليست نصيحة طبية.';
-
-  @override
-  String get aiConsentFdaNote =>
-      'لعرض معلومات رسمية من نشرات الأدوية، يتم البحث عن أسماء أدويتك في خدمة نشرات الأدوية العامة التابعة لإدارة الغذاء والدواء الأمريكية (openFDA). لا يتم إرسال أي شيء عنك إلى هناك.';
 
   @override
   String get aiChatTitle => 'مساعد الذكاء الاصطناعي';
@@ -6214,4 +6210,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get appBlockedStillBlocked =>
       'لم يتغير شيء بعد. يرجى المحاولة لاحقًا.';
+
+  @override
+  String get aiConsentLater =>
+      'إذا أضيفت إجابات مكتوبة بالذكاء الاصطناعي لاحقًا، فسنطلب موافقتك مرة أخرى أولًا.';
 }

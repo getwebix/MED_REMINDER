@@ -3848,21 +3848,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiConsentIntro =>
-      'El asistente responde preguntas generales sobre tus medicamentos. Para ello, tus preguntas y un pequeño resumen de la información de tus medicamentos se envían a un servicio de IA cuando chateas.';
+      'El asistente muestra orientación segura y datos de las etiquetas oficiales de tus medicamentos. Las respuestas escritas por IA aún no están disponibles, así que no se envía nada a ningún servicio de IA.';
 
   @override
-  String get aiConsentSentTitle => 'Qué se comparte';
+  String get aiConsentSentTitle => 'Qué se guarda y se comparte';
 
   @override
   String get aiConsentSentBody =>
-      'Tus medicamentos activos y sus horarios, tu adherencia de los últimos 30 días, tus alergias y la pregunta que escribes.';
+      'Tus chats se guardan en tu cuenta de MedRemind hasta que los elimines. Para buscar una etiqueta, el nombre del medicamento se envía al servicio público de etiquetas de la FDA (openFDA).';
 
   @override
-  String get aiConsentNeverTitle => 'Qué nunca se comparte';
+  String get aiConsentNeverTitle => 'Qué no se envía en la búsqueda';
 
   @override
   String get aiConsentNeverBody =>
-      'Tu nombre, fecha de nacimiento, correo, teléfono ni ningún otro dato de contacto.';
+      'Tu nombre, fecha de nacimiento, correo, teléfono ni ningún otro dato sobre ti.';
 
   @override
   String get aiConsentLimits =>
@@ -3883,7 +3883,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiSettingSubtitle =>
-      'Permitir que el asistente use un resumen de tus medicamentos';
+      'Usar el asistente y guardar sus chats en tu cuenta';
 
   @override
   String get aiSettingWithdrawn => 'El asistente de IA está desactivado';
@@ -3906,10 +3906,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiDisclaimer => 'Solo información general, no es consejo médico.';
-
-  @override
-  String get aiConsentFdaNote =>
-      'Para mostrar datos oficiales de las etiquetas de los medicamentos, los nombres de tus medicamentos se consultan en el servicio público de etiquetas de la FDA (openFDA). No se envía nada sobre ti.';
 
   @override
   String get aiChatTitle => 'Asistente de IA';
@@ -6287,4 +6283,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get appBlockedStillBlocked =>
       'Todavía no ha cambiado nada. Inténtalo más tarde.';
+
+  @override
+  String get aiConsentLater =>
+      'Si más adelante se añaden respuestas escritas por IA, antes te volveremos a preguntar.';
 }

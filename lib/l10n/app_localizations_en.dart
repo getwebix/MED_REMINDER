@@ -3816,21 +3816,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiConsentIntro =>
-      'The assistant answers general questions about your medicines. To do that, your questions and a small summary of your medicine information are sent to an AI service when you chat.';
+      'The assistant shows safe guidance and official drug label facts about your medicines. AI-written answers are not available yet, so nothing is sent to an AI service.';
 
   @override
-  String get aiConsentSentTitle => 'What is shared';
+  String get aiConsentSentTitle => 'What is saved and shared';
 
   @override
   String get aiConsentSentBody =>
-      'Your active medicines and their schedules, your adherence over the last 30 days, your allergies, and the question you type.';
+      'Your chats are saved in your MedRemind account until you delete them. To look up a drug label, the name of your medicine is sent to the public FDA label service (openFDA).';
 
   @override
-  String get aiConsentNeverTitle => 'What is never shared';
+  String get aiConsentNeverTitle => 'What is not sent with a lookup';
 
   @override
   String get aiConsentNeverBody =>
-      'Your name, date of birth, email, phone number or any other contact details.';
+      'Your name, date of birth, email, phone number or any other details about you.';
 
   @override
   String get aiConsentLimits =>
@@ -3851,7 +3851,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSettingSubtitle =>
-      'Allow the assistant to use a summary of your medicines';
+      'Use the assistant and save its chats in your account';
 
   @override
   String get aiSettingWithdrawn => 'AI assistant is turned off';
@@ -3874,10 +3874,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiDisclaimer => 'General information only, not medical advice.';
-
-  @override
-  String get aiConsentFdaNote =>
-      'To show official drug label facts, the names of your medicines are looked up on the public FDA label service (openFDA). Nothing about you is sent there.';
 
   @override
   String get aiChatTitle => 'AI assistant';
@@ -6236,4 +6232,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appBlockedStillBlocked =>
       'Nothing has changed yet. Please try again later.';
+
+  @override
+  String get aiConsentLater =>
+      'If AI-written answers are added later, we will ask you again first.';
 }

@@ -891,3 +891,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Removed 19 unused `alert*` / `perm*` translation keys; no untranslated messages are reported now. Full suite passes.
 - Seen, not changed: Terms and Privacy still show "not available yet" until real addresses are set.
 - Not checked on device: resend e-mail, opening the reset link, update/maintenance screens, offline, other languages.
+
+## AI assistant - step 11a: consent and entry (2026-12-07)
+- The consent screen said questions and a medicine summary are sent to an AI service; none exists. It now states only what happens (chats saved in the account, medicine name sent to openFDA) and promises to ask again before AI answers are added (`AiConsentController.askAgainBefore`). Settings subtitle updated.
+- A second tap while consent is being checked no longer opens the assistant twice.
+- The consent screen scrolls as one page (buttons follow the text), checked in 5 languages at 320/390/768 and large text.
+- `ai_assistant_enabled` is deliberately not wired: there is no AI backend to switch off; noted on `AiChatBackend` for when one is added.
+- Full suite passes. Not checked on the emulator (11e).

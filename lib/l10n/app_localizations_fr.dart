@@ -3858,21 +3858,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiConsentIntro =>
-      'L’assistant répond aux questions générales sur vos médicaments. Pour cela, vos questions et un petit résumé de vos informations de médicaments sont envoyés à un service d’IA lorsque vous discutez.';
+      'L’assistant affiche des conseils de prudence et les informations des notices officielles de vos médicaments. Les réponses rédigées par IA ne sont pas encore disponibles : rien n’est donc envoyé à un service d’IA.';
 
   @override
-  String get aiConsentSentTitle => 'Ce qui est partagé';
+  String get aiConsentSentTitle => 'Ce qui est enregistré et partagé';
 
   @override
   String get aiConsentSentBody =>
-      'Vos médicaments actifs et leurs horaires, votre observance des 30 derniers jours, vos allergies et la question que vous saisissez.';
+      'Vos conversations sont enregistrées dans votre compte MedRemind jusqu’à ce que vous les supprimiez. Pour consulter une notice, le nom du médicament est envoyé au service public de notices de la FDA (openFDA).';
 
   @override
-  String get aiConsentNeverTitle => 'Ce qui n’est jamais partagé';
+  String get aiConsentNeverTitle => 'Ce qui n’est pas envoyé avec la recherche';
 
   @override
   String get aiConsentNeverBody =>
-      'Votre nom, date de naissance, e-mail, numéro de téléphone ou toute autre coordonnée.';
+      'Votre nom, date de naissance, e-mail, numéro de téléphone ou toute autre information sur vous.';
 
   @override
   String get aiConsentLimits =>
@@ -3893,7 +3893,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiSettingSubtitle =>
-      'Autoriser l’assistant à utiliser un résumé de vos médicaments';
+      'Utiliser l’assistant et enregistrer ses conversations dans votre compte';
 
   @override
   String get aiSettingWithdrawn => 'L’assistant IA est désactivé';
@@ -3917,10 +3917,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aiDisclaimer =>
       'Informations générales uniquement, pas un avis médical.';
-
-  @override
-  String get aiConsentFdaNote =>
-      'Pour afficher les informations officielles des notices, les noms de vos médicaments sont recherchés sur le service public d’étiquettes de la FDA (openFDA). Rien à votre sujet n’y est envoyé.';
 
   @override
   String get aiChatTitle => 'Assistant IA';
@@ -6310,4 +6306,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appBlockedStillBlocked =>
       'Rien n’a encore changé. Réessayez plus tard.';
+
+  @override
+  String get aiConsentLater =>
+      'Si des réponses rédigées par IA sont ajoutées plus tard, nous vous redemanderons d’abord votre accord.';
 }

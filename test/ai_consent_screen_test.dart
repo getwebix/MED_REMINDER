@@ -68,8 +68,9 @@ void main() {
       app(AiConsentScreen(controller: AiConsentController(FakeStore()))),
     );
     expect(find.text('Before you use the AI assistant'), findsOneWidget);
-    expect(find.text('What is shared'), findsOneWidget);
-    expect(find.text('What is never shared'), findsOneWidget);
+    expect(find.text('What is saved and shared'), findsOneWidget);
+    expect(find.text('What is not sent with a lookup'), findsOneWidget);
+    expect(find.textContaining('nothing is sent to an AI service'), findsOne);
     expect(find.byKey(const Key('ai-consent-agree')), findsOneWidget);
     expect(find.byKey(const Key('ai-consent-not-now')), findsOneWidget);
   });
@@ -92,6 +93,7 @@ void main() {
     await t.pumpWidget(app(Launcher(c)));
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('ai-consent-agree')));
     await t.tap(find.byKey(const Key('ai-consent-agree')));
     await t.pumpAndSettle();
     expect(store.at, isNotNull);
@@ -104,6 +106,7 @@ void main() {
     await t.pumpWidget(app(Launcher(c)));
     await t.tap(find.text('open'));
     await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('ai-consent-not-now')));
     await t.tap(find.byKey(const Key('ai-consent-not-now')));
     await t.pumpAndSettle();
     expect(store.at, isNull);
@@ -141,6 +144,7 @@ void main() {
       await t.pumpWidget(app(Launcher(c)));
       await t.tap(find.text('open'));
       await t.pumpAndSettle();
+      await t.ensureVisible(find.byKey(const Key('ai-consent-agree')));
       await t.tap(find.byKey(const Key('ai-consent-agree')));
       await t.pumpAndSettle();
       expect(
@@ -153,4 +157,54 @@ void main() {
       expect(find.text('Before you use the AI assistant'), findsOneWidget);
     },
   );
+
+  testWidgets('tapping twice during the check opens one screen', (t) async {
+    final store = FakeStore()..at = DateTime(2026, 11, 1);
+    await t.pumpWidget(app(Launcher(AiConsentController(store))));
+    await t.tap(find.text('open'));
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    t.state<NavigatorState>(find.byType(Navigator)).pop();
+    await t.pumpAndSettle();
+    expect(find.text('CHAT OPEN'), findsNothing);
+  });
+
+  test('consent older than a change of terms is asked again', () async {
+    final store = FakeStore()..at = DateTime(2026, 11, 1);
+    final c = AiConsentController(store, askAgainBefore: DateTime(2027));
+    expect(await c.ensure(), isFalse);
+    store.at = DateTime(2027, 2);
+    expect(await c.ensure(), isTrue);
+  });
+
+  for (final code in ['en', 'es', 'fr', 'ar', 'hi']) {
+    for (final (width, scale) in [
+      (320.0, 1.0),
+      (390.0, 1.0),
+      (768.0, 1.0),
+      (320.0, 2.0),
+    ]) {
+      testWidgets('$code $width x$scale: no overflow', (t) async {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = Size(width, 640);
+        addTearDown(t.view.reset);
+        await t.pumpWidget(
+          MaterialApp(
+            locale: Locale(code),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!,
+            ),
+            home: AiConsentScreen(controller: AiConsentController(FakeStore())),
+          ),
+        );
+        await t.pumpAndSettle();
+        await t.ensureVisible(find.byKey(const Key('ai-consent-not-now')));
+        expect(t.takeException(), isNull);
+      });
+    }
+  }
 }

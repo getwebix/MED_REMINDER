@@ -30,9 +30,14 @@ abstract class AiConsentStore {
 }
 
 class AiConsentController {
-  AiConsentController(this._store);
+  AiConsentController(this._store, {this.askAgainBefore});
 
   final AiConsentStore _store;
+
+  /// Consent given before this moment no longer counts. The consent screen
+  /// promises to ask again before AI-written answers are added: set this to
+  /// the release date of that change (and rewrite the screen's text).
+  final DateTime? askAgainBefore;
 
   final ValueNotifier<AiConsentStatus> status = ValueNotifier(
     AiConsentStatus.unknown,
@@ -45,7 +50,8 @@ class AiConsentController {
   Future<AiConsentStatus> refresh() async {
     try {
       final at = await _store.read();
-      status.value = at == null
+      final since = askAgainBefore;
+      status.value = at == null || (since != null && at.isBefore(since))
           ? AiConsentStatus.notGiven
           : AiConsentStatus.given;
     } catch (e) {

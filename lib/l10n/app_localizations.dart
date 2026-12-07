@@ -6575,31 +6575,31 @@ abstract class AppLocalizations {
   /// No description provided for @aiConsentIntro.
   ///
   /// In en, this message translates to:
-  /// **'The assistant answers general questions about your medicines. To do that, your questions and a small summary of your medicine information are sent to an AI service when you chat.'**
+  /// **'The assistant shows safe guidance and official drug label facts about your medicines. AI-written answers are not available yet, so nothing is sent to an AI service.'**
   String get aiConsentIntro;
 
   /// No description provided for @aiConsentSentTitle.
   ///
   /// In en, this message translates to:
-  /// **'What is shared'**
+  /// **'What is saved and shared'**
   String get aiConsentSentTitle;
 
   /// No description provided for @aiConsentSentBody.
   ///
   /// In en, this message translates to:
-  /// **'Your active medicines and their schedules, your adherence over the last 30 days, your allergies, and the question you type.'**
+  /// **'Your chats are saved in your MedRemind account until you delete them. To look up a drug label, the name of your medicine is sent to the public FDA label service (openFDA).'**
   String get aiConsentSentBody;
 
   /// No description provided for @aiConsentNeverTitle.
   ///
   /// In en, this message translates to:
-  /// **'What is never shared'**
+  /// **'What is not sent with a lookup'**
   String get aiConsentNeverTitle;
 
   /// No description provided for @aiConsentNeverBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, date of birth, email, phone number or any other contact details.'**
+  /// **'Your name, date of birth, email, phone number or any other details about you.'**
   String get aiConsentNeverBody;
 
   /// No description provided for @aiConsentLimits.
@@ -6635,7 +6635,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSettingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow the assistant to use a summary of your medicines'**
+  /// **'Use the assistant and save its chats in your account'**
   String get aiSettingSubtitle;
 
   /// No description provided for @aiSettingWithdrawn.
@@ -6673,12 +6673,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'General information only, not medical advice.'**
   String get aiDisclaimer;
-
-  /// No description provided for @aiConsentFdaNote.
-  ///
-  /// In en, this message translates to:
-  /// **'To show official drug label facts, the names of your medicines are looked up on the public FDA label service (openFDA). Nothing about you is sent there.'**
-  String get aiConsentFdaNote;
 
   /// No description provided for @aiChatTitle.
   ///
@@ -10675,6 +10669,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing has changed yet. Please try again later.'**
   String get appBlockedStillBlocked;
+
+  /// No description provided for @aiConsentLater.
+  ///
+  /// In en, this message translates to:
+  /// **'If AI-written answers are added later, we will ask you again first.'**
+  String get aiConsentLater;
 }
 
 class _AppLocalizationsDelegate

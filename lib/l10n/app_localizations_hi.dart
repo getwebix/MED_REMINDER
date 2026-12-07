@@ -3822,21 +3822,21 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiConsentIntro =>
-      'सहायक आपकी दवाओं के बारे में सामान्य सवालों के जवाब देता है। इसके लिए चैट करते समय आपके सवाल और आपकी दवाओं की जानकारी का एक छोटा सार एक AI सेवा को भेजा जाता है।';
+      'सहायक आपकी दवाओं के बारे में सुरक्षित मार्गदर्शन और आधिकारिक दवा लेबल की जानकारी दिखाता है। AI से लिखे उत्तर अभी उपलब्ध नहीं हैं, इसलिए किसी AI सेवा को कुछ नहीं भेजा जाता।';
 
   @override
-  String get aiConsentSentTitle => 'क्या साझा होता है';
+  String get aiConsentSentTitle => 'क्या सहेजा और साझा किया जाता है';
 
   @override
   String get aiConsentSentBody =>
-      'आपकी चालू दवाएँ और उनके समय, पिछले 30 दिनों की नियमितता, आपकी एलर्जी और आपका लिखा सवाल।';
+      'आपकी चैट आपके MedRemind खाते में तब तक सहेजी रहती हैं जब तक आप उन्हें हटा न दें। दवा का लेबल खोजने के लिए दवा का नाम FDA की सार्वजनिक लेबल सेवा (openFDA) को भेजा जाता है।';
 
   @override
-  String get aiConsentNeverTitle => 'क्या कभी साझा नहीं होता';
+  String get aiConsentNeverTitle => 'खोज के साथ क्या नहीं भेजा जाता';
 
   @override
   String get aiConsentNeverBody =>
-      'आपका नाम, जन्म तिथि, ईमेल, फ़ोन नंबर या कोई और संपर्क जानकारी।';
+      'आपका नाम, जन्म तिथि, ई-मेल, फ़ोन नंबर या आपके बारे में कोई और जानकारी।';
 
   @override
   String get aiConsentLimits =>
@@ -3857,7 +3857,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiSettingSubtitle =>
-      'सहायक को आपकी दवाओं का सार इस्तेमाल करने दें';
+      'सहायक का उपयोग करें और उसकी चैट अपने खाते में सहेजें';
 
   @override
   String get aiSettingWithdrawn => 'AI सहायक बंद कर दिया गया';
@@ -3880,10 +3880,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiDisclaimer => 'केवल सामान्य जानकारी, चिकित्सा सलाह नहीं।';
-
-  @override
-  String get aiConsentFdaNote =>
-      'दवा के आधिकारिक लेबल की जानकारी दिखाने के लिए आपकी दवाओं के नाम FDA की सार्वजनिक लेबल सेवा (openFDA) पर खोजे जाते हैं। आपके बारे में कुछ भी वहाँ नहीं भेजा जाता।';
 
   @override
   String get aiChatTitle => 'AI सहायक';
@@ -6224,4 +6220,8 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get appBlockedStillBlocked =>
       'अभी कुछ नहीं बदला है। कृपया बाद में फिर कोशिश करें।';
+
+  @override
+  String get aiConsentLater =>
+      'अगर बाद में AI से लिखे उत्तर जोड़े गए, तो पहले आपसे दोबारा पूछा जाएगा।';
 }

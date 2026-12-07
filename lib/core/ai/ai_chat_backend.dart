@@ -4,7 +4,9 @@
 // On the Spark plan there is no server, and an AI key must never be inside
 // the app, so today the only implementation is [UnavailableAiBackend]. After
 // the move to Blaze a `CloudFunctionAiBackend` (calling the `aiChat`
-// function) is added and the screens do not change.
+// function) is added and the screens do not change. That backend must be used
+// only while Remote Config `ai_assistant_enabled` is on, and the consent
+// screen must be rewritten and asked again (`AiConsentController`).
 
 /// One earlier message, given to the model for context.
 class AiChatTurn {
