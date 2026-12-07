@@ -973,13 +973,13 @@
   "reviewScanStrengthHint": "Ingresa la concentración, p. ej. 500mg",
   "reviewScanConfirmContinue": "Confirmar y continuar →",
   "appBlockedUpdateTitle": "Actualización necesaria",
-  "appBlockedUpdateBody": "Se requiere una versión más reciente de MedRemind para mantener tus recordatorios seguros y precisos. Actualiza para continuar.",
+  "appBlockedUpdateBody": "Esta versión de MedRemind ya no es compatible. Actualízala para continuar. Los recordatorios ya programados en este dispositivo seguirán sonando.",
   "appBlockedUpdateButton": "Actualizar ahora",
   "appBlockedMaintenanceTitle": "En mantenimiento",
   "appBlockedMaintenanceBody": "MedRemind no está disponible por un momento mientras hacemos mejoras. Los recordatorios ya programados en este dispositivo seguirán sonando. Inténtalo de nuevo pronto.",
   "appBlockedRetryButton": "Reintentar",
-  "legalReconsentTitle": "Hemos actualizado nuestros términos",
-  "legalReconsentBody": "Para seguir usando MedRemind, revisa y acepta nuestros Términos de servicio y Política de privacidad actualizados. Mientras tanto, tus recordatorios programados seguirán funcionando.",
+  "legalReconsentTitle": "Acepta nuestras condiciones",
+  "legalReconsentBody": "Para seguir usando MedRemind, revisa y acepta las Condiciones del servicio y la Política de privacidad. Los recordatorios ya programados en este dispositivo seguirán sonando.",
   "legalReconsentAgree": "He leído y acepto los Términos de servicio y la Política de privacidad",
   "legalReconsentAccept": "Aceptar y continuar",
   "legalReconsentSignOut": "Cerrar sesión",
@@ -1794,5 +1794,7 @@
   "onboardStart": "Empezar",
   "onboardSkip": "Omitir",
   "onboardPage": "Página {page} de {total}",
-  "signupCreatedNoEmail": "Tu cuenta se creó, pero no pudimos enviar el correo de verificación. Inicia sesión para volver a enviarlo."
+  "signupCreatedNoEmail": "Tu cuenta se creó, pero no pudimos enviar el correo de verificación. Inicia sesión para volver a enviarlo.",
+  "appBlockedStoreError": "No se pudo abrir la tienda. Abre tu tienda de aplicaciones y actualiza MedRemind.",
+  "appBlockedStillBlocked": "Todavía no ha cambiado nada. Inténtalo más tarde."
 }

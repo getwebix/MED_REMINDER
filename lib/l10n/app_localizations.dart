@@ -5849,7 +5849,7 @@ abstract class AppLocalizations {
   /// No description provided for @appBlockedUpdateBody.
   ///
   /// In en, this message translates to:
-  /// **'A newer version of MedRemind is required to keep your reminders safe and accurate. Please update to continue.'**
+  /// **'This version of MedRemind is no longer supported. Please update to continue. Reminders already scheduled on this device will still ring.'**
   String get appBlockedUpdateBody;
 
   /// No description provided for @appBlockedUpdateButton.
@@ -5879,13 +5879,13 @@ abstract class AppLocalizations {
   /// No description provided for @legalReconsentTitle.
   ///
   /// In en, this message translates to:
-  /// **'We\'ve updated our terms'**
+  /// **'Please accept our terms'**
   String get legalReconsentTitle;
 
   /// No description provided for @legalReconsentBody.
   ///
   /// In en, this message translates to:
-  /// **'To keep using MedRemind, please review and accept our updated Terms of Service and Privacy Policy. Your scheduled reminders will keep working in the meantime.'**
+  /// **'To keep using MedRemind, please review and accept the Terms of Service and Privacy Policy. Reminders already scheduled on this device will still ring.'**
   String get legalReconsentBody;
 
   /// No description provided for @legalReconsentAgree.
@@ -10777,6 +10777,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account was created, but we could not send the verification e-mail. Log in to send it again.'**
   String get signupCreatedNoEmail;
+
+  /// No description provided for @appBlockedStoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the store. Open your app store and update MedRemind.'**
+  String get appBlockedStoreError;
+
+  /// No description provided for @appBlockedStillBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has changed yet. Please try again later.'**
+  String get appBlockedStillBlocked;
 }
 
 class _AppLocalizationsDelegate

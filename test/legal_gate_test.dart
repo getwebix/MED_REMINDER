@@ -61,7 +61,7 @@ void main() {
       await tester.pumpWidget(host());
       await tester.pumpAndSettle();
 
-      expect(find.text("We've updated our terms"), findsOneWidget);
+      expect(find.text("Please accept our terms"), findsOneWidget);
       expect(find.text('Terms of Service'), findsOneWidget);
       expect(find.text('Privacy Policy'), findsOneWidget);
 

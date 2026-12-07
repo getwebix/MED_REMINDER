@@ -876,3 +876,11 @@ Community was already translated, tested at logic level and covered by server ru
 - After log-in no earlier screen (Sign Up) stays underneath. E-mail field limited to 254.
 - Tests added to `account_setup_test.dart`. Full suite passes.
 - Not checked on the emulator; the resend busy state and the new navigation have no test of their own. Google sign-in has code but no button.
+
+## Auth and onboarding - step 10d: password reset, terms consent, blocked screens (2026-12-07)
+- Maintenance "Try again" could answer from the one-hour cache; it now asks the server, and says so when nothing changed.
+- Update screen: a store that cannot be opened is reported (iOS has no App Store id yet), and there is a "Try again". Both blocked screens scroll with large text.
+- Removed the claim that an update is needed "to keep your reminders safe and accurate". Consent screen no longer says the terms were updated (it is also shown to people who never accepted).
+- Consent offline: after 10 s the person goes on (the write is queued) instead of "could not save".
+- Password reset: 20 s limit, e-mail limited to 254. Roman-Urdu comments removed from Remote Config service.
+- Tests: `gate_screens_test.dart`. Full suite passes. Not checked on the emulator; the forced Remote Config fetch has no test.

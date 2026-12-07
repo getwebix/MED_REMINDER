@@ -3421,7 +3421,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appBlockedUpdateBody =>
-      'आपके रिमाइंडर सुरक्षित और सटीक रखने के लिए MedRemind का नया संस्करण ज़रूरी है। जारी रखने के लिए कृपया अपडेट करें।';
+      'MedRemind का यह संस्करण अब समर्थित नहीं है। जारी रखने के लिए अपडेट करें। इस डिवाइस पर पहले से तय रिमाइंडर बजते रहेंगे।';
 
   @override
   String get appBlockedUpdateButton => 'अभी अपडेट करें';
@@ -3437,11 +3437,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appBlockedRetryButton => 'फिर कोशिश करें';
 
   @override
-  String get legalReconsentTitle => 'हमने अपनी शर्तें अपडेट की हैं';
+  String get legalReconsentTitle => 'कृपया हमारी शर्तें स्वीकार करें';
 
   @override
   String get legalReconsentBody =>
-      'MedRemind का उपयोग जारी रखने के लिए कृपया हमारी अपडेट की गई सेवा की शर्तें और गोपनीयता नीति देखकर स्वीकार करें। तब तक आपके तय रिमाइंडर काम करते रहेंगे।';
+      'MedRemind का उपयोग जारी रखने के लिए सेवा की शर्तें और गोपनीयता नीति पढ़कर स्वीकार करें। इस डिवाइस पर पहले से तय रिमाइंडर बजते रहेंगे।';
 
   @override
   String get legalReconsentAgree =>
@@ -6279,4 +6279,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get signupCreatedNoEmail =>
       'आपका खाता बन गया, पर सत्यापन ई-मेल नहीं भेजा जा सका। दोबारा भेजने के लिए लॉग इन करें।';
+
+  @override
+  String get appBlockedStoreError =>
+      'स्टोर नहीं खुल सका। अपना ऐप स्टोर खोलकर MedRemind अपडेट करें।';
+
+  @override
+  String get appBlockedStillBlocked =>
+      'अभी कुछ नहीं बदला है। कृपया बाद में फिर कोशिश करें।';
 }

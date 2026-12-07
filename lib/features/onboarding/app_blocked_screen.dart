@@ -24,10 +24,22 @@ import 'splash_screen.dart';
 /// screen only blocks the UI.
 /// ============================================================
 class AppBlockedScreen extends StatefulWidget {
-  const AppBlockedScreen({super.key, required this.status})
-      : assert(status != AppGateStatus.ok);
+  const AppBlockedScreen({
+    super.key,
+    required this.status,
+    this.openStore,
+    this.recheck,
+  }) : assert(status != AppGateStatus.ok);
 
   final AppGateStatus status;
+
+  /// For tests: opens the store, false when it could not.
+  @visibleForTesting
+  final Future<bool> Function()? openStore;
+
+  /// For tests: asks the server again and returns the gate.
+  @visibleForTesting
+  final Future<AppGateStatus> Function()? recheck;
 
   @override
   State<AppBlockedScreen> createState() => _AppBlockedScreenState();
@@ -38,38 +50,61 @@ class _AppBlockedScreenState extends State<AppBlockedScreen> {
 
   bool get _isUpdate => widget.status == AppGateStatus.updateRequired;
 
-  Uri _storeUri() {
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      // No App Store id yet — generic listing search fallback.
-      return Uri.parse('https://apps.apple.com/');
-    }
+  /// The Play Store page of this app. There is no App Store id yet, so on iOS
+  /// the person is told to open the store themselves.
+  Future<bool> _launchStore() async {
     final pkg = AppInfoService.instance.packageName;
-    return Uri.parse(
-      pkg.isEmpty
-          ? 'https://play.google.com/store'
-          : 'https://play.google.com/store/apps/details?id=$pkg',
+    if (defaultTargetPlatform == TargetPlatform.iOS || pkg.isEmpty) {
+      return false;
+    }
+    return launchUrl(
+      Uri.parse('https://play.google.com/store/apps/details?id=$pkg'),
+      mode: LaunchMode.externalApplication,
     );
   }
 
+  void _say(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _openStore() async {
+    var opened = false;
     try {
-      await launchUrl(_storeUri(), mode: LaunchMode.externalApplication);
+      opened = await (widget.openStore ?? _launchStore)();
     } catch (e) {
-      debugPrint('AppBlockedScreen: could not open store — $e');
+      debugPrint('AppBlockedScreen: could not open store — ${e.runtimeType}');
     }
+    if (!opened && mounted) {
+      _say(AppLocalizations.of(context).appBlockedStoreError);
+    }
+  }
+
+  Future<AppGateStatus> _askServer() async {
+    await RemoteConfigService.instance.refresh(now: true);
+    return RemoteConfigService.instance.gateStatus;
   }
 
   Future<void> _retry() async {
     if (_busy) return;
     setState(() => _busy = true);
-    await RemoteConfigService.instance.refresh();
+    var gate = widget.status;
+    try {
+      gate = await (widget.recheck ?? _askServer)().timeout(
+        const Duration(seconds: 15),
+      );
+    } catch (e) {
+      debugPrint('AppBlockedScreen: check failed — ${e.runtimeType}');
+    }
     if (!mounted) return;
-    if (RemoteConfigService.instance.gateStatus == AppGateStatus.ok) {
+    if (gate == AppGateStatus.ok) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const SplashScreen()),
       );
     } else {
       setState(() => _busy = false);
+      _say(AppLocalizations.of(context).appBlockedStillBlocked);
     }
   }
 
@@ -83,10 +118,10 @@ class _AppBlockedScreenState extends State<AppBlockedScreen> {
         backgroundColor: AppColors.background,
         body: SafeArea(
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -122,11 +157,15 @@ class _AppBlockedScreenState extends State<AppBlockedScreen> {
                       ),
                     ),
                     const SizedBox(height: 28),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: double.infinity,
+                        minHeight: 52,
+                      ),
                       child: ElevatedButton(
-                        onPressed: _isUpdate ? _openStore : _retry,
+                        onPressed: _busy
+                            ? null
+                            : (_isUpdate ? _openStore : _retry),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.brandTeal,
                           foregroundColor: AppColors.surface,
@@ -134,7 +173,7 @@ class _AppBlockedScreenState extends State<AppBlockedScreen> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: _busy
+                        child: _busy && !_isUpdate
                             ? const SizedBox(
                                 width: 22,
                                 height: 22,
@@ -147,6 +186,7 @@ class _AppBlockedScreenState extends State<AppBlockedScreen> {
                                 _isUpdate
                                     ? l10n.appBlockedUpdateButton
                                     : l10n.appBlockedRetryButton,
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -154,6 +194,17 @@ class _AppBlockedScreenState extends State<AppBlockedScreen> {
                               ),
                       ),
                     ),
+                    // The minimum version can be lowered again on the server.
+                    if (_isUpdate) ...[
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: _busy ? null : _retry,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        child: Text(l10n.appBlockedRetryButton),
+                      ),
+                    ],
                   ],
                 ),
               ),

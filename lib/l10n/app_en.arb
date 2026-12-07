@@ -1731,13 +1731,13 @@
   "permBtnContinue": "Continue Anyway",
   "permBtnSkip": "Skip for now",
   "appBlockedUpdateTitle": "Update required",
-  "appBlockedUpdateBody": "A newer version of MedRemind is required to keep your reminders safe and accurate. Please update to continue.",
+  "appBlockedUpdateBody": "This version of MedRemind is no longer supported. Please update to continue. Reminders already scheduled on this device will still ring.",
   "appBlockedUpdateButton": "Update now",
   "appBlockedMaintenanceTitle": "Under maintenance",
   "appBlockedMaintenanceBody": "MedRemind is briefly unavailable while we make improvements. Reminders already scheduled on this device will still ring. Please try again soon.",
   "appBlockedRetryButton": "Try again",
-  "legalReconsentTitle": "We've updated our terms",
-  "legalReconsentBody": "To keep using MedRemind, please review and accept our updated Terms of Service and Privacy Policy. Your scheduled reminders will keep working in the meantime.",
+  "legalReconsentTitle": "Please accept our terms",
+  "legalReconsentBody": "To keep using MedRemind, please review and accept the Terms of Service and Privacy Policy. Reminders already scheduled on this device will still ring.",
   "legalReconsentAgree": "I have read and agree to the Terms of Service and Privacy Policy",
   "legalReconsentAccept": "Accept and continue",
   "legalReconsentSignOut": "Sign out",
@@ -3089,5 +3089,7 @@
   "onboardSkip": "Skip",
   "onboardPage": "Page {page} of {total}",
   "@onboardPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
-  "signupCreatedNoEmail": "Your account was created, but we could not send the verification e-mail. Log in to send it again."
+  "signupCreatedNoEmail": "Your account was created, but we could not send the verification e-mail. Log in to send it again.",
+  "appBlockedStoreError": "Could not open the store. Open your app store and update MedRemind.",
+  "appBlockedStillBlocked": "Nothing has changed yet. Please try again later."
 }

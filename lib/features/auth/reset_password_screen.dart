@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/app_error_text.dart';
 import '../../core/app_exception.dart';
@@ -62,7 +64,16 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
     setState(() => _isLoading = true);
     try {
-      await widget.sendReset(email);
+      // No answer is reported as no connection, not an endless "Sending...".
+      await widget
+          .sendReset(email)
+          .timeout(
+            const Duration(seconds: 20),
+            onTimeout: () => throw const AppException(
+              type: AppExceptionType.network,
+              message: 'Password reset timed out.',
+            ),
+          );
       if (mounted) setState(() => _linkSent = true);
     } catch (e) {
       // An unknown e-mail looks the same as a known one: the screen must not
@@ -162,6 +173,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.done,
                           hasError: _emailError,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(254),
+                          ],
                           onSubmitted: (_) => _sendResetLink(),
                           onChanged: (_) {
                             if (_emailError || _linkSent) {

@@ -973,13 +973,13 @@
   "reviewScanStrengthHint": "Entrez le dosage, ex. 500mg",
   "reviewScanConfirmContinue": "Confirmer et continuer →",
   "appBlockedUpdateTitle": "Mise à jour requise",
-  "appBlockedUpdateBody": "Une version plus récente de MedRemind est nécessaire pour garder vos rappels sûrs et précis. Veuillez mettre à jour pour continuer.",
+  "appBlockedUpdateBody": "Cette version de MedRemind n’est plus prise en charge. Mettez-la à jour pour continuer. Les rappels déjà programmés sur cet appareil sonneront toujours.",
   "appBlockedUpdateButton": "Mettre à jour",
   "appBlockedMaintenanceTitle": "En maintenance",
   "appBlockedMaintenanceBody": "MedRemind est brièvement indisponible pendant des améliorations. Les rappels déjà programmés sur cet appareil sonneront toujours. Réessayez bientôt.",
   "appBlockedRetryButton": "Réessayer",
-  "legalReconsentTitle": "Nous avons mis à jour nos conditions",
-  "legalReconsentBody": "Pour continuer à utiliser MedRemind, veuillez lire et accepter nos Conditions d'utilisation et notre Politique de confidentialité mises à jour. Vos rappels programmés continueront de fonctionner entre-temps.",
+  "legalReconsentTitle": "Veuillez accepter nos conditions",
+  "legalReconsentBody": "Pour continuer à utiliser MedRemind, consultez et acceptez les Conditions d’utilisation et la Politique de confidentialité. Les rappels déjà programmés sur cet appareil sonneront toujours.",
   "legalReconsentAgree": "J'ai lu et j'accepte les Conditions d'utilisation et la Politique de confidentialité",
   "legalReconsentAccept": "Accepter et continuer",
   "legalReconsentSignOut": "Se déconnecter",
@@ -1794,5 +1794,7 @@
   "onboardStart": "Commencer",
   "onboardSkip": "Passer",
   "onboardPage": "Page {page} sur {total}",
-  "signupCreatedNoEmail": "Votre compte a été créé, mais l’e-mail de vérification n’a pas pu être envoyé. Connectez-vous pour le renvoyer."
+  "signupCreatedNoEmail": "Votre compte a été créé, mais l’e-mail de vérification n’a pas pu être envoyé. Connectez-vous pour le renvoyer.",
+  "appBlockedStoreError": "Impossible d’ouvrir la boutique. Ouvrez votre boutique d’applications et mettez MedRemind à jour.",
+  "appBlockedStillBlocked": "Rien n’a encore changé. Réessayez plus tard."
 }

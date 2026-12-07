@@ -973,13 +973,13 @@
   "reviewScanStrengthHint": "أدخل التركيز، مثال: 500mg",
   "reviewScanConfirmContinue": "تأكيد ومتابعة ←",
   "appBlockedUpdateTitle": "التحديث مطلوب",
-  "appBlockedUpdateBody": "يلزم إصدار أحدث من MedRemind للحفاظ على تذكيراتك آمنة ودقيقة. يرجى التحديث للمتابعة.",
+  "appBlockedUpdateBody": "لم يعد هذا الإصدار من MedRemind مدعومًا. يرجى التحديث للمتابعة. ستستمر التذكيرات المجدولة مسبقًا على هذا الجهاز في الرنين.",
   "appBlockedUpdateButton": "حدّث الآن",
   "appBlockedMaintenanceTitle": "قيد الصيانة",
   "appBlockedMaintenanceBody": "MedRemind غير متاح مؤقتًا أثناء إجراء تحسينات. ستظل التذكيرات المجدولة بالفعل على هذا الجهاز تعمل. يرجى المحاولة مرة أخرى قريبًا.",
   "appBlockedRetryButton": "حاول مرة أخرى",
-  "legalReconsentTitle": "لقد حدّثنا شروطنا",
-  "legalReconsentBody": "لمواصلة استخدام MedRemind، يرجى مراجعة شروط الخدمة وسياسة الخصوصية المحدّثة والموافقة عليها. ستظل التذكيرات المجدولة تعمل في هذه الأثناء.",
+  "legalReconsentTitle": "يرجى قبول شروطنا",
+  "legalReconsentBody": "لمواصلة استخدام MedRemind، يرجى مراجعة شروط الخدمة وسياسة الخصوصية وقبولهما. ستستمر التذكيرات المجدولة مسبقًا على هذا الجهاز في الرنين.",
   "legalReconsentAgree": "لقد قرأت شروط الخدمة وسياسة الخصوصية وأوافق عليهما",
   "legalReconsentAccept": "موافقة ومتابعة",
   "legalReconsentSignOut": "تسجيل الخروج",
@@ -1794,5 +1794,7 @@
   "onboardStart": "ابدأ الآن",
   "onboardSkip": "تخطٍّ",
   "onboardPage": "الصفحة {page} من {total}",
-  "signupCreatedNoEmail": "تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق. سجّل الدخول لإرسالها مرة أخرى."
+  "signupCreatedNoEmail": "تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق. سجّل الدخول لإرسالها مرة أخرى.",
+  "appBlockedStoreError": "تعذر فتح المتجر. افتح متجر التطبيقات وحدّث MedRemind.",
+  "appBlockedStillBlocked": "لم يتغير شيء بعد. يرجى المحاولة لاحقًا."
 }

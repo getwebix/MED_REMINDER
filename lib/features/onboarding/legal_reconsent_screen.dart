@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -21,7 +23,12 @@ class LegalReconsentScreen extends StatefulWidget {
     super.key,
     required this.uid,
     required this.next,
+    this.accept,
   });
+
+  /// For tests: saves the acceptance.
+  @visibleForTesting
+  final Future<void> Function(String uid)? accept;
 
   final String uid;
 
@@ -40,12 +47,13 @@ class _LegalReconsentScreenState extends State<LegalReconsentScreen> {
     if (!_agreed || _busy) return;
     setState(() => _busy = true);
     try {
-      // Firestore writes wait for the server, so offline this would spin
-      // forever. Give up after a while (the write stays queued and syncs
-      // later) so the user can retry or sign out.
-      await LegalService.instance
-          .accept(widget.uid)
-          .timeout(const Duration(seconds: 10));
+      try {
+        await (widget.accept ?? LegalService.instance.accept)(widget.uid)
+            .timeout(const Duration(seconds: 10));
+      } on TimeoutException {
+        // Offline a write gets no answer. Firestore has it queued and sends
+        // it later, so the person goes on instead of being held here.
+      }
       if (!mounted) return;
       Navigator.of(context)
           .pushReplacement(MaterialPageRoute(builder: widget.next));
@@ -132,39 +140,41 @@ class _LegalReconsentScreenState extends State<LegalReconsentScreen> {
                       onTap: () => LegalDocSheet.show(context, 'privacy'),
                     ),
                     const SizedBox(height: 16),
-                    InkWell(
-                      onTap: _busy
-                          ? null
-                          : () => setState(() => _agreed = !_agreed),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Checkbox(
-                            value: _agreed,
-                            activeColor: AppColors.brandTeal,
-                            onChanged: _busy
-                                ? null
-                                : (v) => setState(() => _agreed = v ?? false),
-                          ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 12),
-                              child: Text(
-                                l10n.legalReconsentAgree,
-                                style: const TextStyle(
-                                  color: AppColors.permissionsHeader,
-                                  fontSize: 13,
-                                  height: 1.4,
+                    MergeSemantics(
+                      child: InkWell(
+                        onTap: _busy
+                            ? null
+                            : () => setState(() => _agreed = !_agreed),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Checkbox(
+                              value: _agreed,
+                              activeColor: AppColors.brandTeal,
+                              onChanged: _busy
+                                  ? null
+                                  : (v) => setState(() => _agreed = v ?? false),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Text(
+                                  l10n.legalReconsentAgree,
+                                  style: const TextStyle(
+                                    color: AppColors.permissionsHeader,
+                                    fontSize: 13,
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    SizedBox(
-                      height: 52,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 52),
                       child: ElevatedButton(
                         onPressed: (_agreed && !_busy) ? _accept : null,
                         style: ElevatedButton.styleFrom(
@@ -185,6 +195,7 @@ class _LegalReconsentScreenState extends State<LegalReconsentScreen> {
                               )
                             : Text(
                                 l10n.legalReconsentAccept,
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,

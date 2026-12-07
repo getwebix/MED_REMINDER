@@ -3454,7 +3454,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appBlockedUpdateBody =>
-      'Une version plus récente de MedRemind est nécessaire pour garder vos rappels sûrs et précis. Veuillez mettre à jour pour continuer.';
+      'Cette version de MedRemind n’est plus prise en charge. Mettez-la à jour pour continuer. Les rappels déjà programmés sur cet appareil sonneront toujours.';
 
   @override
   String get appBlockedUpdateButton => 'Mettre à jour';
@@ -3470,11 +3470,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appBlockedRetryButton => 'Réessayer';
 
   @override
-  String get legalReconsentTitle => 'Nous avons mis à jour nos conditions';
+  String get legalReconsentTitle => 'Veuillez accepter nos conditions';
 
   @override
   String get legalReconsentBody =>
-      'Pour continuer à utiliser MedRemind, veuillez lire et accepter nos Conditions d\'utilisation et notre Politique de confidentialité mises à jour. Vos rappels programmés continueront de fonctionner entre-temps.';
+      'Pour continuer à utiliser MedRemind, consultez et acceptez les Conditions d’utilisation et la Politique de confidentialité. Les rappels déjà programmés sur cet appareil sonneront toujours.';
 
   @override
   String get legalReconsentAgree =>
@@ -6365,4 +6365,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get signupCreatedNoEmail =>
       'Votre compte a été créé, mais l’e-mail de vérification n’a pas pu être envoyé. Connectez-vous pour le renvoyer.';
+
+  @override
+  String get appBlockedStoreError =>
+      'Impossible d’ouvrir la boutique. Ouvrez votre boutique d’applications et mettez MedRemind à jour.';
+
+  @override
+  String get appBlockedStillBlocked =>
+      'Rien n’a encore changé. Réessayez plus tard.';
 }

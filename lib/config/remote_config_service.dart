@@ -7,9 +7,8 @@ import '../core/services/app_info_service.dart';
 /// ============================================================
 /// REMOTE CONFIG SERVICE
 ///
-/// Firebase Remote Config se values fetch karta hai aur cached
-/// rakhta hai. Agar Firebase unavailable ho, to local defaults
-/// use hote hain (graceful fallback).
+/// Fetches Firebase Remote Config values and keeps them cached. When Firebase
+/// is unavailable the local defaults are used.
 ///
 /// Usage:
 ///   await RemoteConfigService.instance.initialize();
@@ -26,7 +25,7 @@ class RemoteConfigService {
   bool _initialized = false;
 
   // ─────────────────────────────────────────────────────────
-  // Parameter Keys (Firebase Console se match karne chahiye)
+  // Parameter keys (must match the Firebase console)
   // ─────────────────────────────────────────────────────────
   static const String _kAiAssistantEnabled = 'ai_assistant_enabled';
   static const String _kMaxMedicationsPerProfile =
@@ -44,7 +43,7 @@ class RemoteConfigService {
   static const String _kPrivacyUrl = 'privacy_url';
 
   // ─────────────────────────────────────────────────────────
-  // Default Values (Firebase se fetch fail ho to fallback)
+  // Default values (used when nothing could be fetched)
   // ─────────────────────────────────────────────────────────
   static const bool _defaultAiAssistantEnabled = false;
   static const int _defaultMaxMedicationsPerProfile = 50;
@@ -111,15 +110,8 @@ class RemoteConfigService {
 
     _remoteConfig = FirebaseRemoteConfig.instance;
 
-    // Config settings — fetch timeout + minimum fetch interval
-    await _remoteConfig.setConfigSettings(
-      RemoteConfigSettings(
-        fetchTimeout: const Duration(seconds: 10),
-        minimumFetchInterval: const Duration(hours: 1),
-      ),
-    );
+    await _setFetchInterval(_fetchInterval);
 
-    // Default values set karo (fallback)
     await _remoteConfig.setDefaults({
       _kAiAssistantEnabled: _defaultAiAssistantEnabled,
       _kMaxMedicationsPerProfile: _defaultMaxMedicationsPerProfile,
@@ -139,7 +131,6 @@ class RemoteConfigService {
 
     if (!fetch) return;
 
-    // Fetch + activate (background mein, app block na ho)
     try {
       await _remoteConfig.fetchAndActivate();
       debugPrint('✅ Remote Config: fetched and activated');
@@ -149,14 +140,29 @@ class RemoteConfigService {
   }
 
   // ─────────────────────────────────────────────────────────
-  // Manual Refresh (settings screen par "Refresh config" button)
+  // Manual refresh
   // ─────────────────────────────────────────────────────────
-  Future<void> refresh() async {
+  /// With [now] the one-hour minimum between fetches is skipped: used when the
+  /// person presses "Try again" on the blocked screen.
+  Future<void> refresh({bool now = false}) async {
     try {
+      if (now) await _setFetchInterval(Duration.zero);
       await _remoteConfig.fetchAndActivate();
       debugPrint('✅ Remote Config: refreshed');
     } catch (e) {
       debugPrint('⚠️ Remote Config: refresh failed — $e');
+    } finally {
+      if (now && _initialized) await _setFetchInterval(_fetchInterval);
     }
   }
+
+  static const Duration _fetchInterval = Duration(hours: 1);
+
+  Future<void> _setFetchInterval(Duration interval) =>
+      _remoteConfig.setConfigSettings(
+        RemoteConfigSettings(
+          fetchTimeout: const Duration(seconds: 10),
+          minimumFetchInterval: interval,
+        ),
+      );
 }

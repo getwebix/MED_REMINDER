@@ -3415,7 +3415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appBlockedUpdateBody =>
-      'A newer version of MedRemind is required to keep your reminders safe and accurate. Please update to continue.';
+      'This version of MedRemind is no longer supported. Please update to continue. Reminders already scheduled on this device will still ring.';
 
   @override
   String get appBlockedUpdateButton => 'Update now';
@@ -3431,11 +3431,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appBlockedRetryButton => 'Try again';
 
   @override
-  String get legalReconsentTitle => 'We\'ve updated our terms';
+  String get legalReconsentTitle => 'Please accept our terms';
 
   @override
   String get legalReconsentBody =>
-      'To keep using MedRemind, please review and accept our updated Terms of Service and Privacy Policy. Your scheduled reminders will keep working in the meantime.';
+      'To keep using MedRemind, please review and accept the Terms of Service and Privacy Policy. Reminders already scheduled on this device will still ring.';
 
   @override
   String get legalReconsentAgree =>
@@ -6291,4 +6291,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signupCreatedNoEmail =>
       'Your account was created, but we could not send the verification e-mail. Log in to send it again.';
+
+  @override
+  String get appBlockedStoreError =>
+      'Could not open the store. Open your app store and update MedRemind.';
+
+  @override
+  String get appBlockedStillBlocked =>
+      'Nothing has changed yet. Please try again later.';
 }
