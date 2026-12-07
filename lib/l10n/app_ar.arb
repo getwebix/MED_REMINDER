@@ -1805,5 +1805,6 @@
   "aiLabelSideEffects": "الآثار الجانبية",
   "aiLabelInteractions": "التفاعلات الدوائية",
   "aiLabelStorage": "التخزين",
-  "aiLabelEnglish": "نص النشرة الرسمية باللغة الإنجليزية."
+  "aiLabelEnglish": "نص النشرة الرسمية باللغة الإنجليزية.",
+  "aiHistoryDeleteUnconfirmed": "تعذر تأكيد الحذف. تحقق من اتصالك وافتح هذه القائمة مرة أخرى."
 }

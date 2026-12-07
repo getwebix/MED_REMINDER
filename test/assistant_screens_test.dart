@@ -21,6 +21,11 @@ class SlowStore extends MemStore {
   }) => Completer<String>().future;
 }
 
+class StuckDeleteStore extends MemStore {
+  @override
+  Future<void> deleteThread(String threadId) => Completer<void>().future;
+}
+
 class MemStore implements ChatStore {
   final Map<String, ChatThread> threads = {};
   final Map<String, List<ChatMessage>> messages = {};
@@ -547,6 +552,92 @@ void main() {
                 threadId: thread,
                 controller: controller(full),
               ),
+            ),
+          );
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+        }
+      });
+    }
+  }
+
+  testWidgets('a delete with no answer says so and can be retried', (t) async {
+    bigScreen(t);
+    final deleted = <String>[];
+    final store = StuckDeleteStore()..seed('a', 'Stuck', const []);
+    await t.pumpWidget(
+      app(
+        AssistantHistoryScreen(
+          store: store,
+          profileId: 'p1',
+          onDeleted: deleted.add,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('history-delete-a')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('history-confirm-delete')));
+    await t.pump(const Duration(seconds: 16));
+    await t.pumpAndSettle();
+    expect(find.textContaining('could not confirm'), findsOneWidget);
+    expect(find.text('Stuck'), findsOneWidget);
+    expect(deleted, isEmpty);
+    final button = t.widget<IconButton>(
+      find.byKey(const Key('history-delete-a')),
+    );
+    expect(button.onPressed, isNotNull);
+  });
+
+  testWidgets('a deleted chat is reported to the chat screen', (t) async {
+    bigScreen(t);
+    final deleted = <String>[];
+    final store = MemStore()..seed('a', 'Gone', const []);
+    await t.pumpWidget(
+      app(
+        AssistantHistoryScreen(
+          store: store,
+          profileId: 'p1',
+          onDeleted: deleted.add,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('history-delete-a')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('history-confirm-delete')));
+    await t.pumpAndSettle();
+    expect(deleted, ['a']);
+  });
+
+  for (final code in ['en', 'es', 'fr', 'ar', 'hi']) {
+    for (final (width, scale) in [
+      (320.0, 1.0),
+      (390.0, 1.0),
+      (768.0, 1.0),
+      (320.0, 2.0),
+    ]) {
+      testWidgets('history $code $width x$scale: no overflow', (t) async {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = Size(width, 700);
+        addTearDown(t.view.reset);
+        for (final store in [
+          MemStore()..seed('a', 'A long question about a medicine', const []),
+          MemStore(),
+          MemStore()..failList = true,
+        ]) {
+          await t.pumpWidget(
+            MaterialApp(
+              key: UniqueKey(),
+              locale: Locale(code),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: AssistantHistoryScreen(store: store, profileId: 'p1'),
             ),
           );
           await t.pumpAndSettle();

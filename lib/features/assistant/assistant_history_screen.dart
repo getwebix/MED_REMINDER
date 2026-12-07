@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -31,7 +33,15 @@ class AssistantHistoryChoice {
 /// [AssistantHistoryChoice]; the chat screen acts on it.
 /// ============================================================
 class AssistantHistoryScreen extends StatefulWidget {
-  const AssistantHistoryScreen({super.key, this.store, this.profileId});
+  const AssistantHistoryScreen({
+    super.key,
+    this.store,
+    this.profileId,
+    this.onDeleted,
+  });
+
+  /// Told which chat was deleted (it may be the one open behind this screen).
+  final ValueChanged<String>? onDeleted;
 
   /// For tests.
   @visibleForTesting
@@ -46,6 +56,11 @@ class AssistantHistoryScreen extends StatefulWidget {
 
 class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
   AsyncState<List<ChatThread>> _state = const AsyncState.loading();
+
+  /// Chats being deleted right now.
+  final Set<String> _deleting = {};
+
+  static const Duration _limit = Duration(seconds: 15);
 
   ChatStore get _store => widget.store ?? ChatRepository.instance;
 
@@ -66,7 +81,7 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
       return;
     }
     final next = await AsyncState.guard<List<ChatThread>>(
-      () => _store.listThreads(id),
+      () => _store.listThreads(id).timeout(_limit),
     );
     if (mounted) setState(() => _state = next);
   }
@@ -78,6 +93,7 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.aiHistoryDeleteTitle),
         content: Text(l10n.aiHistoryDeleteBody),
         actions: [
@@ -93,10 +109,12 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted || !_deleting.add(t.id)) return;
+    setState(() {});
 
     try {
-      await _store.deleteThread(t.id);
+      await _store.deleteThread(t.id).timeout(_limit);
+      widget.onDeleted?.call(t.id);
       if (!mounted) return;
       final left = [
         ...(_state.valueOrNull ?? const <ChatThread>[]).where(
@@ -111,17 +129,24 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.aiHistoryDeleted)));
-    } catch (_) {
+    } catch (e) {
+      final message = e is TimeoutException
+          ? l10n.aiHistoryDeleteUnconfirmed
+          : l10n.aiHistoryDeleteFailed;
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.aiHistoryDeleteFailed)));
+        ..showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      _deleting.remove(t.id);
+      if (mounted) setState(() {});
     }
   }
 
   String _dateLabel(DateTime d, AppLocalizations l10n) {
     final now = DateTime.now();
-    final day = DateTime(d.year, d.month, d.day);
-    final today = DateTime(now.year, now.month, now.day);
+    // Compared as UTC days, so a clock change does not shift the label.
+    final day = DateTime.utc(d.year, d.month, d.day);
+    final today = DateTime.utc(now.year, now.month, now.day);
     final diff = today.difference(day).inDays;
     if (diff == 0) return l10n.aiHistoryToday;
     if (diff == 1) return l10n.aiHistoryYesterday;
@@ -169,6 +194,7 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
           child: Row(
             children: [
               IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
@@ -198,8 +224,8 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
     _state.when(
       loading: () => children.add(const SkeletonList(count: 3)),
       failure: (e) => children.add(
-        SizedBox(
-          height: 220,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 220),
           child: ErrorRetryView(
             error: e,
             onRetry: _load,
@@ -208,8 +234,8 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
         ),
       ),
       empty: () => children.add(
-        SizedBox(
-          height: 220,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 220),
           child: EmptyStateView(
             icon: Icons.chat_bubble_outline,
             title: l10n.aiHistoryEmpty,
@@ -272,14 +298,14 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
   }
 
   Widget _newChatButton(AppLocalizations l10n) {
-    return SizedBox(
-      height: 52,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
       child: ElevatedButton.icon(
         key: const Key('history-new'),
         onPressed: () =>
             Navigator.of(context).pop(const AssistantHistoryChoice.newChat()),
         icon: const Icon(Icons.add_comment_outlined),
-        label: Text(l10n.aiHistoryNew),
+        label: Text(l10n.aiHistoryNew, textAlign: TextAlign.center),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.permissionsGreen,
           foregroundColor: AppColors.surface,
@@ -308,8 +334,10 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
       child: InkWell(
         key: Key('history-thread-${t.id}'),
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        onTap: () =>
-            Navigator.of(context).pop(AssistantHistoryChoice.open(t.id)),
+        onTap: _deleting.contains(t.id)
+            ? null
+            : () =>
+                  Navigator.of(context).pop(AssistantHistoryChoice.open(t.id)),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 4, 10),
           child: Row(
@@ -342,7 +370,7 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
               IconButton(
                 key: Key('history-delete-${t.id}'),
                 tooltip: l10n.aiHistoryDelete,
-                onPressed: () => _delete(t),
+                onPressed: _deleting.contains(t.id) ? null : () => _delete(t),
                 icon: const Icon(
                   Icons.delete_outline,
                   color: AppColors.permissionsSecondary,

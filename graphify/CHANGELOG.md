@@ -906,3 +906,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Typed text is kept while an answer is being made; send, back and suggestion buttons are real buttons with labels.
 - FDA answers have translated section titles and say that the label text is in English.
 - Layout checked in 5 languages at 320/390/768 and large text. Full suite passes. Not checked on the emulator (11e).
+
+## AI assistant - step 11c: chat history (2026-12-07)
+- Offline with nothing stored on the phone the list said there were no conversations; it now says it could not load (`ChatRepository`, also for messages).
+- Delete: busy row, 15 s limit and an honest "could not confirm" message; list loading also has the limit.
+- Deleting the chat that is open behind the history now starts a new chat there.
+- Large text: no fixed heights, scrolling dialog; back tooltip. Layout checked in 5 languages.
+- Full suite passes. Not checked on the emulator; the offline cache check has no test of its own. Only the newest 50 chats are listed.

@@ -6337,4 +6337,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiLabelEnglish => 'Le texte officiel de la notice est en anglais.';
+
+  @override
+  String get aiHistoryDeleteUnconfirmed =>
+      'La suppression n’a pas pu être confirmée. Vérifiez votre connexion et rouvrez cette liste.';
 }

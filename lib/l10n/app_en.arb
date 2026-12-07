@@ -3081,5 +3081,6 @@
   "aiLabelSideEffects": "Side effects",
   "aiLabelInteractions": "Interactions",
   "aiLabelStorage": "Storage",
-  "aiLabelEnglish": "The official label text is in English."
+  "aiLabelEnglish": "The official label text is in English.",
+  "aiHistoryDeleteUnconfirmed": "We could not confirm the deletion. Check your connection and open this list again."
 }

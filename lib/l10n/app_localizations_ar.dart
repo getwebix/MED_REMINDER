@@ -6241,4 +6241,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiLabelEnglish => 'نص النشرة الرسمية باللغة الإنجليزية.';
+
+  @override
+  String get aiHistoryDeleteUnconfirmed =>
+      'تعذر تأكيد الحذف. تحقق من اتصالك وافتح هذه القائمة مرة أخرى.';
 }

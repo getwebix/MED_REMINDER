@@ -10729,6 +10729,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The official label text is in English.'**
   String get aiLabelEnglish;
+
+  /// No description provided for @aiHistoryDeleteUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm the deletion. Check your connection and open this list again.'**
+  String get aiHistoryDeleteUnconfirmed;
 }
 
 class _AppLocalizationsDelegate

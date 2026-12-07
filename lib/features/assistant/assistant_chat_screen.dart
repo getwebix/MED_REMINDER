@@ -131,7 +131,13 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
 
   Future<void> _openHistory() async {
     final choice = await Navigator.of(context).push<AssistantHistoryChoice>(
-      MaterialPageRoute(builder: (_) => const AssistantHistoryScreen()),
+      MaterialPageRoute(
+        builder: (_) => AssistantHistoryScreen(
+          onDeleted: (id) {
+            if (_c.threadId == id) _c.newChat();
+          },
+        ),
+      ),
     );
     if (choice == null || !mounted) return;
     if (choice.threadId == null) {

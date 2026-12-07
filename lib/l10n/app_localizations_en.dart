@@ -6263,4 +6263,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiLabelEnglish => 'The official label text is in English.';
+
+  @override
+  String get aiHistoryDeleteUnconfirmed =>
+      'We could not confirm the deletion. Check your connection and open this list again.';
 }

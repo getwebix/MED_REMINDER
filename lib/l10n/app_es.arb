@@ -1805,5 +1805,6 @@
   "aiLabelSideEffects": "Efectos secundarios",
   "aiLabelInteractions": "Interacciones",
   "aiLabelStorage": "Conservación",
-  "aiLabelEnglish": "El texto oficial de la etiqueta está en inglés."
+  "aiLabelEnglish": "El texto oficial de la etiqueta está en inglés.",
+  "aiHistoryDeleteUnconfirmed": "No pudimos confirmar la eliminación. Revisa tu conexión y vuelve a abrir esta lista."
 }

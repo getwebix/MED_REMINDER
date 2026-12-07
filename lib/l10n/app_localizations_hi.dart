@@ -6251,4 +6251,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiLabelEnglish => 'आधिकारिक लेबल का पाठ अंग्रेज़ी में है।';
+
+  @override
+  String get aiHistoryDeleteUnconfirmed =>
+      'हटाने की पुष्टि नहीं हो सकी। अपना कनेक्शन जाँचें और यह सूची दोबारा खोलें।';
 }

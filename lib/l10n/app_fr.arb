@@ -1805,5 +1805,6 @@
   "aiLabelSideEffects": "Effets secondaires",
   "aiLabelInteractions": "Interactions",
   "aiLabelStorage": "Conservation",
-  "aiLabelEnglish": "Le texte officiel de la notice est en anglais."
+  "aiLabelEnglish": "Le texte officiel de la notice est en anglais.",
+  "aiHistoryDeleteUnconfirmed": "La suppression n’a pas pu être confirmée. Vérifiez votre connexion et rouvrez cette liste."
 }

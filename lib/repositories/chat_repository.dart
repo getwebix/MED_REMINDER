@@ -44,6 +44,17 @@ class ChatRepository implements ChatStore {
   CollectionReference<Map<String, dynamic>> _threads(String uid) =>
       _db.collection('users').doc(uid).collection('chatThreads');
 
+  /// Without a connection the phone's copy answers; when it holds nothing, that
+  /// is "could not load", not "there are no chats".
+  void _requireAnswer(QuerySnapshot<Object?> snap) {
+    if (snap.docs.isEmpty && snap.metadata.isFromCache) {
+      throw const AppException(
+        type: AppExceptionType.network,
+        message: 'Chats could not be loaded without a connection.',
+      );
+    }
+  }
+
   /// Starts a thread titled from [firstQuestion]; returns its id.
   @override
   Future<String> createThread({
@@ -111,6 +122,7 @@ class ChatRepository implements ChatStore {
           .orderBy('updatedAt', descending: true)
           .limit(ChatLimits.maxThreads)
           .get();
+      _requireAnswer(snap);
       return [for (final d in snap.docs) ChatThread.fromMap(d.id, d.data())];
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
@@ -129,6 +141,7 @@ class ChatRepository implements ChatStore {
           .orderBy('createdAt')
           .limit(ChatLimits.maxMessagesPerThread)
           .get();
+      _requireAnswer(snap);
       return [for (final d in snap.docs) ChatMessage.fromMap(d.id, d.data())];
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
