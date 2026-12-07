@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../core/app_exception.dart';
 import '../core/dose_engine.dart';
@@ -87,8 +88,7 @@ class DoseRepository {
   // READ (Future)
   // ──────────────────────────────────────────────────────────────
   /// Stream of doses for a date range (Calendar view — real-time).
-  /// Per M7: Calendar ek hi query mein saari month/week ki doses
-  /// fetch karta hai, phir har cell ke liye local compute karta hai.
+  /// One query covers the month or week; each cell is computed locally.
   Stream<List<Dose>> watchDosesForDateRange(
     String profileId,
     DateTime from,
@@ -197,6 +197,7 @@ class DoseRepository {
     required String loggedBy,
     MissedDoseReason? reasonCode,
     String? reasonText,
+    DateTime? loggedAt,
   }) async {
     // Validate status (must be taken or skipped for logging)
     if (status != DoseStatus.taken && status != DoseStatus.skipped) {
@@ -205,7 +206,8 @@ class DoseRepository {
 
     final updateData = <String, dynamic>{
       'status': status.value,
-      'loggedAt': DateTime.now().toUtc(),
+      // A notification button is applied later; it keeps the time of the tap.
+      'loggedAt': (loggedAt ?? DateTime.now()).toUtc(),
       'loggedBy': loggedBy,
     };
 
@@ -213,44 +215,91 @@ class DoseRepository {
     if (reasonText != null) updateData['reasonText'] = reasonText;
 
     try {
+      // Already logged (in the app, or by an earlier notification tap): doing
+      // it again would take the stock twice.
+      final current = await getDose(profileId, doseId);
+      if (current != null && (current.isTaken || current.isSkipped)) return;
+
       await _dosesRef(profileId).doc(doseId).update(updateData);
       // A change to a day before today makes the cached streak history stale.
       StreakHistoryRegistry.instance.noteDoseChange(profileId, doseId);
       unawaited(ReminderScheduler.instance.rescheduleAll());
-
-      // M9: Deduct stock when dose is logged as taken
-      if (status == DoseStatus.taken) {
-        // Fetch the dose to get its medicationId
-        final doseDoc = await _dosesRef(profileId).doc(doseId).get();
-        final doseData = doseDoc.data();
-        final medicationId = doseData?['medicationId'] as String?;
-        if (medicationId != null) {
-          // Fetch the medication to get doseAmount
-          final medDoc = await _db
-              .collection('profiles')
-              .doc(profileId)
-              .collection('medications')
-              .doc(medicationId)
-              .get();
-          final medData = medDoc.data();
-          final doseAmount = (medData?['doseAmount'] as num?)?.toDouble();
-          if (doseAmount != null && doseAmount > 0) {
-            final FirebaseInventoryRepository inventory =
-                FirebaseInventoryRepository.instance;
-            await inventory.adjustQuantity(
-              memberId: profileId,
-              medicationId: medicationId,
-              delta: (-doseAmount).toInt(), // negative = decrement stock
-              reason: 'dose_taken',
-              doseId: doseId,
-            );
-          }
-        }
-      }
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
     } catch (e) {
       throw AppException.unknown('Failed to log dose: $e');
+    }
+
+    // M9: the stock goes down. The dose is logged either way.
+    if (status == DoseStatus.taken) await _takeFromStock(profileId, doseId);
+  }
+
+  /// How much one taken dose changes the stock, or null when it cannot be
+  /// counted: no stock entered, no dose amount, or a part of a unit.
+  static int? stockDelta({num? quantityOnHand, num? doseAmount}) {
+    if (quantityOnHand == null || doseAmount == null || doseAmount <= 0) {
+      return null;
+    }
+    if (doseAmount != doseAmount.roundToDouble()) return null;
+    return -doseAmount.toInt();
+  }
+
+  Future<void> _takeFromStock(String profileId, String doseId) async {
+    try {
+      final dose = await getDose(profileId, doseId);
+      if (dose == null) return;
+      final med = await _db
+          .collection('profiles')
+          .doc(profileId)
+          .collection('medications')
+          .doc(dose.medicationId)
+          .get();
+      final delta = stockDelta(
+        quantityOnHand: med.data()?['quantityOnHand'] as num?,
+        doseAmount: med.data()?['doseAmount'] as num?,
+      );
+      if (delta == null) return;
+      await FirebaseInventoryRepository.instance.adjustQuantity(
+        memberId: profileId,
+        medicationId: dose.medicationId,
+        delta: delta,
+        reason: 'dose_taken',
+        doseId: doseId,
+      );
+    } catch (e) {
+      debugPrint('Stock not updated for a taken dose (${e.runtimeType})');
+    }
+  }
+
+  /// Puts back exactly what this dose took from the stock.
+  Future<void> _returnToStock(
+    String profileId,
+    String medicationId,
+    String doseId,
+  ) async {
+    try {
+      final events = await _db
+          .collection('profiles')
+          .doc(profileId)
+          .collection('medications')
+          .doc(medicationId)
+          .collection('inventoryEvents')
+          .where('doseId', isEqualTo: doseId)
+          .get();
+      var taken = 0;
+      for (final e in events.docs) {
+        taken += (e.data()['delta'] as num?)?.toInt() ?? 0;
+      }
+      if (taken >= 0) return;
+      await FirebaseInventoryRepository.instance.adjustQuantity(
+        memberId: profileId,
+        medicationId: medicationId,
+        delta: -taken,
+        reason: 'dose_undone',
+        doseId: doseId,
+      );
+    } catch (e) {
+      debugPrint('Stock not restored after undo (${e.runtimeType})');
     }
   }
 
@@ -374,6 +423,10 @@ class DoseRepository {
       throw AppException.fromFirebaseException(e);
     } catch (e) {
       throw AppException.unknown('Failed to undo dose: $e');
+    }
+
+    if (dose.isTaken) {
+      await _returnToStock(profileId, dose.medicationId, doseId);
     }
   }
 

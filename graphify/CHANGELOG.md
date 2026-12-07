@@ -969,3 +969,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Fixed: the app was named med_remind_app (Android) / Med Remind App (iOS), now MedRemind; "From a label scan" shown after Enter manually (and typed fields could be cleared); READY badge without camera access; unreadable status bar icons on the lock screen. These fixes were not re-checked on the emulator.
 - Seen once, not reproduced in two more runs: the first deletion attempt failed on the profile record (rules error on a record already gone, just after a restart); Try Again finished it.
 - Open: launcher icon is the Flutter default; a dose marked from a notification is stamped with the time the app is opened; Skip and Snooze buttons and battery savers not checked.
+
+## Data layer - step 13a: doses, stock, medicine edits (2026-12-07)
+- A dose marked from a notification now keeps the time of the tap, not the time the app was opened.
+- Logging an already logged dose does nothing (it took the stock twice).
+- Stock: lowered only when a count was entered and the amount is whole (before, an empty count could go negative). Undo puts back what that dose took. A stock failure no longer reports the dose as not logged.
+- Editing a medicine's name, amount, unit or taper steps remakes the upcoming doses (they kept the old values).
+- Tests added; full suite passes. Not run on the emulator. Fractional doses are not counted in stock.

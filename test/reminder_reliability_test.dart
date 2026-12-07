@@ -16,6 +16,7 @@ class Target implements DoseActionTarget {
     required DoseStatus status,
     required String loggedBy,
     MissedDoseReason? reasonCode,
+    DateTime? loggedAt,
   }) => onLog(doseId);
 
   @override

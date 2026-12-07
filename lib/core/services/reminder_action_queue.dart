@@ -131,6 +131,7 @@ class ReminderActionQueue {
     final profileId = data['profileId'] as String;
     final action = data['action'] as String;
     final repository = target ?? DoseActionTarget.firestore();
+    final tappedAt = DateTime.tryParse(data['queuedAt'] as String? ?? '');
 
     try {
       switch (action) {
@@ -141,6 +142,7 @@ class ReminderActionQueue {
                 doseId: doseId,
                 status: DoseStatus.taken,
                 loggedBy: uid,
+                loggedAt: tappedAt,
               )
               .timeout(writeLimit);
         case 'skipped':
@@ -151,6 +153,7 @@ class ReminderActionQueue {
                 doseId: doseId,
                 status: DoseStatus.skipped,
                 loggedBy: uid,
+                loggedAt: tappedAt,
               )
               .timeout(writeLimit);
         case 'snooze':
@@ -198,6 +201,7 @@ abstract class DoseActionTarget {
     required DoseStatus status,
     required String loggedBy,
     MissedDoseReason? reasonCode,
+    DateTime? loggedAt,
   });
 
   Future<void> snoozeDose({
@@ -217,12 +221,14 @@ class _FirestoreDoseActionTarget implements DoseActionTarget {
     required DoseStatus status,
     required String loggedBy,
     MissedDoseReason? reasonCode,
+    DateTime? loggedAt,
   }) => DoseRepository.instance.logDose(
     profileId: profileId,
     doseId: doseId,
     status: status,
     loggedBy: loggedBy,
     reasonCode: reasonCode,
+    loggedAt: loggedAt,
   );
 
   @override

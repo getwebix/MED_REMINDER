@@ -17,6 +17,7 @@ class FakeTarget implements DoseActionTarget {
     required DoseStatus status,
     required String loggedBy,
     MissedDoseReason? reasonCode,
+    DateTime? loggedAt,
   }) async {
     if (failWith != null) throw failWith!;
     calls.add(
@@ -187,6 +188,7 @@ class _SelectiveTarget implements DoseActionTarget {
     required DoseStatus status,
     required String loggedBy,
     MissedDoseReason? reasonCode,
+    DateTime? loggedAt,
   }) {
     if (doseId == 'bad') throw const AppException.network('offline');
     return inner.logDose(
@@ -195,6 +197,7 @@ class _SelectiveTarget implements DoseActionTarget {
       status: status,
       loggedBy: loggedBy,
       reasonCode: reasonCode,
+      loggedAt: loggedAt,
     );
   }
 

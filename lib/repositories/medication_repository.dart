@@ -191,8 +191,8 @@ class MedicationRepository {
           .doc(medication.id)
           .update(medication.toJsonForUpdate());
 
-      // 3. If schedule changed, regenerate future doses
-      if (_scheduleChanged(oldMedication.schedule, medication.schedule)) {
+      // 3. Upcoming doses carry the name, amount and times: make them again.
+      if (needsNewDoses(oldMedication, medication)) {
         await _deleteFuturePendingDoses(profileId, medication.id);
         // Only the future, and never over a dose that already exists.
         await _generateAndWriteDoses(
@@ -501,22 +501,29 @@ class MedicationRepository {
     await batch.commit();
   }
 
-  /// Checks if the schedule has changed between old and new versions.
-  /// Returns true if any schedule field that affects dose generation changed.
-  bool _scheduleChanged(Schedule old, Schedule current) {
-    if (old.type != current.type) return true;
-    if (!_listEquals(old.times, current.times)) return true;
-    if (!_listEquals(old.weekdays, current.weekdays)) return true;
-    if (old.cycleOn != current.cycleOn) return true;
-    if (old.cycleOff != current.cycleOff) return true;
-    if (old.taperSteps.length != current.taperSteps.length) return true;
-    if (old.startDate != current.startDate) return true;
-    if (old.endDate != current.endDate) return true;
-    return false;
+  /// Whether an edit changes anything the upcoming doses were made from.
+  static bool needsNewDoses(Medication old, Medication current) {
+    if (old.name != current.name) return true;
+    if (old.doseAmount != current.doseAmount) return true;
+    if (old.doseUnit != current.doseUnit) return true;
+    final a = old.schedule, b = current.schedule;
+    String steps(Schedule s) => [
+      for (final t in s.taperSteps)
+        '${t.days}/${t.doseAmount}/${t.times.join(',')}',
+    ].join(';');
+    return a.type != b.type ||
+        !_listEquals(a.times, b.times) ||
+        !_listEquals(a.weekdays, b.weekdays) ||
+        a.cycleOn != b.cycleOn ||
+        a.cycleOff != b.cycleOff ||
+        a.cycleStart != b.cycleStart ||
+        steps(a) != steps(b) ||
+        a.startDate != b.startDate ||
+        a.endDate != b.endDate;
   }
 
   /// Helper: compare two lists for equality.
-  bool _listEquals<T>(List<T> a, List<T> b) {
+  static bool _listEquals<T>(List<T> a, List<T> b) {
     if (a.length != b.length) return false;
     for (int i = 0; i < a.length; i++) {
       if (a[i] != b[i]) return false;
