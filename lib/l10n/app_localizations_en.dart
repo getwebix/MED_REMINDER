@@ -4408,6 +4408,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmOpenApp => 'Open the app';
 
   @override
+  String get alarmStyleSection => 'How reminders ring';
+
+  @override
+  String get alarmStyleAlarm => 'Alarm';
+
+  @override
+  String get alarmStyleAlarmDesc =>
+      'Rings like an alarm for up to 2 minutes and can open over the lock screen.';
+
+  @override
+  String get alarmStyleNotify => 'Notification only';
+
+  @override
+  String get alarmStyleNotifyDesc =>
+      'One sound and a notification, like other apps.';
+
+  @override
+  String get alarmStylePhoneOnly =>
+      'This choice applies to this phone and is saved at once.';
+
+  @override
+  String get alarmTestButton => 'Send a test';
+
+  @override
+  String get alarmTestSent =>
+      'The test comes in 10 seconds. Lock your phone to see it as it would be then.';
+
+  @override
+  String get alarmTestNotAllowed =>
+      'Notifications are off for this app, so nothing can ring. Allow them in your phone settings.';
+
+  @override
+  String get alarmTestFailed => 'The test could not be set. Please try again.';
+
+  @override
+  String get alarmTestName => 'Test reminder';
+
+  @override
+  String get notifChannelDosePlain => 'Dose notifications';
+
+  @override
   String get reminderGenericTitle => 'Medication reminder';
 
   @override

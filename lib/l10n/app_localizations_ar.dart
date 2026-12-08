@@ -4362,6 +4362,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmOpenApp => 'فتح التطبيق';
 
   @override
+  String get alarmStyleSection => 'طريقة رنين التذكيرات';
+
+  @override
+  String get alarmStyleAlarm => 'منبه';
+
+  @override
+  String get alarmStyleAlarmDesc =>
+      'يرنّ مثل المنبه لمدة تصل إلى دقيقتين ويمكن أن يظهر فوق شاشة القفل.';
+
+  @override
+  String get alarmStyleNotify => 'إشعار فقط';
+
+  @override
+  String get alarmStyleNotifyDesc => 'صوت واحد وإشعار مثل التطبيقات الأخرى.';
+
+  @override
+  String get alarmStylePhoneOnly =>
+      'ينطبق هذا الاختيار على هذا الهاتف ويُحفظ فورًا.';
+
+  @override
+  String get alarmTestButton => 'إرسال تجربة';
+
+  @override
+  String get alarmTestSent =>
+      'تصل التجربة بعد 10 ثوانٍ. اقفل هاتفك لتراها كما ستظهر حينها.';
+
+  @override
+  String get alarmTestNotAllowed =>
+      'الإشعارات متوقفة لهذا التطبيق فلن يرنّ شيء. اسمح بها من إعدادات الهاتف.';
+
+  @override
+  String get alarmTestFailed => 'تعذّر ضبط التجربة. حاول مرة أخرى.';
+
+  @override
+  String get alarmTestName => 'تذكير تجريبي';
+
+  @override
+  String get notifChannelDosePlain => 'إشعارات الجرعات';
+
+  @override
   String get reminderGenericTitle => 'تذكير بالدواء';
 
   @override

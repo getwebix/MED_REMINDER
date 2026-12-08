@@ -16,6 +16,7 @@ import '../../repositories/auth_repository.dart';
 import '../locale/locale_controller.dart';
 import '../notification_privacy.dart';
 import '../reminders/alarm_payload_store.dart';
+import '../reminders/alarm_style.dart';
 import '../reminders/coalesced_run.dart';
 import '../reminders/dose_alarm_controller.dart';
 import '../reminders/dose_alarm_planner.dart';
@@ -55,6 +56,12 @@ class ReminderScheduler with WidgetsBindingObserver {
 
   /// What stays after an alarm has stopped by itself: no sound, same buttons.
   static const String quietChannelId = 'dose_reminders_quiet';
+
+  /// "Notification only": an ordinary sound, once.
+  static const String plainChannelId = 'dose_notifications';
+
+  /// The made-up dose of the "Send a test" button. Answering it records nothing.
+  static const String testDoseId = '__test__';
 
   /// Android's FLAG_INSISTENT: the sound repeats until the notification is
   /// answered, opened or removed.
@@ -110,6 +117,26 @@ class ReminderScheduler with WidgetsBindingObserver {
         ),
         iOS: const DarwinNotificationDetails(),
       );
+
+  /// "Notification only": shown and heard once, never full screen.
+  @visibleForTesting
+  static NotificationDetails plainDetailsFor(
+    bool hide,
+    AppLocalizations l10n,
+  ) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      plainChannelId,
+      l10n.notifChannelDosePlain,
+      channelDescription: l10n.notifChannelDoseDesc,
+      icon: _icon,
+      importance: Importance.max,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.reminder,
+      actions: _actions(l10n),
+      visibility: _visibility(hide),
+    ),
+    iOS: const DarwinNotificationDetails(),
+  );
 
   /// [stays] is how long it is shown; null keeps it until the person acts.
   @visibleForTesting
@@ -230,6 +257,14 @@ class ReminderScheduler with WidgetsBindingObserver {
         importance: Importance.low,
         playSound: false,
         enableVibration: false,
+      ),
+    );
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        plainChannelId,
+        _l10n.notifChannelDosePlain,
+        description: _l10n.notifChannelDoseDesc,
+        importance: Importance.max,
       ),
     );
     await _android?.deleteNotificationChannel(channelId: _oldChannelId);
@@ -461,6 +496,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     };
     for (final pending in await _plugin.pendingNotificationRequests()) {
       if (!AppointmentReminderService.isAppointmentPayload(pending.payload) &&
+          _parsePayload(pending.payload)?.doseId != testDoseId &&
           !keepsQuiet(pending.payload, now, open)) {
         await _plugin.cancel(id: pending.id);
       }
@@ -481,13 +517,14 @@ class ReminderScheduler with WidgetsBindingObserver {
     }
 
     final mode = await _scheduleMode();
+    final asAlarm = await AlarmStyle.isAlarm();
     for (var i = 0; i < plan.length; i++) {
       final alarm = plan[i];
       // The next repeat of the same dose, if there is one.
       final next = i + 1 < plan.length && plan[i + 1].dose.id == alarm.dose.id
           ? plan[i + 1].at
           : null;
-      await _scheduleWithFollowUp(alarm, next: next, mode: mode);
+      await _scheduleOne(alarm, next: next, mode: mode, asAlarm: asAlarm);
     }
 
     debugPrint(
@@ -501,10 +538,13 @@ class ReminderScheduler with WidgetsBindingObserver {
         .timeout(_stepLimit);
   }
 
-  Future<void> _scheduleWithFollowUp(
+  /// An alarm gets a quiet follow-up for when it has stopped; a plain
+  /// notification stays by itself.
+  Future<void> _scheduleOne(
     PlannedAlarm alarm, {
     required DateTime? next,
     required AndroidScheduleMode mode,
+    required bool asAlarm,
   }) async {
     final dose = alarm.dose;
     // The last four are what the alarm screen shows.
@@ -522,8 +562,13 @@ class ReminderScheduler with WidgetsBindingObserver {
       dose: dose,
       payload: jsonEncode(target),
       mode: mode,
+      details: asAlarm
+          ? null
+          : plainDetailsFor(NotificationPrivacy.instance.hideNames, _l10n),
     );
-    if (_android == null) return;
+    if (_android == null || !asAlarm || next == null && dose.id == testDoseId) {
+      return;
+    }
     final quietAt = alarm.at.add(DoseAlarmPlanner.ringFor);
     await _schedule(
       id: _idFor(_quietKey(alarm.key)),
@@ -673,7 +718,9 @@ class ReminderScheduler with WidgetsBindingObserver {
         for (final shown in await _plugin.getActiveNotifications())
           if (shown.id != null &&
               (shown.channelId == channelId ||
-                  (!ringingOnly && shown.channelId == quietChannelId)))
+                  (!ringingOnly &&
+                      (shown.channelId == quietChannelId ||
+                          shown.channelId == plainChannelId))))
             shown.id!,
       ];
       return [
@@ -707,6 +754,7 @@ class ReminderScheduler with WidgetsBindingObserver {
   /// Same path as the notification buttons, so it also works offline. The
   /// write is not waited for; throwing here means nothing was recorded.
   Future<void> _recordAlarmAnswer(AlarmRequest request, String action) async {
+    if (request.doseId == testDoseId) return cancelForDose(testDoseId);
     await ReminderActionQueue.instance.enqueue(
       doseId: request.doseId,
       profileId: request.profileId,
@@ -744,6 +792,7 @@ class ReminderScheduler with WidgetsBindingObserver {
   Future<void> _handleAction(String action, String? payload) async {
     final target = _parsePayload(payload);
     if (target == null) return;
+    if (target.doseId == testDoseId) return cancelForDose(testDoseId);
 
     await ReminderActionQueue.instance.enqueue(
       doseId: target.doseId,
@@ -778,6 +827,34 @@ class ReminderScheduler with WidgetsBindingObserver {
 
   /// Proof that notifications + action buttons work. Run with:
   ///   flutter run --dart-define=NOTIF_TEST=true
+  /// One reminder, ten seconds from now, exactly as a real dose would ring.
+  Future<void> sendTestReminder() async {
+    if (!_initialized) await init();
+    await cancelForDose(testDoseId);
+    final now = DateTime.now();
+    final at = now.add(const Duration(seconds: 10));
+    final fake = Dose(
+      id: testDoseId,
+      profileId: 'test',
+      medicationId: 'test',
+      medName: _l10n.alarmTestName,
+      doseLabel: '',
+      scheduledAt: at,
+      missDeadline: at.add(const Duration(minutes: 30)),
+      createdAt: now,
+    );
+    await _scheduleOne(
+      PlannedAlarm(dose: fake, index: 0, at: at),
+      next: null,
+      mode: await _scheduleMode(),
+      asAlarm: await AlarmStyle.isAlarm(),
+    );
+    final waiting = await _plugin.pendingNotificationRequests();
+    if (!waiting.any((p) => p.id == _idFor(testDoseId))) {
+      throw StateError('test reminder was not set');
+    }
+  }
+
   Future<void> scheduleTestNotification({int seconds = 10}) async {
     if (!_initialized) await init();
     final now = DateTime.now();
@@ -800,7 +877,7 @@ class ReminderScheduler with WidgetsBindingObserver {
       maxAlarms: 10,
     );
     for (final alarm in plan) {
-      await _scheduleWithFollowUp(alarm, next: null, mode: mode);
+      await _scheduleOne(alarm, next: null, mode: mode, asAlarm: true);
     }
     debugPrint(
       'ReminderScheduler: ${plan.length} test alarm(s) from +${seconds}s '
@@ -827,6 +904,7 @@ void notificationTapBackground(NotificationResponse response) async {
   final action = response.actionId;
   final target = ReminderScheduler._parsePayload(response.payload);
   if (action == null || target == null) return;
+  if (target.doseId == ReminderScheduler.testDoseId) return;
 
   await ReminderActionQueue.instance.enqueue(
     doseId: target.doseId,

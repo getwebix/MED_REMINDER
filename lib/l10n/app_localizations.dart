@@ -7580,6 +7580,78 @@ abstract class AppLocalizations {
   /// **'Open the app'**
   String get alarmOpenApp;
 
+  /// No description provided for @alarmStyleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'How reminders ring'**
+  String get alarmStyleSection;
+
+  /// No description provided for @alarmStyleAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alarmStyleAlarm;
+
+  /// No description provided for @alarmStyleAlarmDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings like an alarm for up to 2 minutes and can open over the lock screen.'**
+  String get alarmStyleAlarmDesc;
+
+  /// No description provided for @alarmStyleNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification only'**
+  String get alarmStyleNotify;
+
+  /// No description provided for @alarmStyleNotifyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One sound and a notification, like other apps.'**
+  String get alarmStyleNotifyDesc;
+
+  /// No description provided for @alarmStylePhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This choice applies to this phone and is saved at once.'**
+  String get alarmStylePhoneOnly;
+
+  /// No description provided for @alarmTestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test'**
+  String get alarmTestButton;
+
+  /// No description provided for @alarmTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The test comes in 10 seconds. Lock your phone to see it as it would be then.'**
+  String get alarmTestSent;
+
+  /// No description provided for @alarmTestNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for this app, so nothing can ring. Allow them in your phone settings.'**
+  String get alarmTestNotAllowed;
+
+  /// No description provided for @alarmTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The test could not be set. Please try again.'**
+  String get alarmTestFailed;
+
+  /// No description provided for @alarmTestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Test reminder'**
+  String get alarmTestName;
+
+  /// No description provided for @notifChannelDosePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose notifications'**
+  String get notifChannelDosePlain;
+
   /// No description provided for @reminderGenericTitle.
   ///
   /// In en, this message translates to:

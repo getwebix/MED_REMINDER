@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'alarm_style_card.dart';
 import '../../core/constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
@@ -207,6 +209,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 widget.readiness ?? const ReminderReadinessCard(),
+                // iOS has no full-screen alarm, so there is nothing to choose.
+                if (defaultTargetPlatform == TargetPlatform.android)
+                  const AlarmStyleCard(),
                 _buildSectionLabel(l10n.sectionAlertTypes),
                 const SizedBox(height: 8),
                 _buildCard(

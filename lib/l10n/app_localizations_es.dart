@@ -4441,6 +4441,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alarmOpenApp => 'Abrir la aplicación';
 
   @override
+  String get alarmStyleSection => 'Cómo suenan los recordatorios';
+
+  @override
+  String get alarmStyleAlarm => 'Alarma';
+
+  @override
+  String get alarmStyleAlarmDesc =>
+      'Suena como una alarma hasta 2 minutos y puede abrirse sobre la pantalla de bloqueo.';
+
+  @override
+  String get alarmStyleNotify => 'Solo notificación';
+
+  @override
+  String get alarmStyleNotifyDesc =>
+      'Un sonido y una notificación, como en otras aplicaciones.';
+
+  @override
+  String get alarmStylePhoneOnly =>
+      'Esta opción se aplica a este teléfono y se guarda al momento.';
+
+  @override
+  String get alarmTestButton => 'Enviar una prueba';
+
+  @override
+  String get alarmTestSent =>
+      'La prueba llega en 10 segundos. Bloquee el teléfono para verla así.';
+
+  @override
+  String get alarmTestNotAllowed =>
+      'Las notificaciones están desactivadas, así que nada puede sonar. Actívelas en los ajustes del teléfono.';
+
+  @override
+  String get alarmTestFailed =>
+      'No se pudo preparar la prueba. Inténtelo de nuevo.';
+
+  @override
+  String get alarmTestName => 'Recordatorio de prueba';
+
+  @override
+  String get notifChannelDosePlain => 'Notificaciones de dosis';
+
+  @override
   String get reminderGenericTitle => 'Recordatorio de medicación';
 
   @override

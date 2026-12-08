@@ -1115,3 +1115,11 @@ Community was already translated, tested at logic level and covered by server ru
 - Not checked: PIN/fingerprint lock, app lock on, TalkBack, offline answer, other
   languages on device, reboot, Android 14+ permission refused, real phone.
 - Tests: 3,626 pass, 2 skipped; integration tests not run.
+
+## Medicine alarm - step C1: alarm or notification only (2026-12-08)
+
+- Settings > Notifications (Android): 'Alarm' (default) or 'Notification only', kept on
+  this phone, saved at once; 'Send a test' rings in 10 seconds and records nothing.
+- Seen on the emulator: both modes post on their own channel, Taken stops the test.
+- Not checked: test over the lock screen, notification-only dose when it falls due,
+  other languages on device. Tests: 3,630 pass, 2 skipped.

@@ -4399,6 +4399,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alarmOpenApp => 'ऐप खोलें';
 
   @override
+  String get alarmStyleSection => 'रिमाइंडर कैसे बजें';
+
+  @override
+  String get alarmStyleAlarm => 'अलार्म';
+
+  @override
+  String get alarmStyleAlarmDesc =>
+      'अलार्म की तरह 2 मिनट तक बजता है और लॉक स्क्रीन पर खुल सकता है।';
+
+  @override
+  String get alarmStyleNotify => 'केवल सूचना';
+
+  @override
+  String get alarmStyleNotifyDesc => 'दूसरे ऐप की तरह एक आवाज़ और एक सूचना।';
+
+  @override
+  String get alarmStylePhoneOnly =>
+      'यह विकल्प इसी फ़ोन पर लागू होता है और तुरंत सेव होता है।';
+
+  @override
+  String get alarmTestButton => 'टेस्ट भेजें';
+
+  @override
+  String get alarmTestSent =>
+      'टेस्ट 10 सेकंड में आएगा। लॉक स्क्रीन पर देखने के लिए फ़ोन लॉक करें।';
+
+  @override
+  String get alarmTestNotAllowed =>
+      'इस ऐप की सूचनाएँ बंद हैं, इसलिए कुछ नहीं बजेगा। फ़ोन सेटिंग में चालू करें।';
+
+  @override
+  String get alarmTestFailed => 'टेस्ट सेट नहीं हो सका। फिर कोशिश करें।';
+
+  @override
+  String get alarmTestName => 'टेस्ट रिमाइंडर';
+
+  @override
+  String get notifChannelDosePlain => 'खुराक सूचनाएँ';
+
+  @override
   String get reminderGenericTitle => 'दवा का रिमाइंडर';
 
   @override
