@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../reminders/alarm_style.dart';
 import '../reminders/reminder_readiness.dart';
 import 'reminder_scheduler.dart';
 
@@ -44,6 +45,9 @@ class ReminderPermissionService {
         !Platform.isAndroid ||
         (await _call<bool>('isIgnoringBatteryOptimizations') ?? true);
     final maker = await _call<String>('manufacturer') ?? '';
+    final fullScreen = Platform.isAndroid && await AlarmStyle.isAlarm()
+        ? await _call<bool>('canUseFullScreen')
+        : null;
 
     var shown = false;
     try {
@@ -58,6 +62,7 @@ class ReminderPermissionService {
       batteryUnrestricted: battery,
       manufacturer: maker,
       autostartShown: shown,
+      fullScreen: fullScreen,
     );
   }
 
@@ -73,6 +78,9 @@ class ReminderPermissionService {
         if (!granted) await _call<bool>('openAppSettings');
       case ReminderStep.exactAlarms:
         await ReminderScheduler.instance.requestExactAlarms();
+      case ReminderStep.fullScreen:
+        final opened = await _call<bool>('openFullScreenSettings') ?? false;
+        if (!opened) await _call<bool>('openAppSettings');
       case ReminderStep.battery:
         await _call<bool>('requestIgnoreBatteryOptimizations');
       case ReminderStep.autostart:

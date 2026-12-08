@@ -1004,6 +1004,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lets reminders ring at the exact minute, not minutes late.';
 
   @override
+  String get reminderStepFullScreen => 'Full-screen alarm';
+
+  @override
+  String get reminderStepFullScreenDesc =>
+      'Lets the alarm open over the lock screen. Without it you get a notification with sound.';
+
+  @override
   String get reminderStepBattery => 'Run in the background';
 
   @override
@@ -1024,8 +1031,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderStepDone => 'Done';
 
   @override
-  String get reminderSetupAllDone =>
-      'All set. Your reminders will ring on time.';
+  String get reminderSetupAllDone => 'All set. These phone settings are ready.';
 
   @override
   String get reminderSetupClose => 'Close';

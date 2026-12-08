@@ -8,6 +8,10 @@ enum ReminderStep {
   /// without it alarms are inexact and can be minutes late.
   exactAlarms,
 
+  /// Android 14+ "Full screen notifications": without it an alarm cannot open
+  /// over the lock screen.
+  fullScreen,
+
   /// Not restricted by battery saving / Doze.
   battery,
 
@@ -23,7 +27,12 @@ class ReminderReadiness {
     required this.batteryUnrestricted,
     this.manufacturer = '',
     this.autostartShown = false,
+    this.fullScreen,
   });
+
+  /// Null when it does not matter: reminders are set to notification only, or
+  /// this is not Android.
+  final bool? fullScreen;
 
   final bool notifications;
   final bool exactAlarms;
@@ -62,13 +71,18 @@ class ReminderReadiness {
   List<ReminderStep> get missing => [
     if (!notifications) ReminderStep.notifications,
     if (!exactAlarms) ReminderStep.exactAlarms,
+    if (fullScreen == false) ReminderStep.fullScreen,
     if (!batteryUnrestricted) ReminderStep.battery,
     if (needsAutostartTip) ReminderStep.autostart,
   ];
 
   /// Everything that CAN be checked is fine (the autostart tip does not count:
   /// it is advice, not a state).
-  bool get allGood => notifications && exactAlarms && batteryUnrestricted;
+  bool get allGood =>
+      notifications &&
+      exactAlarms &&
+      batteryUnrestricted &&
+      fullScreen != false;
 
   /// Reminders will not ring at all.
   bool get blocked => !notifications;

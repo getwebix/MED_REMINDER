@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/reminders/alarm_style.dart';
 import '../../core/reminders/reminder_readiness.dart';
 import '../../core/services/reminder_permission_service.dart';
 import '../../l10n/app_localizations.dart';
@@ -42,11 +43,13 @@ class _ReminderReadinessCardState extends State<ReminderReadinessCard>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    AlarmStyle.changes.addListener(_refresh);
     _refresh(first: true);
   }
 
   @override
   void dispose() {
+    AlarmStyle.changes.removeListener(_refresh);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -129,6 +132,10 @@ class _ReminderReadinessCardState extends State<ReminderReadinessCard>
           FilledButton(
             key: const Key('reminder-readiness-fix'),
             onPressed: _open,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
             child: Text(l10n.reminderSetupCardButton),
           ),
         ],
@@ -229,6 +236,13 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet>
           l10n.reminderStepExact,
           l10n.reminderStepExactDesc,
         ),
+        if (r.fullScreen != null)
+          (
+            ReminderStep.fullScreen,
+            r.fullScreen!,
+            l10n.reminderStepFullScreen,
+            l10n.reminderStepFullScreenDesc,
+          ),
         (
           ReminderStep.battery,
           r.batteryUnrestricted,
@@ -292,6 +306,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet>
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
+                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
                 child: Text(
                   r != null && r.allGood
                       ? l10n.reminderSetupClose
@@ -361,6 +376,9 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet>
             OutlinedButton(
               key: Key('reminder-allow-${step.name}'),
               onPressed: _busy ? null : () => _do(step),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+              ),
               child: Text(l10n.reminderStepAllow),
             ),
         ],

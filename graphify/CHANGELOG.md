@@ -1123,3 +1123,13 @@ Community was already translated, tested at logic level and covered by server ru
 - Seen on the emulator: both modes post on their own channel, Taken stops the test.
 - Not checked: test over the lock screen, notification-only dose when it falls due,
   other languages on device. Tests: 3,630 pass, 2 skipped.
+
+## Medicine alarm - step C2: phone permissions (2026-12-08)
+
+- 'Make reminders reliable' now also checks Android 14+ full-screen notifications (only
+  when reminders are set to Alarm) and opens that system page; updates when the choice
+  changes. 'All set' no longer promises that reminders will ring on time; buttons use
+  the app colour.
+- Seen on the emulator: refused permission listed, Allow opens the page, list updates.
+- Not checked: alarm behaviour with the permission refused, a muted alarm channel is
+  not detected, vendor battery pages. Tests: 3,633 pass, 2 skipped.

@@ -73,6 +73,19 @@ class MainActivity : FlutterFragmentActivity() {
                             .setData(Uri.parse("package:$packageName"))
                     ) || tryStart(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                 )
+                // Android 14+ can refuse full-screen alarms; older versions cannot.
+                "canUseFullScreen" -> result.success(
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+                        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+                            .canUseFullScreenIntent()
+                )
+                "openFullScreenSettings" -> result.success(
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                        tryStart(
+                            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+                                .setData(Uri.parse("package:$packageName"))
+                        )
+                )
                 "openAutostartSettings" -> result.success(openAutostart())
                 "openAppSettings" -> result.success(
                     tryStart(

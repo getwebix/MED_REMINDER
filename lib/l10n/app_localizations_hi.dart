@@ -1009,6 +1009,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिमाइंडर ठीक उसी मिनट बजते हैं, देरी से नहीं।';
 
   @override
+  String get reminderStepFullScreen => 'फ़ुल-स्क्रीन अलार्म';
+
+  @override
+  String get reminderStepFullScreenDesc =>
+      'अलार्म को लॉक स्क्रीन पर खुलने देता है। इसके बिना आवाज़ वाली सूचना मिलेगी।';
+
+  @override
   String get reminderStepBattery => 'बैकग्राउंड में चलने दें';
 
   @override
@@ -1029,8 +1036,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reminderStepDone => 'हो गया';
 
   @override
-  String get reminderSetupAllDone =>
-      'सब तैयार है। आपके रिमाइंडर समय पर बजेंगे।';
+  String get reminderSetupAllDone => 'सब तैयार है। फ़ोन की ये सेटिंग ठीक हैं।';
 
   @override
   String get reminderSetupClose => 'बंद करें';

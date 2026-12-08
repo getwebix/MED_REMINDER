@@ -998,6 +998,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تجعل التذكيرات تعمل في الدقيقة المحددة دون تأخير.';
 
   @override
+  String get reminderStepFullScreen => 'منبه بملء الشاشة';
+
+  @override
+  String get reminderStepFullScreenDesc =>
+      'يتيح للمنبه الظهور فوق شاشة القفل. بدونه يصلك إشعار بصوت.';
+
+  @override
   String get reminderStepBattery => 'العمل في الخلفية';
 
   @override
@@ -1018,7 +1025,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderStepDone => 'تم';
 
   @override
-  String get reminderSetupAllDone => 'كل شيء جاهز. ستعمل تذكيراتك في وقتها.';
+  String get reminderSetupAllDone => 'كل شيء جاهز. إعدادات الهاتف هذه مضبوطة.';
 
   @override
   String get reminderSetupClose => 'إغلاق';

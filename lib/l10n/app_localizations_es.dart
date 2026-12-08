@@ -1010,6 +1010,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Hace que suenen en el minuto exacto, sin minutos de retraso.';
 
   @override
+  String get reminderStepFullScreen => 'Alarma a pantalla completa';
+
+  @override
+  String get reminderStepFullScreenDesc =>
+      'Permite que la alarma se abra sobre la pantalla de bloqueo. Sin esto recibe una notificación con sonido.';
+
+  @override
   String get reminderStepBattery => 'Ejecutar en segundo plano';
 
   @override
@@ -1032,7 +1039,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reminderSetupAllDone =>
-      'Todo listo. Tus recordatorios sonarán a tiempo.';
+      'Todo listo. Estos ajustes del teléfono están preparados.';
 
   @override
   String get reminderSetupClose => 'Cerrar';

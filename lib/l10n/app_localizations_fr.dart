@@ -1014,6 +1014,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les rappels sonnent à la minute exacte, sans minutes de retard.';
 
   @override
+  String get reminderStepFullScreen => 'Alarme en plein écran';
+
+  @override
+  String get reminderStepFullScreenDesc =>
+      'Permet à l’alarme de s’ouvrir sur l’écran verrouillé. Sans cela, vous recevez une notification sonore.';
+
+  @override
   String get reminderStepBattery => 'Fonctionner en arrière-plan';
 
   @override
@@ -1035,7 +1042,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reminderSetupAllDone =>
-      'Tout est prêt. Vos rappels sonneront à l\'heure.';
+      'Tout est prêt. Ces réglages du téléphone sont en place.';
 
   @override
   String get reminderSetupClose => 'Fermer';

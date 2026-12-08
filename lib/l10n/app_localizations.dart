@@ -1808,6 +1808,18 @@ abstract class AppLocalizations {
   /// **'Lets reminders ring at the exact minute, not minutes late.'**
   String get reminderStepExactDesc;
 
+  /// No description provided for @reminderStepFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alarm'**
+  String get reminderStepFullScreen;
+
+  /// No description provided for @reminderStepFullScreenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets the alarm open over the lock screen. Without it you get a notification with sound.'**
+  String get reminderStepFullScreenDesc;
+
   /// No description provided for @reminderStepBattery.
   ///
   /// In en, this message translates to:
@@ -1847,7 +1859,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderSetupAllDone.
   ///
   /// In en, this message translates to:
-  /// **'All set. Your reminders will ring on time.'**
+  /// **'All set. These phone settings are ready.'**
   String get reminderSetupAllDone;
 
   /// No description provided for @reminderSetupClose.
