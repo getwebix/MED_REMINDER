@@ -357,8 +357,31 @@ class DoseRepository {
   // SNOOZE
   // ──────────────────────────────────────────────────────────────
 
+  /// The least time left to answer once a snoozed reminder rings.
+  static const Duration snoozeAnswerTime = Duration(minutes: 10);
+
+  /// The miss deadline after a snooze. The person keeps the same time to
+  /// answer as before, counted from the new reminder, up to 2h after
+  /// [scheduledAt] (M7). It is never so early that the dose is already missed
+  /// when the snoozed reminder rings, and never earlier than it was.
+  static DateTime snoozedDeadline({
+    required DateTime scheduledAt,
+    required DateTime missDeadline,
+    required DateTime? previousSnooze,
+    required DateTime snoozedUntil,
+  }) {
+    DateTime later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+    final window = missDeadline.difference(previousSnooze ?? scheduledAt);
+    final wanted = snoozedUntil.add(window);
+    final limit = scheduledAt.add(const Duration(hours: 2));
+    final capped = wanted.isAfter(limit) ? limit : wanted;
+    return later(
+      later(capped, missDeadline),
+      snoozedUntil.add(snoozeAnswerTime),
+    );
+  }
+
   /// Snooze a dose — updates snoozedUntil + pushes missDeadline back.
-  /// Per M7: capped at 2h after scheduledAt.
   Future<void> snoozeDose({
     required String profileId,
     required String doseId,
@@ -371,11 +394,12 @@ class DoseRepository {
 
     final snoozedUntil = DateTime.now().toUtc().add(snoozeDuration);
 
-    // Cap missDeadline at 2h after scheduledAt
-    final maxDeadline = dose.scheduledAt.add(const Duration(hours: 2));
-    final newMissDeadline = snoozedUntil.isAfter(maxDeadline)
-        ? maxDeadline
-        : snoozedUntil;
+    final newMissDeadline = snoozedDeadline(
+      scheduledAt: dose.scheduledAt,
+      missDeadline: dose.missDeadline,
+      previousSnooze: dose.snoozedUntil,
+      snoozedUntil: snoozedUntil,
+    );
 
     try {
       await _dosesRef(profileId).doc(doseId).update({

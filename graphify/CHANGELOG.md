@@ -1078,3 +1078,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Not checked: PIN lock, Android 14+ permission refused, reboot, Do Not Disturb,
   real phone, audible sound (only the system audio state), integration tests.
 - Tests: 3,609 pass, 2 skipped.
+
+## Snooze no longer makes a dose missed at once (2026-12-08)
+
+- After snooze the person keeps the same time to answer, counted from the new
+  reminder, up to 2h after the dose time; always at least 10 minutes after it
+  (so a very late snooze can pass the 2h limit by that much); never earlier than before.
+- Tests: 3,614 pass, 2 skipped. Not re-checked on the emulator; integration tests not run.
