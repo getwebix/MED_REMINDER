@@ -7556,6 +7556,30 @@ abstract class AppLocalizations {
   /// **'You no longer have access to that profile. Showing your own profile instead.'**
   String get accessLostNotice;
 
+  /// No description provided for @alarmScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your medicine'**
+  String get alarmScreenTitle;
+
+  /// No description provided for @alarmHiddenItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine {number}'**
+  String alarmHiddenItem(int number);
+
+  /// No description provided for @alarmActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get alarmActionFailed;
+
+  /// No description provided for @alarmOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app'**
+  String get alarmOpenApp;
+
   /// No description provided for @reminderGenericTitle.
   ///
   /// In en, this message translates to:

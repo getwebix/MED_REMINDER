@@ -4394,6 +4394,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'You no longer have access to that profile. Showing your own profile instead.';
 
   @override
+  String get alarmScreenTitle => 'Time for your medicine';
+
+  @override
+  String alarmHiddenItem(int number) {
+    return 'Medicine $number';
+  }
+
+  @override
+  String get alarmActionFailed => 'Could not save. Please try again.';
+
+  @override
+  String get alarmOpenApp => 'Open the app';
+
+  @override
   String get reminderGenericTitle => 'Medication reminder';
 
   @override

@@ -4348,6 +4348,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يعد لديك صلاحية الوصول إلى هذا الملف. يتم عرض ملفك الشخصي.';
 
   @override
+  String get alarmScreenTitle => 'حان وقت دوائك';
+
+  @override
+  String alarmHiddenItem(int number) {
+    return 'الدواء $number';
+  }
+
+  @override
+  String get alarmActionFailed => 'تعذّر الحفظ. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get alarmOpenApp => 'فتح التطبيق';
+
+  @override
   String get reminderGenericTitle => 'تذكير بالدواء';
 
   @override

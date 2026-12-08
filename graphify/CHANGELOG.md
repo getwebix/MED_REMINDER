@@ -1085,3 +1085,10 @@ Community was already translated, tested at logic level and covered by server ru
   reminder, up to 2h after the dose time; always at least 10 minutes after it
   (so a very late snooze can pass the 2h limit by that much); never earlier than before.
 - Tests: 3,614 pass, 2 skipped. Not re-checked on the emulator; integration tests not run.
+
+## Medicine alarm - step B1: alarm screen (2026-12-08)
+
+- New DoseAlarmScreen: time, medicine, dose, Taken / Snooze / Skip per due dose,
+  names hidden by the lock screen setting, failed save stays on screen; 5 languages.
+- Not yet connected to the alarm (B2), so it cannot be reached in the app.
+- Tests: 3,620 pass, 2 skipped. Not seen on emulator or phone (B3).

@@ -4385,6 +4385,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'अब आपके पास उस प्रोफ़ाइल का एक्सेस नहीं है। आपकी अपनी प्रोफ़ाइल दिखाई जा रही है।';
 
   @override
+  String get alarmScreenTitle => 'आपकी दवा का समय हो गया है';
+
+  @override
+  String alarmHiddenItem(int number) {
+    return 'दवा $number';
+  }
+
+  @override
+  String get alarmActionFailed => 'सेव नहीं हो सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get alarmOpenApp => 'ऐप खोलें';
+
+  @override
   String get reminderGenericTitle => 'दवा का रिमाइंडर';
 
   @override

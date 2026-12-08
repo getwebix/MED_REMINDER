@@ -4446,6 +4446,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous n\'avez plus accès à ce profil. Votre propre profil est affiché.';
 
   @override
+  String get alarmScreenTitle => 'C’est l’heure de votre médicament';
+
+  @override
+  String alarmHiddenItem(int number) {
+    return 'Médicament $number';
+  }
+
+  @override
+  String get alarmActionFailed =>
+      'Enregistrement impossible. Veuillez réessayer.';
+
+  @override
+  String get alarmOpenApp => 'Ouvrir l’application';
+
+  @override
   String get reminderGenericTitle => 'Rappel de médicament';
 
   @override
