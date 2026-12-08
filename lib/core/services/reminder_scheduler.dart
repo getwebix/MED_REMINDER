@@ -16,6 +16,7 @@ import '../../repositories/auth_repository.dart';
 import '../locale/locale_controller.dart';
 import '../notification_privacy.dart';
 import '../reminders/coalesced_run.dart';
+import '../reminders/dose_alarm_controller.dart';
 import '../reminders/dose_alarm_planner.dart';
 import '../reminders/quiet_hours.dart';
 import '../profile/profile_controller.dart';
@@ -172,6 +173,10 @@ class ReminderScheduler with WidgetsBindingObserver {
 
     await _createChannel();
     listenForActions(() => unawaited(_applyQueuedActions()));
+    DoseAlarmController.instance
+      ..record = _recordAlarmAnswer
+      ..silence = _silenceRinging;
+    await _showAlarmIfLaunched();
     // Buttons and texts of waiting reminders follow the app's language.
     LocaleController.instance.addListener(_onLanguageChanged);
 
@@ -484,7 +489,15 @@ class ReminderScheduler with WidgetsBindingObserver {
     required AndroidScheduleMode mode,
   }) async {
     final dose = alarm.dose;
-    final target = {'doseId': dose.id, 'profileId': dose.profileId};
+    // The last four are what the alarm screen shows.
+    final target = {
+      'doseId': dose.id,
+      'profileId': dose.profileId,
+      'medName': dose.medName,
+      'doseLabel': dose.doseLabel,
+      'at': dose.scheduledAt.toUtc().toIso8601String(),
+      'hide': NotificationPrivacy.instance.hideNames,
+    };
     await _schedule(
       id: _idFor(alarm.key),
       at: alarm.at,
@@ -608,8 +621,74 @@ class ReminderScheduler with WidgetsBindingObserver {
       unawaited(_handleAction(action, response.payload));
       return;
     }
-    // Body tap just opens the app; queued actions replay on resume.
-    debugPrint('ReminderScheduler: notification opened');
+    // Tapped, or opened by the system as a full-screen alarm.
+    unawaited(_showAlarm(response.payload));
+  }
+
+  /// The app was started by an alarm or by tapping a reminder.
+  Future<void> _showAlarmIfLaunched() async {
+    try {
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      final response = launch?.notificationResponse;
+      if (!(launch?.didNotificationLaunchApp ?? false)) return;
+      if (response == null || response.actionId != null) return;
+      await _showAlarm(response.payload);
+    } catch (e) {
+      debugPrint('ReminderScheduler: no launch details (${e.runtimeType})');
+    }
+  }
+
+  /// Shows this dose and every other one whose reminder is on screen now.
+  Future<void> _showAlarm(String? payload) async {
+    if (_android == null) return;
+    final first = AlarmRequest.parse(payload);
+    if (first == null) return;
+    final others = <AlarmRequest>[];
+    try {
+      for (final shown in await _plugin.getActiveNotifications()) {
+        final request = AlarmRequest.parse(shown.payload);
+        if (request != null) others.add(request);
+      }
+    } catch (e) {
+      debugPrint('ReminderScheduler: active list failed (${e.runtimeType})');
+    }
+    DoseAlarmController.instance.show([first, ...others]);
+  }
+
+  /// Same path as the notification buttons, so it also works offline. The
+  /// write is not waited for; throwing here means nothing was recorded.
+  Future<void> _recordAlarmAnswer(AlarmRequest request, String action) async {
+    await ReminderActionQueue.instance.enqueue(
+      doseId: request.doseId,
+      profileId: request.profileId,
+      action: action,
+      snoozeMinutes: action == 'snooze'
+          ? ReminderActionQueue.snoozeMinutes
+          : null,
+    );
+    try {
+      await cancelForDose(request.doseId);
+    } catch (e) {
+      debugPrint('ReminderScheduler: cancel failed (${e.runtimeType})');
+    }
+    unawaited(_applyQueuedActions());
+  }
+
+  /// Removes only what is ringing; the quiet follow-ups still arrive.
+  Future<void> _silenceRinging(Iterable<String> doseIds) async {
+    try {
+      final ids = doseIds.toSet();
+      for (final shown in await _plugin.getActiveNotifications()) {
+        final id = shown.id;
+        if (id != null &&
+            shown.channelId == channelId &&
+            ids.contains(AlarmRequest.parse(shown.payload)?.doseId)) {
+          await _plugin.cancel(id: id);
+        }
+      }
+    } catch (e) {
+      debugPrint('ReminderScheduler: silence failed (${e.runtimeType})');
+    }
   }
 
   Future<void> _handleAction(String action, String? payload) async {

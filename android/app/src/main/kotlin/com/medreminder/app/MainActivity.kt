@@ -37,6 +37,26 @@ class MainActivity : FlutterFragmentActivity() {
     // are handled in Dart through flutter_local_notifications.
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // The medicine alarm screen drawn by Flutter (DoseAlarmHost).
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "medremind/alarm"
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "shown" -> {
+                    // The alarm screen replaces the cover; it shows no other
+                    // data, so the window may stay over the lock screen.
+                    removeCover()
+                    result.success(true)
+                }
+                "close" -> {
+                    closeAlarm()
+                    result.success(true)
+                }
+                "unlock" -> unlockAndUncover { result.success(it) }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "medremind/reminder_permissions"
@@ -109,19 +129,29 @@ class MainActivity : FlutterFragmentActivity() {
         coverIfAlarm(intent)
     }
 
-    // A dose alarm may open the app over the lock screen. Nothing of the app
-    // may be readable there, so a plain cover with no medicine or profile data
-    // lies on top until the phone is unlocked. Invariant: the window is allowed
-    // over the lock screen only while the cover is there.
+    // A dose alarm may open the app over the lock screen. Nothing else of the
+    // app may be readable there. Invariant: the window is allowed over the lock
+    // screen only while this plain cover, or Flutter's alarm screen (which
+    // replaces every app screen), is what it shows.
     private var alarmCover: View? = null
+    private var uncoverWhenUnlocked = false
 
     private fun coverIfAlarm(intent: Intent?) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
         if (intent?.action != "SELECT_NOTIFICATION") return
         if (intent.getStringExtra("payload")?.contains("\"doseId\"") != true) return
-        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-        if (!keyguard.isKeyguardLocked || alarmCover != null) return
+        if (!isLocked()) return
+        uncoverWhenUnlocked = false
+        addCover()
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+    }
 
+    private fun isLocked() =
+        (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isKeyguardLocked
+
+    private fun addCover() {
+        if (alarmCover != null) return
         val pad = (32 * resources.displayMetrics.density).toInt()
         val title = TextView(this).apply {
             setText(R.string.alarm_cover_title)
@@ -136,7 +166,7 @@ class MainActivity : FlutterFragmentActivity() {
             minHeight = (56 * resources.displayMetrics.density).toInt()
             setOnClickListener {
                 silence(intent)
-                unlockAndUncover()
+                unlockAndUncover {}
             }
         }
         val cover = LinearLayout(this).apply {
@@ -158,8 +188,25 @@ class MainActivity : FlutterFragmentActivity() {
             )
         )
         alarmCover = cover
-        setShowWhenLocked(true)
-        setTurnScreenOn(true)
+    }
+
+    private fun removeCover() {
+        alarmCover?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        alarmCover = null
+    }
+
+    // All doses answered. On a locked phone the cover goes back on first, so
+    // nothing of the app can flash while the window leaves the lock screen.
+    private fun closeAlarm() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1 || !isLocked()) {
+            uncover()
+            return
+        }
+        addCover()
+        uncoverWhenUnlocked = true
+        setShowWhenLocked(false)
+        setTurnScreenOn(false)
+        moveTaskToBack(true)
     }
 
     // The person has seen the alarm: remove the ringing notification. If the
@@ -170,27 +217,35 @@ class MainActivity : FlutterFragmentActivity() {
         manager.cancel(alarm.getIntExtra("notificationId", 0))
     }
 
-    private fun unlockAndUncover() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
-        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-        if (!keyguard.isKeyguardLocked) {
+    private fun unlockAndUncover(done: (Boolean) -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1 || !isLocked()) {
             uncover()
+            done(true)
             return
         }
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         keyguard.requestDismissKeyguard(
             this,
             object : KeyguardManager.KeyguardDismissCallback() {
-                override fun onDismissSucceeded() = uncover()
+                override fun onDismissSucceeded() {
+                    uncover()
+                    done(true)
+                }
+
+                override fun onDismissCancelled() = done(false)
+
+                override fun onDismissError() = done(false)
             }
         )
     }
 
     private fun uncover() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
-        setShowWhenLocked(false)
-        setTurnScreenOn(false)
-        alarmCover?.let { (it.parent as? ViewGroup)?.removeView(it) }
-        alarmCover = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(false)
+            setTurnScreenOn(false)
+        }
+        uncoverWhenUnlocked = false
+        removeCover()
     }
 
     override fun onPause() {
@@ -201,6 +256,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (uncoverWhenUnlocked && !isLocked()) uncover()
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 }

@@ -1092,3 +1092,14 @@ Community was already translated, tested at logic level and covered by server ru
   names hidden by the lock screen setting, failed save stays on screen; 5 languages.
 - Not yet connected to the alarm (B2), so it cannot be reached in the app.
 - Tests: 3,620 pass, 2 skipped. Not seen on emulator or phone (B3).
+
+## Medicine alarm - step B2: screen connected to the alarm (2026-12-08)
+
+- An alarm or a tapped dose reminder shows DoseAlarmScreen with every dose whose
+  reminder is on screen; the rest of the app is not painted, focusable or read out.
+- Taken / Snooze / Skip work without the PIN (user's choice), through the same queue
+  as the notification buttons (works offline). A locked phone then returns to its
+  lock screen; 'Open the app' needs the unlock to succeed.
+- The notification payload now carries medicine name, dose, time and the hide setting.
+- No fingerprint prompt over an alarm.
+- Tests: 3,625 pass, 2 skipped. Debug APK builds. NOT run on emulator or phone (B3).

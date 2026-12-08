@@ -53,14 +53,33 @@ class DoseAlarmScreen extends StatefulWidget {
 }
 
 class _DoseAlarmScreenState extends State<DoseAlarmScreen> {
-  late final List<AlarmDose> _left = List.of(widget.doses);
+  final List<AlarmDose> _left = [];
 
   /// Numbers stay the same when an earlier card goes away.
-  late final Map<String, int> _numbers = {
-    for (var i = 0; i < widget.doses.length; i++) widget.doses[i].id: i + 1,
-  };
+  final Map<String, int> _numbers = {};
   final Set<String> _saving = {};
   String? _failedId;
+
+  @override
+  void initState() {
+    super.initState();
+    _addNew();
+  }
+
+  /// Another medicine can fall due while the screen is open.
+  @override
+  void didUpdateWidget(DoseAlarmScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _addNew();
+  }
+
+  void _addNew() {
+    for (final dose in widget.doses) {
+      if (_numbers.containsKey(dose.id)) continue;
+      _numbers[dose.id] = _numbers.length + 1;
+      _left.add(dose);
+    }
+  }
 
   Future<void> _answer(AlarmDose dose, AlarmAnswer answer) async {
     if (!_saving.add(dose.id)) return;

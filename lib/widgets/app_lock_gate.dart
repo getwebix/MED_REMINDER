@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../core/app_navigator.dart';
 import '../core/constants/app_colors.dart';
+import '../core/reminders/dose_alarm_controller.dart';
 import '../core/services/app_lock_service.dart';
 import '../features/onboarding/splash_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -69,7 +70,8 @@ class _AppLockScreenState extends State<AppLockScreen> {
   }
 
   Future<void> _unlock() async {
-    if (_busy || !mounted) return;
+    // No fingerprint prompt on top of a medicine alarm; the button stays.
+    if (_busy || !mounted || DoseAlarmController.instance.active) return;
     setState(() {
       _busy = true;
       _failed = false;

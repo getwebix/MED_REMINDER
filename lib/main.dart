@@ -45,6 +45,7 @@ import 'core/services/reminder_scheduler.dart';
 import 'core/subscription/subscription_service.dart';
 import 'l10n/app_localizations.dart';
 import 'widgets/app_lock_gate.dart';
+import 'widgets/dose_alarm_host.dart';
 import 'widgets/offline_banner.dart';
 import 'repositories/auth_repository.dart';
 
@@ -308,26 +309,32 @@ class MyApp extends StatelessWidget {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
-            return AppLockGate(
-              child: ListenableBuilder(
-                listenable: AccessibilityController.instance,
-                builder: (context, _) {
-                  final media = MediaQuery.of(context);
-                  final systemScale = media.textScaler.scale(1.0);
-                  final combined =
-                      systemScale *
-                      AccessibilityController.instance.textScaleFactor;
+            // The alarm sits above the app lock: like the notification
+            // buttons, it can be answered without opening the app.
+            return DoseAlarmHost(
+              child: AppLockGate(
+                child: ListenableBuilder(
+                  listenable: AccessibilityController.instance,
+                  builder: (context, _) {
+                    final media = MediaQuery.of(context);
+                    final systemScale = media.textScaler.scale(1.0);
+                    final combined =
+                        systemScale *
+                        AccessibilityController.instance.textScaleFactor;
 
-                  return MediaQuery(
-                    data: media.copyWith(
-                      textScaler: TextScaler.linear(combined).clamp(
-                        minScaleFactor: AccessibilityController.minScaleFactor,
-                        maxScaleFactor: AccessibilityController.maxScaleFactor,
+                    return MediaQuery(
+                      data: media.copyWith(
+                        textScaler: TextScaler.linear(combined).clamp(
+                          minScaleFactor:
+                              AccessibilityController.minScaleFactor,
+                          maxScaleFactor:
+                              AccessibilityController.maxScaleFactor,
+                        ),
                       ),
-                    ),
-                    child: OfflineBannerHost(child: child!),
-                  );
-                },
+                      child: OfflineBannerHost(child: child!),
+                    );
+                  },
+                ),
               ),
             );
           },
