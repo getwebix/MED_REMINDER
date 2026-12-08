@@ -6268,6 +6268,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifActionSnooze => 'बाद में';
 
   @override
+  String get notifChannelDoseQuiet => 'बिना जवाब वाले अलार्म के रिमाइंडर';
+
+  @override
   String get notifChannelDose => 'खुराक रिमाइंडर';
 
   @override

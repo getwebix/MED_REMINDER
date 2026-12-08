@@ -6354,6 +6354,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifActionSnooze => 'Reporter';
 
   @override
+  String get notifChannelDoseQuiet => 'Rappels d’alarmes sans réponse';
+
+  @override
   String get notifChannelDose => 'Rappels de prise';
 
   @override

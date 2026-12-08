@@ -10754,6 +10754,12 @@ abstract class AppLocalizations {
   /// **'Snooze'**
   String get notifActionSnooze;
 
+  /// No description provided for @notifChannelDoseQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed alarm reminders'**
+  String get notifChannelDoseQuiet;
+
   /// No description provided for @notifChannelDose.
   ///
   /// In en, this message translates to:

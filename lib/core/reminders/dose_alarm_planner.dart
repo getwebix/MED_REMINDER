@@ -36,6 +36,21 @@ class DoseAlarmPlanner {
   static const Duration window = Duration(hours: 48);
   static const int escalationCount = 3;
 
+  /// How long one alarm rings before it stops by itself. Shorter than the
+  /// shortest repeat interval in the settings.
+  static const Duration ringFor = Duration(minutes: 2);
+
+  /// Doses whose alarm (ringing or waiting) must go: answered, or snoozed to a
+  /// later time. A missed dose keeps what is already on the screen.
+  static Iterable<String> toSilence(Iterable<Dose> doses, DateTime now) => doses
+      .where(
+        (d) =>
+            d.status == DoseStatus.taken ||
+            d.status == DoseStatus.skipped ||
+            (d.snoozedUntil?.isAfter(now) ?? false),
+      )
+      .map((d) => d.id);
+
   /// Pending local notifications the OS keeps per app.
   static const int iosAlarmCap = 64;
   static const int androidAlarmCap = 200;

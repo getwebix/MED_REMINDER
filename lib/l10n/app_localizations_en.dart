@@ -6280,6 +6280,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifActionSnooze => 'Snooze';
 
   @override
+  String get notifChannelDoseQuiet => 'Missed alarm reminders';
+
+  @override
   String get notifChannelDose => 'Dose reminders';
 
   @override

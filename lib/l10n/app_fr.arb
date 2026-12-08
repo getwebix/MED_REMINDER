@@ -1810,6 +1810,7 @@
   "notifActionTaken": "Pris",
   "notifActionSkip": "Ignorer",
   "notifActionSnooze": "Reporter",
+  "notifChannelDoseQuiet": "Rappels d’alarmes sans réponse",
   "notifChannelDose": "Rappels de prise",
   "notifChannelDoseDesc": "Rappels de médicaments programmés",
   "accountPurgeLoginRemains": "Vos données ont été supprimées et vous êtes déconnecté, mais votre identifiant (e-mail et mot de passe) n’a pas pu être retiré. Contactez l’assistance pour le supprimer.",

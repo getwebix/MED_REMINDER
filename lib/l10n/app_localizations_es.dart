@@ -6332,6 +6332,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notifActionSnooze => 'Posponer';
 
   @override
+  String get notifChannelDoseQuiet => 'Avisos de alarmas sin responder';
+
+  @override
   String get notifChannelDose => 'Recordatorios de dosis';
 
   @override

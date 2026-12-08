@@ -1817,6 +1817,7 @@
   "notifActionTaken": "ले ली",
   "notifActionSkip": "छोड़ें",
   "notifActionSnooze": "बाद में",
+  "notifChannelDoseQuiet": "बिना जवाब वाले अलार्म के रिमाइंडर",
   "notifChannelDose": "खुराक रिमाइंडर",
   "notifChannelDoseDesc": "तय दवा रिमाइंडर",
   "accountPurgeLoginRemains": "आपका डेटा हटा दिया गया है और आप साइन आउट हो गए हैं, पर आपका साइन-इन (ईमेल और पासवर्ड) हटाया नहीं जा सका। इसे हटवाने के लिए सहायता से संपर्क करें।",

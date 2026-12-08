@@ -1,6 +1,7 @@
 package com.medreminder.app
 
 import android.app.KeyguardManager
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -133,7 +134,10 @@ class MainActivity : FlutterFragmentActivity() {
             setText(R.string.alarm_cover_open)
             textSize = 20f
             minHeight = (56 * resources.displayMetrics.density).toInt()
-            setOnClickListener { unlockAndUncover() }
+            setOnClickListener {
+                silence(intent)
+                unlockAndUncover()
+            }
         }
         val cover = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -156,6 +160,14 @@ class MainActivity : FlutterFragmentActivity() {
         alarmCover = cover
         setShowWhenLocked(true)
         setTurnScreenOn(true)
+    }
+
+    // The person has seen the alarm: remove the ringing notification. If the
+    // dose stays unanswered, the quiet follow-up still appears.
+    private fun silence(alarm: Intent) {
+        if (!alarm.hasExtra("notificationId")) return
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(alarm.getIntExtra("notificationId", 0))
     }
 
     private fun unlockAndUncover() {

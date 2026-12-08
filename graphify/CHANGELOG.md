@@ -1055,3 +1055,13 @@ Community was already translated, tested at logic level and covered by server ru
 - Not yet: looping sound and auto stop (A2), alarm screen (B), asking for the
   Android 14+ full-screen permission and the alarm/notification choice (C).
 - Tests: 3,604 pass, 2 skipped. Debug APK builds. NOT run on emulator or phone (A3).
+
+## Medicine alarm - step A2: repeating sound and auto stop (2026-12-08)
+
+- The alarm tone repeats until answered and stops after 2 minutes; a silent
+  reminder with the same buttons then stays (until the next repeat, if any).
+- Taken / Skip / Snooze (notification or in the app) removes the ringing alarm;
+  'Open' on the lock screen cover silences it.
+- Android keeps 100 alarms plus 100 follow-ups (was 200 alarms).
+- Tests: 3,608 pass, 2 skipped. Debug APK builds. NOT run on emulator or phone (A3);
+  integration tests not run.

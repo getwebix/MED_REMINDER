@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:med_remind_app/core/reminders/dose_alarm_planner.dart';
+import 'package:med_remind_app/models/dose.dart';
 import 'package:med_remind_app/core/services/reminder_scheduler.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
 
@@ -16,6 +18,70 @@ void main() {
     expect(android.audioAttributesUsage, AudioAttributesUsage.alarm);
     expect(android.sound, isA<UriAndroidNotificationSound>());
     expect(android.actions!.map((a) => a.id), ['taken', 'skipped', 'snooze']);
+  });
+
+  test('the alarm repeats its sound and stops by itself', () {
+    final android = ReminderScheduler.detailsFor(true, l10n).android!;
+    expect(android.additionalFlags, [4]);
+    expect(android.timeoutAfter, 120000);
+  });
+
+  test('what stays afterwards is silent and keeps the buttons', () {
+    final quiet = ReminderScheduler.quietDetailsFor(true, l10n).android!;
+    expect(quiet.playSound, isFalse);
+    expect(quiet.fullScreenIntent, isFalse);
+    expect(quiet.additionalFlags, isNull);
+    expect(quiet.timeoutAfter, isNull);
+    expect(quiet.actions!.map((a) => a.id), ['taken', 'skipped', 'snooze']);
+    expect(quiet.visibility, NotificationVisibility.private);
+  });
+
+  test('a follow-up is kept only while its alarm is unanswered', () {
+    final now = DateTime.utc(2026, 1, 1, 9);
+    String payload(DateTime rang) =>
+        '{"doseId":"d","quietAfter":"${rang.toIso8601String()}"}';
+    final rang = payload(now.subtract(const Duration(minutes: 1)));
+    final later = payload(now.add(const Duration(minutes: 1)));
+    expect(ReminderScheduler.keepsQuiet(rang, now, {'d'}), isTrue);
+    expect(ReminderScheduler.keepsQuiet(rang, now, {}), isFalse);
+    expect(ReminderScheduler.keepsQuiet(later, now, {'d'}), isFalse);
+    expect(ReminderScheduler.keepsQuiet('{"doseId":"d"}', now, {'d'}), isFalse);
+    expect(ReminderScheduler.keepsQuiet(null, now, {'d'}), isFalse);
+  });
+
+  test('answered and snoozed doses are silenced, missed ones are not', () {
+    final now = DateTime(2026, 1, 1, 9);
+    Dose dose(String id, DoseStatus status, {DateTime? snoozedUntil}) => Dose(
+      id: id,
+      profileId: 'p',
+      medicationId: 'm',
+      medName: 'x',
+      doseLabel: '1',
+      scheduledAt: now,
+      missDeadline: now,
+      createdAt: now,
+      status: status,
+      snoozedUntil: snoozedUntil,
+    );
+    expect(
+      DoseAlarmPlanner.toSilence([
+        dose('taken', DoseStatus.taken),
+        dose('skipped', DoseStatus.skipped),
+        dose('missed', DoseStatus.missed),
+        dose('open', DoseStatus.pending),
+        dose(
+          'later',
+          DoseStatus.pending,
+          snoozedUntil: now.add(const Duration(minutes: 10)),
+        ),
+        dose(
+          'ringing',
+          DoseStatus.pending,
+          snoozedUntil: now.subtract(const Duration(minutes: 1)),
+        ),
+      ], now),
+      ['taken', 'skipped', 'later'],
+    );
   });
 
   test('the lock screen choice still decides what the notification shows', () {

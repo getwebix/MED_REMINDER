@@ -6258,6 +6258,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifActionSnooze => 'غفوة';
 
   @override
+  String get notifChannelDoseQuiet => 'تذكيرات المنبهات دون رد';
+
+  @override
   String get notifChannelDose => 'تذكيرات الجرعات';
 
   @override

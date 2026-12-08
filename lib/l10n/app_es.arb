@@ -1810,6 +1810,7 @@
   "notifActionTaken": "Tomada",
   "notifActionSkip": "Omitir",
   "notifActionSnooze": "Posponer",
+  "notifChannelDoseQuiet": "Avisos de alarmas sin responder",
   "notifChannelDose": "Recordatorios de dosis",
   "notifChannelDoseDesc": "Recordatorios programados de medicamentos",
   "accountPurgeLoginRemains": "Tus datos se eliminaron y se cerró la sesión, pero no se pudo quitar tu acceso (correo y contraseña). Contacta con soporte para eliminarlo.",

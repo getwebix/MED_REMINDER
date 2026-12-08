@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:typed_data';
 import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:flutter/widgets.dart';
@@ -49,6 +50,13 @@ class ReminderScheduler with WidgetsBindingObserver {
   static const String channelId = 'dose_alarms';
   static const String _oldChannelId = 'dose_reminders';
 
+  /// What stays after an alarm has stopped by itself: no sound, same buttons.
+  static const String quietChannelId = 'dose_reminders_quiet';
+
+  /// Android's FLAG_INSISTENT: the sound repeats until the notification is
+  /// answered, opened or removed.
+  static const int _insistent = 4;
+
   /// The alarm tone chosen in the phone's own settings.
   static const AndroidNotificationSound _alarmSound =
       UriAndroidNotificationSound('content://settings/system/alarm_alert');
@@ -92,17 +100,45 @@ class ReminderScheduler with WidgetsBindingObserver {
           sound: _alarmSound,
           audioAttributesUsage: AudioAttributesUsage.alarm,
           enableVibration: true,
-          actions: [
-            AndroidNotificationAction('taken', l10n.notifActionTaken),
-            AndroidNotificationAction('skipped', l10n.notifActionSkip),
-            AndroidNotificationAction('snooze', l10n.notifActionSnooze),
-          ],
-          visibility: hide
-              ? NotificationVisibility.private
-              : NotificationVisibility.public,
+          additionalFlags: Int32List.fromList(const [_insistent]),
+          timeoutAfter: DoseAlarmPlanner.ringFor.inMilliseconds,
+          actions: _actions(l10n),
+          visibility: _visibility(hide),
         ),
         iOS: const DarwinNotificationDetails(),
       );
+
+  /// [stays] is how long it is shown; null keeps it until the person acts.
+  @visibleForTesting
+  static NotificationDetails quietDetailsFor(
+    bool hide,
+    AppLocalizations l10n, {
+    Duration? stays,
+  }) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      quietChannelId,
+      l10n.notifChannelDoseQuiet,
+      channelDescription: l10n.notifChannelDoseDesc,
+      icon: _icon,
+      importance: Importance.low,
+      priority: Priority.low,
+      playSound: false,
+      enableVibration: false,
+      category: AndroidNotificationCategory.reminder,
+      timeoutAfter: stays?.inMilliseconds,
+      actions: _actions(l10n),
+      visibility: _visibility(hide),
+    ),
+  );
+
+  static List<AndroidNotificationAction> _actions(AppLocalizations l10n) => [
+    AndroidNotificationAction('taken', l10n.notifActionTaken),
+    AndroidNotificationAction('skipped', l10n.notifActionSkip),
+    AndroidNotificationAction('snooze', l10n.notifActionSnooze),
+  ];
+
+  static NotificationVisibility _visibility(bool hide) =>
+      hide ? NotificationVisibility.private : NotificationVisibility.public;
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
@@ -155,6 +191,16 @@ class ReminderScheduler with WidgetsBindingObserver {
         sound: _alarmSound,
         audioAttributesUsage: AudioAttributesUsage.alarm,
         enableVibration: true,
+      ),
+    );
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        quietChannelId,
+        _l10n.notifChannelDoseQuiet,
+        description: _l10n.notifChannelDoseDesc,
+        importance: Importance.low,
+        playSound: false,
+        enableVibration: false,
       ),
     );
     await _android?.deleteNotificationChannel(channelId: _oldChannelId);
@@ -365,31 +411,38 @@ class ReminderScheduler with WidgetsBindingObserver {
       now: now,
       escalationMinutes: _escalationMinutes,
       doseEnabled: _doseEnabled,
+      // On Android every alarm has a quiet follow-up, so half the room each.
       maxAlarms: Platform.isIOS
           ? DoseAlarmPlanner.iosAlarmCap
-          : DoseAlarmPlanner.androidAlarmCap,
+          : DoseAlarmPlanner.androidAlarmCap ~/ 2,
     );
 
     // Simple + idempotent; also clears dose notifications left from a previous
     // run. Appointment reminders (M16) are kept: they have their own sync.
+    // The quiet follow-up of an alarm that is ringing right now is kept.
+    final open = {
+      for (final d in doses)
+        if (d.status == DoseStatus.pending) d.id,
+    };
     for (final pending in await _plugin.pendingNotificationRequests()) {
-      if (!AppointmentReminderService.isAppointmentPayload(pending.payload)) {
+      if (!AppointmentReminderService.isAppointmentPayload(pending.payload) &&
+          !keepsQuiet(pending.payload, now, open)) {
         await _plugin.cancel(id: pending.id);
       }
     }
+    // A dose answered inside the app stops ringing too.
+    for (final doseId in DoseAlarmPlanner.toSilence(doses, now)) {
+      await cancelForDose(doseId);
+    }
 
     final mode = await _scheduleMode();
-    for (final alarm in plan) {
-      await _schedule(
-        id: _idFor(alarm.key),
-        at: alarm.at,
-        dose: alarm.dose,
-        payload: jsonEncode({
-          'doseId': alarm.dose.id,
-          'profileId': alarm.dose.profileId,
-        }),
-        mode: mode,
-      );
+    for (var i = 0; i < plan.length; i++) {
+      final alarm = plan[i];
+      // The next repeat of the same dose, if there is one.
+      final next = i + 1 < plan.length && plan[i + 1].dose.id == alarm.dose.id
+          ? plan[i + 1].at
+          : null;
+      await _scheduleWithFollowUp(alarm, next: next, mode: mode);
     }
 
     debugPrint(
@@ -403,12 +456,65 @@ class ReminderScheduler with WidgetsBindingObserver {
         .timeout(_stepLimit);
   }
 
+  Future<void> _scheduleWithFollowUp(
+    PlannedAlarm alarm, {
+    required DateTime? next,
+    required AndroidScheduleMode mode,
+  }) async {
+    final dose = alarm.dose;
+    final target = {'doseId': dose.id, 'profileId': dose.profileId};
+    await _schedule(
+      id: _idFor(alarm.key),
+      at: alarm.at,
+      dose: dose,
+      payload: jsonEncode(target),
+      mode: mode,
+    );
+    if (_android == null) return;
+    final quietAt = alarm.at.add(DoseAlarmPlanner.ringFor);
+    await _schedule(
+      id: _idFor(_quietKey(alarm.key)),
+      at: quietAt,
+      dose: dose,
+      payload: jsonEncode({
+        ...target,
+        'quietAfter': alarm.at.toUtc().toIso8601String(),
+      }),
+      mode: mode,
+      // Gone when the next repeat rings, so they do not pile up.
+      details: quietDetailsFor(
+        NotificationPrivacy.instance.hideNames,
+        _l10n,
+        stays: next?.difference(quietAt),
+      ),
+    );
+  }
+
+  static String _quietKey(String alarmKey) => '$alarmKey~quiet';
+
+  /// True for a waiting follow-up whose alarm has already gone off and whose
+  /// dose is still unanswered.
+  @visibleForTesting
+  static bool keepsQuiet(String? payload, DateTime now, Set<String> openDoses) {
+    if (payload == null) return false;
+    try {
+      final map = jsonDecode(payload) as Map<String, dynamic>;
+      final rang = DateTime.tryParse(map['quietAfter'] as String? ?? '');
+      return rang != null &&
+          !rang.isAfter(now) &&
+          openDoses.contains(map['doseId']);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<int> _schedule({
     required int id,
     required DateTime at,
     required Dose dose,
     required String payload,
     required AndroidScheduleMode mode,
+    NotificationDetails? details,
   }) async {
     // The plan was made a moment ago; by now an alarm that was seconds away
     // can be in the past, and the plugin throws for a past date. One such
@@ -425,7 +531,7 @@ class ReminderScheduler with WidgetsBindingObserver {
         title: ReminderText.title(l10n, hide: hide, medName: dose.medName),
         body: ReminderText.body(l10n, hide: hide, doseLabel: dose.doseLabel),
         scheduledDate: tz.TZDateTime.from(at.toLocal(), tz.local),
-        notificationDetails: detailsFor(hide, l10n),
+        notificationDetails: details ?? detailsFor(hide, l10n),
         androidScheduleMode: mode,
         payload: payload,
       );
@@ -452,9 +558,10 @@ class ReminderScheduler with WidgetsBindingObserver {
 
   /// Cancels every alert for one dose (the reminder + its escalations).
   Future<void> cancelForDose(String doseId) async {
-    await _plugin.cancel(id: _idFor(doseId));
-    for (var i = 1; i <= _escalationCount; i++) {
-      await _plugin.cancel(id: _idFor('$doseId#$i'));
+    for (var i = 0; i <= _escalationCount; i++) {
+      final key = i == 0 ? doseId : '$doseId#$i';
+      await _plugin.cancel(id: _idFor(key));
+      await _plugin.cancel(id: _idFor(_quietKey(key)));
     }
   }
 
@@ -542,13 +649,7 @@ class ReminderScheduler with WidgetsBindingObserver {
       maxAlarms: 10,
     );
     for (final alarm in plan) {
-      await _schedule(
-        id: _idFor(alarm.key),
-        at: alarm.at,
-        dose: fake,
-        payload: jsonEncode({'doseId': fake.id, 'profileId': fake.profileId}),
-        mode: mode,
-      );
+      await _scheduleWithFollowUp(alarm, next: null, mode: mode);
     }
     debugPrint(
       'ReminderScheduler: ${plan.length} test alarm(s) from +${seconds}s '
@@ -556,8 +657,11 @@ class ReminderScheduler with WidgetsBindingObserver {
     );
   }
 
+  /// Waiting alarms; their quiet follow-ups are not counted.
   Future<int> pendingCount() async =>
-      (await _plugin.pendingNotificationRequests()).length;
+      (await _plugin.pendingNotificationRequests())
+          .where((p) => !(p.payload?.contains('"quietAfter"') ?? false))
+          .length;
 }
 
 /// Runs in a background isolate when a notification action is tapped.
