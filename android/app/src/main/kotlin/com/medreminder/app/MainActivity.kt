@@ -1,14 +1,22 @@
 package com.medreminder.app
 
+import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -92,6 +100,85 @@ class MainActivity : FlutterFragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(false)
         }
+        coverIfAlarm(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        coverIfAlarm(intent)
+    }
+
+    // A dose alarm may open the app over the lock screen. Nothing of the app
+    // may be readable there, so a plain cover with no medicine or profile data
+    // lies on top until the phone is unlocked. Invariant: the window is allowed
+    // over the lock screen only while the cover is there.
+    private var alarmCover: View? = null
+
+    private fun coverIfAlarm(intent: Intent?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
+        if (intent?.action != "SELECT_NOTIFICATION") return
+        if (intent.getStringExtra("payload")?.contains("\"doseId\"") != true) return
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        if (!keyguard.isKeyguardLocked || alarmCover != null) return
+
+        val pad = (32 * resources.displayMetrics.density).toInt()
+        val title = TextView(this).apply {
+            setText(R.string.alarm_cover_title)
+            textSize = 28f
+            setTextColor(Color.BLACK)
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, pad)
+        }
+        val open = Button(this).apply {
+            setText(R.string.alarm_cover_open)
+            textSize = 20f
+            minHeight = (56 * resources.displayMetrics.density).toInt()
+            setOnClickListener { unlockAndUncover() }
+        }
+        val cover = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.WHITE)
+            setPadding(pad, pad, pad, pad)
+            // Touches must not reach the screen underneath.
+            isClickable = true
+            elevation = 100f
+            addView(title)
+            addView(open)
+        }
+        addContentView(
+            cover,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        alarmCover = cover
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+    }
+
+    private fun unlockAndUncover() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        if (!keyguard.isKeyguardLocked) {
+            uncover()
+            return
+        }
+        keyguard.requestDismissKeyguard(
+            this,
+            object : KeyguardManager.KeyguardDismissCallback() {
+                override fun onDismissSucceeded() = uncover()
+            }
+        )
+    }
+
+    private fun uncover() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
+        setShowWhenLocked(false)
+        setTurnScreenOn(false)
+        alarmCover?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        alarmCover = null
     }
 
     override fun onPause() {

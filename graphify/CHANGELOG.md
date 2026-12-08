@@ -1045,3 +1045,13 @@ Community was already translated, tested at logic level and covered by server ru
   listOpen are used by integration_test and are back. The integration tests now
   analyze cleanly again; they were NOT run.
 - Tests: 3,601 pass, 2 skipped. Debug APK builds. Not run on the emulator (14d).
+
+## Medicine alarm - step A1: full-screen alarm request (2026-12-08)
+
+- Dose reminders use a new 'dose_alarms' channel: phone's alarm tone on the alarm
+  volume, alarm category, full-screen request (USE_FULL_SCREEN_INTENT).
+- Over a locked screen MainActivity shows a plain cover (5 languages, no medicine or
+  profile data) until the phone is unlocked.
+- Not yet: looping sound and auto stop (A2), alarm screen (B), asking for the
+  Android 14+ full-screen permission and the alarm/notification choice (C).
+- Tests: 3,604 pass, 2 skipped. Debug APK builds. NOT run on emulator or phone (A3).

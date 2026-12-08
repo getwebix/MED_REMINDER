@@ -44,7 +44,14 @@ class ReminderScheduler with WidgetsBindingObserver {
 
   static final ReminderScheduler instance = ReminderScheduler._();
 
-  static const String _channelId = 'dose_reminders';
+  /// Android fixes a channel's sound when the channel is first made, so the
+  /// alarm sound needs a channel id of its own.
+  static const String channelId = 'dose_alarms';
+  static const String _oldChannelId = 'dose_reminders';
+
+  /// The alarm tone chosen in the phone's own settings.
+  static const AndroidNotificationSound _alarmSound =
+      UriAndroidNotificationSound('content://settings/system/alarm_alert');
   static const String _icon = 'ic_stat_medication';
 
   /// Escalation repeats (PDF M8: default 10 min, from settings).
@@ -68,16 +75,22 @@ class ReminderScheduler with WidgetsBindingObserver {
   // M21 step 4: "private" shows only a generic line on a locked screen (the
   // phone's own setting decides); "public" is used only when the user chose to
   // show the medicine name.
-  static NotificationDetails _detailsFor(bool hide, AppLocalizations l10n) =>
+  @visibleForTesting
+  static NotificationDetails detailsFor(bool hide, AppLocalizations l10n) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
-          _channelId,
+          channelId,
           l10n.notifChannelDose,
           channelDescription: l10n.notifChannelDoseDesc,
           icon: _icon,
           importance: Importance.max,
           priority: Priority.high,
-          category: AndroidNotificationCategory.reminder,
+          category: AndroidNotificationCategory.alarm,
+          // Asks Android to open the app over a locked or sleeping screen.
+          // MainActivity covers every app screen while it does.
+          fullScreenIntent: true,
+          sound: _alarmSound,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
           enableVibration: true,
           actions: [
             AndroidNotificationAction('taken', l10n.notifActionTaken),
@@ -134,14 +147,17 @@ class ReminderScheduler with WidgetsBindingObserver {
   Future<void> _createChannel() async {
     await _android?.createNotificationChannel(
       AndroidNotificationChannel(
-        _channelId,
+        channelId,
         _l10n.notifChannelDose,
         description: _l10n.notifChannelDoseDesc,
         importance: Importance.max,
         playSound: true,
+        sound: _alarmSound,
+        audioAttributesUsage: AudioAttributesUsage.alarm,
         enableVibration: true,
       ),
     );
+    await _android?.deleteNotificationChannel(channelId: _oldChannelId);
   }
 
   void _onLanguageChanged() {
@@ -409,7 +425,7 @@ class ReminderScheduler with WidgetsBindingObserver {
         title: ReminderText.title(l10n, hide: hide, medName: dose.medName),
         body: ReminderText.body(l10n, hide: hide, doseLabel: dose.doseLabel),
         scheduledDate: tz.TZDateTime.from(at.toLocal(), tz.local),
-        notificationDetails: _detailsFor(hide, l10n),
+        notificationDetails: detailsFor(hide, l10n),
         androidScheduleMode: mode,
         payload: payload,
       );

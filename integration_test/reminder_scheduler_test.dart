@@ -228,7 +228,7 @@ void main() {
       await Future<void>.delayed(const Duration(seconds: 85));
       final active = await FlutterLocalNotificationsPlugin()
           .getActiveNotifications();
-      final fired = active.where((n) => n.channelId == 'dose_reminders');
+      final fired = active.where((n) => n.channelId == 'dose_alarms');
       expect(fired, isNotEmpty, reason: 'the alarm did not fire');
       for (final n in fired) {
         expect('${n.title} ${n.body}'.contains('Alarm test'), isFalse);

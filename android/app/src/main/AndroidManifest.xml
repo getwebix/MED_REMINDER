@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- User-grantable exact alarms. USE_EXACT_ALARM is Play-policy restricted, so not used. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Medicine alarm over a locked screen. On Android 14+ the user may have to allow it. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- Lets the app show the system "allow background activity" dialog so reminders are not delayed by battery saving. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 

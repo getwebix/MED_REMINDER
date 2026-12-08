@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown over the lock screen by a dose alarm: no medicine data here. -->
+    <string name="alarm_cover_title">Es hora de su medicamento</string>
+    <string name="alarm_cover_open">Abrir</string>
+</resources>
