@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:isolate';
 import 'dart:typed_data';
-import 'dart:ui' show DartPluginRegistrant;
+import 'dart:ui' show DartPluginRegistrant, IsolateNameServer;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -170,6 +171,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     );
 
     await _createChannel();
+    listenForActions(() => unawaited(_applyQueuedActions()));
     // Buttons and texts of waiting reminders follow the app's language.
     LocaleController.instance.addListener(_onLanguageChanged);
 
@@ -179,6 +181,26 @@ class ReminderScheduler with WidgetsBindingObserver {
     ProfileController.instance.addListener(_onProfileChanged);
     debugPrint('ReminderScheduler: ready (tz: ${tz.local.name})');
   }
+
+  static const String _actionPortName = 'medremind_reminder_actions';
+  ReceivePort? _actionPort;
+
+  /// A button pressed while the app is open is handled in another isolate, and
+  /// no resume follows. That isolate calls [announceAction] so the queued
+  /// action is applied now.
+  @visibleForTesting
+  void listenForActions(void Function() onAction) {
+    _actionPort?.close();
+    final port = _actionPort = ReceivePort();
+    IsolateNameServer.removePortNameMapping(_actionPortName);
+    IsolateNameServer.registerPortWithName(port.sendPort, _actionPortName);
+    port.listen((_) => onAction());
+  }
+
+  /// Does nothing when the app is not running; the queue is replayed on open.
+  @visibleForTesting
+  static void announceAction() =>
+      IsolateNameServer.lookupPortByName(_actionPortName)?.send(null);
 
   Future<void> _createChannel() async {
     await _android?.createNotificationChannel(
@@ -692,4 +714,5 @@ void notificationTapBackground(NotificationResponse response) async {
     // Cancelling is a nicety; the queued action is what matters.
     debugPrint('ReminderScheduler: background cancel failed: $e');
   }
+  ReminderScheduler.announceAction();
 }

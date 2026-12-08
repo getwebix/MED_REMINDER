@@ -1065,3 +1065,16 @@ Community was already translated, tested at logic level and covered by server ru
 - Android keeps 100 alarms plus 100 follow-ups (was 200 alarms).
 - Tests: 3,608 pass, 2 skipped. Debug APK builds. NOT run on emulator or phone (A3);
   integration tests not run.
+
+## Medicine alarm - step A3: emulator check (2026-12-08)
+
+- Passed on Android 15 emulator: screen off, app killed + swipe lock (cover, sound,
+  Open silences), app open (heads-up), 2 minute stop with silent follow-up, Taken in
+  the app, Taken on the notification with the app closed (applied on next open).
+- Fixed: Taken/Skip/Snooze on the notification while the app was open was only
+  recorded after leaving and returning.
+- OPEN BUG (older): snooze sets missDeadline = snoozedUntil, so opening the app when
+  the snoozed alarm rings marks the dose missed at once (seen with seeded data).
+- Not checked: PIN lock, Android 14+ permission refused, reboot, Do Not Disturb,
+  real phone, audible sound (only the system audio state), integration tests.
+- Tests: 3,609 pass, 2 skipped.

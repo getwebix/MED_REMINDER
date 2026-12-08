@@ -84,6 +84,14 @@ void main() {
     );
   });
 
+  test('a button pressed while the app is open is announced to it', () async {
+    var heard = 0;
+    ReminderScheduler.instance.listenForActions(() => heard++);
+    ReminderScheduler.announceAction();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(heard, 1);
+  });
+
   test('the lock screen choice still decides what the notification shows', () {
     expect(
       ReminderScheduler.detailsFor(true, l10n).android!.visibility,
