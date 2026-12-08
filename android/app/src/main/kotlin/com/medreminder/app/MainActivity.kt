@@ -145,6 +145,19 @@ class MainActivity : FlutterFragmentActivity() {
         addCover()
         setShowWhenLocked(true)
         setTurnScreenOn(true)
+        keepScreenOn()
+    }
+
+    // Without this the lock screen's short timeout turns the screen off while
+    // the alarm is still ringing. Same length as the ringing (2 minutes).
+    private val letScreenSleep = Runnable {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun keepScreenOn() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.decorView.removeCallbacks(letScreenSleep)
+        window.decorView.postDelayed(letScreenSleep, 120_000L)
     }
 
     private fun isLocked() =
@@ -203,6 +216,7 @@ class MainActivity : FlutterFragmentActivity() {
             return
         }
         addCover()
+        letScreenSleep.run()
         uncoverWhenUnlocked = true
         setShowWhenLocked(false)
         setTurnScreenOn(false)
@@ -244,6 +258,7 @@ class MainActivity : FlutterFragmentActivity() {
             setShowWhenLocked(false)
             setTurnScreenOn(false)
         }
+        letScreenSleep.run()
         uncoverWhenUnlocked = false
         removeCover()
     }

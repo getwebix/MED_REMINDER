@@ -15,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../locale/locale_controller.dart';
 import '../notification_privacy.dart';
+import '../reminders/alarm_payload_store.dart';
 import '../reminders/coalesced_run.dart';
 import '../reminders/dose_alarm_controller.dart';
 import '../reminders/dose_alarm_planner.dart';
@@ -176,6 +177,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     DoseAlarmController.instance
       ..record = _recordAlarmAnswer
       ..silence = _silenceRinging;
+    DoseAlarmController.instance.addListener(_watchForMoreAlarms);
     await _showAlarmIfLaunched();
     // Buttons and texts of waiting reminders follow the app's language.
     LocaleController.instance.addListener(_onLanguageChanged);
@@ -242,6 +244,7 @@ class ReminderScheduler with WidgetsBindingObserver {
   Future<void> cancelEverything() async {
     try {
       await _plugin.cancelAll();
+      await AlarmPayloadStore.keepOnly(const {});
     } catch (e) {
       debugPrint('ReminderScheduler: cancel all failed (${e.runtimeType})');
     }
@@ -254,6 +257,11 @@ class ReminderScheduler with WidgetsBindingObserver {
     _lastProfileId = profileId;
     unawaited(rescheduleAll());
   }
+
+  /// Back does not dismiss a medicine alarm. This observer is added before the
+  /// app's own, so it is asked first.
+  @override
+  Future<bool> didPopRoute() async => DoseAlarmController.instance.active;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -462,6 +470,16 @@ class ReminderScheduler with WidgetsBindingObserver {
       await cancelForDose(doseId);
     }
 
+    // Remember only what is still waiting or on screen.
+    try {
+      await AlarmPayloadStore.keepOnly({
+        for (final p in await _plugin.pendingNotificationRequests()) p.id,
+        for (final n in await _plugin.getActiveNotifications()) ?n.id,
+      });
+    } catch (e) {
+      debugPrint('ReminderScheduler: payload cleanup (${e.runtimeType})');
+    }
+
     final mode = await _scheduleMode();
     for (var i = 0; i < plan.length; i++) {
       final alarm = plan[i];
@@ -570,6 +588,7 @@ class ReminderScheduler with WidgetsBindingObserver {
         androidScheduleMode: mode,
         payload: payload,
       );
+      await AlarmPayloadStore.save(id, payload);
       return 1;
     } catch (e) {
       debugPrint('ReminderScheduler: one alarm failed (${e.runtimeType})');
@@ -643,16 +662,46 @@ class ReminderScheduler with WidgetsBindingObserver {
     if (_android == null) return;
     final first = AlarmRequest.parse(payload);
     if (first == null) return;
-    final others = <AlarmRequest>[];
+    DoseAlarmController.instance.show([first, ...await _onScreen()]);
+  }
+
+  /// The doses whose reminder is on screen now; [ringingOnly] leaves out the
+  /// quiet follow-ups.
+  Future<List<AlarmRequest>> _onScreen({bool ringingOnly = false}) async {
     try {
-      for (final shown in await _plugin.getActiveNotifications()) {
-        final request = AlarmRequest.parse(shown.payload);
-        if (request != null) others.add(request);
-      }
+      final ids = [
+        for (final shown in await _plugin.getActiveNotifications())
+          if (shown.id != null &&
+              (shown.channelId == channelId ||
+                  (!ringingOnly && shown.channelId == quietChannelId)))
+            shown.id!,
+      ];
+      return [
+        for (final payload in await AlarmPayloadStore.read(ids))
+          ?AlarmRequest.parse(payload),
+      ];
     } catch (e) {
       debugPrint('ReminderScheduler: active list failed (${e.runtimeType})');
+      return const [];
     }
-    DoseAlarmController.instance.show([first, ...others]);
+  }
+
+  Timer? _alarmWatch;
+
+  /// Android opens the app for one alarm only. Another medicine that falls due
+  /// while the alarm screen is up is looked for here.
+  void _watchForMoreAlarms() {
+    if (!DoseAlarmController.instance.active) {
+      _alarmWatch?.cancel();
+      _alarmWatch = null;
+      return;
+    }
+    _alarmWatch ??= Timer.periodic(const Duration(seconds: 3), (_) async {
+      final more = await _onScreen(ringingOnly: true);
+      if (DoseAlarmController.instance.active) {
+        DoseAlarmController.instance.show(more);
+      }
+    });
   }
 
   /// Same path as the notification buttons, so it also works offline. The
@@ -680,10 +729,11 @@ class ReminderScheduler with WidgetsBindingObserver {
       final ids = doseIds.toSet();
       for (final shown in await _plugin.getActiveNotifications()) {
         final id = shown.id;
-        if (id != null &&
-            shown.channelId == channelId &&
-            ids.contains(AlarmRequest.parse(shown.payload)?.doseId)) {
-          await _plugin.cancel(id: id);
+        if (id == null || shown.channelId != channelId) continue;
+        for (final payload in await AlarmPayloadStore.read([id])) {
+          if (ids.contains(AlarmRequest.parse(payload)?.doseId)) {
+            await _plugin.cancel(id: id);
+          }
         }
       }
     } catch (e) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -110,6 +111,14 @@ class _DoseAlarmScreenState extends State<DoseAlarmScreen> {
     final locale = Localizations.localeOf(context).toString();
     final time = DateFormat.jm(locale);
 
+    // Dark status bar icons on the light screen.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: _scaffold(l10n, time),
+    );
+  }
+
+  Widget _scaffold(AppLocalizations l10n, DateFormat time) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -138,6 +147,8 @@ class _DoseAlarmScreenState extends State<DoseAlarmScreen> {
                 onPressed: widget.onOpenApp,
                 style: TextButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
+                  foregroundColor: AppColors.textTeal,
+                  textStyle: const TextStyle(fontSize: 18),
                 ),
                 child: Text(l10n.alarmOpenApp, textAlign: TextAlign.center),
               ),

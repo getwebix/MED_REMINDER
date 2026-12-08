@@ -1103,3 +1103,15 @@ Community was already translated, tested at logic level and covered by server ru
 - The notification payload now carries medicine name, dose, time and the hide setting.
 - No fingerprint prompt over an alarm.
 - Tests: 3,625 pass, 2 skipped. Debug APK builds. NOT run on emulator or phone (B3).
+
+## Medicine alarm - step B3: emulator check of the alarm screen (2026-12-08)
+
+- Fixed: only one of two doses showed (Android returns no payload for notifications on
+  screen; now remembered by id); Back closed the alarm; the screen slept after a few
+  seconds on the lock screen; link colour.
+- Passed on Android 15 emulator, swipe lock: app closed and app in background, two
+  doses, Taken + Snooze + Skip recorded, lock screen returns, 'Open the app', app
+  usable afterwards; unlocked: tap the reminder, Taken. New snooze deadline seen (+60 min).
+- Not checked: PIN/fingerprint lock, app lock on, TalkBack, offline answer, other
+  languages on device, reboot, Android 14+ permission refused, real phone.
+- Tests: 3,626 pass, 2 skipped; integration tests not run.
