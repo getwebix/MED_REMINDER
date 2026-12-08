@@ -1295,6 +1295,8 @@
   "alarmTestFailed": "تعذّر ضبط التجربة. حاول مرة أخرى.",
   "alarmTestName": "تذكير تجريبي",
   "notifChannelDosePlain": "إشعارات الجرعات",
+  "sharedAlarmsTitle": "تذكيرات الأشخاص الذين ترعاهم",
+  "sharedAlarmsBody": "ملفاتك الخاصة تذكّرك دائمًا. فعّل ملفًا مشتركًا لتصلك تذكيرات جرعاته على هذا الهاتف أيضًا.",
   "reminderGenericTitle": "تذكير بالدواء",
   "reminderGenericBody": "حان وقت تناول دوائك",
   "apptNotifBodyHidden": "لديك موعد قادم",

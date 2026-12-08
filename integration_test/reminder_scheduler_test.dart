@@ -190,8 +190,8 @@ void main() {
     expect(await reschedule(), 8);
   });
 
-  test('a dose beyond 48 hours gets no alarm yet', () async {
-    await putDose('m_far', const Duration(hours: 50));
+  test('a dose beyond 7 days gets no alarm yet', () async {
+    await putDose('m_far', const Duration(days: 8));
     expect(await reschedule(), 8);
   });
 

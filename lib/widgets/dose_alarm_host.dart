@@ -80,6 +80,7 @@ class _DoseAlarmHostState extends State<DoseAlarmHost> {
                   medName: r.medName,
                   doseLabel: r.doseLabel,
                   time: r.at,
+                  person: r.person,
                 ),
             ],
             hideNames: requests.any((r) => r.hide),

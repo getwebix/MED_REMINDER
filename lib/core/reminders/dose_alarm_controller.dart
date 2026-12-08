@@ -13,7 +13,11 @@ class AlarmRequest {
     required this.doseLabel,
     required this.at,
     required this.hide,
+    this.person,
   });
+
+  /// Whose dose it is; null when only one person's reminders ring here.
+  final String? person;
 
   final String doseId;
   final String profileId;
@@ -36,6 +40,7 @@ class AlarmRequest {
         doseLabel: map['doseLabel'] as String? ?? '',
         at: DateTime.tryParse(map['at'] as String? ?? '') ?? DateTime.now(),
         hide: map['hide'] as bool? ?? true,
+        person: map['person'] as String?,
       );
     } catch (_) {
       return null;

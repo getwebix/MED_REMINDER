@@ -4510,6 +4510,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifChannelDosePlain => 'Notifications de prise';
 
   @override
+  String get sharedAlarmsTitle => 'Rappels des personnes que vous aidez';
+
+  @override
+  String get sharedAlarmsBody =>
+      'Vos profils vous rappellent toujours. Activez un profil partagé pour recevoir aussi ses rappels sur ce téléphone.';
+
+  @override
   String get reminderGenericTitle => 'Rappel de médicament';
 
   @override

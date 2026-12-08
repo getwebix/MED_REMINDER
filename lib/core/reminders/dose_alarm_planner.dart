@@ -23,7 +23,7 @@ class PlannedAlarm {
 ///
 /// Rules (PDF M8):
 ///  * only pending doses, alert at `snoozedUntil ?? scheduledAt`;
-///  * rolling 48 h window, never the whole course;
+///  * rolling 7 day window, never the whole course;
 ///  * main alarm + up to [escalationCount] repeats every N minutes, cancelled
 ///    once the dose is logged and never later than the miss deadline;
 ///  * the OS limits pending alarms (iOS 64): nearest doses first, whole doses
@@ -33,7 +33,11 @@ class PlannedAlarm {
 class DoseAlarmPlanner {
   DoseAlarmPlanner._();
 
-  static const Duration window = Duration(hours: 48);
+  static const Duration window = Duration(days: 7);
+
+  /// Repeats are set only for the near days; later days get the reminder
+  /// itself, and their repeats when the app next sets the alarms.
+  static const Duration repeatWindow = Duration(hours: 48);
   static const int escalationCount = 3;
 
   /// How long one alarm rings before it stops by itself. Shorter than the
@@ -53,7 +57,7 @@ class DoseAlarmPlanner {
 
   /// Pending local notifications the OS keeps per app.
   static const int iosAlarmCap = 64;
-  static const int androidAlarmCap = 200;
+  static const int androidAlarmCap = 300;
 
   static List<PlannedAlarm> plan({
     required Iterable<Dose> doses,
@@ -83,7 +87,7 @@ class DoseAlarmPlanner {
       final alarms = <PlannedAlarm>[
         PlannedAlarm(dose: dose, index: 0, at: first),
       ];
-      if (escalationMinutes > 0) {
+      if (escalationMinutes > 0 && first.isBefore(now.add(repeatWindow))) {
         for (var i = 1; i <= escalationCount; i++) {
           final at = first.add(Duration(minutes: escalationMinutes * i));
           if (!at.isBefore(dose.missDeadline)) break;

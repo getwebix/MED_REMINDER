@@ -4490,6 +4490,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notifChannelDosePlain => 'Notificaciones de dosis';
 
   @override
+  String get sharedAlarmsTitle => 'Recordatorios de las personas que cuida';
+
+  @override
+  String get sharedAlarmsBody =>
+      'Sus perfiles siempre le avisan. Active un perfil compartido para recibir también sus recordatorios en este teléfono.';
+
+  @override
   String get reminderGenericTitle => 'Recordatorio de medicación';
 
   @override

@@ -4445,6 +4445,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notifChannelDosePlain => 'खुराक सूचनाएँ';
 
   @override
+  String get sharedAlarmsTitle => 'जिनकी आप देखभाल करते हैं उनके रिमाइंडर';
+
+  @override
+  String get sharedAlarmsBody =>
+      'आपकी अपनी प्रोफ़ाइल हमेशा याद दिलाती हैं। साझा प्रोफ़ाइल चालू करें तो उसकी खुराक की याद इस फ़ोन पर भी आएगी।';
+
+  @override
   String get reminderGenericTitle => 'दवा का रिमाइंडर';
 
   @override

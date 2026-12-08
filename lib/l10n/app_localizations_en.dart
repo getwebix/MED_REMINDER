@@ -4455,6 +4455,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifChannelDosePlain => 'Dose notifications';
 
   @override
+  String get sharedAlarmsTitle => 'Reminders for people you look after';
+
+  @override
+  String get sharedAlarmsBody =>
+      'Your own profiles always remind you. Switch on a shared profile to be reminded of its doses on this phone too.';
+
+  @override
   String get reminderGenericTitle => 'Medication reminder';
 
   @override

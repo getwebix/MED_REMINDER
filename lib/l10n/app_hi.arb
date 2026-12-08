@@ -1302,6 +1302,8 @@
   "alarmTestFailed": "टेस्ट सेट नहीं हो सका। फिर कोशिश करें।",
   "alarmTestName": "टेस्ट रिमाइंडर",
   "notifChannelDosePlain": "खुराक सूचनाएँ",
+  "sharedAlarmsTitle": "जिनकी आप देखभाल करते हैं उनके रिमाइंडर",
+  "sharedAlarmsBody": "आपकी अपनी प्रोफ़ाइल हमेशा याद दिलाती हैं। साझा प्रोफ़ाइल चालू करें तो उसकी खुराक की याद इस फ़ोन पर भी आएगी।",
   "reminderGenericTitle": "दवा का रिमाइंडर",
   "reminderGenericBody": "अपनी दवा लेने का समय हो गया है",
   "apptNotifBodyHidden": "आपकी एक अपॉइंटमेंट आने वाली है",

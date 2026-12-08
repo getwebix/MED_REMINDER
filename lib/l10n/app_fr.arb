@@ -1295,6 +1295,8 @@
   "alarmTestFailed": "Le test n’a pas pu être programmé. Veuillez réessayer.",
   "alarmTestName": "Rappel de test",
   "notifChannelDosePlain": "Notifications de prise",
+  "sharedAlarmsTitle": "Rappels des personnes que vous aidez",
+  "sharedAlarmsBody": "Vos profils vous rappellent toujours. Activez un profil partagé pour recevoir aussi ses rappels sur ce téléphone.",
   "reminderGenericTitle": "Rappel de médicament",
   "reminderGenericBody": "C'est l'heure de prendre votre médicament",
   "apptNotifBodyHidden": "Vous avez un rendez-vous à venir",

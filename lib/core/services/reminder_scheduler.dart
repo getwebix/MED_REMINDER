@@ -16,6 +16,7 @@ import '../../repositories/auth_repository.dart';
 import '../locale/locale_controller.dart';
 import '../notification_privacy.dart';
 import '../reminders/alarm_payload_store.dart';
+import '../reminders/alarm_profiles.dart';
 import '../reminders/alarm_style.dart';
 import '../reminders/coalesced_run.dart';
 import '../reminders/dose_alarm_controller.dart';
@@ -423,6 +424,7 @@ class ReminderScheduler with WidgetsBindingObserver {
       debugPrint('ReminderScheduler: no profile selected — skipping');
       return;
     }
+    final people = await _alarmPeople(profileId);
 
     // Load the user's settings (they live under users/{uid}, not under the
     // profile): escalation interval and whether names are hidden on the lock
@@ -449,32 +451,17 @@ class ReminderScheduler with WidgetsBindingObserver {
       debugPrint('ReminderScheduler: failed to load settings: $e');
     }
 
-    // Close out overdue doses first (Spark has no scheduled functions).
-    try {
-      final missed = await DoseRepository.instance
-          .markOverdueDosesMissed(profileId)
-          .timeout(_stepLimit);
-      if (missed > 0) {
-        debugPrint('ReminderScheduler: $missed overdue dose(s) marked missed');
-      }
-    } catch (e) {
-      debugPrint('ReminderScheduler: overdue sweep failed: $e');
-    }
-
-    // Keep the 14-day dose window filled (finding 1); cheap, throttled.
-    try {
-      await MedicationRepository.instance
-          .topUpDoses(profileId)
-          .timeout(_stepLimit);
-    } catch (e) {
-      debugPrint('ReminderScheduler: top-up not finished (${e.runtimeType})');
-    }
-
     final now = DateTime.now();
-    // Query is day-granular, so this returns today 00:00 → day after tomorrow.
-    final doses = await DoseRepository.instance
-        .getDosesForDateRange(profileId, now, now.add(const Duration(days: 1)))
-        .timeout(_stepLimit);
+    // Everyone at once, so that one slow profile does not hold up the rest.
+    final read = await Future.wait([
+      for (final id in people.keys) _dosesOf(id, now),
+    ]);
+    final doses = [for (final list in read) ...?list];
+    // Alarms of a profile that could not be read stay as they are.
+    final unread = {
+      for (var i = 0; i < read.length; i++)
+        if (read[i] == null) people.keys.elementAt(i),
+    };
 
     final plan = DoseAlarmPlanner.plan(
       doses: doses,
@@ -497,6 +484,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     for (final pending in await _plugin.pendingNotificationRequests()) {
       if (!AppointmentReminderService.isAppointmentPayload(pending.payload) &&
           _parsePayload(pending.payload)?.doseId != testDoseId &&
+          !unread.contains(_parsePayload(pending.payload)?.profileId) &&
           !keepsQuiet(pending.payload, now, open)) {
         await _plugin.cancel(id: pending.id);
       }
@@ -524,11 +512,18 @@ class ReminderScheduler with WidgetsBindingObserver {
       final next = i + 1 < plan.length && plan[i + 1].dose.id == alarm.dose.id
           ? plan[i + 1].at
           : null;
-      await _scheduleOne(alarm, next: next, mode: mode, asAlarm: asAlarm);
+      await _scheduleOne(
+        alarm,
+        next: next,
+        mode: mode,
+        asAlarm: asAlarm,
+        person: people[alarm.dose.profileId],
+      );
     }
 
     debugPrint(
-      'ReminderScheduler: ${plan.length} alarm(s) for $profileId '
+      'ReminderScheduler: ${plan.length} alarm(s) for '
+      '${people.length} profile(s) '
       '(${mode.name}, dose reminders ${_doseEnabled ? "on" : "off"})',
     );
 
@@ -540,8 +535,63 @@ class ReminderScheduler with WidgetsBindingObserver {
 
   /// An alarm gets a quiet follow-up for when it has stopped; a plain
   /// notification stays by itself.
+  /// Whose doses ring here, with the name to show (null when there is only one
+  /// person's own, where a name would say nothing).
+  Future<Map<String, String?>> _alarmPeople(String selected) async {
+    try {
+      final uid = AuthRepository.instance.currentUid;
+      if (uid == null || uid.isEmpty) return {selected: null};
+      final ringing = AlarmProfiles.ringing(
+        await AlarmProfiles.load(uid).timeout(_stepLimit),
+        await AlarmProfiles.sharedOn(uid),
+      );
+      if (ringing.isEmpty) return {};
+      final named = ringing.length > 1 || !ringing.first.own;
+      return {
+        for (final p in ringing)
+          p.id: named && p.name.isNotEmpty ? p.name : null,
+      };
+    } catch (e) {
+      debugPrint('ReminderScheduler: profiles not read (${e.runtimeType})');
+      return {selected: null};
+    }
+  }
+
+  /// The doses of one profile for the coming days; null when not readable.
+  Future<List<Dose>?> _dosesOf(String profileId, DateTime now) async {
+    // Close out overdue doses first (Spark has no scheduled functions).
+    try {
+      await DoseRepository.instance
+          .markOverdueDosesMissed(profileId)
+          .timeout(_stepLimit);
+    } catch (e) {
+      debugPrint('ReminderScheduler: overdue sweep (${e.runtimeType})');
+    }
+    // Keep the 14-day dose window filled (finding 1); cheap, throttled.
+    try {
+      await MedicationRepository.instance
+          .topUpDoses(profileId)
+          .timeout(_stepLimit);
+    } catch (e) {
+      debugPrint('ReminderScheduler: top-up not finished (${e.runtimeType})');
+    }
+    try {
+      return await DoseRepository.instance
+          .getDosesForDateRange(
+            profileId,
+            now,
+            now.add(DoseAlarmPlanner.window),
+          )
+          .timeout(_stepLimit);
+    } catch (e) {
+      debugPrint('ReminderScheduler: doses not read (${e.runtimeType})');
+      return null;
+    }
+  }
+
   Future<void> _scheduleOne(
     PlannedAlarm alarm, {
+    String? person,
     required DateTime? next,
     required AndroidScheduleMode mode,
     required bool asAlarm,
@@ -555,6 +605,7 @@ class ReminderScheduler with WidgetsBindingObserver {
       'doseLabel': dose.doseLabel,
       'at': dose.scheduledAt.toUtc().toIso8601String(),
       'hide': NotificationPrivacy.instance.hideNames,
+      'person': ?person,
     };
     await _schedule(
       id: _idFor(alarm.key),
@@ -562,6 +613,7 @@ class ReminderScheduler with WidgetsBindingObserver {
       dose: dose,
       payload: jsonEncode(target),
       mode: mode,
+      person: person,
       details: asAlarm
           ? null
           : plainDetailsFor(NotificationPrivacy.instance.hideNames, _l10n),
@@ -579,6 +631,7 @@ class ReminderScheduler with WidgetsBindingObserver {
         'quietAfter': alarm.at.toUtc().toIso8601String(),
       }),
       mode: mode,
+      person: person,
       // Gone when the next repeat rings, so they do not pile up.
       details: quietDetailsFor(
         NotificationPrivacy.instance.hideNames,
@@ -613,6 +666,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     required String payload,
     required AndroidScheduleMode mode,
     NotificationDetails? details,
+    String? person,
   }) async {
     // The plan was made a moment ago; by now an alarm that was seconds away
     // can be in the past, and the plugin throws for a past date. One such
@@ -626,7 +680,10 @@ class ReminderScheduler with WidgetsBindingObserver {
     try {
       await _plugin.zonedSchedule(
         id: id,
-        title: ReminderText.title(l10n, hide: hide, medName: dose.medName),
+        title: ReminderText.forPerson(
+          person,
+          ReminderText.title(l10n, hide: hide, medName: dose.medName),
+        ),
         body: ReminderText.body(l10n, hide: hide, doseLabel: dose.doseLabel),
         scheduledDate: tz.TZDateTime.from(at.toLocal(), tz.local),
         notificationDetails: details ?? detailsFor(hide, l10n),

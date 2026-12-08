@@ -1295,6 +1295,8 @@
   "alarmTestFailed": "No se pudo preparar la prueba. Inténtelo de nuevo.",
   "alarmTestName": "Recordatorio de prueba",
   "notifChannelDosePlain": "Notificaciones de dosis",
+  "sharedAlarmsTitle": "Recordatorios de las personas que cuida",
+  "sharedAlarmsBody": "Sus perfiles siempre le avisan. Active un perfil compartido para recibir también sus recordatorios en este teléfono.",
   "reminderGenericTitle": "Recordatorio de medicación",
   "reminderGenericBody": "Es hora de tomar tu medicación",
   "apptNotifBodyHidden": "Tienes una cita próxima",

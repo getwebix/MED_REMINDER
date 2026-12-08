@@ -2174,6 +2174,8 @@
   "alarmTestFailed": "The test could not be set. Please try again.",
   "alarmTestName": "Test reminder",
   "notifChannelDosePlain": "Dose notifications",
+  "sharedAlarmsTitle": "Reminders for people you look after",
+  "sharedAlarmsBody": "Your own profiles always remind you. Switch on a shared profile to be reminded of its doses on this phone too.",
   "reminderGenericTitle": "Medication reminder",
   "reminderGenericBody": "Time to take your medication",
   "apptNotifBodyHidden": "You have an upcoming appointment",

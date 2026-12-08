@@ -72,15 +72,29 @@ void main() {
     expect(r.map((e) => e.dose.id).toSet(), {'p'});
   });
 
-  test('past doses and doses beyond 48 h are left out', () {
+  test('past doses and doses beyond 7 days are left out', () {
     final r = plan([
       dose('past', const Duration(minutes: -5)),
       dose('now', Duration.zero),
-      dose('in', const Duration(hours: 47, minutes: 59)),
-      dose('edge', const Duration(hours: 48)),
-      dose('far', const Duration(hours: 60)),
+      dose('in', const Duration(days: 6, hours: 23)),
+      dose('edge', const Duration(days: 7)),
+      dose('far', const Duration(days: 9)),
     ]);
     expect(r.map((e) => e.dose.id).toSet(), {'in'});
+  });
+
+  test('after 48 h a dose gets its reminder without repeats', () {
+    final r = plan([
+      dose('near', const Duration(hours: 47)),
+      dose('later', const Duration(hours: 49)),
+    ]);
+    expect(r.map((e) => e.key), [
+      'near',
+      'near#1',
+      'near#2',
+      'near#3',
+      'later',
+    ]);
   });
 
   test('a snoozed dose alerts at snoozedUntil, not scheduledAt', () {
@@ -137,7 +151,7 @@ void main() {
 
   test('android cap is bigger, caps are the documented numbers', () {
     expect(DoseAlarmPlanner.iosAlarmCap, 64);
-    expect(DoseAlarmPlanner.androidAlarmCap, 200);
+    expect(DoseAlarmPlanner.androidAlarmCap, 300);
   });
 
   test('cap 0 or negative schedules nothing', () {

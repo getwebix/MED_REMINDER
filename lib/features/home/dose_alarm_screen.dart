@@ -12,7 +12,10 @@ class AlarmDose {
     required this.medName,
     required this.doseLabel,
     required this.time,
+    this.person,
   });
+
+  final String? person;
 
   final String id;
   final String medName;
@@ -182,6 +185,16 @@ class _DoseAlarmScreenState extends State<DoseAlarmScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (dose.person != null)
+            Text(
+              dose.person!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textTeal,
+              ),
+            ),
           Text(
             time.format(dose.time.toLocal()),
             textAlign: TextAlign.center,

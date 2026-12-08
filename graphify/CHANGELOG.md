@@ -1133,3 +1133,16 @@ Community was already translated, tested at logic level and covered by server ru
 - Seen on the emulator: refused permission listed, Allow opens the page, list updates.
 - Not checked: alarm behaviour with the permission refused, a muted alarm channel is
   not detected, vendor battery pages. Tests: 3,633 pass, 2 skipped.
+
+## Medicine alarm - step C3: everyone's reminders, 7 days (2026-12-08)
+
+- Every profile the account made rings on this phone; a shared profile only when
+  switched on under Settings > Notifications (and only with permission to log doses).
+- 7 days ahead (was 48 h); repeats for the first 48 h; Android cap 300.
+- The person's name is on the notification and alarm when more than one person rings,
+  also with medicine names hidden. A profile that cannot be read keeps its alarms.
+- Emulator: non-selected own profile rang with its name; shared 'Mum' after switching
+  on, Taken recorded.
+- Not checked: offline, reboot, many medicines (speed), appointment reminders still
+  follow the selected profile. Cold start over the lock screen showed black for several
+  seconds on the emulator. Tests: 3,640 pass, 2 skipped; integration tests not run.

@@ -29,6 +29,12 @@ class ReminderText {
     return hide || name.isEmpty ? l10n.reminderGenericTitle : name;
   }
 
+  /// With several people on one phone, whose reminder it is comes first. The
+  /// person's name is shown even when medicine names are hidden: without it
+  /// the reminder could be taken for the wrong person.
+  static String forPerson(String? person, String title) =>
+      person == null || person.isEmpty ? title : '$person: $title';
+
   static String body(
     AppLocalizations l10n, {
     required bool hide,

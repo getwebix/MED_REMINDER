@@ -4409,6 +4409,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifChannelDosePlain => 'إشعارات الجرعات';
 
   @override
+  String get sharedAlarmsTitle => 'تذكيرات الأشخاص الذين ترعاهم';
+
+  @override
+  String get sharedAlarmsBody =>
+      'ملفاتك الخاصة تذكّرك دائمًا. فعّل ملفًا مشتركًا لتصلك تذكيرات جرعاته على هذا الهاتف أيضًا.';
+
+  @override
   String get reminderGenericTitle => 'تذكير بالدواء';
 
   @override

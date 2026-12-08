@@ -7664,6 +7664,18 @@ abstract class AppLocalizations {
   /// **'Dose notifications'**
   String get notifChannelDosePlain;
 
+  /// No description provided for @sharedAlarmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for people you look after'**
+  String get sharedAlarmsTitle;
+
+  /// No description provided for @sharedAlarmsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own profiles always remind you. Switch on a shared profile to be reminded of its doses on this phone too.'**
+  String get sharedAlarmsBody;
+
   /// No description provided for @reminderGenericTitle.
   ///
   /// In en, this message translates to:
