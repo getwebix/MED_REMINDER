@@ -1,0 +1,67 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+/// One alarm that opens the alarm screen by itself: the notification id, when,
+/// and the same payload the notification carries.
+class LaunchEntry {
+  const LaunchEntry({
+    required this.id,
+    required this.at,
+    required this.payload,
+  });
+
+  final int id;
+  final DateTime at;
+  final String payload;
+
+  Map<String, Object> toMap() => {
+    'id': id,
+    'at': at.millisecondsSinceEpoch,
+    'payload': payload,
+  };
+}
+
+/// Android only. A second exact alarm for each dose lets the alarm screen open
+/// over the app in use, when the person allowed "Display over other apps".
+/// Every call is safe to fail: the notification alarm is always there.
+class AlarmLaunch {
+  AlarmLaunch._();
+
+  static final AlarmLaunch instance = AlarmLaunch._();
+
+  static const MethodChannel _channel = MethodChannel('medremind/alarm_launch');
+
+  /// Test seam: where calls go.
+  @visibleForTesting
+  Future<Object?> Function(String method, Object? arguments)? invoke;
+
+  Future<void> _call(String method, Object? arguments) async {
+    if (invoke == null && !Platform.isAndroid) return;
+    try {
+      await (invoke ?? _channel.invokeMethod)(method, arguments);
+    } on MissingPluginException {
+      // Background isolate or not Android: the native side is not there.
+    } on PlatformException catch (e) {
+      debugPrint('AlarmLaunch: $method failed (${e.code})');
+    }
+  }
+
+  /// The whole plan. [keepProfiles] are people whose doses could not be read
+  /// this time: their earlier entries stay.
+  Future<void> replace(
+    Iterable<LaunchEntry> entries, {
+    Set<String> keepProfiles = const {},
+  }) => _call('replace', {
+    'entries': [for (final e in entries) e.toMap()],
+    'keepProfiles': keepProfiles.toList(),
+  });
+
+  /// The "send a test" reminder.
+  Future<void> addTest(LaunchEntry entry) => _call('addTest', entry.toMap());
+
+  /// A dose that was answered must not open the screen later.
+  Future<void> cancelDose(String doseId) =>
+      _call('cancelDose', {'doseId': doseId});
+}

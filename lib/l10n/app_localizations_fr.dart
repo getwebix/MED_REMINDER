@@ -1021,6 +1021,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Permet à l’alarme de s’ouvrir sur l’écran verrouillé. Sans cela, vous recevez une notification sonore.';
 
   @override
+  String get reminderStepOverlay => 'Afficher par-dessus les autres applis';
+
+  @override
+  String get reminderStepOverlayDesc =>
+      'Permet à l\'alarme de s\'ouvrir par-dessus l\'appli que vous utilisez. Sans cela, vous ne voyez qu\'une notification en haut de l\'écran.';
+
+  @override
   String get reminderStepSilence => 'Ne pas déranger : silence total';
 
   @override

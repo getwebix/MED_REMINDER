@@ -15,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../locale/locale_controller.dart';
 import '../notification_privacy.dart';
+import '../reminders/alarm_launch.dart';
 import '../reminders/alarm_payload_store.dart';
 import '../reminders/alarm_profiles.dart';
 import '../reminders/alarm_style.dart';
@@ -509,6 +510,7 @@ class ReminderScheduler with WidgetsBindingObserver {
 
     final mode = await _scheduleMode();
     final asAlarm = await AlarmStyle.isAlarm();
+    final launches = <LaunchEntry>[];
     for (var i = 0; i < plan.length; i++) {
       final alarm = plan[i];
       // The next repeat of the same dose, if there is one.
@@ -521,8 +523,10 @@ class ReminderScheduler with WidgetsBindingObserver {
         mode: mode,
         asAlarm: asAlarm,
         person: people[alarm.dose.profileId],
+        launches: launches,
       );
     }
+    await AlarmLaunch.instance.replace(launches, keepProfiles: unread);
 
     debugPrint(
       'ReminderScheduler: ${plan.length} alarm(s) for '
@@ -598,6 +602,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     required DateTime? next,
     required AndroidScheduleMode mode,
     required bool asAlarm,
+    List<LaunchEntry>? launches,
   }) async {
     final dose = alarm.dose;
     // The last four are what the alarm screen shows.
@@ -610,17 +615,22 @@ class ReminderScheduler with WidgetsBindingObserver {
       'hide': NotificationPrivacy.instance.hideNames,
       'person': ?person,
     };
-    await _schedule(
-      id: _idFor(alarm.key),
+    final id = _idFor(alarm.key);
+    final payload = jsonEncode(target);
+    final set = await _schedule(
+      id: id,
       at: alarm.at,
       dose: dose,
-      payload: jsonEncode(target),
+      payload: payload,
       mode: mode,
       person: person,
       details: asAlarm
           ? null
           : plainDetailsFor(NotificationPrivacy.instance.hideNames, _l10n),
     );
+    if (set == 1 && asAlarm && _android != null) {
+      launches?.add(LaunchEntry(id: id, at: alarm.at, payload: payload));
+    }
     if (_android == null || !asAlarm || next == null && dose.id == testDoseId) {
       return;
     }
@@ -722,6 +732,7 @@ class ReminderScheduler with WidgetsBindingObserver {
       await _plugin.cancel(id: _idFor(key));
       await _plugin.cancel(id: _idFor(_quietKey(key)));
     }
+    await AlarmLaunch.instance.cancelDose(doseId);
   }
 
   /// Stable across app restarts (unlike String.hashCode).
@@ -903,12 +914,17 @@ class ReminderScheduler with WidgetsBindingObserver {
       missDeadline: at.add(const Duration(minutes: 30)),
       createdAt: now,
     );
+    final launches = <LaunchEntry>[];
     await _scheduleOne(
       PlannedAlarm(dose: fake, index: 0, at: at),
       next: null,
       mode: await _scheduleMode(),
       asAlarm: await AlarmStyle.isAlarm(),
+      launches: launches,
     );
+    for (final entry in launches) {
+      await AlarmLaunch.instance.addTest(entry);
+    }
     final waiting = await _plugin.pendingNotificationRequests();
     if (!waiting.any((p) => p.id == _idFor(testDoseId))) {
       throw StateError('test reminder was not set');

@@ -46,6 +46,9 @@ class ReminderPermissionService {
         (await _call<bool>('isIgnoringBatteryOptimizations') ?? true);
     final maker = await _call<String>('manufacturer') ?? '';
     final silence = await _call<bool>('isTotalSilence') ?? false;
+    final overlay = Platform.isAndroid && await AlarmStyle.isAlarm()
+        ? await _call<bool>('canDrawOverlays')
+        : null;
     final fullScreen = Platform.isAndroid && await AlarmStyle.isAlarm()
         ? await _call<bool>('canUseFullScreen')
         : null;
@@ -65,6 +68,7 @@ class ReminderPermissionService {
       autostartShown: shown,
       fullScreen: fullScreen,
       totalSilence: silence,
+      overlay: overlay,
     );
   }
 
@@ -85,6 +89,9 @@ class ReminderPermissionService {
         await ReminderScheduler.instance.requestExactAlarms();
       case ReminderStep.fullScreen:
         final opened = await _call<bool>('openFullScreenSettings') ?? false;
+        if (!opened) await _call<bool>('openAppSettings');
+      case ReminderStep.overlay:
+        final opened = await _call<bool>('openOverlaySettings') ?? false;
         if (!opened) await _call<bool>('openAppSettings');
       case ReminderStep.battery:
         await _call<bool>('requestIgnoreBatteryOptimizations');

@@ -1017,6 +1017,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Permite que la alarma se abra sobre la pantalla de bloqueo. Sin esto recibe una notificación con sonido.';
 
   @override
+  String get reminderStepOverlay => 'Mostrar sobre otras apps';
+
+  @override
+  String get reminderStepOverlayDesc =>
+      'Permite que la alarma se abra sobre la app que estás usando. Sin esto solo ves una notificación en la parte superior.';
+
+  @override
   String get reminderStepSilence => 'No molestar: silencio total';
 
   @override

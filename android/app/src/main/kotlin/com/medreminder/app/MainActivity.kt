@@ -18,6 +18,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.lifecycle.Lifecycle
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -57,6 +58,34 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+        // Second exact alarm that opens the alarm screen over other apps.
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "medremind/alarm_launch"
+        ).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "replace" -> {
+                        val entries = (call.argument<List<Map<String, Any>>>("entries") ?: emptyList())
+                            .map { entryOf(it, false) }
+                        val keep = (call.argument<List<String>>("keepProfiles") ?: emptyList()).toSet()
+                        AlarmLaunch.replace(applicationContext, entries, keep)
+                        result.success(true)
+                    }
+                    "addTest" -> {
+                        AlarmLaunch.addTest(applicationContext, entryOf(call.arguments as Map<String, Any>, true))
+                        result.success(true)
+                    }
+                    "cancelDose" -> {
+                        AlarmLaunch.cancelDose(applicationContext, call.argument<String>("doseId") ?: "")
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("alarm_launch", e.javaClass.simpleName, null)
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "medremind/reminder_permissions"
@@ -94,6 +123,13 @@ class MainActivity : FlutterFragmentActivity() {
                 "openSilenceSettings" -> result.success(
                     tryStart(Intent("android.settings.ZEN_MODE_SETTINGS"))
                 )
+                "canDrawOverlays" -> result.success(Settings.canDrawOverlays(this))
+                "openOverlaySettings" -> result.success(
+                    tryStart(
+                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                            .setData(Uri.parse("package:$packageName"))
+                    )
+                )
                 "openAutostartSettings" -> result.success(openAutostart())
                 "openAppSettings" -> result.success(
                     tryStart(
@@ -105,6 +141,13 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
     }
+
+    private fun entryOf(map: Map<String, Any>, test: Boolean) = AlarmLaunch.Entry(
+        (map["id"] as Number).toInt(),
+        (map["at"] as Number).toLong(),
+        map["payload"] as String,
+        test
+    )
 
     private fun tryStart(intent: Intent): Boolean {
         return try {
@@ -142,13 +185,24 @@ class MainActivity : FlutterFragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(false)
         }
+        backWhenDone = intent?.getBooleanExtra("fromOverlay", false) == true
         coverIfAlarm(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Opened over another app by the alarm: when it is answered, go back to
+        // that app. When this app was already in front there is nothing to go
+        // back to.
+        if (intent.getBooleanExtra("fromOverlay", false) &&
+            !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        ) {
+            backWhenDone = true
+        }
         coverIfAlarm(intent)
     }
+
+    private var backWhenDone = false
 
     // A dose alarm may open the app over the lock screen. Nothing else of the
     // app may be readable there. Invariant: the window is allowed over the lock
@@ -234,6 +288,10 @@ class MainActivity : FlutterFragmentActivity() {
     private fun closeAlarm() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1 || !isLocked()) {
             uncover()
+            if (backWhenDone) {
+                backWhenDone = false
+                moveTaskToBack(true)
+            }
             return
         }
         addCover()
@@ -253,6 +311,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun unlockAndUncover(done: (Boolean) -> Unit) {
+        backWhenDone = false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1 || !isLocked()) {
             uncover()
             done(true)

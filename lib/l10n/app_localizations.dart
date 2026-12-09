@@ -1820,6 +1820,18 @@ abstract class AppLocalizations {
   /// **'Lets the alarm open over the lock screen. Without it you get a notification with sound.'**
   String get reminderStepFullScreenDesc;
 
+  /// No description provided for @reminderStepOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Show over other apps'**
+  String get reminderStepOverlay;
+
+  /// No description provided for @reminderStepOverlayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets the alarm open on top of the app you are using. Without it you only get a notification at the top of the screen.'**
+  String get reminderStepOverlayDesc;
+
   /// No description provided for @reminderStepSilence.
   ///
   /// In en, this message translates to:

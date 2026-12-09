@@ -250,6 +250,13 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet>
             l10n.reminderStepFullScreen,
             l10n.reminderStepFullScreenDesc,
           ),
+        if (r.overlay != null)
+          (
+            ReminderStep.overlay,
+            r.overlay!,
+            l10n.reminderStepOverlay,
+            l10n.reminderStepOverlayDesc,
+          ),
         (
           ReminderStep.battery,
           r.batteryUnrestricted,

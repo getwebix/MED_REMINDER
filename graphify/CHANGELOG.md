@@ -1179,3 +1179,12 @@ Community was already translated, tested at logic level and covered by server ru
   shows 'Do Not Disturb: Total silence' with an Open settings button that opens the phone's Do Not Disturb page. It clears itself when the person comes back.
 - Android only; the app cannot change this setting itself. Translated in en/es/fr/ar/hi (Spanish, French, Arabic, Hindi wording not reviewed by a native speaker).
 - Emulator: red card and row shown, settings page opened, row gone after turning it off. Tests: 3,643 pass, 2 skipped.
+
+## Medicine alarm - opens over the app in use (2026-12-09)
+
+- New permission step 'Show over other apps' (Display over other apps) in the reminder setup sheet; only when reminders are set to Alarm.
+- Each ringing dose gets a second exact alarm (AlarmLaunch.kt) that opens the alarm screen at that minute even while another app is in front;
+  after Taken/Skip/Snooze the phone goes back to that app. Kept in step by the Dart side, restored after a restart, skipped when the dose was already answered,
+  the style is notification only, the permission is off, or the alarm is more than 5 minutes late. A one-pixel overlay is shown for 3 s so Android 15 allows the start.
+- Emulator (Android 15): without the permission only the popup; with it the alarm screen opened over Settings, also when the app was closed and after a restart; locked phone still works and returns to the lock screen.
+- Not checked: real phone; Xiaomi/Oppo/Vivo 'pop-up from background' switches (separate maker permission, may still block it); Play Store review of the permission; Spanish/French/Arabic/Hindi wording not reviewed by a native speaker. Tests: 3,648 pass.

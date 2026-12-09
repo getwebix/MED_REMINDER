@@ -1011,6 +1011,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lets the alarm open over the lock screen. Without it you get a notification with sound.';
 
   @override
+  String get reminderStepOverlay => 'Show over other apps';
+
+  @override
+  String get reminderStepOverlayDesc =>
+      'Lets the alarm open on top of the app you are using. Without it you only get a notification at the top of the screen.';
+
+  @override
   String get reminderStepSilence => 'Do Not Disturb: Total silence';
 
   @override

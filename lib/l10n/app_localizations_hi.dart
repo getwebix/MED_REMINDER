@@ -1016,6 +1016,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'अलार्म को लॉक स्क्रीन पर खुलने देता है। इसके बिना आवाज़ वाली सूचना मिलेगी।';
 
   @override
+  String get reminderStepOverlay => 'दूसरे ऐप के ऊपर दिखाएँ';
+
+  @override
+  String get reminderStepOverlayDesc =>
+      'इससे अलार्म आपके चल रहे ऐप के ऊपर खुलता है। इसके बिना सिर्फ़ स्क्रीन के ऊपर एक नोटिफ़िकेशन दिखता है।';
+
+  @override
   String get reminderStepSilence => 'डिस्टर्ब न करें: पूरी तरह शांत';
 
   @override

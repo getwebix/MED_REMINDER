@@ -16,6 +16,10 @@ enum ReminderStep {
   /// over the lock screen.
   fullScreen,
 
+  /// "Display over other apps": lets the alarm open on top of the app in use.
+  /// Without it only the notification appears there.
+  overlay,
+
   /// Not restricted by battery saving / Doze.
   battery,
 
@@ -33,7 +37,11 @@ class ReminderReadiness {
     this.autostartShown = false,
     this.fullScreen,
     this.totalSilence = false,
+    this.overlay,
   });
+
+  /// Null when it does not matter (notification only, or not Android).
+  final bool? overlay;
 
   /// Null when it does not matter: reminders are set to notification only, or
   /// this is not Android.
@@ -81,6 +89,7 @@ class ReminderReadiness {
     if (totalSilence) ReminderStep.silence,
     if (!exactAlarms) ReminderStep.exactAlarms,
     if (fullScreen == false) ReminderStep.fullScreen,
+    if (overlay == false) ReminderStep.overlay,
     if (!batteryUnrestricted) ReminderStep.battery,
     if (needsAutostartTip) ReminderStep.autostart,
   ];
@@ -92,7 +101,8 @@ class ReminderReadiness {
       !totalSilence &&
       exactAlarms &&
       batteryUnrestricted &&
-      fullScreen != false;
+      fullScreen != false &&
+      overlay != false;
 
   /// Reminders will not ring at all.
   bool get blocked => !notifications || totalSilence;

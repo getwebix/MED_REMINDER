@@ -286,6 +286,8 @@
   "reminderStepExactDesc": "Hace que suenen en el minuto exacto, sin minutos de retraso.",
   "reminderStepFullScreen": "Alarma a pantalla completa",
   "reminderStepFullScreenDesc": "Permite que la alarma se abra sobre la pantalla de bloqueo. Sin esto recibe una notificación con sonido.",
+  "reminderStepOverlay": "Mostrar sobre otras apps",
+  "reminderStepOverlayDesc": "Permite que la alarma se abra sobre la app que estás usando. Sin esto solo ves una notificación en la parte superior.",
   "reminderStepSilence": "No molestar: silencio total",
   "reminderStepSilenceDesc": "Tu teléfono está en silencio total, que también bloquea las alarmas. Cámbialo a «Solo alarmas» o desactívalo.",
   "reminderStepOpen": "Abrir ajustes",

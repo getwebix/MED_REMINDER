@@ -1005,6 +1005,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتيح للمنبه الظهور فوق شاشة القفل. بدونه يصلك إشعار بصوت.';
 
   @override
+  String get reminderStepOverlay => 'العرض فوق التطبيقات الأخرى';
+
+  @override
+  String get reminderStepOverlayDesc =>
+      'يسمح للمنبّه بالظهور فوق التطبيق الذي تستخدمه. بدونه ستحصل على إشعار في أعلى الشاشة فقط.';
+
+  @override
   String get reminderStepSilence => 'عدم الإزعاج: صمت تام';
 
   @override

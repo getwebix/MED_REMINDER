@@ -327,6 +327,8 @@
   "reminderStepExactDesc": "Lets reminders ring at the exact minute, not minutes late.",
   "reminderStepFullScreen": "Full-screen alarm",
   "reminderStepFullScreenDesc": "Lets the alarm open over the lock screen. Without it you get a notification with sound.",
+  "reminderStepOverlay": "Show over other apps",
+  "reminderStepOverlayDesc": "Lets the alarm open on top of the app you are using. Without it you only get a notification at the top of the screen.",
   "reminderStepSilence": "Do Not Disturb: Total silence",
   "reminderStepSilenceDesc": "Your phone is set to Total silence, which blocks alarms too. Change it to Alarms only or turn it off.",
   "reminderStepOpen": "Open settings",
