@@ -1017,6 +1017,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Permite que la alarma se abra sobre la pantalla de bloqueo. Sin esto recibe una notificación con sonido.';
 
   @override
+  String get reminderStepLockScreen =>
+      'Xiaomi: pantalla de bloqueo y ventanas emergentes';
+
+  @override
+  String get reminderStepLockScreenDesc =>
+      'En teléfonos Xiaomi, Redmi y Poco, abre Otros permisos y permite Mostrar en la pantalla de bloqueo y Mostrar ventanas emergentes mientras se ejecuta en segundo plano. Sin ellos la alarma no puede abrirse con el teléfono bloqueado.';
+
+  @override
   String get reminderStepOverlay => 'Mostrar sobre otras apps';
 
   @override

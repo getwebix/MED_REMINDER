@@ -327,6 +327,8 @@
   "reminderStepExactDesc": "Lets reminders ring at the exact minute, not minutes late.",
   "reminderStepFullScreen": "Full-screen alarm",
   "reminderStepFullScreenDesc": "Lets the alarm open over the lock screen. Without it you get a notification with sound.",
+  "reminderStepLockScreen": "Xiaomi: lock screen and pop-ups",
+  "reminderStepLockScreenDesc": "On Xiaomi, Redmi and Poco phones, open Other permissions and allow Show on Lock screen and Display pop-up windows while running in the background. Without them the alarm cannot open on a locked phone.",
   "reminderStepOverlay": "Show over other apps",
   "reminderStepOverlayDesc": "Lets the alarm open on top of the app you are using. Without it you only get a notification at the top of the screen.",
   "reminderStepSilence": "Do Not Disturb: Total silence",

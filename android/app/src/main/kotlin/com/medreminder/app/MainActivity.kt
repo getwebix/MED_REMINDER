@@ -130,6 +130,22 @@ class MainActivity : FlutterFragmentActivity() {
                             .setData(Uri.parse("package:$packageName"))
                     )
                 )
+                // Xiaomi's own page "Other permissions" of this app: "Show on
+                // Lock screen" and "Display pop-up windows while running in the
+                // background". It is not a public API; false = it did not open.
+                "openLockScreenPermissions" -> result.success(
+                    tryStart(
+                        Intent("miui.intent.action.APP_PERM_EDITOR")
+                            .setClassName(
+                                "com.miui.securitycenter",
+                                "com.miui.permcenter.permissions.PermissionsEditorActivity"
+                            )
+                            .putExtra("extra_pkgname", packageName)
+                    ) || tryStart(
+                        Intent("miui.intent.action.APP_PERM_EDITOR")
+                            .putExtra("extra_pkgname", packageName)
+                    )
+                )
                 "openAutostartSettings" -> result.success(openAutostart())
                 "openAppSettings" -> result.success(
                     tryStart(

@@ -286,6 +286,8 @@
   "reminderStepExactDesc": "Hace que suenen en el minuto exacto, sin minutos de retraso.",
   "reminderStepFullScreen": "Alarma a pantalla completa",
   "reminderStepFullScreenDesc": "Permite que la alarma se abra sobre la pantalla de bloqueo. Sin esto recibe una notificación con sonido.",
+  "reminderStepLockScreen": "Xiaomi: pantalla de bloqueo y ventanas emergentes",
+  "reminderStepLockScreenDesc": "En teléfonos Xiaomi, Redmi y Poco, abre Otros permisos y permite Mostrar en la pantalla de bloqueo y Mostrar ventanas emergentes mientras se ejecuta en segundo plano. Sin ellos la alarma no puede abrirse con el teléfono bloqueado.",
   "reminderStepOverlay": "Mostrar sobre otras apps",
   "reminderStepOverlayDesc": "Permite que la alarma se abra sobre la app que estás usando. Sin esto solo ves una notificación en la parte superior.",
   "reminderStepSilence": "No molestar: silencio total",

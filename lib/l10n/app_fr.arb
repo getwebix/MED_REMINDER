@@ -286,6 +286,8 @@
   "reminderStepExactDesc": "Les rappels sonnent à la minute exacte, sans minutes de retard.",
   "reminderStepFullScreen": "Alarme en plein écran",
   "reminderStepFullScreenDesc": "Permet à l’alarme de s’ouvrir sur l’écran verrouillé. Sans cela, vous recevez une notification sonore.",
+  "reminderStepLockScreen": "Xiaomi : écran de verrouillage et fenêtres",
+  "reminderStepLockScreenDesc": "Sur les téléphones Xiaomi, Redmi et Poco, ouvrez Autres autorisations et activez Afficher sur l'écran de verrouillage et Afficher les fenêtres pop-up en arrière-plan. Sans elles, l'alarme ne peut pas s'ouvrir sur un téléphone verrouillé.",
   "reminderStepOverlay": "Afficher par-dessus les autres applis",
   "reminderStepOverlayDesc": "Permet à l'alarme de s'ouvrir par-dessus l'appli que vous utilisez. Sans cela, vous ne voyez qu'une notification en haut de l'écran.",
   "reminderStepSilence": "Ne pas déranger : silence total",

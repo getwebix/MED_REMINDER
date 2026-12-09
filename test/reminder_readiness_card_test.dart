@@ -119,4 +119,29 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key('reminder-step-autostart')), findsOneWidget);
   });
+
+  testWidgets('Xiaomi can open its lock screen page from the sheet', (t) async {
+    final opened = <ReminderStep>[];
+    await t.pumpWidget(
+      app(
+        ReminderSetupSheet(
+          check: () async => r(maker: 'xiaomi'),
+          run: (step) async => opened.add(step),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('reminder-step-lockScreen')), findsOneWidget);
+    await t.tap(find.byKey(const Key('reminder-allow-lockScreen')));
+    await t.pumpAndSettle();
+    expect(opened, [ReminderStep.lockScreen]);
+  });
+
+  testWidgets('a Pixel is not asked about the Xiaomi page', (t) async {
+    await t.pumpWidget(
+      app(ReminderSetupSheet(check: () async => r(), run: (_) async {})),
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('reminder-step-lockScreen')), findsNothing);
+  });
 }

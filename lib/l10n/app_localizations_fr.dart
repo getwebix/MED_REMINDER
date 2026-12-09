@@ -1021,6 +1021,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Permet à l’alarme de s’ouvrir sur l’écran verrouillé. Sans cela, vous recevez une notification sonore.';
 
   @override
+  String get reminderStepLockScreen =>
+      'Xiaomi : écran de verrouillage et fenêtres';
+
+  @override
+  String get reminderStepLockScreenDesc =>
+      'Sur les téléphones Xiaomi, Redmi et Poco, ouvrez Autres autorisations et activez Afficher sur l\'écran de verrouillage et Afficher les fenêtres pop-up en arrière-plan. Sans elles, l\'alarme ne peut pas s\'ouvrir sur un téléphone verrouillé.';
+
+  @override
   String get reminderStepOverlay => 'Afficher par-dessus les autres applis';
 
   @override

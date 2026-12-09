@@ -1005,6 +1005,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتيح للمنبه الظهور فوق شاشة القفل. بدونه يصلك إشعار بصوت.';
 
   @override
+  String get reminderStepLockScreen => 'شاومي: شاشة القفل والنوافذ المنبثقة';
+
+  @override
+  String get reminderStepLockScreenDesc =>
+      'على هواتف شاومي وريدمي وبوكو، افتح الأذونات الأخرى واسمح بالعرض على شاشة القفل وعرض النوافذ المنبثقة أثناء التشغيل في الخلفية. بدونهما لا يمكن للمنبّه أن يفتح على هاتف مقفل.';
+
+  @override
   String get reminderStepOverlay => 'العرض فوق التطبيقات الأخرى';
 
   @override

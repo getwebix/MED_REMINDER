@@ -1016,6 +1016,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'अलार्म को लॉक स्क्रीन पर खुलने देता है। इसके बिना आवाज़ वाली सूचना मिलेगी।';
 
   @override
+  String get reminderStepLockScreen => 'Xiaomi: लॉक स्क्रीन और पॉप-अप';
+
+  @override
+  String get reminderStepLockScreenDesc =>
+      'Xiaomi, Redmi और Poco फ़ोन में \"अन्य अनुमतियाँ\" खोलकर \"लॉक स्क्रीन पर दिखाएँ\" और \"बैकग्राउंड में चलते समय पॉप-अप विंडो दिखाएँ\" की अनुमति दें। इनके बिना बंद फ़ोन पर अलार्म नहीं खुल सकता।';
+
+  @override
   String get reminderStepOverlay => 'दूसरे ऐप के ऊपर दिखाएँ';
 
   @override

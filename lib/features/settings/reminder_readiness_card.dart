@@ -250,6 +250,13 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet>
             l10n.reminderStepFullScreen,
             l10n.reminderStepFullScreenDesc,
           ),
+        if (r.needsLockScreenTip)
+          (
+            ReminderStep.lockScreen,
+            false,
+            l10n.reminderStepLockScreen,
+            l10n.reminderStepLockScreenDesc,
+          ),
         if (r.overlay != null)
           (
             ReminderStep.overlay,
@@ -394,7 +401,7 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet>
                 foregroundColor: AppColors.primary,
               ),
               child: Text(
-                step == ReminderStep.silence
+                step == ReminderStep.silence || step == ReminderStep.lockScreen
                     ? l10n.reminderStepOpen
                     : l10n.reminderStepAllow,
               ),

@@ -1188,3 +1188,11 @@ Community was already translated, tested at logic level and covered by server ru
   the style is notification only, the permission is off, or the alarm is more than 5 minutes late. A one-pixel overlay is shown for 3 s so Android 15 allows the start.
 - Emulator (Android 15): without the permission only the popup; with it the alarm screen opened over Settings, also when the app was closed and after a restart; locked phone still works and returns to the lock screen.
 - Not checked: real phone; Xiaomi/Oppo/Vivo 'pop-up from background' switches (separate maker permission, may still block it); Play Store review of the permission; Spanish/French/Arabic/Hindi wording not reviewed by a native speaker. Tests: 3,648 pass.
+
+## Xiaomi lock screen step (2026-12-09)
+
+- Real-phone finding: alarm screen opened over the lock screen on an Oppo (Android 11) but not on a Xiaomi (Android 15).
+- New setup-sheet line for Xiaomi, Redmi and Poco: 'Xiaomi: lock screen and pop-ups' with an Open settings button that opens Xiaomi's Other permissions page of the app
+  (Show on Lock screen, Display pop-up windows while running in the background); falls back to the app's settings page. These switches cannot be read back,
+  so the line stays until the person has opened the page once; until then the reminder card shows.
+- Not checked on a Xiaomi (none available): whether the page opens on HyperOS 2, and whether the alarm then opens on the lock screen. Emulator: builds, other phones do not see the line. Tests: 3,651 pass.

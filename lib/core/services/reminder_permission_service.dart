@@ -24,6 +24,7 @@ class ReminderPermissionService {
     'medremind/reminder_permissions',
   );
   static const String _autostartKey = 'reminder_autostart_tip_shown_v1';
+  static const String _lockScreenKey = 'reminder_lockscreen_tip_shown_v1';
 
   Future<T?> _call<T>(String method) async {
     if (!Platform.isAndroid) return null;
@@ -54,10 +55,11 @@ class ReminderPermissionService {
         : null;
 
     var shown = false;
+    var lockShown = false;
     try {
-      shown =
-          (await SharedPreferences.getInstance()).getBool(_autostartKey) ??
-          false;
+      final prefs = await SharedPreferences.getInstance();
+      shown = prefs.getBool(_autostartKey) ?? false;
+      lockShown = prefs.getBool(_lockScreenKey) ?? false;
     } catch (_) {}
 
     return ReminderReadiness(
@@ -69,6 +71,7 @@ class ReminderPermissionService {
       fullScreen: fullScreen,
       totalSilence: silence,
       overlay: overlay,
+      lockScreenShown: lockShown,
     );
   }
 
@@ -93,6 +96,10 @@ class ReminderPermissionService {
       case ReminderStep.overlay:
         final opened = await _call<bool>('openOverlaySettings') ?? false;
         if (!opened) await _call<bool>('openAppSettings');
+      case ReminderStep.lockScreen:
+        await _markShown(_lockScreenKey);
+        final opened = await _call<bool>('openLockScreenPermissions') ?? false;
+        if (!opened) await _call<bool>('openAppSettings');
       case ReminderStep.battery:
         await _call<bool>('requestIgnoreBatteryOptimizations');
       case ReminderStep.autostart:
@@ -105,12 +112,11 @@ class ReminderPermissionService {
   /// The app's own page in the phone's settings (Android).
   Future<void> openSettings() async => _call<bool>('openAppSettings');
 
-  Future<void> markAutostartShown() async {
+  Future<void> markAutostartShown() => _markShown(_autostartKey);
+
+  Future<void> _markShown(String key) async {
     try {
-      await (await SharedPreferences.getInstance()).setBool(
-        _autostartKey,
-        true,
-      );
+      await (await SharedPreferences.getInstance()).setBool(key, true);
     } catch (_) {}
   }
 

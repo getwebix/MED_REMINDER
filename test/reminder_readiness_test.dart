@@ -7,12 +7,14 @@ ReminderReadiness r({
   bool b = true,
   String maker = 'google',
   bool shown = false,
+  bool lockShown = true,
 }) => ReminderReadiness(
   notifications: n,
   exactAlarms: e,
   batteryUnrestricted: b,
   manufacturer: maker,
   autostartShown: shown,
+  lockScreenShown: lockShown,
 );
 
 void main() {
@@ -51,6 +53,15 @@ void main() {
     expect(x.allGood, isTrue, reason: 'a tip is not a state');
     expect(x.missing, [ReminderStep.autostart]);
     expect(r(maker: 'xiaomi', shown: true).missing, isEmpty);
+  });
+
+  test('Xiaomi is asked for the lock screen switches until it opened them', () {
+    final x = r(maker: 'xiaomi', lockShown: false, shown: true);
+    expect(x.missing, [ReminderStep.lockScreen]);
+    expect(x.allGood, isFalse, reason: 'without it the alarm stays off');
+    expect(r(maker: 'redmi', lockShown: false, shown: true).atRisk, isTrue);
+    expect(r(maker: 'xiaomi', lockShown: true, shown: true).missing, isEmpty);
+    expect(r(maker: 'oppo', lockShown: false).needsLockScreenTip, isFalse);
   });
 
   test('a Pixel never gets the autostart tip', () {

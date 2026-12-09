@@ -1820,6 +1820,18 @@ abstract class AppLocalizations {
   /// **'Lets the alarm open over the lock screen. Without it you get a notification with sound.'**
   String get reminderStepFullScreenDesc;
 
+  /// No description provided for @reminderStepLockScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi: lock screen and pop-ups'**
+  String get reminderStepLockScreen;
+
+  /// No description provided for @reminderStepLockScreenDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'On Xiaomi, Redmi and Poco phones, open Other permissions and allow Show on Lock screen and Display pop-up windows while running in the background. Without them the alarm cannot open on a locked phone.'**
+  String get reminderStepLockScreenDesc;
+
   /// No description provided for @reminderStepOverlay.
   ///
   /// In en, this message translates to:

@@ -20,6 +20,11 @@ enum ReminderStep {
   /// Without it only the notification appears there.
   overlay,
 
+  /// Xiaomi, Redmi, Poco: the phone's own "Show on Lock screen" and "Display
+  /// pop-up windows while running in the background" switches. They cannot be
+  /// read back, so the page is offered until the person has opened it once.
+  lockScreen,
+
   /// Not restricted by battery saving / Doze.
   battery,
 
@@ -38,7 +43,17 @@ class ReminderReadiness {
     this.fullScreen,
     this.totalSilence = false,
     this.overlay,
+    this.lockScreenShown = false,
   });
+
+  /// The Xiaomi lock screen page was already opened on this phone.
+  final bool lockScreenShown;
+
+  static const Set<String> xiaomiMakers = {'xiaomi', 'redmi', 'poco'};
+
+  /// These phones keep an alarm off a locked screen until the person allows it.
+  bool get needsLockScreenTip =>
+      !lockScreenShown && xiaomiMakers.contains(manufacturer);
 
   /// Null when it does not matter (notification only, or not Android).
   final bool? overlay;
@@ -90,6 +105,7 @@ class ReminderReadiness {
     if (!exactAlarms) ReminderStep.exactAlarms,
     if (fullScreen == false) ReminderStep.fullScreen,
     if (overlay == false) ReminderStep.overlay,
+    if (needsLockScreenTip) ReminderStep.lockScreen,
     if (!batteryUnrestricted) ReminderStep.battery,
     if (needsAutostartTip) ReminderStep.autostart,
   ];
@@ -102,7 +118,8 @@ class ReminderReadiness {
       exactAlarms &&
       batteryUnrestricted &&
       fullScreen != false &&
-      overlay != false;
+      overlay != false &&
+      !needsLockScreenTip;
 
   /// Reminders will not ring at all.
   bool get blocked => !notifications || totalSilence;
