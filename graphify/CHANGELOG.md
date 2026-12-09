@@ -1146,3 +1146,14 @@ Community was already translated, tested at logic level and covered by server ru
 - Not checked: offline, reboot, many medicines (speed), appointment reminders still
   follow the selected profile. Cold start over the lock screen showed black for several
   seconds on the emulator. Tests: 3,640 pass, 2 skipped; integration tests not run.
+
+## Medicine alarm - step C4: restart, offline, permissions checked (2026-12-09)
+
+- No code change; emulator checks only (Android 15 emulator, test account).
+- Phone restart: all 8 waiting alarms were back after boot and the reminder rang with the app closed.
+- Offline (airplane mode, server unreachable, app force-stopped): app reopened and set 9 alarms for 2 profiles from saved data;
+  Taken tapped offline was kept, and reached the server once back online.
+- Exact-alarm permission refused: app fell back to approximate timing and shows the red warning card; reminder still rang (a few minutes late is allowed by Android).
+- Notifications refused: no crash; onboarding says reminders will not sound; Home shows 'Reminders may not ring on time'.
+- Not checked: real phone, vendor battery savers, PIN/fingerprint lock, TalkBack, exact lateness of approximate alarms.
+  The emulator hung (not responding) while starting under heavy load; not seen on earlier runs, to watch on a real phone.
