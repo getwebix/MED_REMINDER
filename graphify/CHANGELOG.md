@@ -1165,3 +1165,10 @@ Community was already translated, tested at logic level and covered by server ru
   (the 3-second look-for-more timer was not started when the launching alarm was already shown during start-up). Failed 3 of 4 runs before,
   worked in 2 of 2 runs after. Fix: start the watcher right after it is registered (reminder_scheduler.dart).
 - Not checked: Do Not Disturb, other languages on the alarm screen, real phone. Tests: 3,640 pass.
+
+## Medicine alarm - step D (emulator part 2): Do Not Disturb, Arabic, Hindi (2026-12-09)
+
+- Arabic and Hindi: alarm screen and notification buttons in the right language, Arabic right-to-left, two doses shown (also confirms the second-dose fix).
+- Do Not Disturb 'priority' (default): alarm opened and the alarm sound played.
+- Do Not Disturb 'total silence': the reminder is posted but the phone stays dark and silent (Android blocks alarms in that mode). The app does not warn about it yet.
+- Not checked: real phone, vendor battery savers, Spanish and French on the alarm screen.
