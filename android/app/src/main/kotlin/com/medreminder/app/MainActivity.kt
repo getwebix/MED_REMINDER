@@ -86,6 +86,14 @@ class MainActivity : FlutterFragmentActivity() {
                                 .setData(Uri.parse("package:$packageName"))
                         )
                 )
+                // "Total silence" blocks alarms as well as notifications.
+                "isTotalSilence" -> result.success(
+                    (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+                        .currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_NONE
+                )
+                "openSilenceSettings" -> result.success(
+                    tryStart(Intent("android.settings.ZEN_MODE_SETTINGS"))
+                )
                 "openAutostartSettings" -> result.success(openAutostart())
                 "openAppSettings" -> result.success(
                     tryStart(

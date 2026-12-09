@@ -1820,6 +1820,24 @@ abstract class AppLocalizations {
   /// **'Lets the alarm open over the lock screen. Without it you get a notification with sound.'**
   String get reminderStepFullScreenDesc;
 
+  /// No description provided for @reminderStepSilence.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb: Total silence'**
+  String get reminderStepSilence;
+
+  /// No description provided for @reminderStepSilenceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is set to Total silence, which blocks alarms too. Change it to Alarms only or turn it off.'**
+  String get reminderStepSilenceDesc;
+
+  /// No description provided for @reminderStepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get reminderStepOpen;
+
   /// No description provided for @reminderStepBattery.
   ///
   /// In en, this message translates to:

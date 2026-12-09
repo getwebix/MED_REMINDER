@@ -230,6 +230,13 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet>
           l10n.reminderStepNotifications,
           l10n.reminderStepNotificationsDesc,
         ),
+        if (r.totalSilence)
+          (
+            ReminderStep.silence,
+            false,
+            l10n.reminderStepSilence,
+            l10n.reminderStepSilenceDesc,
+          ),
         (
           ReminderStep.exactAlarms,
           r.exactAlarms,
@@ -379,7 +386,11 @@ class _ReminderSetupSheetState extends State<ReminderSetupSheet>
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
               ),
-              child: Text(l10n.reminderStepAllow),
+              child: Text(
+                step == ReminderStep.silence
+                    ? l10n.reminderStepOpen
+                    : l10n.reminderStepAllow,
+              ),
             ),
         ],
       ),

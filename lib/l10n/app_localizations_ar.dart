@@ -1005,6 +1005,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتيح للمنبه الظهور فوق شاشة القفل. بدونه يصلك إشعار بصوت.';
 
   @override
+  String get reminderStepSilence => 'عدم الإزعاج: صمت تام';
+
+  @override
+  String get reminderStepSilenceDesc =>
+      'هاتفك على وضع الصمت التام، وهذا يمنع المنبهات أيضاً. غيّره إلى «المنبهات فقط» أو أوقفه.';
+
+  @override
+  String get reminderStepOpen => 'فتح الإعدادات';
+
+  @override
   String get reminderStepBattery => 'العمل في الخلفية';
 
   @override

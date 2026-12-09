@@ -1021,6 +1021,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Permet à l’alarme de s’ouvrir sur l’écran verrouillé. Sans cela, vous recevez une notification sonore.';
 
   @override
+  String get reminderStepSilence => 'Ne pas déranger : silence total';
+
+  @override
+  String get reminderStepSilenceDesc =>
+      'Votre téléphone est en silence total, ce qui bloque aussi les alarmes. Choisissez « Alarmes uniquement » ou désactivez-le.';
+
+  @override
+  String get reminderStepOpen => 'Ouvrir les réglages';
+
+  @override
   String get reminderStepBattery => 'Fonctionner en arrière-plan';
 
   @override

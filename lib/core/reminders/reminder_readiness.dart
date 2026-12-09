@@ -4,6 +4,10 @@ enum ReminderStep {
   /// Show notifications at all (Android 13+ runtime permission, iOS prompt).
   notifications,
 
+  /// Do Not Disturb is on "Total silence": Android then blocks alarms and
+  /// notifications alike. Only the person can change it.
+  silence,
+
   /// "Alarms & reminders" (Android 12+; off by default from Android 14):
   /// without it alarms are inexact and can be minutes late.
   exactAlarms,
@@ -28,11 +32,15 @@ class ReminderReadiness {
     this.manufacturer = '',
     this.autostartShown = false,
     this.fullScreen,
+    this.totalSilence = false,
   });
 
   /// Null when it does not matter: reminders are set to notification only, or
   /// this is not Android.
   final bool? fullScreen;
+
+  /// Do Not Disturb is set to "Total silence".
+  final bool totalSilence;
 
   final bool notifications;
   final bool exactAlarms;
@@ -70,6 +78,7 @@ class ReminderReadiness {
   /// Steps still to do, most important first.
   List<ReminderStep> get missing => [
     if (!notifications) ReminderStep.notifications,
+    if (totalSilence) ReminderStep.silence,
     if (!exactAlarms) ReminderStep.exactAlarms,
     if (fullScreen == false) ReminderStep.fullScreen,
     if (!batteryUnrestricted) ReminderStep.battery,
@@ -80,12 +89,13 @@ class ReminderReadiness {
   /// it is advice, not a state).
   bool get allGood =>
       notifications &&
+      !totalSilence &&
       exactAlarms &&
       batteryUnrestricted &&
       fullScreen != false;
 
   /// Reminders will not ring at all.
-  bool get blocked => !notifications;
+  bool get blocked => !notifications || totalSilence;
 
   /// Reminders may ring late or not at all.
   bool get atRisk => !allGood;

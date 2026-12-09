@@ -45,6 +45,7 @@ class ReminderPermissionService {
         !Platform.isAndroid ||
         (await _call<bool>('isIgnoringBatteryOptimizations') ?? true);
     final maker = await _call<String>('manufacturer') ?? '';
+    final silence = await _call<bool>('isTotalSilence') ?? false;
     final fullScreen = Platform.isAndroid && await AlarmStyle.isAlarm()
         ? await _call<bool>('canUseFullScreen')
         : null;
@@ -63,6 +64,7 @@ class ReminderPermissionService {
       manufacturer: maker,
       autostartShown: shown,
       fullScreen: fullScreen,
+      totalSilence: silence,
     );
   }
 
@@ -76,6 +78,9 @@ class ReminderPermissionService {
         // Denied twice (or "don't ask again"): the system shows no prompt any
         // more, so open the app's settings page instead.
         if (!granted) await _call<bool>('openAppSettings');
+      case ReminderStep.silence:
+        final opened = await _call<bool>('openSilenceSettings') ?? false;
+        if (!opened) await _call<bool>('openAppSettings');
       case ReminderStep.exactAlarms:
         await ReminderScheduler.instance.requestExactAlarms();
       case ReminderStep.fullScreen:

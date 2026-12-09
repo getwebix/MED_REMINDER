@@ -1016,6 +1016,16 @@ class AppLocalizationsHi extends AppLocalizations {
       'अलार्म को लॉक स्क्रीन पर खुलने देता है। इसके बिना आवाज़ वाली सूचना मिलेगी।';
 
   @override
+  String get reminderStepSilence => 'डिस्टर्ब न करें: पूरी तरह शांत';
+
+  @override
+  String get reminderStepSilenceDesc =>
+      'आपका फ़ोन पूरी तरह शांत मोड पर है, जो अलार्म भी रोक देता है। इसे \"सिर्फ़ अलार्म\" पर करें या बंद कर दें।';
+
+  @override
+  String get reminderStepOpen => 'सेटिंग खोलें';
+
+  @override
   String get reminderStepBattery => 'बैकग्राउंड में चलने दें';
 
   @override

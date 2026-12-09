@@ -1017,6 +1017,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Permite que la alarma se abra sobre la pantalla de bloqueo. Sin esto recibe una notificación con sonido.';
 
   @override
+  String get reminderStepSilence => 'No molestar: silencio total';
+
+  @override
+  String get reminderStepSilenceDesc =>
+      'Tu teléfono está en silencio total, que también bloquea las alarmas. Cámbialo a «Solo alarmas» o desactívalo.';
+
+  @override
+  String get reminderStepOpen => 'Abrir ajustes';
+
+  @override
   String get reminderStepBattery => 'Ejecutar en segundo plano';
 
   @override

@@ -1172,3 +1172,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Do Not Disturb 'priority' (default): alarm opened and the alarm sound played.
 - Do Not Disturb 'total silence': the reminder is posted but the phone stays dark and silent (Android blocks alarms in that mode). The app does not warn about it yet.
 - Not checked: real phone, vendor battery savers, Spanish and French on the alarm screen.
+
+## Medicine alarm - Total silence warning (2026-12-09)
+
+- When Do Not Disturb is on 'Total silence' (Android then blocks alarms and notifications) the reminder card turns red and the setup sheet
+  shows 'Do Not Disturb: Total silence' with an Open settings button that opens the phone's Do Not Disturb page. It clears itself when the person comes back.
+- Android only; the app cannot change this setting itself. Translated in en/es/fr/ar/hi (Spanish, French, Arabic, Hindi wording not reviewed by a native speaker).
+- Emulator: red card and row shown, settings page opened, row gone after turning it off. Tests: 3,643 pass, 2 skipped.

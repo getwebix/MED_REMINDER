@@ -1011,6 +1011,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lets the alarm open over the lock screen. Without it you get a notification with sound.';
 
   @override
+  String get reminderStepSilence => 'Do Not Disturb: Total silence';
+
+  @override
+  String get reminderStepSilenceDesc =>
+      'Your phone is set to Total silence, which blocks alarms too. Change it to Alarms only or turn it off.';
+
+  @override
+  String get reminderStepOpen => 'Open settings';
+
+  @override
   String get reminderStepBattery => 'Run in the background';
 
   @override
