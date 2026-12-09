@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/welcome_seen.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/brand_logo.dart';
 import '../auth/signup_screen.dart';
 
 /// The welcome slides, shown the first time on this phone.
@@ -53,11 +54,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     for (final image in _images) {
       precacheImage(AssetImage(image), context);
     }
-
-    precacheImage(
-      const AssetImage('assets/images/med_reminder_logo.png'),
-      context,
-    );
 
     for (final asset in [
       'assets/images/signup_pill1.jpg',
@@ -538,26 +534,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset(
-                        'assets/images/med_reminder_logo.png',
-                        width: largeTablet
-                            ? 31
-                            : tablet
-                            ? 27
-                            : 24,
-                        height: largeTablet
-                            ? 31
-                            : tablet
-                            ? 27
-                            : 24,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Icon(
-                            Icons.medical_services_rounded,
-                            color: AppColors.primary,
-                            size: tablet ? 27 : 24,
-                          );
-                        },
+                      ExcludeSemantics(
+                        child: BrandLogo(
+                          size: largeTablet
+                              ? 31
+                              : tablet
+                              ? 27
+                              : 24,
+                          radius: 7,
+                        ),
                       ),
                       SizedBox(width: tablet ? 11 : 9),
                       Flexible(

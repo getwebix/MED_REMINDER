@@ -11,6 +11,7 @@ import '../../core/email_format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../widgets/custom_button.dart';
+import '../../widgets/brand_logo.dart';
 import '../../widgets/custom_text_field.dart';
 
 /// Sends the password-reset e-mail. A seam so the screen can be tested without
@@ -335,25 +336,7 @@ class _BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 20,
       title: Row(
         children: [
-          Image.asset(
-            'assets/images/med_reminder_logo.png',
-            width: 28,
-            height: 28,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => Container(
-              width: 28,
-              height: 28,
-              decoration: const BoxDecoration(
-                color: AppColors.formAccent,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.medical_services_rounded,
-                size: 16,
-                color: Colors.white,
-              ),
-            ),
-          ),
+          const ExcludeSemantics(child: BrandLogo(size: 28, radius: 7)),
           const SizedBox(width: 10),
           const Text(
             'MedRemind',

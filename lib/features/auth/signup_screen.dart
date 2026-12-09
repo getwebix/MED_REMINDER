@@ -10,6 +10,7 @@ import '../../core/setup_flow.dart';
 import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../widgets/custom_button.dart';
+import '../../widgets/brand_logo.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/legal_doc_sheet.dart';
 import 'auth_widgets.dart';
@@ -450,25 +451,7 @@ class _BrandRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Image.asset(
-          'assets/images/med_reminder_logo.png',
-          width: 30,
-          height: 30,
-          fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) => Container(
-            width: 30,
-            height: 30,
-            decoration: const BoxDecoration(
-              color: AppColors.formAccent,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.medical_services_rounded,
-              color: Colors.white,
-              size: 17,
-            ),
-          ),
-        ),
+        const ExcludeSemantics(child: BrandLogo(size: 30, radius: 8)),
         const SizedBox(width: 12),
         const Flexible(
           child: Text(

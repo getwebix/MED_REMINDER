@@ -1196,3 +1196,10 @@ Community was already translated, tested at logic level and covered by server ru
   (Show on Lock screen, Display pop-up windows while running in the background); falls back to the app's settings page. These switches cannot be read back,
   so the line stays until the person has opened the page once; until then the reminder card shows.
 - Not checked on a Xiaomi (none available): whether the page opens on HyperOS 2, and whether the alarm then opens on the lock screen. Emulator: builds, other phones do not see the line. Tests: 3,651 pass.
+
+## New logo on every screen (2026-12-09)
+
+- Audit: the old shield logo (med_reminder_logo.png) was still used on 7 screens: Create account, Log in, Reset password, onboarding top pill and header, About (header and card).
+- All now use the new BrandLogo (SVG), with rounded corners where it sits on a coloured surface. No reference to the old file is left in lib or test.
+- Checked on the emulator: onboarding, Create account, Log in. Not looked at: Reset password and About (need a flow / login). Not changed: Android launcher icon and splash (already new).
+- Tests: 3,651 pass.

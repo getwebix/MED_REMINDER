@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../main_shell.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_bottom_navigation.dart';
+import '../../widgets/brand_logo.dart';
 import '../../widgets/legal_doc_sheet.dart';
 import 'about_data.dart';
 
@@ -107,12 +108,7 @@ class AboutScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 2),
-              Image.asset(
-                'assets/images/med_reminder_logo.png',
-                height: 28,
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
-              ),
+              const ExcludeSemantics(child: BrandLogo(size: 28, radius: 7)),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -145,7 +141,6 @@ class AboutScreen extends StatelessWidget {
           Container(
             width: 80,
             height: 80,
-            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: AppColors.permissionsHeader,
               borderRadius: BorderRadius.circular(20),
@@ -157,10 +152,8 @@ class AboutScreen extends StatelessWidget {
                 ),
               ],
             ),
-            child: Image.asset(
-              'assets/images/med_reminder_logo.png',
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
+            child: const ExcludeSemantics(
+              child: BrandLogo(size: 80, radius: 20),
             ),
           ),
           const SizedBox(height: 14),

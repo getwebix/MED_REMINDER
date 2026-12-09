@@ -1,17 +1,18 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
 import '../../config/remote_config_service.dart';
 import '../../core/account_setup.dart';
 import '../../core/app_gate.dart';
 import '../../core/constants/app_colors.dart';
-import '../../repositories/auth_repository.dart';
-
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-
 import '../../core/welcome_seen.dart';
 import '../../l10n/app_localizations.dart';
+import '../../repositories/auth_repository.dart';
+import '../../widgets/brand_logo.dart';
+
 import 'app_blocked_screen.dart';
 import 'post_auth_router.dart';
 import 'signed_out_start.dart';
@@ -57,6 +58,7 @@ class _SplashScreenState extends State<SplashScreen> {
   void _listenToAuthState() {
     final changes =
         widget.authChanges ?? AuthRepository.instance.authStateChanges;
+
     _authSubscription = changes.listen(
       _onAuthStateChanged,
       onError: (Object error) {
@@ -70,15 +72,17 @@ class _SplashScreenState extends State<SplashScreen> {
   void _onAuthStateChanged(User? user) {
     if (_hasNavigated) return;
 
-    // Wait for branding duration, then route based on auth state
+    // Wait for branding duration, then route based on auth state.
     Timer(_brandingDelay, () {
       if (!mounted || _hasNavigated) return;
 
       // M13: Remote Config gate (force update / maintenance) comes first.
       final gate = RemoteConfigService.instance.gateStatus;
+
       if (gate != AppGateStatus.ok) {
         debugPrint('🔒 App gate: $gate → blocked screen');
         _hasNavigated = true;
+
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => AppBlockedScreen(status: gate)),
         );
@@ -105,12 +109,15 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _navigateToDashboard(String uid) async {
     if (_hasNavigated || !mounted) return;
+
     _hasNavigated = true;
+
     // Someone already uses this phone: no welcome slides after signing out.
     await WelcomeSeen.mark();
 
     // The app, or the legal re-consent screen first.
     final home = await resolvePostAuthHome(uid);
+
     if (!mounted) return;
 
     Navigator.of(context)
@@ -119,9 +126,11 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _navigateSignedOut() async {
     if (_hasNavigated || !mounted) return;
+
     _hasNavigated = true;
 
     final page = await (widget.signedOutPage ?? signedOutStart)();
+
     if (!mounted) return;
 
     Navigator.of(context)
@@ -131,10 +140,10 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        // Centred when there is room, scrolls when there is not.
         child: LayoutBuilder(
           builder: (context, box) => SingleChildScrollView(
             child: ConstrainedBox(
@@ -147,7 +156,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 children: [
                   const SizedBox(height: 24),
 
-                  // Logo card
+                  // SVG Brand Logo Card.
                   Center(
                     child: Container(
                       width: 180,
@@ -164,25 +173,16 @@ class _SplashScreenState extends State<SplashScreen> {
                           ),
                         ],
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Image.asset(
-                          'assets/images/med_reminder_logo.png',
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const Icon(
-                                Icons.shield_rounded,
-                                size: 72,
-                                color: AppColors.brandTeal,
-                              ),
-                        ),
+                      child: const Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: BrandLogo(size: 148),
                       ),
                     ),
                   ),
 
                   const SizedBox(height: 32),
 
-                  // Tagline
+                  // Tagline.
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Text(
@@ -198,10 +198,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
                   const SizedBox(height: 32),
 
+                  // Loading Animation.
                   const _LoadingDots(),
 
                   const SizedBox(height: 48),
 
+                  // Footer.
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                     child: Text(
@@ -238,6 +240,7 @@ class _LoadingDotsState extends State<_LoadingDots>
   @override
   void initState() {
     super.initState();
+
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),

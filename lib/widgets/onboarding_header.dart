@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
 import '../l10n/app_localizations.dart';
+import 'brand_logo.dart';
 
 /// The header shared by the setup screens: brand, Back and Skip, and the step
 /// progress.
@@ -75,26 +76,7 @@ class _BrandRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Image.asset(
-          'assets/images/med_reminder_logo.png',
-          width: 38,
-          height: 38,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-          errorBuilder: (context, error, stackTrace) => Container(
-            width: 38,
-            height: 38,
-            decoration: const BoxDecoration(
-              color: AppColors.formAccent,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.health_and_safety,
-              color: Colors.white,
-              size: 20,
-            ),
-          ),
-        ),
+        const ExcludeSemantics(child: BrandLogo(size: 38, radius: 10)),
         const SizedBox(width: 10),
         const Flexible(
           child: Text(

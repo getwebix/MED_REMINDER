@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../../repositories/auth_repository.dart';
 import '../../widgets/custom_button.dart';
+import '../../widgets/brand_logo.dart';
 import '../../widgets/custom_text_field.dart';
 import '../onboarding/post_auth_router.dart';
 import 'auth_widgets.dart';
@@ -401,16 +402,8 @@ class _LoginLogo extends StatelessWidget {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Image.asset(
-            'assets/images/med_reminder_logo.png',
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => const Icon(
-              Icons.medical_services_rounded,
-              size: 34,
-              color: AppColors.logoBadge,
-            ),
-          ),
+          padding: const EdgeInsets.all(4),
+          child: const BrandLogo(size: 68, radius: 34),
         ),
       ),
     );
