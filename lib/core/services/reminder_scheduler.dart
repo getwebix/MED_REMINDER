@@ -206,6 +206,9 @@ class ReminderScheduler with WidgetsBindingObserver {
       ..record = _recordAlarmAnswer
       ..silence = _silenceRinging;
     DoseAlarmController.instance.addListener(_watchForMoreAlarms);
+    // The launching alarm can already be on screen (the plugin delivers it
+    // while initializing), and then nothing notifies the listener again.
+    _watchForMoreAlarms();
     await _showAlarmIfLaunched();
     // Buttons and texts of waiting reminders follow the app's language.
     LocaleController.instance.addListener(_onLanguageChanged);

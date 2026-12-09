@@ -1157,3 +1157,11 @@ Community was already translated, tested at logic level and covered by server ru
 - Notifications refused: no crash; onboarding says reminders will not sound; Home shows 'Reminders may not ring on time'.
 - Not checked: real phone, vendor battery savers, PIN/fingerprint lock, TalkBack, exact lateness of approximate alarms.
   The emulator hung (not responding) while starting under heavy load; not seen on earlier runs, to watch on a real phone.
+
+## Medicine alarm - step D (emulator part): PIN lock and two doses (2026-12-09)
+
+- Alarm over a PIN-locked screen: opens, Taken works, phone goes back to the PIN lock screen.
+- Bug found and fixed: when the app was opened by an alarm, a second dose that rang later was sometimes not added to the alarm screen
+  (the 3-second look-for-more timer was not started when the launching alarm was already shown during start-up). Failed 3 of 4 runs before,
+  worked in 2 of 2 runs after. Fix: start the watcher right after it is registered (reminder_scheduler.dart).
+- Not checked: Do Not Disturb, other languages on the alarm screen, real phone. Tests: 3,640 pass.
