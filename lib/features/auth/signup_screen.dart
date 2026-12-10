@@ -13,6 +13,7 @@ import '../../widgets/custom_button.dart';
 import '../../widgets/brand_logo.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/legal_doc_sheet.dart';
+import '../settings/language_sheet.dart';
 import 'auth_widgets.dart';
 import 'login_screen.dart';
 import 'signup_failure.dart';
@@ -311,7 +312,13 @@ class _SignupScreenState extends State<SignupScreen> {
                   else
                     const SizedBox(height: 24),
                   const SizedBox(height: 8),
-                  const _BrandRow(),
+                  const Row(
+                    children: [
+                      Expanded(child: _BrandRow()),
+                      SizedBox(width: 12),
+                      LanguageChip(),
+                    ],
+                  ),
                   const SizedBox(height: 22),
                   Text(
                     l10n.signupTitle,

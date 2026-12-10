@@ -391,6 +391,11 @@ void main() {
     });
   });
 
+  testWidgets('the language chip is at the top', (t) async {
+    await open(t, Fakes());
+    expect(find.byKey(const Key('language-chip')), findsOneWidget);
+  });
+
   group('terms and links', () {
     testWidgets('the two document names open the right documents', (t) async {
       final f = Fakes();

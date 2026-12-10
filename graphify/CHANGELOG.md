@@ -1213,3 +1213,11 @@ Community was already translated, tested at logic level and covered by server ru
 - If the first e-mail could not be sent, the screen says so and the resend button is open at once. Old snack-bar strings signupCreated/signupCreatedNoEmail removed.
 - Emulator: the screen appears after Create Account. NOT seen on the emulator: the automatic move to Log In after verifying (emulator stopped when the computer slept); covered by widget tests only.
 - Tests: 3,665 pass (14 new).
+
+## Language chip on Create Account (2026-12-10)
+
+- New LanguageChip (flag + code, e.g. EN) at the top right of Create Account; it opens a sheet with all five languages (flag, native name, tick on the current one).
+- Choosing one applies it at once to the whole app through LocaleController (same as Settings > Language), Arabic turns right-to-left, and it is kept on the phone.
+  For a new account the chosen language is copied to the server at the first sign-in (preferences sync seeds a non-default local value).
+- Emulator: chip, sheet, Arabic on Create Account and Log In, still Arabic after an app restart. Not checked: the server copy after the first sign-in on a device.
+- Tests: 3,671 pass (6 new).
