@@ -1460,6 +1460,48 @@ abstract class AppLocalizations {
   /// **'Verification email sent! Please check your inbox.'**
   String get resendSent;
 
+  /// No description provided for @familySomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get familySomeone;
+
+  /// No description provided for @familyChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Family updates'**
+  String get familyChannelName;
+
+  /// No description provided for @familyChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone joins a profile you share'**
+  String get familyChannelDesc;
+
+  /// No description provided for @familyJoinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New family member'**
+  String get familyJoinedTitle;
+
+  /// No description provided for @familyJoinedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined {profile}\'s profile with your invite code.'**
+  String familyJoinedBody(String name, String profile);
+
+  /// No description provided for @profilesSharedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Shared with 1 person} other{Shared with {count} people}}'**
+  String profilesSharedWith(int count);
+
+  /// No description provided for @accessReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can view this profile, but not change it.'**
+  String get accessReadOnly;
+
   /// No description provided for @authOr.
   ///
   /// In en, this message translates to:

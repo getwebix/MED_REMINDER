@@ -782,6 +782,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resendSent => 'تم إرسال بريد التحقق! تحقق من صندوق الوارد.';
 
   @override
+  String get familySomeone => 'شخص ما';
+
+  @override
+  String get familyChannelName => 'تحديثات العائلة';
+
+  @override
+  String get familyChannelDesc => 'عندما ينضم شخص إلى ملف تشاركه';
+
+  @override
+  String get familyJoinedTitle => 'فرد جديد في العائلة';
+
+  @override
+  String familyJoinedBody(String name, String profile) {
+    return 'انضم $name إلى ملف $profile باستخدام رمز الدعوة الخاص بك.';
+  }
+
+  @override
+  String profilesSharedWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت المشاركة مع $count أشخاص',
+      one: 'تمت المشاركة مع شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accessReadOnly =>
+      'يمكنك عرض هذا الملف الشخصي، لكن لا يمكنك تغييره.';
+
+  @override
   String get authOr => 'أو';
 
   @override

@@ -1237,3 +1237,11 @@ Community was already translated, tested at logic level and covered by server ru
 - Now a language picked on a signed-out screen is marked (LocaleController.chooseBeforeSignIn); at sign-in it wins over the server and is written to the server (AppPreferences.atSignIn). The mark is cleared only once the server has it.
 - Other preferences still come from the server. Changing the language in Settings while signed in is unchanged.
 - Not checked on a phone or the emulator yet. Tests: 3,683 pass (4 new).
+
+## 2026-12-10 - Family sharing: viewer rights, shared photo, join notice
+
+- Viewers (and caregivers without a right) no longer see Add / Edit / Discontinue / Taken / Skip / Snooze; every write action checks `ProfileAccessController` first (same rules as firestore.rules) and says "You can view this profile, but not change it." Nothing is written locally, so nothing looks saved for a moment.
+- Profile photo: a 160 px JPEG copy (`avatarThumb`, data URI, <= 60 KB by rule) is saved with the profile, so members on other phones see it. Rules allow `avatarThumb` for the owner only.
+- Owner's app notices new members (`FamilyJoinWatcher`, local notification "Ali joined Mother's profile") and the Profiles card shows "Shared with N people".
+- New keys in en/es/fr/ar/hi. Tests: profile_access, profile_photo_sync, family_join_watcher, 4 new rules tests (506 rules tests pass).
+- Needs: `firebase deploy --only firestore:rules` on staging/production for the photo copy.

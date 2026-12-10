@@ -12,6 +12,7 @@ import '../../widgets/skeleton.dart';
 import '../meds/appointment_screen.dart';
 import 'add_doctor_screen.dart';
 import 'doctors_source.dart';
+import '../../core/profile/profile_access.dart';
 
 /// Doctors: the doctors on file for one profile, how to call each one, which
 /// of the profile's active medicines each one prescribes, and a shortcut to
@@ -92,6 +93,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   bool get _canWrite => _data?.canWrite ?? true;
 
   Future<void> _openForm({Prescriber? existing}) async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     // Adding is part of the Solo plan; opening an existing doctor is always
     // fine (its Save is checked again on the form).
     if (existing == null && !_canWrite) {

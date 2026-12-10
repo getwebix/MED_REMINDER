@@ -303,6 +303,8 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                         ],
                         const SizedBox(height: 3),
                         _buildSubtitle(profile, relationship),
+                        if (profile.isOwner && profile.sharedWith > 0)
+                          _buildSharedWith(profile),
                       ],
                     ),
                   ),
@@ -335,6 +337,44 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
           style: const TextStyle(color: AppColors.textTeal, fontSize: 12),
         );
       },
+    );
+  }
+
+  /// "Shared with 2 people": who joined with an invite code; opens the list.
+  Widget _buildSharedWith(ManagedProfile profile) {
+    final l10n = AppLocalizations.of(context);
+    return InkWell(
+      key: Key('profile-shared-${profile.memberId}'),
+      onTap: () => _openMemberPermissions(profile),
+      borderRadius: BorderRadius.circular(8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 32),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.group_outlined,
+                size: 15,
+                color: AppColors.formAccent,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  l10n.profilesSharedWith(profile.sharedWith),
+                  style: const TextStyle(
+                    color: AppColors.formAccent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

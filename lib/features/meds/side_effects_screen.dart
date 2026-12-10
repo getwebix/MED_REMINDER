@@ -16,6 +16,7 @@ import 'add_symptom_screen.dart';
 import 'side_effects_data.dart';
 import 'side_effects_labels.dart';
 import 'side_effects_source.dart';
+import '../../core/profile/profile_access.dart';
 
 /// The side effects recorded for one profile, newest first: the list, a way to
 /// add one, a details sheet per entry, and Export (the report builder with the
@@ -93,6 +94,7 @@ class _SideEffectsScreenState extends State<SideEffectsScreen> {
   // ============================================================
 
   Future<void> _addSymptom() async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => AddSymptomScreen(profileId: _profileId),
@@ -753,6 +755,7 @@ class _EntryDetailsState extends State<_EntryDetails> {
   }
 
   Future<void> _saveNote() async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -786,6 +789,7 @@ class _EntryDetailsState extends State<_EntryDetails> {
   }
 
   Future<void> _delete() async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(

@@ -792,6 +792,38 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resendSent => 'सत्यापन ईमेल भेज दिया गया! अपना इनबॉक्स देखें।';
 
   @override
+  String get familySomeone => 'कोई';
+
+  @override
+  String get familyChannelName => 'परिवार की ख़बरें';
+
+  @override
+  String get familyChannelDesc => 'जब कोई आपकी साझा प्रोफ़ाइल से जुड़े';
+
+  @override
+  String get familyJoinedTitle => 'परिवार का नया सदस्य';
+
+  @override
+  String familyJoinedBody(String name, String profile) {
+    return '$name आपके आमंत्रण कोड से $profile की प्रोफ़ाइल से जुड़ गए।';
+  }
+
+  @override
+  String profilesSharedWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लोगों के साथ साझा',
+      one: '1 व्यक्ति के साथ साझा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accessReadOnly =>
+      'आप यह प्रोफ़ाइल देख सकते हैं, लेकिन बदल नहीं सकते।';
+
+  @override
   String get authOr => 'या';
 
   @override

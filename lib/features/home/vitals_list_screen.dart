@@ -17,6 +17,7 @@ import 'add_vitals_entry_screen.dart';
 import 'vitals_chart_screen.dart';
 import 'vitals_data.dart';
 import 'vitals_list_parts.dart';
+import '../../core/profile/profile_access.dart';
 
 /// Loads the newest readings of every vital of a profile (the default reads
 /// Firestore; widget tests pass a fake).
@@ -223,6 +224,7 @@ class _VitalsListScreenState extends State<VitalsListScreen> {
   }
 
   Future<void> _addVitalEntry() async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => AddVitalsEntryScreen(userName: widget.userName),

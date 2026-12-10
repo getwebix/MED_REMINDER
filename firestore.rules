@@ -148,6 +148,7 @@ service cloud.firestore {
             'relationship',
             'color',
             'avatarPath',
+            'avatarThumb',
             'missedAfterMin',
             'conditions',
             'archivedAt'
@@ -162,6 +163,13 @@ service cloud.firestore {
         && data.timezone.size() <= 100
 
         && validPermissionConsistency(data)
+
+        // Small copy of the picture for family members (data URI, ~5-15 KB).
+        && (!('avatarThumb' in data)
+            || data.avatarThumb == null
+            || (data.avatarThumb is string
+                && data.avatarThumb.size() <= 60000
+                && data.avatarThumb.matches('^data:image/jpeg;base64,.*')))
 
         && data.roles.get(request.auth.uid, '') == 'owner'
 

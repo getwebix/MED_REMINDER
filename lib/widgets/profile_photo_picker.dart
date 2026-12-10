@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../core/constants/app_colors.dart';
 import '../core/profile/profile_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../core/members/profile_photo_sync.dart';
 
 /// The sheet for choosing, taking or removing the profile photo. The picture
 /// is kept on this phone only.
@@ -71,6 +72,7 @@ Future<void> _pickAndSaveImage(
     }
 
     await ProfileController.instance.saveProfileImage(image.path);
+    await _share();
 
     if (!context.mounted) {
       return;
@@ -100,6 +102,17 @@ Future<void> _pickAndSaveImage(
   }
 }
 
+/// The picture also goes to the profile (with a small copy), so family
+/// members see it on their phones.
+Future<void> _share() async {
+  final id = ProfileController.instance.memberId;
+  if (id == null || id.isEmpty) return;
+  await ProfilePhotoSync.instance.save(
+    id,
+    ProfileController.instance.profileImagePath,
+  );
+}
+
 // ============================================================
 // REMOVE
 // ============================================================
@@ -108,6 +121,7 @@ Future<void> _removeProfileImage(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
   try {
     await ProfileController.instance.removeProfileImage();
+    await _share();
 
     if (!context.mounted) {
       return;

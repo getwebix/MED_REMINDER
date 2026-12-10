@@ -21,6 +21,7 @@ import 'inventory_data.dart';
 import 'inventory_source.dart';
 import 'pharmacy_info_data.dart';
 import 'pharmacy_source.dart';
+import '../../core/profile/profile_access.dart';
 
 /// Pharmacy Details: the person's pharmacy, how to reach it, and which of
 /// their medicines it supplies.
@@ -189,6 +190,7 @@ class _PharmacyInfoScreenState extends State<PharmacyInfoScreen> {
 
   /// Adds a pharmacy (when [existing] is null) or changes the one shown.
   Future<void> _openForm({PharmacyInfoData? existing}) async {
+    if (!accessAllows(context, (a) => a.canEditMedications)) return;
     final profileId = _profileId;
     if (profileId == null) return;
 

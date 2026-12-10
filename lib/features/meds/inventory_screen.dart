@@ -18,6 +18,7 @@ import 'adjust_inventory_count_sheet.dart';
 import 'inventory_data.dart';
 import 'inventory_source.dart';
 import 'refill_alert_detail_screen.dart';
+import '../../core/profile/profile_access.dart';
 
 /// ============================================================
 /// INVENTORY
@@ -142,6 +143,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   // ============================================================
 
   Future<void> _adjustCount(InventoryItem item) async {
+    if (!accessAllows(context, (a) => a.canEditMedications)) return;
     final profileId = _profileId;
     final result = await showAdjustInventoryCountSheet(context, item: item);
 

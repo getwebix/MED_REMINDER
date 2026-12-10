@@ -18,6 +18,7 @@ import '../../widgets/pro_gate_widgets.dart';
 import '../../widgets/skeleton.dart';
 import 'appointment_screen.dart';
 import 'doctor_notes_source.dart';
+import '../../core/profile/profile_access.dart';
 
 /// Notes for Doctor: a running list of questions and notes to bring to the
 /// next visit. A note stays "open" until it is ticked off after being
@@ -212,6 +213,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   Future<void> _addNote() async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final text = _noteController.text.trim();
@@ -237,6 +239,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   Future<void> _toggleDiscussed(DoctorNote note) {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return Future.value();
     final l10n = AppLocalizations.of(context);
     return _change(
       (id) => note.isOpen
@@ -247,6 +250,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   Future<void> _editNote(DoctorNote note) async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
 
@@ -298,6 +302,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   Future<void> _deleteNote(DoctorNote note) async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     if (!await _confirm(
@@ -316,6 +321,7 @@ class _NotesForDoctorScreenState extends State<NotesForDoctorScreen> {
   }
 
   Future<void> _clearDiscussed() async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     if (_discussedCount == 0 || _busy) return;
     final l10n = AppLocalizations.of(context);
     if (!await _confirm(

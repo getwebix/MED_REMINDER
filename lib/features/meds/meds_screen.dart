@@ -30,6 +30,7 @@ import 'schedule_label.dart';
 import '../../core/notification_feed.dart';
 import 'pharmacy_info_screen.dart';
 import 'side_effects_screen.dart';
+import '../../core/profile/profile_access.dart';
 
 /// ============================================================
 /// MEDS: the person's medications.
@@ -319,6 +320,7 @@ class _MedsScreenState extends State<MedsScreen> {
   // ============================================================
 
   void _addMedicine() {
+    if (!accessAllows(context, (a) => a.canEditMedications)) return;
     final memberId = _profileId;
     if (memberId == null || memberId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -341,13 +343,12 @@ class _MedsScreenState extends State<MedsScreen> {
     if (memberId == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            MedicationDetailScreen(
-              profileId: memberId,
-              medicationId: med.id,
-              medsSource: _source,
-              inventorySource: _inventorySource,
-            ),
+        builder: (_) => MedicationDetailScreen(
+          profileId: memberId,
+          medicationId: med.id,
+          medsSource: _source,
+          inventorySource: _inventorySource,
+        ),
       ),
     );
   }
@@ -486,15 +487,18 @@ class _MedsScreenState extends State<MedsScreen> {
               ? (MediaQuery.sizeOf(context).width - 480) / 2 + 16
               : 0,
         ),
-        child: FloatingActionButton(
-          heroTag: null,
-          tooltip: AppLocalizations.of(context).addMedTitle,
-          onPressed: _addMedicine,
-          backgroundColor: AppColors.formAccent,
-          foregroundColor: AppColors.surface,
-          elevation: 7,
-          shape: const CircleBorder(),
-          child: const Icon(Icons.add, size: 28),
+        child: AccessGate(
+          allow: (a) => a.canEditMedications,
+          child: FloatingActionButton(
+            heroTag: null,
+            tooltip: AppLocalizations.of(context).addMedTitle,
+            onPressed: _addMedicine,
+            backgroundColor: AppColors.formAccent,
+            foregroundColor: AppColors.surface,
+            elevation: 7,
+            shape: const CircleBorder(),
+            child: const Icon(Icons.add, size: 28),
+          ),
         ),
       ),
     );

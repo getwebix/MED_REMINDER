@@ -11,6 +11,7 @@ import 'vitals_chart_data.dart';
 import 'vitals_chart_parts.dart';
 import 'vitals_chart_source.dart';
 import 'vitals_data.dart';
+import '../../core/profile/profile_access.dart';
 
 /// Home → Vitals → one vital over time: 7 / 30 / 90 / 365 days, a line chart
 /// (two lines for blood pressure) over a shaded reference band, the nearest
@@ -116,6 +117,7 @@ class _VitalsChartScreenState extends State<VitalsChartScreen> {
   }
 
   Future<void> _logNewReading() async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => AddVitalsEntryScreen(

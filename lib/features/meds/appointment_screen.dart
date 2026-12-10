@@ -16,6 +16,7 @@ import '../doctors/doctors_screen.dart';
 import 'add_appointment_screen.dart';
 import 'appointments_source.dart';
 import 'doctor_notes_screen.dart';
+import '../../core/profile/profile_access.dart';
 
 /// Appointments: upcoming and past appointments of one profile, with the
 /// doctors and the "questions for my doctor" list one tap away.
@@ -666,6 +667,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   // ============================================================
 
   Future<void> _openForm({Appointment? existing}) async {
+    if (!accessAllows(context, (a) => a.canWriteHealth)) return;
     // Adding is part of the Solo plan; opening an existing appointment is
     // always fine (its Save is checked again on the form).
     if (existing == null && !_canWrite) {

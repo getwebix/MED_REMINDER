@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -94,6 +96,10 @@ class AppAvatar extends StatelessWidget {
       return _iconBox;
     }
 
+    if (path.startsWith('data:image/')) {
+      return _buildDataImage(path);
+    }
+
     if (_isNetworkImage(path)) {
       return _buildNetworkImage(path);
     }
@@ -135,6 +141,31 @@ class AppAvatar extends StatelessWidget {
       errorBuilder: (context, error, stackTrace) {
         return _iconBox;
       },
+    );
+  }
+
+  // ============================================================
+  // SMALL COPY STORED IN THE PROFILE (data:image/jpeg;base64,...)
+  // ============================================================
+
+  static final Map<String, Uint8List> _decoded = {};
+
+  Widget _buildDataImage(String uri) {
+    Uint8List? bytes = _decoded[uri];
+    if (bytes == null) {
+      try {
+        bytes = base64Decode(uri.substring(uri.indexOf(',') + 1));
+        if (_decoded.length > 50) _decoded.clear();
+        _decoded[uri] = bytes;
+      } catch (_) {
+        return _iconBox;
+      }
+    }
+    return Image.memory(
+      bytes,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      errorBuilder: (context, error, stackTrace) => _iconBox,
     );
   }
 

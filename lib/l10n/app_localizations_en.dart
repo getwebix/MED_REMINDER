@@ -787,6 +787,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendSent => 'Verification email sent! Please check your inbox.';
 
   @override
+  String get familySomeone => 'Someone';
+
+  @override
+  String get familyChannelName => 'Family updates';
+
+  @override
+  String get familyChannelDesc => 'When someone joins a profile you share';
+
+  @override
+  String get familyJoinedTitle => 'New family member';
+
+  @override
+  String familyJoinedBody(String name, String profile) {
+    return '$name joined $profile\'s profile with your invite code.';
+  }
+
+  @override
+  String profilesSharedWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Shared with $count people',
+      one: 'Shared with 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accessReadOnly => 'You can view this profile, but not change it.';
+
+  @override
   String get authOr => 'or';
 
   @override

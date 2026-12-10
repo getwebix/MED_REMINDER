@@ -21,7 +21,11 @@ class HomeDoseCard extends StatelessWidget {
     required this.onSkip,
     required this.onSnooze,
     required this.onCardTap,
+    this.canAct = true,
   });
+
+  /// False for a viewer: the Taken / Skip / Snooze buttons are not shown.
+  final bool canAct;
 
   final dose_model.Dose dose;
 
@@ -172,7 +176,7 @@ class HomeDoseCard extends StatelessWidget {
                 _StatusBadge(status: dose.status),
               ],
             ),
-            if (isPending) ...[
+            if (isPending && canAct) ...[
               const SizedBox(height: 14),
               Row(
                 children: [

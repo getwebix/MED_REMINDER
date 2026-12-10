@@ -35,6 +35,8 @@ import 'core/app_navigator.dart';
 import 'core/app_startup.dart';
 import 'core/locale/locale_controller.dart';
 import 'core/profile/profile_controller.dart';
+import 'core/profile/profile_access.dart';
+import 'core/members/family_join_watcher.dart';
 import 'core/services/app_info_service.dart';
 import 'core/services/app_lock_service.dart';
 import 'core/services/preferences_sync_service.dart';
@@ -244,6 +246,12 @@ Future<void> main() async {
   // M13 step 3: sync language + accessibility prefs with users/{uid}.settings
   // (best-effort, never blocks startup).
   PreferencesSyncService.instance.start();
+
+  // What the person may change on the profile shown (viewer / caregiver).
+  ProfileAccessController.instance.start();
+
+  // Tells an owner when someone joined a profile with an invite code.
+  FamilyJoinWatcher.instance.start();
 
   // M13 step 6: optional biometric app lock (device-only setting). Locks on
   // every cold start, and after >30 s in the background.

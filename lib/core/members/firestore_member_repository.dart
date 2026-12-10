@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../repositories/auth_repository.dart';
 import 'member_repository.dart';
+import 'profile_photo_sync.dart';
 
 /// The Home member bar, from the REAL profiles of the signed-in person.
 ///
@@ -38,7 +39,10 @@ class FirestoreMemberRepository implements MemberRepository {
       relationship:
           (data['relationship'] as String?) ??
           (kind == 'self' ? 'Self' : 'Member'),
-      profileImagePath: data['avatarPath'] as String?,
+      profileImagePath: ProfilePhotoSync.pick(
+        data['avatarPath'] as String?,
+        data['avatarThumb'] as String?,
+      ),
       createdAt: when(data['createdAt']),
       updatedAt: when(data['updatedAt']),
     );
@@ -103,13 +107,13 @@ class FirestoreMemberRepository implements MemberRepository {
     return fromProfileData(doc.id, data);
   }
 
-  /// Only the photo is saved from Home (the rules allow `avatarPath`).
+  /// Only the photo is saved from Home, with its small copy for family
+  /// members on other phones. A picture that came from the document (the
+  /// small copy itself) is already there.
   @override
   Future<void> saveMember(MemberProfile member) async {
-    await _db.collection('profiles').doc(member.id).update({
-      'avatarPath': member.profileImagePath,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
+    if (ProfilePhotoSync.isThumb(member.profileImagePath)) return;
+    await ProfilePhotoSync.instance.save(member.id, member.profileImagePath);
   }
 
   @override

@@ -95,6 +95,7 @@ class Profile {
     this.relationship,
     this.color,
     this.avatarPath,
+    this.avatarThumb,
     this.missedAfterMin = 60,
     this.conditions = const [],
     this.archivedAt,
@@ -123,6 +124,10 @@ class Profile {
 
   /// Avatar path — local file path or Firebase Storage URL.
   final String? avatarPath;
+
+  /// Small copy of the picture for family members on other phones
+  /// (`data:image/jpeg;base64,...`).
+  final String? avatarThumb;
 
   /// IANA timezone (e.g., "Asia/Karachi", "America/New_York").
   final String timezone;
@@ -200,6 +205,7 @@ class Profile {
       relationship: data['relationship'] as String?,
       color: data['color'] as String?,
       avatarPath: data['avatarPath'] as String?,
+      avatarThumb: data['avatarThumb'] as String?,
       timezone: data['timezone'] as String? ?? 'UTC',
       missedAfterMin: (data['missedAfterMin'] as num?)?.toInt() ?? 60,
       conditions: List<String>.from(data['conditions'] as List? ?? []),

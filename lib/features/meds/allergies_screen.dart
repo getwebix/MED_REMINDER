@@ -17,6 +17,7 @@ import 'add_allergy_screen.dart';
 import 'allergies_data.dart';
 import 'allergy_labels.dart';
 import 'allergies_source.dart';
+import '../../core/profile/profile_access.dart';
 
 /// The allergies of one profile: the list, Add, and Edit / Remove on a card.
 ///
@@ -125,6 +126,7 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
 
   /// Add Allergy: its own full screen.
   Future<void> _addAllergy() async {
+    if (!accessAllows(context, (a) => a.canWrite)) return;
     final profileId = _profileId;
     if (profileId == null || profileId.isEmpty) return;
 
@@ -781,6 +783,7 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
   }
 
   Future<void> _save() async {
+    if (!accessAllows(context, (a) => a.canWrite)) return;
     if (_busy) return;
     final name = _nameController.text.trim();
 
@@ -815,6 +818,7 @@ class _AllergyFormSheetState extends State<_AllergyFormSheet> {
   }
 
   Future<void> _remove() async {
+    if (!accessAllows(context, (a) => a.isOwner)) return;
     final record = widget.record;
     if (record == null || _busy) return;
 

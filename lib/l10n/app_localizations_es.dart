@@ -792,6 +792,38 @@ class AppLocalizationsEs extends AppLocalizations {
       '¡Correo de verificación enviado! Revisa tu bandeja de entrada.';
 
   @override
+  String get familySomeone => 'Alguien';
+
+  @override
+  String get familyChannelName => 'Novedades de la familia';
+
+  @override
+  String get familyChannelDesc =>
+      'Cuando alguien se une a un perfil que compartes';
+
+  @override
+  String get familyJoinedTitle => 'Nuevo miembro de la familia';
+
+  @override
+  String familyJoinedBody(String name, String profile) {
+    return '$name se unió al perfil de $profile con tu código de invitación.';
+  }
+
+  @override
+  String profilesSharedWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Compartido con $count personas',
+      one: 'Compartido con 1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accessReadOnly => 'Puedes ver este perfil, pero no cambiarlo.';
+
+  @override
   String get authOr => 'o';
 
   @override

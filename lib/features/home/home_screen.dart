@@ -38,6 +38,7 @@ import 'home_data.dart';
 import 'streaks_stats_screen.dart';
 import 'vitals_list_screen.dart';
 import '../meds/missed_dose_reason_sheet.dart';
+import '../../core/profile/profile_access.dart';
 
 /// The Home tab: the profile and family bar, today's progress, quick links, and
 /// today's doses with Taken / Skip / Snooze.
@@ -164,6 +165,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ProfileController.instance.addListener(_handleProfileChanged);
+    ProfileAccessController.instance.addListener(_onAccessChanged);
     _initializeMembers();
     _subscribeDoses();
     _lateTick = Timer.periodic(const Duration(minutes: 1), (_) {
@@ -194,6 +196,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     ProfileController.instance.removeListener(_handleProfileChanged);
+    ProfileAccessController.instance.removeListener(_onAccessChanged);
     _dayTimer?.cancel();
     _lateTick?.cancel();
     _membersSubscription?.cancel();
@@ -485,6 +488,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _markTaken(dose_model.Dose dose) async {
+    if (!accessAllows(context, (a) => a.canLogDoses)) return;
     final memberId = ProfileController.instance.memberId;
     if (memberId == null) return;
     final userId = _uid ?? 'unknown';
@@ -522,6 +526,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _skipDose(dose_model.Dose dose, {String? reason}) async {
+    if (!accessAllows(context, (a) => a.canLogDoses)) return;
     final memberId = ProfileController.instance.memberId;
     if (memberId == null) return;
     final userId = _uid ?? 'unknown';
@@ -540,6 +545,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _snoozeDose(dose_model.Dose dose, int minutes) async {
+    if (!accessAllows(context, (a) => a.canLogDoses)) return;
     final memberId = ProfileController.instance.memberId;
     if (memberId == null) return;
     await _doseWrite(
@@ -587,7 +593,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 ),
                 const SizedBox(height: 16),
-                if (dose.isPending || dose.isSnoozed || dose.isMissed) ...[
+                if ((dose.isPending || dose.isSnoozed || dose.isMissed) &&
+                    ProfileAccessController.instance.value.canLogDoses) ...[
                   ElevatedButton.icon(
                     onPressed: () {
                       Navigator.pop(context);
@@ -616,7 +623,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 8),
                 ],
-                if (dose.isPending) ...[
+                if (dose.isPending &&
+                    ProfileAccessController.instance.value.canLogDoses) ...[
                   OutlinedButton.icon(
                     onPressed: () {
                       Navigator.pop(context);
@@ -665,7 +673,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// The + button: add a medicine to the profile Home is showing (it used to
   /// open the Meds list, one more tap away). Without a profile, the Meds screen
   /// opens and explains.
+  // A viewer / caregiver right changed: show or hide the dose buttons.
+  void _onAccessChanged() {
+    if (mounted) setState(() {});
+  }
+
   void _addMedicine() {
+    if (!accessAllows(context, (a) => a.canEditMedications)) return;
     final memberId = ProfileController.instance.memberId;
     if (memberId == null || memberId.isEmpty) {
       Navigator.of(context)
@@ -831,15 +845,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? (MediaQuery.sizeOf(context).width - 480) / 2 + 16
               : 0,
         ),
-        child: FloatingActionButton(
-          heroTag: null,
-          tooltip: AppLocalizations.of(context).addMedTitle,
-          onPressed: _addMedicine,
-          backgroundColor: AppColors.formAccent,
-          foregroundColor: AppColors.surface,
-          elevation: 5,
-          shape: const CircleBorder(),
-          child: const Icon(Icons.add, size: 27),
+        child: AccessGate(
+          allow: (a) => a.canEditMedications,
+          child: FloatingActionButton(
+            heroTag: null,
+            tooltip: AppLocalizations.of(context).addMedTitle,
+            onPressed: _addMedicine,
+            backgroundColor: AppColors.formAccent,
+            foregroundColor: AppColors.surface,
+            elevation: 5,
+            shape: const CircleBorder(),
+            child: const Icon(Icons.add, size: 27),
+          ),
         ),
       ),
     );
@@ -968,6 +985,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: HomeDoseCard(
                     dose: dose,
+                    canAct: ProfileAccessController.instance.value.canLogDoses,
                     type: _medicineTypes[dose.medicationId],
                     onTaken: () => _markTaken(dose),
                     onSkip: (reason) => _skipDose(dose, reason: reason),

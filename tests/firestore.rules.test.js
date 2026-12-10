@@ -463,6 +463,47 @@ describe("Owner Profile Update Security — M0", () => {
     );
   });
 
+  // Small copy of the picture for family members on other phones.
+  const thumb = "data:image/jpeg;base64," + "A".repeat(8000);
+
+  test("Owner can save the small picture copy", async () => {
+    const db = testEnv.authenticatedContext("owner123").firestore();
+    await assertSucceeds(
+      updateDoc(doc(db, "profiles", "profile1"), {
+        avatarPath: "/data/user/0/app/profiles/p.jpg",
+        avatarThumb: thumb,
+      })
+    );
+  });
+
+  test("Owner can remove the picture copy", async () => {
+    const db = testEnv.authenticatedContext("owner123").firestore();
+    await assertSucceeds(
+      updateDoc(doc(db, "profiles", "profile1"), { avatarThumb: null })
+    );
+  });
+
+  test("The picture copy must be a small JPEG data URI", async () => {
+    const db = testEnv.authenticatedContext("owner123").firestore();
+    await assertFails(
+      updateDoc(doc(db, "profiles", "profile1"), {
+        avatarThumb: "data:image/jpeg;base64," + "A".repeat(61000),
+      })
+    );
+    await assertFails(
+      updateDoc(doc(db, "profiles", "profile1"), {
+        avatarThumb: "https://example.com/p.jpg",
+      })
+    );
+  });
+
+  test("A viewer cannot change the picture", async () => {
+    const db = testEnv.authenticatedContext("viewer123").firestore();
+    await assertFails(
+      updateDoc(doc(db, "profiles", "profile1"), { avatarThumb: thumb })
+    );
+  });
+
 });
 
 describe("Customers (Subscriptions) Security — M12", () => {

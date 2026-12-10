@@ -796,6 +796,39 @@ class AppLocalizationsFr extends AppLocalizations {
       'E-mail de vérification envoyé ! Consultez votre boîte de réception.';
 
   @override
+  String get familySomeone => 'Quelqu\'un';
+
+  @override
+  String get familyChannelName => 'Nouvelles de la famille';
+
+  @override
+  String get familyChannelDesc =>
+      'Quand quelqu\'un rejoint un profil que vous partagez';
+
+  @override
+  String get familyJoinedTitle => 'Nouveau membre de la famille';
+
+  @override
+  String familyJoinedBody(String name, String profile) {
+    return '$name a rejoint le profil de $profile avec votre code d\'invitation.';
+  }
+
+  @override
+  String profilesSharedWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Partagé avec $count personnes',
+      one: 'Partagé avec 1 personne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accessReadOnly =>
+      'Vous pouvez voir ce profil, mais pas le modifier.';
+
+  @override
   String get authOr => 'ou';
 
   @override

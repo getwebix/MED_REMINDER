@@ -23,10 +23,13 @@ import 'med_card_info.dart';
 import 'medicine_safety_check.dart';
 import 'meds_source.dart';
 import 'schedule_label.dart';
+import '../../core/profile/profile_access.dart';
 
 /// The live document of one medicine (null when it does not exist).
-typedef MedicationWatcher =
-    Stream<Medication?> Function(String profileId, String medicationId);
+typedef MedicationWatcher = Stream<Medication?> Function(
+  String profileId,
+  String medicationId,
+);
 
 /// The details of one medicine: what it is, when it is taken, the next dose,
 /// and a safety section worked out on the phone from facts: an allergy on file,
@@ -174,9 +177,8 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
             widget.profileId,
           );
       final names =
-          await (widget.activeMedicineNames ?? activeMedicineNamesFromFirestore)(
-            widget.profileId,
-          );
+          await (widget.activeMedicineNames ??
+              activeMedicineNamesFromFirestore)(widget.profileId);
       // The other medicines: this one is in the list too (once).
       final others = [...names];
       others.remove(med.name);
@@ -210,6 +212,7 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
   // ============================================================
 
   Future<void> _discontinue(Medication med) async {
+    if (!accessAllows(context, (a) => a.canEditMedications)) return;
     final l10n = AppLocalizations.of(context);
     final reason = TextEditingController();
     final confirmed = await showDialog<bool>(
@@ -297,6 +300,7 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
   }
 
   void _edit() {
+    if (!accessAllows(context, (a) => a.canEditMedications)) return;
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -364,24 +368,30 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
         actions: [
-          IconButton(
-            key: const Key('med-detail-edit'),
-            onPressed: _isArchiving ? null : _edit,
-            icon: const Icon(Icons.edit_outlined),
-            tooltip: l10n.medDetEdit,
+          AccessGate(
+            allow: (a) => a.canEditMedications,
+            child: IconButton(
+              key: const Key('med-detail-edit'),
+              onPressed: _isArchiving ? null : _edit,
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: l10n.medDetEdit,
+            ),
           ),
           if (med.isActive)
-            IconButton(
-              key: const Key('med-detail-discontinue'),
-              onPressed: _isArchiving ? null : () => _discontinue(med),
-              icon: _isArchiving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.archive_outlined),
-              tooltip: l10n.medsDiscontinue,
+            AccessGate(
+              allow: (a) => a.canEditMedications,
+              child: IconButton(
+                key: const Key('med-detail-discontinue'),
+                onPressed: _isArchiving ? null : () => _discontinue(med),
+                icon: _isArchiving
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.archive_outlined),
+                tooltip: l10n.medsDiscontinue,
+              ),
             ),
         ],
       ),
@@ -424,7 +434,11 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
       ),
       child: Row(
         children: [
-          Icon(active ? Icons.check_circle : Icons.archive, size: 16, color: color),
+          Icon(
+            active ? Icons.check_circle : Icons.archive,
+            size: 16,
+            color: color,
+          ),
           const SizedBox(width: 8),
           Text(
             active ? l10n.medDetActive : l10n.medDetArchived,
@@ -506,9 +520,13 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
       children: [
         _InfoRow(l10n.medDetType, ScheduleWords.typeLabel(l10n, s.type)),
         if (summary.isNotEmpty) _InfoRow(l10n.medDetSummary, summary),
-        if (next != null) _InfoRow(l10n.medDetNextDose, next, valueKey: 'next-dose'),
+        if (next != null)
+          _InfoRow(l10n.medDetNextDose, next, valueKey: 'next-dose'),
         if (s.mealRelation != MealRelation.noRelation)
-          _InfoRow(l10n.medDetMeal, ScheduleWords.mealLabel(l10n, s.mealRelation)),
+          _InfoRow(
+            l10n.medDetMeal,
+            ScheduleWords.mealLabel(l10n, s.mealRelation),
+          ),
         _InfoRow(l10n.medDetStarts, ScheduleWords.date(context, s.startDate)),
         if (s.endDate != null)
           _InfoRow(l10n.medDetEnds, ScheduleWords.date(context, s.endDate!)),
@@ -569,7 +587,11 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
     );
   }
 
-  Widget _buildSafetyBody(BuildContext context, Medication med, _Safety safety) {
+  Widget _buildSafetyBody(
+    BuildContext context,
+    Medication med,
+    _Safety safety,
+  ) {
     final l10n = AppLocalizations.of(context);
     final low = _isLowStock(med);
     final rows = <Widget>[];
@@ -655,7 +677,10 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
         ),
       ),
     );
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
+    );
   }
 
   /// Low stock from the real count (never from a server flag).

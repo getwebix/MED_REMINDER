@@ -21,6 +21,7 @@ import 'inventory_source.dart';
 import 'pharmacy_info_screen.dart';
 import 'pharmacy_source.dart';
 import 'refill_alert_detail_data.dart';
+import '../../core/profile/profile_access.dart';
 
 /// Refill Alert Detail: what is known about a medicine whose supply is running
 /// low, and what can be done about it.
@@ -137,6 +138,7 @@ class _RefillAlertDetailScreenState extends State<RefillAlertDetailScreen> {
   // ============================================================
 
   Future<void> _markAsRefilled() async {
+    if (!accessAllows(context, (a) => a.canEditMedications)) return;
     final profileId = _profileId;
     if (profileId == null || _saving) return;
 

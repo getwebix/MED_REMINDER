@@ -1,5 +1,6 @@
 import '../../l10n/app_localizations.dart';
 import '../../models/profile.dart';
+import '../../core/members/profile_photo_sync.dart';
 
 /// One profile in the Profiles list: a real profile the signed-in user can
 /// switch to.
@@ -11,7 +12,11 @@ class ManagedProfile {
     required this.isOwner,
     this.relationship,
     this.imagePath,
+    this.sharedWith = 0,
   });
+
+  /// How many people besides the owner can see this profile (owner only).
+  final int sharedWith;
 
   /// The profile id (the same id the rest of the app uses).
   final String memberId;
@@ -44,7 +49,10 @@ class ManagedProfile {
       isOwner: owned,
       // Someone else's relationship words describe THEM, not the profile.
       relationship: owned ? profile.relationship : null,
-      imagePath: profile.avatarPath,
+      imagePath: ProfilePhotoSync.pick(profile.avatarPath, profile.avatarThumb),
+      sharedWith: owned
+          ? profile.memberUids.where((m) => m != profile.ownerUid).length
+          : 0,
     );
   }
 }
