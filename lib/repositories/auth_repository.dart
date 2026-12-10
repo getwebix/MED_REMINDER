@@ -275,6 +275,35 @@ class AuthRepository {
     }
   }
 
+  /// Whether the address of this account is verified now. Firebase can only
+  /// tell for a signed-in user, so it signs in for a moment and out again.
+  Future<bool> isEmailVerified({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final cred = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = cred.user!;
+      try {
+        await user.reload();
+        return (_auth.currentUser ?? user).emailVerified;
+      } finally {
+        await _signOutExpected();
+      }
+    } on FirebaseAuthException catch (e) {
+      throw _mapAuthException(e);
+    } on FirebaseException catch (e) {
+      throw AppException.fromFirebaseException(e);
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw AppException.unknown('Verification check failed: $e');
+    }
+  }
+
   Future<void> updateDisplayName({required String displayName}) async {
     try {
       final user = _auth.currentUser;

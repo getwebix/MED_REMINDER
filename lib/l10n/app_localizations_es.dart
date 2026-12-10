@@ -706,10 +706,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signupLogIn => 'Iniciar sesión';
 
   @override
-  String get signupCreated =>
-      'Cuenta creada. Revisa tu bandeja de entrada y verifica tu correo antes de iniciar sesión.';
-
-  @override
   String get signupEmailInUse =>
       'Ya existe una cuenta con este correo. Prueba a iniciar sesión.';
 
@@ -794,6 +790,44 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get resendSent =>
       '¡Correo de verificación enviado! Revisa tu bandeja de entrada.';
+
+  @override
+  String get verifyTitle => 'Verifica tu correo';
+
+  @override
+  String verifyBody(String email) {
+    return 'Enviamos un enlace de verificación a $email. Abre el correo, toca el enlace y vuelve aquí.';
+  }
+
+  @override
+  String verifyBodyNotSent(String email) {
+    return 'Tu cuenta se creó, pero no pudimos enviar el enlace de verificación a $email. Toca \"Enviar el enlace de nuevo\".';
+  }
+
+  @override
+  String get verifySpamHint =>
+      '¿No lo encuentras? Revisa la carpeta de spam o correo no deseado.';
+
+  @override
+  String get verifyCheckButton => 'Ya verifiqué';
+
+  @override
+  String get verifyNotYet =>
+      'Aún no está verificado. Abre primero el enlace del correo.';
+
+  @override
+  String get verifyResend => 'Enviar el enlace de nuevo';
+
+  @override
+  String verifyResendWait(int seconds) {
+    return 'Enviar de nuevo en $seconds s';
+  }
+
+  @override
+  String get verifyBackToLogin => 'Volver a Iniciar sesión';
+
+  @override
+  String get verifyDone => 'Correo verificado. Inicia sesión para continuar.';
 
   @override
   String get resendAlreadyVerified =>
@@ -6363,10 +6397,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String onboardPage(int page, int total) {
     return 'Página $page de $total';
   }
-
-  @override
-  String get signupCreatedNoEmail =>
-      'Tu cuenta se creó, pero no pudimos enviar el correo de verificación. Inicia sesión para volver a enviarlo.';
 
   @override
   String get appBlockedStoreError =>

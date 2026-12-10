@@ -1203,3 +1203,13 @@ Community was already translated, tested at logic level and covered by server ru
 - All now use the new BrandLogo (SVG), with rounded corners where it sits on a coloured surface. No reference to the old file is left in lib or test.
 - Checked on the emulator: onboarding, Create account, Log in. Not looked at: Reset password and About (need a flow / login). Not changed: Android launcher icon and splash (already new).
 - Tests: 3,651 pass.
+
+## Verify-email screen after Create Account (2026-12-10)
+
+- Before: after sign-up the app went straight to Log In with a short pop-up about the link, which people missed.
+- Now: a 'Verify your email' screen shows the address, a spam hint, 'I have verified', 'Send the link again' (60 s wait) and 'Back to Log In'.
+  It checks by itself every 6 s and when the app comes back from the mail app; once verified it goes to Log In with 'Email verified. Log in to continue.'
+  The check signs in for a moment and out again (AuthRepository.isEmailVerified); the password is only kept in that screen. Phone back goes to Log In.
+- If the first e-mail could not be sent, the screen says so and the resend button is open at once. Old snack-bar strings signupCreated/signupCreatedNoEmail removed.
+- Emulator: the screen appears after Create Account. NOT seen on the emulator: the automatic move to Log In after verifying (emulator stopped when the computer slept); covered by widget tests only.
+- Tests: 3,665 pass (14 new).

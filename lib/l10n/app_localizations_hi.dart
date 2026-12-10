@@ -706,10 +706,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get signupLogIn => 'लॉग इन करें';
 
   @override
-  String get signupCreated =>
-      'खाता बन गया। लॉग इन करने से पहले अपना इनबॉक्स देखें और ईमेल सत्यापित करें।';
-
-  @override
   String get signupEmailInUse =>
       'इस ईमेल से पहले से एक खाता है। लॉग इन करके देखें।';
 
@@ -794,6 +790,43 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get resendSent => 'सत्यापन ईमेल भेज दिया गया! अपना इनबॉक्स देखें।';
+
+  @override
+  String get verifyTitle => 'अपना ईमेल सत्यापित करें';
+
+  @override
+  String verifyBody(String email) {
+    return 'हमने $email पर सत्यापन लिंक भेजा है। ईमेल खोलें, लिंक पर टैप करें, फिर यहाँ वापस आएँ।';
+  }
+
+  @override
+  String verifyBodyNotSent(String email) {
+    return 'आपका खाता बन गया, लेकिन हम $email पर सत्यापन लिंक नहीं भेज सके। \"लिंक फिर से भेजें\" पर टैप करें।';
+  }
+
+  @override
+  String get verifySpamHint => 'नहीं मिला? स्पैम या जंक फ़ोल्डर देखें।';
+
+  @override
+  String get verifyCheckButton => 'मैंने सत्यापित कर लिया';
+
+  @override
+  String get verifyNotYet => 'अभी सत्यापित नहीं हुआ। पहले ईमेल का लिंक खोलें।';
+
+  @override
+  String get verifyResend => 'लिंक फिर से भेजें';
+
+  @override
+  String verifyResendWait(int seconds) {
+    return '$seconds सेकंड में फिर से भेजें';
+  }
+
+  @override
+  String get verifyBackToLogin => 'लॉग इन पर वापस जाएँ';
+
+  @override
+  String get verifyDone =>
+      'ईमेल सत्यापित हो गया। जारी रखने के लिए लॉग इन करें।';
 
   @override
   String get resendAlreadyVerified =>
@@ -6296,10 +6329,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String onboardPage(int page, int total) {
     return 'पेज $page / $total';
   }
-
-  @override
-  String get signupCreatedNoEmail =>
-      'आपका खाता बन गया, पर सत्यापन ई-मेल नहीं भेजा जा सका। दोबारा भेजने के लिए लॉग इन करें।';
 
   @override
   String get appBlockedStoreError =>

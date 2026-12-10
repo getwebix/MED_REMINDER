@@ -48,6 +48,8 @@ Widget app(
     onAccountCreated: f.onCreated,
     openLegalDoc: f.openLegal,
     loginBuilder: (_) => const Scaffold(body: Text('LOGIN-SCREEN')),
+    verifyBuilder: (_, email, password, sent) =>
+        Scaffold(body: Text('VERIFY $email $sent')),
   );
   return MaterialApp(
     locale: locale,
@@ -277,7 +279,7 @@ void main() {
   });
 
   group('creating the account', () {
-    testWidgets('success: name/e-mail trimmed, setup marked, goes to Login', (
+    testWidgets('success: name/e-mail trimmed, setup marked, goes to Verify', (
       t,
     ) async {
       final f = Fakes(uid: 'abc');
@@ -288,8 +290,8 @@ void main() {
       expect(f.signUps.single['name'], 'Sarah Johnson');
       expect(f.signUps.single['email'], 'sarah@email.com');
       expect(f.created, ['abc']);
-      expect(find.text('LOGIN-SCREEN'), findsOneWidget);
-      expect(find.textContaining('Account created'), findsOneWidget);
+      expect(find.text('VERIFY sarah@email.com true'), findsOneWidget);
+      expect(find.text('LOGIN-SCREEN'), findsNothing);
     });
 
     testWidgets('success clears the screens behind it', (t) async {
@@ -300,7 +302,7 @@ void main() {
       await fill(t);
       await tapCreate(t);
       await t.pumpAndSettle();
-      expect(find.text('LOGIN-SCREEN'), findsOneWidget);
+      expect(find.textContaining('VERIFY'), findsOneWidget);
       expect(find.text('open'), findsNothing);
     });
 
@@ -373,6 +375,8 @@ void main() {
             },
             onAccountCreated: (_) async {},
             loginBuilder: (_) => const Scaffold(body: Text('LOGIN-SCREEN')),
+            verifyBuilder: (_, email, password, sent) =>
+                const Scaffold(body: Text('VERIFY-SCREEN')),
           ),
         ),
       );
@@ -383,7 +387,7 @@ void main() {
       await t.pump();
       expect(calls, 1);
       await t.pumpAndSettle();
-      expect(find.text('LOGIN-SCREEN'), findsOneWidget);
+      expect(find.text('VERIFY-SCREEN'), findsOneWidget);
     });
   });
 

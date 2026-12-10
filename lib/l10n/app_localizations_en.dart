@@ -702,10 +702,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signupLogIn => 'Log In';
 
   @override
-  String get signupCreated =>
-      'Account created. Check your inbox and verify your email before signing in.';
-
-  @override
   String get signupEmailInUse =>
       'An account with this email already exists. Try logging in.';
 
@@ -789,6 +785,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resendSent => 'Verification email sent! Please check your inbox.';
+
+  @override
+  String get verifyTitle => 'Verify your email';
+
+  @override
+  String verifyBody(String email) {
+    return 'We sent a verification link to $email. Open the email, tap the link, then come back here.';
+  }
+
+  @override
+  String verifyBodyNotSent(String email) {
+    return 'Your account was created, but we could not send the verification link to $email. Tap \"Send the link again\".';
+  }
+
+  @override
+  String get verifySpamHint =>
+      'Can\'t find it? Check your spam or junk folder.';
+
+  @override
+  String get verifyCheckButton => 'I have verified';
+
+  @override
+  String get verifyNotYet =>
+      'Not verified yet. Open the link in the email first.';
+
+  @override
+  String get verifyResend => 'Send the link again';
+
+  @override
+  String verifyResendWait(int seconds) {
+    return 'Send again in $seconds s';
+  }
+
+  @override
+  String get verifyBackToLogin => 'Back to Log In';
+
+  @override
+  String get verifyDone => 'Email verified. Log in to continue.';
 
   @override
   String get resendAlreadyVerified =>
@@ -6309,10 +6343,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardPage(int page, int total) {
     return 'Page $page of $total';
   }
-
-  @override
-  String get signupCreatedNoEmail =>
-      'Your account was created, but we could not send the verification e-mail. Log in to send it again.';
 
   @override
   String get appBlockedStoreError =>

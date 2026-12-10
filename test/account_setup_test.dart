@@ -105,7 +105,8 @@ void main() {
           signUp: ({required email, required password, required name}) async =>
               throw const VerificationNotSent('u1'),
           onAccountCreated: (uid) async => marked = uid,
-          loginBuilder: (_) => const Scaffold(body: Text('log in page')),
+          verifyBuilder: (_, email, password, sent) =>
+              Scaffold(body: Text('verify page sent=$sent')),
         ),
       ),
     );
@@ -119,9 +120,7 @@ void main() {
     await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
 
-    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
     expect(marked, 'u1');
-    expect(find.text('log in page'), findsOneWidget);
-    expect(find.text(l10n.signupCreatedNoEmail), findsOneWidget);
+    expect(find.text('verify page sent=false'), findsOneWidget);
   });
 }

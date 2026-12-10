@@ -709,10 +709,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signupLogIn => 'Se connecter';
 
   @override
-  String get signupCreated =>
-      'Compte créé. Consultez votre boîte de réception et vérifiez votre e-mail avant de vous connecter.';
-
-  @override
   String get signupEmailInUse =>
       'Un compte existe déjà avec cet e-mail. Essayez de vous connecter.';
 
@@ -798,6 +794,44 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get resendSent =>
       'E-mail de vérification envoyé ! Consultez votre boîte de réception.';
+
+  @override
+  String get verifyTitle => 'Vérifiez votre e-mail';
+
+  @override
+  String verifyBody(String email) {
+    return 'Nous avons envoyé un lien de vérification à $email. Ouvrez l\'e-mail, touchez le lien, puis revenez ici.';
+  }
+
+  @override
+  String verifyBodyNotSent(String email) {
+    return 'Votre compte a été créé, mais nous n\'avons pas pu envoyer le lien de vérification à $email. Touchez \"Renvoyer le lien\".';
+  }
+
+  @override
+  String get verifySpamHint =>
+      'Introuvable ? Regardez dans vos courriers indésirables.';
+
+  @override
+  String get verifyCheckButton => 'J\'ai vérifié';
+
+  @override
+  String get verifyNotYet =>
+      'Pas encore vérifié. Ouvrez d\'abord le lien de l\'e-mail.';
+
+  @override
+  String get verifyResend => 'Renvoyer le lien';
+
+  @override
+  String verifyResendWait(int seconds) {
+    return 'Renvoyer dans $seconds s';
+  }
+
+  @override
+  String get verifyBackToLogin => 'Retour à la connexion';
+
+  @override
+  String get verifyDone => 'E-mail vérifié. Connectez-vous pour continuer.';
 
   @override
   String get resendAlreadyVerified =>
@@ -6387,10 +6421,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String onboardPage(int page, int total) {
     return 'Page $page sur $total';
   }
-
-  @override
-  String get signupCreatedNoEmail =>
-      'Votre compte a été créé, mais l’e-mail de vérification n’a pas pu être envoyé. Connectez-vous pour le renvoyer.';
 
   @override
   String get appBlockedStoreError =>

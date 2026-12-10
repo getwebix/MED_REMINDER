@@ -16,6 +16,7 @@ import '../../widgets/legal_doc_sheet.dart';
 import 'auth_widgets.dart';
 import 'login_screen.dart';
 import 'signup_failure.dart';
+import 'verify_email_screen.dart';
 
 /// Creates the account; returns its uid.
 typedef SignUpAction = Future<String> Function({
@@ -26,6 +27,14 @@ typedef SignUpAction = Future<String> Function({
 
 /// Runs right after the account exists (marks the first-time setup pending).
 typedef AccountCreatedHook = Future<void> Function(String uid);
+
+/// Builds the "verify your e-mail" screen.
+typedef VerifyBuilder = Widget Function(
+  BuildContext context,
+  String email,
+  String password,
+  bool emailSent,
+);
 
 /// Opens a legal document (`terms` or `privacy`).
 typedef LegalDocOpener = void Function(BuildContext context, String id);
@@ -51,14 +60,15 @@ void _openLegalDoc(BuildContext context, String id) =>
 /// "Create Account": name, e-mail, password and agreement to the terms.
 ///
 /// Google and Apple sign-up are not offered yet, so there are no buttons for
-/// them. After the account is created the person is sent to Log In, because
-/// the e-mail must be verified first.
+/// them. After the account is created the person is sent to the "verify your
+/// e-mail" screen, which leaves for Log In once the address is verified.
 class SignupScreen extends StatefulWidget {
   const SignupScreen({
     super.key,
     this.signUp = _signUpWithFirebase,
     this.onAccountCreated = SetupFlow.markPending,
     this.loginBuilder = _defaultLogin,
+    this.verifyBuilder = _defaultVerify,
     this.openLegalDoc = _openLegalDoc,
   });
 
@@ -67,7 +77,23 @@ class SignupScreen extends StatefulWidget {
 
   /// The screen "Log In" opens (and the one shown after the account is made).
   final WidgetBuilder loginBuilder;
+
+  /// The screen shown after the account is made (it gets the address, the
+  /// password and whether the first e-mail was sent).
+  final VerifyBuilder verifyBuilder;
   final LegalDocOpener openLegalDoc;
+
+  static Widget _defaultVerify(
+    BuildContext context,
+    String email,
+    String password,
+    bool emailSent,
+  ) => VerifyEmailScreen(
+    email: email,
+    password: password,
+    emailSent: emailSent,
+    loginBuilder: (_) => const LoginScreen(),
+  );
 
   static Widget _defaultLogin(BuildContext context) => const LoginScreen();
 
@@ -123,8 +149,6 @@ class _SignupScreenState extends State<SignupScreen> {
   Future<void> _createAccount() async {
     if (_isLoading) return;
     FocusScope.of(context).unfocus();
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     final name = _nameController.text.trim();
@@ -141,23 +165,23 @@ class _SignupScreenState extends State<SignupScreen> {
 
     setState(() => _isLoading = true);
     try {
-      var message = l10n.signupCreated;
+      var emailSent = true;
       String uid;
       try {
         uid = await widget.signUp(email: email, password: password, name: name);
       } on VerificationNotSent catch (e) {
         uid = e.uid;
-        message = l10n.signupCreatedNoEmail;
+        emailSent = false;
       }
       // The first-time setup runs at the first sign-in after verification.
       await widget.onAccountCreated(uid);
       if (!mounted) return;
 
-      messenger.showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 6)),
-      );
       navigator.pushAndRemoveUntil(
-        MaterialPageRoute(builder: widget.loginBuilder),
+        MaterialPageRoute(
+          builder: (context) =>
+              widget.verifyBuilder(context, email, password, emailSent),
+        ),
         (route) => false,
       );
     } catch (e) {

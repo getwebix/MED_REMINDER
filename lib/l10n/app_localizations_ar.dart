@@ -696,10 +696,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signupLogIn => 'تسجيل الدخول';
 
   @override
-  String get signupCreated =>
-      'تم إنشاء الحساب. تحقق من صندوق الوارد وأكّد بريدك الإلكتروني قبل تسجيل الدخول.';
-
-  @override
   String get signupEmailInUse =>
       'يوجد حساب بهذا البريد بالفعل. جرّب تسجيل الدخول.';
 
@@ -784,6 +780,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resendSent => 'تم إرسال بريد التحقق! تحقق من صندوق الوارد.';
+
+  @override
+  String get verifyTitle => 'تحقّق من بريدك الإلكتروني';
+
+  @override
+  String verifyBody(String email) {
+    return 'أرسلنا رابط التحقق إلى $email. افتح الرسالة واضغط على الرابط ثم عد إلى هنا.';
+  }
+
+  @override
+  String verifyBodyNotSent(String email) {
+    return 'تم إنشاء حسابك لكن تعذّر إرسال رابط التحقق إلى $email. اضغط على \"إعادة إرسال الرابط\".';
+  }
+
+  @override
+  String get verifySpamHint =>
+      'لا تجده؟ تحقق من مجلد الرسائل غير المرغوب فيها.';
+
+  @override
+  String get verifyCheckButton => 'لقد تحققت';
+
+  @override
+  String get verifyNotYet => 'لم يتم التحقق بعد. افتح الرابط في الرسالة أولاً.';
+
+  @override
+  String get verifyResend => 'إعادة إرسال الرابط';
+
+  @override
+  String verifyResendWait(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ثانية';
+  }
+
+  @override
+  String get verifyBackToLogin => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get verifyDone => 'تم التحقق من البريد. سجّل الدخول للمتابعة.';
 
   @override
   String get resendAlreadyVerified =>
@@ -6287,10 +6320,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String onboardPage(int page, int total) {
     return 'الصفحة $page من $total';
   }
-
-  @override
-  String get signupCreatedNoEmail =>
-      'تم إنشاء حسابك، لكن تعذر إرسال رسالة التحقق. سجّل الدخول لإرسالها مرة أخرى.';
 
   @override
   String get appBlockedStoreError =>

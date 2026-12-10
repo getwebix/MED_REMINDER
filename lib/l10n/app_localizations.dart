@@ -1304,12 +1304,6 @@ abstract class AppLocalizations {
   /// **'Log In'**
   String get signupLogIn;
 
-  /// No description provided for @signupCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Account created. Check your inbox and verify your email before signing in.'**
-  String get signupCreated;
-
   /// No description provided for @signupEmailInUse.
   ///
   /// In en, this message translates to:
@@ -1465,6 +1459,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verification email sent! Please check your inbox.'**
   String get resendSent;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get verifyTitle;
+
+  /// No description provided for @verifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification link to {email}. Open the email, tap the link, then come back here.'**
+  String verifyBody(String email);
+
+  /// No description provided for @verifyBodyNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was created, but we could not send the verification link to {email}. Tap \"Send the link again\".'**
+  String verifyBodyNotSent(String email);
+
+  /// No description provided for @verifySpamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find it? Check your spam or junk folder.'**
+  String get verifySpamHint;
+
+  /// No description provided for @verifyCheckButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I have verified'**
+  String get verifyCheckButton;
+
+  /// No description provided for @verifyNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet. Open the link in the email first.'**
+  String get verifyNotYet;
+
+  /// No description provided for @verifyResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link again'**
+  String get verifyResend;
+
+  /// No description provided for @verifyResendWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {seconds} s'**
+  String verifyResendWait(int seconds);
+
+  /// No description provided for @verifyBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Log In'**
+  String get verifyBackToLogin;
+
+  /// No description provided for @verifyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified. Log in to continue.'**
+  String get verifyDone;
 
   /// No description provided for @resendAlreadyVerified.
   ///
@@ -10807,12 +10861,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page} of {total}'**
   String onboardPage(int page, int total);
-
-  /// No description provided for @signupCreatedNoEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Your account was created, but we could not send the verification e-mail. Log in to send it again.'**
-  String get signupCreatedNoEmail;
 
   /// No description provided for @appBlockedStoreError.
   ///
