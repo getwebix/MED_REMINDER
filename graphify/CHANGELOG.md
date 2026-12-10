@@ -1273,3 +1273,8 @@ Community was already translated, tested at logic level and covered by server ru
 - App theme: every AppBar uses the Home header colour (headerDark) with white text/icons; the white app bars (medicine detail, edit medicine, schedule) and the white interaction-warning and medicine-search headers now use it too.
 - Navy (#053F5C) headers switched to headerDark: Reports, PDF viewer, Allergies, Add allergy, Member permissions, Account, AI consent/chat/history, all Community screens, Streaks, Add Medication details.
 - Emulator-checked Home, Meds, Reports, medicine detail, Allergies. Full suite 3723 pass.
+
+## 2026-12-10 - Reminder setup sheet no longer opens on every start
+
+- The "Make reminders reliable" sheet opened by itself on each app start while any step was missing, e.g. full-screen alarm on phones (Xiaomi) where it stays off. Now it opens by itself only for a missing step it has not shown before (stored in prefs `reminder_setup_prompted_v1`); reminders that cannot ring at all (notifications off / total silence) still open it. The Home card keeps offering "Fix now".
+- Test added; full suite 3724 pass. Not checked on the Xiaomi phone.

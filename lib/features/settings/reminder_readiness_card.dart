@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/reminders/alarm_style.dart';
@@ -10,7 +11,7 @@ import '../../l10n/app_localizations.dart';
 /// stopping, or may stop, dose reminders, and opens a guided sheet that asks
 /// for each permission with the system's own prompt or settings page.
 ///
-/// With [autoPrompt] the sheet opens by itself once per app start when
+/// With [autoPrompt] the sheet opens by itself (at most once per app start) when
 /// reminders are blocked or at risk, so the person does not have to find the
 /// phone settings.
 class ReminderReadinessCard extends StatefulWidget {
@@ -26,13 +27,19 @@ class ReminderReadinessCard extends StatefulWidget {
   final Future<ReminderReadiness> Function()? service;
 
   @override
-  State<ReminderReadinessCard> createState() => _ReminderReadinessCardState();
+  State<ReminderReadinessCard> createState() => ReminderReadinessCardState();
 }
 
-class _ReminderReadinessCardState extends State<ReminderReadinessCard>
+class ReminderReadinessCardState extends State<ReminderReadinessCard>
     with WidgetsBindingObserver {
   /// One automatic prompt per app start.
   static bool _prompted = false;
+
+  @visibleForTesting
+  static void resetPrompt() => _prompted = false;
+
+  /// The missing steps the sheet last opened by itself for.
+  static const promptedKey = 'reminder_setup_prompted_v1';
 
   ReminderReadiness? _readiness;
 
@@ -66,10 +73,32 @@ class _ReminderReadinessCardState extends State<ReminderReadinessCard>
     setState(() => _readiness = r);
     if (first && widget.autoPrompt && !_prompted && r.atRisk) {
       _prompted = true;
+      if (!await _shouldPrompt(r) || !mounted) return;
       // After the first frame so the sheet has a context to sit on.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _open();
       });
+    }
+  }
+
+  /// Opens by itself only for a problem it has not shown before, so a step
+  /// the phone will not allow (or the person skipped) does not come back on
+  /// every start; the card on Home still shows it. Reminders that cannot
+  /// ring at all are always shown.
+  Future<bool> _shouldPrompt(ReminderReadiness r) async {
+    if (r.blocked) return true;
+    final current = [
+      for (final s in r.missing)
+        if (s != ReminderStep.autostart) s.name,
+    ].join(',');
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final seen = (prefs.getString(promptedKey) ?? '').split(',').toSet();
+      final isNew = current.split(',').any((s) => !seen.contains(s));
+      await prefs.setString(promptedKey, current);
+      return isNew;
+    } catch (_) {
+      return true;
     }
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:med_remind_app/core/reminders/reminder_readiness.dart';
 import 'package:med_remind_app/features/settings/reminder_readiness_card.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
@@ -23,6 +24,11 @@ ReminderReadiness r({
 );
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    ReminderReadinessCardState.resetPrompt();
+  });
+
   testWidgets('all allowed: the card shows nothing', (t) async {
     await t.pumpWidget(app(ReminderReadinessCard(service: () async => r())));
     await t.pump();
@@ -61,6 +67,36 @@ void main() {
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     expect(find.byKey(const Key('reminder-setup-sheet')), findsOneWidget);
+  });
+
+  testWidgets('autoPrompt does not open again for the same missing step', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'reminder_setup_prompted_v1': 'fullScreen',
+    });
+    await t.pumpWidget(
+      app(
+        ReminderReadinessCard(
+          autoPrompt: true,
+          service: () async => ReminderReadiness(
+            notifications: true,
+            exactAlarms: true,
+            batteryUnrestricted: true,
+            manufacturer: 'xiaomi',
+            autostartShown: true,
+            lockScreenShown: true,
+            fullScreen: false,
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('reminder-setup-sheet')), findsNothing);
+    // The card on Home still offers it.
+    expect(find.byKey(const Key('reminder-readiness-card')), findsOneWidget);
   });
 
   testWidgets('the sheet runs the tapped step and then re-checks', (t) async {
