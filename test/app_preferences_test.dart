@@ -133,4 +133,52 @@ void main() {
       expect(seed.isEmpty, isTrue);
     });
   });
+
+  group('at sign-in', () {
+    const remote = AppPreferences(language: 'en', textSizeIndex: 3);
+
+    test('the server language wins when nothing was picked', () {
+      final p = AppPreferences.atSignIn(
+        local: const AppPreferences(language: 'hi', textSizeIndex: 2),
+        remote: remote,
+        defaults: defaults,
+        languagePickedSignedOut: false,
+      );
+      expect(p.apply.language, 'en');
+      expect(p.seed.language, isNull);
+    });
+
+    test('a language picked before sign-in stays and goes to the server', () {
+      final p = AppPreferences.atSignIn(
+        local: const AppPreferences(language: 'hi', textSizeIndex: 2),
+        remote: remote,
+        defaults: defaults,
+        languagePickedSignedOut: true,
+      );
+      expect(p.apply.language, isNull);
+      expect(p.apply.textSizeIndex, 3, reason: 'other values: server wins');
+      expect(p.seed.language, 'hi');
+    });
+
+    test('picking English back over a Hindi account is kept too', () {
+      final p = AppPreferences.atSignIn(
+        local: const AppPreferences(language: 'en'),
+        remote: const AppPreferences(language: 'hi'),
+        defaults: defaults,
+        languagePickedSignedOut: true,
+      );
+      expect(p.apply.language, isNull);
+      expect(p.seed.language, 'en');
+    });
+
+    test('the same language as the server: nothing to write', () {
+      final p = AppPreferences.atSignIn(
+        local: const AppPreferences(language: 'en'),
+        remote: remote,
+        defaults: defaults,
+        languagePickedSignedOut: true,
+      );
+      expect(p.seed.language, isNull);
+    });
+  });
 }

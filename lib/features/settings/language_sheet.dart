@@ -87,7 +87,8 @@ class LanguageSheet extends StatelessWidget {
       showDragHandle: true,
       backgroundColor: AppColors.surface,
       builder: (_) => LanguageSheet(
-        setLanguage: setLanguage ?? LocaleController.instance.setLocaleCode,
+        setLanguage:
+            setLanguage ?? LocaleController.instance.chooseBeforeSignIn,
       ),
     );
   }

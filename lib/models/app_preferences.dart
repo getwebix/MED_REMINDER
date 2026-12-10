@@ -32,6 +32,32 @@ class AppPreferences {
   final bool? simplifiedMode;
   final bool? voiceInput;
 
+  AppPreferences withLanguage(String? value) => AppPreferences(
+    language: value,
+    textSizeIndex: textSizeIndex,
+    highContrast: highContrast,
+    simplifiedMode: simplifiedMode,
+    voiceInput: voiceInput,
+  );
+
+  /// At sign-in: what to take from the server ([apply]) and what to write to
+  /// it ([seed]). The server wins, except for a language the person picked
+  /// on a signed-out screen (Create Account / Log In): that choice is the
+  /// newest, so it stays and replaces the server's.
+  static ({AppPreferences apply, AppPreferences seed}) atSignIn({
+    required AppPreferences local,
+    required AppPreferences remote,
+    required AppPreferences defaults,
+    required bool languagePickedSignedOut,
+  }) {
+    final apply = languagePickedSignedOut ? remote.withLanguage(null) : remote;
+    var seed = local.seedFor(remote: apply, defaults: defaults);
+    if (languagePickedSignedOut && local.language != remote.language) {
+      seed = seed.withLanguage(local.language);
+    }
+    return (apply: apply, seed: seed);
+  }
+
   bool get isEmpty =>
       language == null &&
       textSizeIndex == null &&
@@ -48,9 +74,12 @@ class AppPreferences {
     return AppPreferences(
       language: (lang is String && lang.trim().isNotEmpty) ? lang : null,
       textSizeIndex: size is num ? size.toInt() : null,
-      highContrast: m['highContrast'] is bool ? m['highContrast'] as bool : null,
-      simplifiedMode:
-          m['simplifiedMode'] is bool ? m['simplifiedMode'] as bool : null,
+      highContrast: m['highContrast'] is bool
+          ? m['highContrast'] as bool
+          : null,
+      simplifiedMode: m['simplifiedMode'] is bool
+          ? m['simplifiedMode'] as bool
+          : null,
       voiceInput: m['voiceInput'] is bool ? m['voiceInput'] as bool : null,
     );
   }
@@ -74,8 +103,9 @@ class AppPreferences {
       language: language != base.language ? language : null,
       textSizeIndex: textSizeIndex != base.textSizeIndex ? textSizeIndex : null,
       highContrast: highContrast != base.highContrast ? highContrast : null,
-      simplifiedMode:
-          simplifiedMode != base.simplifiedMode ? simplifiedMode : null,
+      simplifiedMode: simplifiedMode != base.simplifiedMode
+          ? simplifiedMode
+          : null,
       voiceInput: voiceInput != base.voiceInput ? voiceInput : null,
     );
   }
@@ -104,14 +134,16 @@ class AppPreferences {
           ? language
           : null,
       textSizeIndex:
-          remote.textSizeIndex == null && textSizeIndex != defaults.textSizeIndex
-              ? textSizeIndex
-              : null,
+          remote.textSizeIndex == null &&
+              textSizeIndex != defaults.textSizeIndex
+          ? textSizeIndex
+          : null,
       highContrast:
           remote.highContrast == null && highContrast != defaults.highContrast
-              ? highContrast
-              : null,
-      simplifiedMode: remote.simplifiedMode == null &&
+          ? highContrast
+          : null,
+      simplifiedMode:
+          remote.simplifiedMode == null &&
               simplifiedMode != defaults.simplifiedMode
           ? simplifiedMode
           : null,
@@ -132,12 +164,12 @@ class AppPreferences {
 
   @override
   int get hashCode => Object.hash(
-        language,
-        textSizeIndex,
-        highContrast,
-        simplifiedMode,
-        voiceInput,
-      );
+    language,
+    textSizeIndex,
+    highContrast,
+    simplifiedMode,
+    voiceInput,
+  );
 
   @override
   String toString() =>

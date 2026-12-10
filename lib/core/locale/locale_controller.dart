@@ -11,6 +11,7 @@ class LocaleController extends ChangeNotifier {
   static final LocaleController instance = LocaleController._();
 
   static const String _localeKey = 'app_locale';
+  static const String _signedOutChoiceKey = 'app_locale_signed_out_choice';
 
   /// The languages of the ARB files (`lib/l10n/app_xx.arb`).
   static const List<Locale> supportedLocales =
@@ -76,5 +77,33 @@ class LocaleController extends ChangeNotifier {
     } catch (error) {
       debugPrint('Locale persist failed: $error');
     }
+  }
+
+  /// A language picked on a screen before sign-in. It is remembered so the
+  /// sign-in that follows keeps it instead of the account's saved language.
+  Future<void> chooseBeforeSignIn(String code) async {
+    await setLocaleCode(code);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_signedOutChoiceKey, true);
+    } catch (error) {
+      debugPrint('Locale choice not kept: $error');
+    }
+  }
+
+  Future<bool> hasSignedOutChoice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_signedOutChoiceKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> clearSignedOutChoice() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_signedOutChoiceKey);
+    } catch (_) {}
   }
 }

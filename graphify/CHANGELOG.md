@@ -1230,3 +1230,10 @@ Community was already translated, tested at logic level and covered by server ru
 - AuthRepository.signInWithGoogle: a closed chooser is its own code (no message shown), steps after Firebase run in completeSignIn (signed out of Google and Firebase on failure), Google chooser errors become plain messages.
 - Firebase (medapp-staging): this computer's debug SHA-1 is in google-services.json. NOT checked: Google provider switched on in the console, a real Google sign-in on a phone, Play signing SHA-1 for a store build.
 - Tests: 3,679 pass (8 new). Login test helper now waits for the scroll before tapping (landscape was flaky with the taller page).
+
+## Language picked before sign-in is kept (2026-12-10)
+
+- Bug (seen on a phone): Hindi picked on Create Account, then Log In, and Home was English: at sign-in the preferences sync took the account's saved language from the server.
+- Now a language picked on a signed-out screen is marked (LocaleController.chooseBeforeSignIn); at sign-in it wins over the server and is written to the server (AppPreferences.atSignIn). The mark is cleared only once the server has it.
+- Other preferences still come from the server. Changing the language in Settings while signed in is unchanged.
+- Not checked on a phone or the emulator yet. Tests: 3,683 pass (4 new).

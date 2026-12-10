@@ -97,22 +97,35 @@ class PreferencesSyncService {
       if (AuthRepository.instance.currentUid != uid) return;
 
       final local = _readLocal();
+      final picked = await LocaleController.instance.hasSignedOutChoice();
+      final plan = AppPreferences.atSignIn(
+        local: local,
+        remote: remote,
+        defaults: _defaults,
+        languagePickedSignedOut: picked,
+      );
 
-      // 2. Server wins for fields it has.
-      await _applyToControllers(remote);
+      // 2. Server wins for fields it has (not for a language just picked on
+      // Create Account / Log In).
+      await _applyToControllers(plan.apply);
 
       // 3. Seed server with customised local values it doesn't have.
-      final seed = local.seedFor(remote: remote, defaults: _defaults);
-      if (!seed.isEmpty) {
+      var seeded = true;
+      if (!plan.seed.isEmpty) {
         try {
-          await SettingsRepository.instance.saveAppPreferences(uid, seed);
+          await SettingsRepository.instance.saveAppPreferences(uid, plan.seed);
         } catch (e) {
+          seeded = false;
           debugPrint('PreferencesSync: seeding failed — $e');
         }
       }
+      // Kept until the server has it, so the next sign-in tries again.
+      if (picked && seeded) {
+        await LocaleController.instance.clearSignedOutChoice();
+      }
 
       _uid = uid;
-      _synced = local.overlay(remote);
+      _synced = local.overlay(plan.apply);
       LocaleController.instance.addListener(_onLocalChange);
       AccessibilityController.instance.addListener(_onLocalChange);
       debugPrint('PreferencesSync: attached ($_synced)');
