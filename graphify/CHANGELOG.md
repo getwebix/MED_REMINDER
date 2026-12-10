@@ -1245,3 +1245,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Owner's app notices new members (`FamilyJoinWatcher`, local notification "Ali joined Mother's profile") and the Profiles card shows "Shared with N people".
 - New keys in en/es/fr/ar/hi. Tests: profile_access, profile_photo_sync, family_join_watcher, 4 new rules tests (506 rules tests pass).
 - Needs: `firebase deploy --only firestore:rules` on staging/production for the photo copy.
+
+## 2026-12-10 - Shared profile: own name, small avatar, Done colour
+
+- On someone else's shared profile, Home's greeting and the Settings account card use the signed-in person's own name (was the owner's); the account card shows their own picture, not the owner's (`accountNameFor`).
+- The small avatars (app bars, Home) use the profile's shared picture copy when this phone has no file (`ProfileController.sharedThumb`, fed by `ProfileAccessController`).
+- Join screen "Done" uses the app colour (was purple).
+- Checked on the emulator with owner + viewer accounts. Full suite 3706 pass.

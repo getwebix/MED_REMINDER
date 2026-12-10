@@ -818,7 +818,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             dateLabel: dateLabel,
             streakDays: _streak,
             selectedMemberImagePath: _selectedMemberImagePath,
-            selectedMemberName: _selectedMemberName,
+            selectedMemberName: accountNameFor(_selectedMemberName),
             selectedMemberId: _selectedMemberId,
             members: _members,
             membersLoading: _membersLoading,

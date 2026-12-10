@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 
 import 'profile_controller.dart';
+import '../../repositories/auth_repository.dart';
 
 /// What the signed-in person may do on one profile. The same checks as the
 /// server rules (firestore.rules: canEditMedications, canLogDoses, canWrite,
@@ -138,6 +139,10 @@ class ProfileAccessController extends ValueNotifier<ProfileAccess> {
         .listen(
           (snap) {
             final data = snap.data();
+            // The small picture copy, for phones without the owner's file.
+            ProfileController.instance.setSharedThumb(
+              data?['avatarThumb'] as String?,
+            );
             value = data == null
                 ? ProfileAccess.readOnly
                 : ProfileAccess.fromProfile(uid!, data);
@@ -181,6 +186,21 @@ class AccessGate extends StatelessWidget {
       builder: (context, access, _) => allow(access) ? child : otherwise,
     );
   }
+}
+
+/// The name to greet and show for the signed-in person. On a profile they
+/// own it is that profile's name (they may have changed it in Account); on
+/// someone else's shared profile it is their own account name, not the
+/// owner's.
+String accountNameFor(String profileName) {
+  if (ProfileAccessController.instance.value.isOwner) return profileName;
+  String? own;
+  try {
+    own = AuthRepository.instance.currentDisplayName?.trim();
+  } catch (_) {
+    // No Firebase (tests).
+  }
+  return own == null || own.isEmpty ? profileName : own;
 }
 
 /// For an action that changes the profile shown: true when allowed. When not,

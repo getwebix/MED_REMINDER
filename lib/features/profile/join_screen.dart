@@ -469,7 +469,10 @@ class _JoinScreenState extends State<JoinScreen> {
           child: TextButton(
             key: const Key('join-finish'),
             onPressed: () => Navigator.of(context).maybePop(),
-            style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(64, 48),
+              foregroundColor: AppColors.primary,
+            ),
             child: Text(l10n.joinDoneButton),
           ),
         ),

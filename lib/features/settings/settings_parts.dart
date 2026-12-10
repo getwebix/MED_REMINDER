@@ -9,6 +9,7 @@ import '../../widgets/app_avatar.dart';
 import '../../widgets/language_flag.dart';
 import 'language_data.dart';
 import 'settings_data.dart';
+import '../../core/profile/profile_access.dart';
 
 String _groupLabel(AppLocalizations l10n, String id) {
   return switch (id) {
@@ -105,18 +106,27 @@ class SettingsProfileCard extends StatelessWidget {
     return SettingsCard(
       onTap: onTap,
       child: ListenableBuilder(
-        listenable: ProfileController.instance,
+        listenable: Listenable.merge([
+          ProfileController.instance,
+          ProfileAccessController.instance,
+        ]),
         builder: (context, child) {
           return Row(
             children: [
-              const AppAvatar(size: 56),
+              // The account's own picture: on someone else's shared profile
+              // the owner's picture would sit next to this person's name.
+              AppAvatar(
+                size: 56,
+                useSelectedProfileImage:
+                    ProfileAccessController.instance.value.isOwner,
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      ProfileController.instance.displayName,
+                      accountNameFor(ProfileController.instance.displayName),
                       key: const Key('settings-name'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

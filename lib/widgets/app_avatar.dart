@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/profile/profile_controller.dart';
+import '../core/members/profile_photo_sync.dart';
 
 /// The one place a profile picture is drawn. [imagePath] (an asset, a file or
 /// an http address) wins; without it the selected profile's picture is used
@@ -52,8 +53,13 @@ class AppAvatar extends StatelessWidget {
     return ListenableBuilder(
       listenable: ProfileController.instance,
       builder: (context, child) {
+        final controller = ProfileController.instance;
         final effectiveImagePath =
-            imagePath ?? ProfileController.instance.profileImagePath;
+            imagePath ??
+            ProfilePhotoSync.pick(
+              controller.profileImagePath,
+              controller.sharedThumb,
+            );
 
         return _buildAvatar(effectiveImagePath);
       },

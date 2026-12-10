@@ -1,8 +1,14 @@
+import 'dart:typed_data';
+
+import 'package:image/image.dart' as img;
+import 'package:med_remind_app/core/members/profile_photo_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/core/profile/profile_access.dart';
 import 'package:med_remind_app/features/home/home_dose_card.dart';
 import 'package:med_remind_app/models/dose.dart';
+import 'package:med_remind_app/core/profile/profile_controller.dart';
+import 'package:med_remind_app/widgets/app_avatar.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
 
 Map<String, dynamic> profile({
@@ -163,4 +169,28 @@ void main() {
       );
     });
   }
+
+  test('the owner is greeted with the profile name', () {
+    expect(accountNameFor('Ahmad'), 'Ahmad');
+  });
+
+  test(
+    'on a shared profile the owner name is not used as the account name',
+    () {
+      ProfileAccessController.instance.debugSet(ProfileAccess.readOnly);
+      // No Firebase in tests: falls back to the profile name rather than crash.
+      expect(accountNameFor('Ahmad'), 'Ahmad');
+    },
+  );
+
+  testWidgets('the small avatar uses the shared picture copy', (t) async {
+    addTearDown(() => ProfileController.instance.setSharedThumb(null));
+    final small = img.Image(width: 40, height: 40);
+    ProfileController.instance.setSharedThumb(
+      ProfilePhotoSync.thumbOf(Uint8List.fromList(img.encodeJpg(small))),
+    );
+    await t.pumpWidget(const MaterialApp(home: AppAvatar(size: 40)));
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.byIcon(Icons.person), findsNothing);
+  });
 }

@@ -33,6 +33,18 @@ class ProfileController extends ChangeNotifier {
   /// A local file path or an https picture address; null when there is none.
   String? get profileImagePath => _profileImagePath;
 
+  /// The small picture copy stored in the selected profile
+  /// (`data:image/jpeg;base64,...`), shown when this phone does not have the
+  /// picture file (a profile someone else shared).
+  String? _sharedThumb;
+  String? get sharedThumb => _sharedThumb;
+
+  void setSharedThumb(String? value) {
+    if (value == _sharedThumb) return;
+    _sharedThumb = value;
+    notifyListeners();
+  }
+
   bool get isInitialized => _isInitialized;
 
   bool get isLoading => _isLoading;
