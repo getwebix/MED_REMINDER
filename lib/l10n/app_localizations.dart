@@ -1460,6 +1460,18 @@ abstract class AppLocalizations {
   /// **'Verification email sent! Please check your inbox.'**
   String get resendSent;
 
+  /// No description provided for @authOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get authOr;
+
+  /// No description provided for @authContinueGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authContinueGoogle;
+
   /// No description provided for @verifyTitle.
   ///
   /// In en, this message translates to:

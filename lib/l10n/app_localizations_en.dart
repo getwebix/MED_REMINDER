@@ -787,6 +787,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendSent => 'Verification email sent! Please check your inbox.';
 
   @override
+  String get authOr => 'or';
+
+  @override
+  String get authContinueGoogle => 'Continue with Google';
+
+  @override
   String get verifyTitle => 'Verify your email';
 
   @override

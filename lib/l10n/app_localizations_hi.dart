@@ -792,6 +792,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resendSent => 'सत्यापन ईमेल भेज दिया गया! अपना इनबॉक्स देखें।';
 
   @override
+  String get authOr => 'या';
+
+  @override
+  String get authContinueGoogle => 'Google के साथ जारी रखें';
+
+  @override
   String get verifyTitle => 'अपना ईमेल सत्यापित करें';
 
   @override

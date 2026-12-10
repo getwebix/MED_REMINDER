@@ -226,6 +226,8 @@
   "resendCancel": "रद्द करें",
   "resendConfirm": "दोबारा भेजें",
   "resendSent": "सत्यापन ईमेल भेज दिया गया! अपना इनबॉक्स देखें।",
+  "authOr": "या",
+  "authContinueGoogle": "Google के साथ जारी रखें",
   "verifyTitle": "अपना ईमेल सत्यापित करें",
   "verifyBody": "हमने {email} पर सत्यापन लिंक भेजा है। ईमेल खोलें, लिंक पर टैप करें, फिर यहाँ वापस आएँ।",
   "@verifyBody": {"placeholders": {"email": {"type": "String"}}},

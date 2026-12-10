@@ -107,8 +107,10 @@ Future<void> fill(
 }
 
 Future<void> tapLogin(WidgetTester t) async {
+  // A field that just got the focus may still be scrolling into view.
+  await t.pump(const Duration(milliseconds: 300));
   await t.ensureVisible(find.text('Log In'));
-  await t.pump();
+  await t.pump(const Duration(milliseconds: 300));
   await t.tap(find.text('Log In'));
   await t.pump();
   await t.pump(const Duration(milliseconds: 50));

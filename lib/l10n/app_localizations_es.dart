@@ -792,6 +792,12 @@ class AppLocalizationsEs extends AppLocalizations {
       '¡Correo de verificación enviado! Revisa tu bandeja de entrada.';
 
   @override
+  String get authOr => 'o';
+
+  @override
+  String get authContinueGoogle => 'Continuar con Google';
+
+  @override
   String get verifyTitle => 'Verifica tu correo';
 
   @override

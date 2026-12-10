@@ -782,6 +782,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resendSent => 'تم إرسال بريد التحقق! تحقق من صندوق الوارد.';
 
   @override
+  String get authOr => 'أو';
+
+  @override
+  String get authContinueGoogle => 'المتابعة باستخدام Google';
+
+  @override
   String get verifyTitle => 'تحقّق من بريدك الإلكتروني';
 
   @override

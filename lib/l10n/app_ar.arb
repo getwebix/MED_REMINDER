@@ -226,6 +226,8 @@
   "resendCancel": "إلغاء",
   "resendConfirm": "إعادة الإرسال",
   "resendSent": "تم إرسال بريد التحقق! تحقق من صندوق الوارد.",
+  "authOr": "أو",
+  "authContinueGoogle": "المتابعة باستخدام Google",
   "verifyTitle": "تحقّق من بريدك الإلكتروني",
   "verifyBody": "أرسلنا رابط التحقق إلى {email}. افتح الرسالة واضغط على الرابط ثم عد إلى هنا.",
   "@verifyBody": {"placeholders": {"email": {"type": "String"}}},

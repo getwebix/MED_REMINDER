@@ -254,6 +254,8 @@
   "resendCancel": "Cancel",
   "resendConfirm": "Resend",
   "resendSent": "Verification email sent! Please check your inbox.",
+  "authOr": "or",
+  "authContinueGoogle": "Continue with Google",
   "verifyTitle": "Verify your email",
   "verifyBody": "We sent a verification link to {email}. Open the email, tap the link, then come back here.",
   "@verifyBody": {"placeholders": {"email": {"type": "String"}}},

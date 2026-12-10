@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../l10n/app_localizations.dart';
+import '../../widgets/social_icons.dart';
 
 /// A small red message under a form field ("Enter your password.").
 class AuthFieldError extends StatelessWidget {
@@ -79,6 +81,97 @@ class AuthMessagePanel extends StatelessWidget {
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "or" between the e-mail form and the Google button.
+class AuthOrDivider extends StatelessWidget {
+  const AuthOrDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(child: Divider(color: AppColors.shareBorder)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            AppLocalizations.of(context).authOr,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        const Expanded(child: Divider(color: AppColors.shareBorder)),
+      ],
+    );
+  }
+}
+
+/// "Continue with Google", the same size as the main button above it.
+class GoogleAuthButton extends StatelessWidget {
+  const GoogleAuthButton({
+    super.key,
+    required this.onPressed,
+    this.loading = false,
+    this.height = 54,
+    this.radius = 13,
+  });
+
+  final VoidCallback? onPressed;
+  final bool loading;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
+      child: OutlinedButton(
+        onPressed: loading ? null : onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.textPrimary,
+          disabledForegroundColor: AppColors.textSecondary,
+          minimumSize: Size(double.infinity, height),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          side: const BorderSide(color: AppColors.shareBorder, width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radius),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (loading)
+              const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.4),
+              )
+            else
+              Opacity(
+                opacity: onPressed == null ? 0.5 : 1,
+                child: const GoogleLogo(size: 22),
+              ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                l10n.authContinueGoogle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ],
         ),
       ),

@@ -8,7 +8,9 @@ import '../../widgets/custom_button.dart';
 import '../../widgets/brand_logo.dart';
 import '../../widgets/custom_text_field.dart';
 import '../onboarding/post_auth_router.dart';
+import '../../core/setup_flow.dart';
 import 'auth_widgets.dart';
+import 'google_auth.dart';
 import 'login_failure.dart';
 import 'reset_password_screen.dart';
 import 'resend_verification_dialog.dart';
@@ -44,8 +46,8 @@ Future<void> _resendWithFirebase(String email, String password) =>
 
 /// "Log In": e-mail + password against Firebase Auth.
 ///
-/// Google and Apple sign-in are not offered yet, so there are no buttons for
-/// them (a button that does nothing is worse than none).
+/// Google sign-in is offered under the form (Android first; Apple is not
+/// offered yet).
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
@@ -53,7 +55,16 @@ class LoginScreen extends StatefulWidget {
     this.resendVerification = _resendWithFirebase,
     this.resolveHome = resolvePostAuthHome,
     this.signUpBuilder = _defaultSignUp,
+    this.googleSignIn = googleWithFirebase,
+    this.onAccountCreated = SetupFlow.markPending,
   });
+
+  /// "Continue with Google". A first Google sign-in from here has not ticked
+  /// the Terms box, so the consent screen comes first.
+  final GoogleAuthAction googleSignIn;
+
+  /// Runs when Google made a new account (marks the first-time setup).
+  final Future<void> Function(String uid) onAccountCreated;
 
   final SignInAction signIn;
   final ResendVerificationAction resendVerification;
@@ -76,6 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _emailError = false;
   bool _passwordError = false;
   bool _isLoading = false;
+  bool _googleLoading = false;
 
   /// The verification e-mail is being sent again.
   bool _resending = false;
@@ -143,6 +155,31 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _resending = false);
+    }
+  }
+
+  Future<void> _continueWithGoogle() async {
+    if (_isLoading || _googleLoading) return;
+    FocusScope.of(context).unfocus();
+    final navigator = Navigator.of(context);
+    setState(() {
+      _googleLoading = true;
+      _error = null;
+    });
+    try {
+      final result = await widget.googleSignIn(acceptedTerms: false);
+      if (result.isNew) await widget.onAccountCreated(result.uid);
+      final home = await widget.resolveHome(result.uid);
+      if (!mounted) return;
+      // Nothing from before signing in stays underneath.
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => home),
+        (route) => false,
+      );
+    } catch (e) {
+      if (mounted && !isGoogleCancel(e)) setState(() => _error = e);
+    } finally {
+      if (mounted) setState(() => _googleLoading = false);
     }
   }
 
@@ -311,7 +348,21 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 16),
                   CustomButton(
                     label: _isLoading ? l10n.loginLoggingIn : l10n.loginButton,
-                    onPressed: _isLoading || _resending ? null : _login,
+                    onPressed: _isLoading || _resending || _googleLoading
+                        ? null
+                        : _login,
+                  ),
+                  const SizedBox(height: 20),
+                  const AuthOrDivider(),
+                  const SizedBox(height: 20),
+                  GoogleAuthButton(
+                    key: const Key('login-google'),
+                    loading: _googleLoading,
+                    height: 56,
+                    radius: 28,
+                    onPressed: _isLoading || _resending
+                        ? null
+                        : _continueWithGoogle,
                   ),
                   const SizedBox(height: 28),
                   Center(

@@ -226,6 +226,8 @@
   "resendCancel": "Cancelar",
   "resendConfirm": "Reenviar",
   "resendSent": "¡Correo de verificación enviado! Revisa tu bandeja de entrada.",
+  "authOr": "o",
+  "authContinueGoogle": "Continuar con Google",
   "verifyTitle": "Verifica tu correo",
   "verifyBody": "Enviamos un enlace de verificación a {email}. Abre el correo, toca el enlace y vuelve aquí.",
   "@verifyBody": {"placeholders": {"email": {"type": "String"}}},

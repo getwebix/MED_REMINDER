@@ -14,7 +14,9 @@ import '../../widgets/brand_logo.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/legal_doc_sheet.dart';
 import '../settings/language_sheet.dart';
+import '../onboarding/post_auth_router.dart';
 import 'auth_widgets.dart';
+import 'google_auth.dart';
 import 'login_screen.dart';
 import 'signup_failure.dart';
 import 'verify_email_screen.dart';
@@ -60,8 +62,8 @@ void _openLegalDoc(BuildContext context, String id) =>
 
 /// "Create Account": name, e-mail, password and agreement to the terms.
 ///
-/// Google and Apple sign-up are not offered yet, so there are no buttons for
-/// them. After the account is created the person is sent to the "verify your
+/// Google sign-up is offered under the form (Android first; Apple is not
+/// offered yet). After the account is created the person is sent to the "verify your
 /// e-mail" screen, which leaves for Log In once the address is verified.
 class SignupScreen extends StatefulWidget {
   const SignupScreen({
@@ -70,6 +72,8 @@ class SignupScreen extends StatefulWidget {
     this.onAccountCreated = SetupFlow.markPending,
     this.loginBuilder = _defaultLogin,
     this.verifyBuilder = _defaultVerify,
+    this.googleSignIn = googleWithFirebase,
+    this.resolveHome = resolvePostAuthHome,
     this.openLegalDoc = _openLegalDoc,
   });
 
@@ -82,6 +86,12 @@ class SignupScreen extends StatefulWidget {
   /// The screen shown after the account is made (it gets the address, the
   /// password and whether the first e-mail was sent).
   final VerifyBuilder verifyBuilder;
+
+  /// "Continue with Google" (needs the Terms / Privacy box ticked).
+  final GoogleAuthAction googleSignIn;
+
+  /// Where a Google sign-in goes (setup, consent or Home).
+  final Future<Widget> Function(String uid) resolveHome;
   final LegalDocOpener openLegalDoc;
 
   static Widget _defaultVerify(
@@ -112,6 +122,7 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _emailError = false;
   bool _passwordError = false;
   bool _isLoading = false;
+  bool _googleLoading = false;
   bool _precacheDone = false;
 
   /// Why the last attempt failed; shown under the form until the person edits.
@@ -189,6 +200,31 @@ class _SignupScreenState extends State<SignupScreen> {
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _continueWithGoogle() async {
+    if (_isLoading || _googleLoading) return;
+    FocusScope.of(context).unfocus();
+    final navigator = Navigator.of(context);
+    setState(() {
+      _googleLoading = true;
+      _error = null;
+    });
+    try {
+      final result = await widget.googleSignIn(acceptedTerms: true);
+      if (result.isNew) await widget.onAccountCreated(result.uid);
+      final home = await widget.resolveHome(result.uid);
+      if (!mounted) return;
+      // Nothing from before signing in stays underneath.
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => home),
+        (route) => false,
+      );
+    } catch (e) {
+      if (mounted && !isGoogleCancel(e)) setState(() => _error = e);
+    } finally {
+      if (mounted) setState(() => _googleLoading = false);
     }
   }
 
@@ -428,8 +464,18 @@ class _SignupScreenState extends State<SignupScreen> {
                   ],
                   CustomButton.classic(
                     label: _isLoading ? l10n.signupCreating : l10n.signupButton,
-                    onPressed: (_agreeToTerms && !_isLoading)
+                    onPressed: (_agreeToTerms && !_isLoading && !_googleLoading)
                         ? _createAccount
+                        : null,
+                  ),
+                  const SizedBox(height: 18),
+                  const AuthOrDivider(),
+                  const SizedBox(height: 18),
+                  GoogleAuthButton(
+                    key: const Key('signup-google'),
+                    loading: _googleLoading,
+                    onPressed: (_agreeToTerms && !_isLoading)
+                        ? _continueWithGoogle
                         : null,
                   ),
                   const SizedBox(height: 16),

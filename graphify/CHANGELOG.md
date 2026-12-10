@@ -1221,3 +1221,12 @@ Community was already translated, tested at logic level and covered by server ru
   For a new account the chosen language is copied to the server at the first sign-in (preferences sync seeds a non-default local value).
 - Emulator: chip, sheet, Arabic on Create Account and Log In, still Arabic after an app restart. Not checked: the server copy after the first sign-in on a device.
 - Tests: 3,671 pass (6 new).
+
+## Continue with Google on Create Account and Log In (2026-12-10)
+
+- 'Continue with Google' button (same size as the main button, with an 'or' line) on Create Account and on Log In. Apple is not offered (Android first).
+- Create Account: the button waits for the Terms / Privacy box, like Create Account; the acceptance is saved with the new account.
+  Log In: a first Google sign-in saves no acceptance, so the consent screen comes first. A new Google account gets the first-time setup; an existing one goes Home.
+- AuthRepository.signInWithGoogle: a closed chooser is its own code (no message shown), steps after Firebase run in completeSignIn (signed out of Google and Firebase on failure), Google chooser errors become plain messages.
+- Firebase (medapp-staging): this computer's debug SHA-1 is in google-services.json. NOT checked: Google provider switched on in the console, a real Google sign-in on a phone, Play signing SHA-1 for a store build.
+- Tests: 3,679 pass (8 new). Login test helper now waits for the scroll before tapping (landscape was flaky with the taller page).

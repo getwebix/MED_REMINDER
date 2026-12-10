@@ -6,6 +6,7 @@ import '../core/services/session_guard.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../core/account_setup.dart';
@@ -144,11 +145,22 @@ class AuthRepository {
     }
   }
 
-  Future<GoogleSignInResult> signInWithGoogle() async {
+  /// Google sign-in. A Google address is already verified, so the person is
+  /// in at once. A first sign-in creates the user document and the "self"
+  /// profile; [acceptedTerms] says whether the Terms / Privacy box was ticked
+  /// (from Log In it was not, and the consent screen asks first). When a step
+  /// after Firebase fails the person is signed out again.
+  Future<GoogleSignInResult> signInWithGoogle({
+    bool acceptedTerms = false,
+  }) async {
     try {
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
       if (googleUser == null) {
-        throw AppException.unknown('Google sign-in was cancelled');
+        throw const AppException(
+          type: AppExceptionType.validation,
+          message: 'Google sign-in was cancelled.',
+          code: googleCancelledCode,
+        );
       }
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
@@ -160,40 +172,63 @@ class AuthRepository {
         credential,
       );
       final user = userCred.user!;
-      if (user.email == null) {
-        throw AppException.unknown('Google account has no email');
-      }
-      final userDocRef = _db.collection('users').doc(user.uid);
-      final userDoc = await userDocRef.get();
-      bool isNewUser = !userDoc.exists;
-      if (isNewUser) {
-        await _createUserDocument(
-          uid: user.uid,
-          email: user.email!,
-          displayName: user.displayName ?? '',
-          photoURL: user.photoURL ?? '',
-          authProvider: 'google.com',
-        );
-        final profileId = await _createSelfProfile(
-          uid: user.uid,
-          displayName: user.displayName ?? 'Me',
-          email: user.email!,
-        );
-        await _initProfileController(uid: user.uid, profileId: profileId);
-      } else {
-        final profileId = await _loadSelectedProfileId(uid: user.uid);
-        await _initProfileController(uid: user.uid, profileId: profileId);
-      }
+      final isNewUser = await completeSignIn(
+        signOut: _signOutGoogle,
+        steps: () async {
+          final email = user.email;
+          if (email == null) {
+            throw AppException.unknown('Google account has no email');
+          }
+          final userDoc = await _db.collection('users').doc(user.uid).get();
+          if (userDoc.exists) {
+            final profileId = await _loadSelectedProfileId(uid: user.uid);
+            await _initProfileController(uid: user.uid, profileId: profileId);
+            return false;
+          }
+          await _createUserDocument(
+            uid: user.uid,
+            email: email,
+            displayName: user.displayName ?? '',
+            photoURL: user.photoURL ?? '',
+            authProvider: 'google.com',
+            acceptedTerms: acceptedTerms,
+          );
+          final profileId = await _createSelfProfile(
+            uid: user.uid,
+            displayName: user.displayName ?? '',
+            email: email,
+          );
+          await _initProfileController(uid: user.uid, profileId: profileId);
+          return true;
+        },
+      );
       return GoogleSignInResult(user: user, isNewUser: isNewUser);
     } on FirebaseAuthException catch (e) {
       throw _mapAuthException(e);
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
+    } on PlatformException catch (e) {
+      // The Google chooser itself failed (no network, Play services, setup).
+      throw AppException(
+        type: e.code == 'network_error'
+            ? AppExceptionType.network
+            : AppExceptionType.unknown,
+        message: 'Google sign-in failed (${e.code}).',
+        code: e.code,
+        originalError: e,
+      );
     } on AppException {
       rethrow;
     } catch (e) {
       throw AppException.unknown('Google sign-in failed: $e');
     }
+  }
+
+  Future<void> _signOutGoogle() async {
+    try {
+      await _googleSignIn.signOut();
+    } catch (_) {}
+    await _signOutExpected();
   }
 
   /// Signs out on purpose: tells [SessionGuard] this is not a lost session.
