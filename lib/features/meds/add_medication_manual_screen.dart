@@ -12,6 +12,8 @@ import '../../models/schedule.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/firebase_inventory_repository.dart';
 import '../../repositories/medication_repository.dart';
+import '../../core/pill_color.dart';
+import 'add_medication_details_parts.dart';
 import 'add_medication_search_screen.dart';
 import 'medication_form.dart';
 import 'medicine_safety_check.dart';
@@ -28,7 +30,8 @@ import 'schedule_picker_screen.dart';
 /// if the name is changed by hand it is saved as a manual entry.
 ///
 /// On save the medicine is created (and its first stock count, if one was
-/// given) and the screen closes with the new medicine's id.
+/// given) and the screen closes with the new medicine's id (empty when the
+/// save was queued before the id came back).
 class AddMedicationManualScreen extends StatefulWidget {
   final String profileId;
 
@@ -86,6 +89,15 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
   final _fields = MedicationFormControllers();
   final _stock = TextEditingController();
 
+  /// The strength is typed as an amount and a unit ("500" + "mg").
+  final _strengthAmount = TextEditingController();
+  String? _strengthUnit;
+
+  PillColor? _color;
+
+  /// Other names of the catalog medicine that was picked (brand names).
+  List<String> _synonyms = const [];
+
   Schedule? _schedule;
   bool _saving = false;
 
@@ -114,29 +126,42 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
   void dispose() {
     _fields.dispose();
     _stock.dispose();
+    _strengthAmount.dispose();
     super.dispose();
   }
 
   void _fillFromDrug(Drug drug) {
     _fields.name.text = drug.name;
-    _fields.strength.text = drug.strength ?? '';
+    _setStrength(drug.strength);
     _fields.form.text = drug.doseForm ?? '';
     _source = MedicationSource.search;
     _rxcui = drug.rxcui;
     _pickedName = drug.name;
+    _synonyms = drug.synonyms;
   }
 
   void _fillFromScan(MedicationScanResult scan) {
     // "Enter manually" on the scanner: nothing was read, keep what is typed.
     if (scan.drugName.isEmpty) return;
     _fields.name.text = scan.drugName;
-    _fields.strength.text = scan.strength;
+    _setStrength(scan.strength);
     _fields.form.text = scan.doseForm;
     _fields.instructions.text = scan.directions;
     _source = MedicationSource.scan;
     _rxcui = scan.matchedDrug?.rxcui;
     _pickedName = scan.drugName;
+    _synonyms = scan.matchedDrug?.synonyms ?? const [];
   }
+
+  void _setStrength(String? strength) {
+    final (amount, unit) = splitStrength(strength);
+    _strengthAmount.text = amount;
+    _strengthUnit = unit;
+  }
+
+  /// Still the catalog medicine that was picked (the name was not changed).
+  bool get _inCatalog =>
+      _rxcui != null && _fields.name.text.trim() == _pickedName;
 
   Future<void> _pickSchedule() async {
     final result = await Navigator.push<Schedule>(
@@ -176,10 +201,6 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
       _showError(l10n.medFormNameRequired);
       return;
     }
-    if (_schedule == null) {
-      _showError(l10n.medFormScheduleRequired);
-      return;
-    }
     if (_fields.doseAmountInvalid) {
       _showError(l10n.medFormAmountInvalid);
       return;
@@ -193,6 +214,12 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
       return;
     }
 
+    // "Continue to Schedule": the schedule is the next step.
+    if (_schedule == null) {
+      await _pickSchedule();
+      if (!mounted || _schedule == null) return;
+    }
+
     // A medicine picked from the catalog was checked when it was picked; one
     // that was scanned or typed (or whose name was changed) is checked now.
     if (name != widget.preselectedDrug?.name) {
@@ -202,7 +229,7 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
         profileId: widget.profileId,
         drugName: name,
         read: widget.activeMedicineNames,
-      allergens: widget.allergenNames,
+        allergens: widget.allergenNames,
       );
       if (!mounted) return;
       if (!ok) {
@@ -227,13 +254,14 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
         id: '',
         profileId: widget.profileId,
         name: name,
-        strength: MedicationFormControllers.textOrNull(_fields.strength),
+        strength: joinStrength(_strengthAmount.text, _strengthUnit),
         form: MedicationFormControllers.textOrNull(_fields.form),
         doseAmount: _fields.doseAmountValue,
         doseUnit: MedicationFormControllers.textOrNull(_fields.doseUnit),
         instructions: MedicationFormControllers.textOrNull(
           _fields.instructions,
         ),
+        color: _color?.name,
         rxcui: fromCatalog ? _rxcui : null,
         status: MedicationStatus.active,
         lowStockDays: 7,
@@ -281,7 +309,9 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
             : l10n.medFormSaved;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(text)));
-        Navigator.of(context).pop(medId);
+        // Empty when the save was queued (offline / slow) before the new
+        // id came back: it is still saved, and the screen still closes.
+        Navigator.of(context).pop(medId ?? '');
       }
     } catch (e) {
       if (mounted) _showError(AppErrorText.of(l10n, e));
@@ -315,89 +345,319 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
   // BUILD
   // ============================================================
 
+  static const _sectionGap = SizedBox(height: 14);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final hasSchedule = _schedule != null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l10n.addMedTitle),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-        actions: [
-          if (_saving)
-            const Padding(
-              padding: EdgeInsets.all(14),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            )
-          else
-            TextButton(
-              key: const Key('med-form-save'),
-              onPressed: _saveMedication,
-              child: Text(
-                l10n.medFormSave,
-                style: const TextStyle(
-                  color: AppColors.formAccent,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+      backgroundColor: AddMedColors.background,
+      body: Column(
+        children: [
+          AddMedHeader(
+            title: l10n.addMedTitle,
+            step: hasSchedule ? l10n.addMedStepReview : l10n.addMedStepDetails,
+            progress: hasSchedule ? 1 : 2 / 3,
+            inCatalog: _inCatalog,
+          ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.addMedDetailsSection.toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.5,
+                          color: AddMedColors.navy,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _nameField(l10n),
+                      _sectionGap,
+                      _strengthField(l10n),
+                      _sectionGap,
+                      _formField(l10n),
+                      _sectionGap,
+                      _colorField(l10n),
+                      _sectionGap,
+                      _doseField(l10n),
+                      _sectionGap,
+                      _stockSection(l10n),
+                      _sectionGap,
+                      AddMedLabel(
+                        l10n.medFormInstructions,
+                        note: l10n.addMedOptional,
+                      ),
+                      AddMedInput(
+                        controller: _fields.instructions,
+                        hint: l10n.addMedInstructionsHint,
+                        maxLines: 3,
+                        bold: false,
+                      ),
+                      if (hasSchedule) ...[
+                        _sectionGap,
+                        MedicationScheduleSection(
+                          schedule: _schedule,
+                          onTap: _pickSchedule,
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      const AddMedSafetyNotice(),
+                      const SizedBox(height: 20),
+                      _saveButton(l10n, hasSchedule),
+                    ],
+                  ),
                 ),
               ),
-            ),
-        ],
-      ),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MedicationSourceBadge(source: _source),
-                const SizedBox(height: 16),
-                MedicationDrugSection(
-                  controllers: _fields,
-                  onSearch: _searchDrug,
-                  onScan: _scanLabel,
-                ),
-                const SizedBox(height: 20),
-                MedicationDoseSection(controllers: _fields),
-                const SizedBox(height: 20),
-                _stockSection(l10n),
-                const SizedBox(height: 20),
-                MedicationInstructionsSection(controllers: _fields),
-                const SizedBox(height: 20),
-                MedicationScheduleSection(
-                  schedule: _schedule,
-                  onTap: _pickSchedule,
-                ),
-                const SizedBox(height: 32),
-              ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _nameField(AppLocalizations l10n) {
+    final names = _synonyms
+        .where((n) => n.trim().isNotEmpty && n != _pickedName)
+        .take(3)
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AddMedLabel(l10n.addMedNameLabel, required: true),
+        AddMedInput(
+          fieldKey: const Key('med-form-name'),
+          controller: _fields.name,
+          hint: l10n.schedExample('Metformin'),
+          onChanged: (_) => setState(() {}),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AddMedFieldIcon(
+                key: const Key('med-form-scan'),
+                icon: Icons.document_scanner_outlined,
+                tooltip: l10n.addMedScanLabel,
+                onPressed: _scanLabel,
+              ),
+              AddMedFieldIcon(
+                key: const Key('med-form-search'),
+                icon: Icons.search,
+                tooltip: l10n.medFormSearchTooltip,
+                onPressed: _searchDrug,
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
         ),
+        if (_inCatalog) ...[
+          const SizedBox(height: 6),
+          Row(
+            key: const Key('add-med-catalog-match'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(Icons.check, size: 13, color: AddMedColors.green),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  names.isEmpty
+                      ? l10n.addMedCatalogMatch
+                      : '${l10n.addMedCatalogMatch} · '
+                            '${l10n.addMedAlsoKnownAs(names.join(', '))}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AddMedColors.green,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _strengthField(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AddMedLabel(l10n.medFormStrength),
+        Row(
+          children: [
+            Expanded(
+              child: AddMedInput(
+                fieldKey: const Key('add-med-strength'),
+                controller: _strengthAmount,
+                hint: l10n.schedExample('500'),
+                keyboardType: TextInputType.text,
+              ),
+            ),
+            const SizedBox(width: 10),
+            StrengthUnitButton(
+              unit: _strengthUnit,
+              onSelected: (u) => setState(() => _strengthUnit = u),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        StrengthUnitChips(
+          unit: _strengthUnit,
+          onChanged: (u) => setState(() => _strengthUnit = u),
+        ),
+      ],
+    );
+  }
+
+  Widget _formField(AppLocalizations l10n) {
+    final tile = formTileOf(_fields.form.text);
+    final other = _fields.form.text.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AddMedLabel(l10n.addMedFormTitle),
+        MedicationFormGrid(
+          selected: tile,
+          onChanged: (type) =>
+              setState(() => _fields.form.text = formValueOf(type)),
+        ),
+        // A form from the catalog or a label that is none of the tiles
+        // ("Inhaler") is kept as it is, and shown.
+        if (tile == null && other.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            '${l10n.medFormForm}: $other',
+            key: const Key('add-med-form-other'),
+            style: const TextStyle(fontSize: 12, color: AddMedColors.teal),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _colorField(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AddMedLabel(l10n.addMedColorTitle, note: _color?.label(l10n)),
+        PillColorRow(
+          selected: _color,
+          onChanged: (c) => setState(() => _color = c),
+        ),
+      ],
+    );
+  }
+
+  Widget _doseField(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AddMedLabel(l10n.medFormDose, note: l10n.addMedOptional),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 2,
+              child: AddMedInput(
+                fieldKey: const Key('med-form-amount'),
+                controller: _fields.doseAmount,
+                hint: l10n.schedExample('1'),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 3,
+              child: AddMedInput(
+                fieldKey: const Key('med-form-unit'),
+                controller: _fields.doseUnit,
+                hint: l10n.schedExample(l10n.medFormExampleUnit),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _saveButton(AppLocalizations l10n, bool hasSchedule) {
+    return SizedBox(
+      height: 56,
+      child: ElevatedButton(
+        key: const Key('med-form-save'),
+        onPressed: _saving ? null : _saveMedication,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AddMedColors.navy,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: AddMedColors.navy.withValues(alpha: 0.6),
+          elevation: 6,
+          shadowColor: const Color(0x40053F5C),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: _saving
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.4,
+                  color: Colors.white,
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      hasSchedule
+                          ? l10n.addMedSaveMedicine
+                          : l10n.addMedContinueSchedule,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Icons.arrow_back
+                        : Icons.arrow_forward,
+                    size: 20,
+                  ),
+                ],
+              ),
       ),
     );
   }
 
   Widget _stockSection(AppLocalizations l10n) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MedicationFormHeading(l10n.addMedStockTitle),
-        const SizedBox(height: 8),
-        MedicationTextField(
+        AddMedLabel(l10n.addMedStockTitle, note: l10n.addMedOptional),
+        AddMedInput(
           fieldKey: const Key('add-med-stock'),
           controller: _stock,
-          label: l10n.addMedStockLabel,
-          hint: l10n.addMedStockHint,
+          hint: l10n.addMedStockLabel,
           keyboardType: TextInputType.number,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
@@ -410,7 +670,7 @@ class _AddMedicationManualScreenState extends State<AddMedicationManualScreen> {
           style: const TextStyle(
             fontSize: 12,
             height: 1.35,
-            color: AppColors.textSecondary,
+            color: AddMedColors.teal,
           ),
         ),
       ],

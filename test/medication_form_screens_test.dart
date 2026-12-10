@@ -77,6 +77,14 @@ Finder field(String key) => find.byKey(Key(key));
 String textIn(WidgetTester t, Finder f) =>
     t.widget<TextField>(f).controller!.text;
 
+
+Future<void> tapSave(WidgetTester t) async {
+  final save = find.byKey(const Key('med-form-save'));
+  await t.ensureVisible(save);
+  await t.pump();
+  await t.tap(save);
+}
+
 void main() {
   group('Add medication details', () {
     Future<List<Medication>> openAdd(
@@ -119,8 +127,9 @@ void main() {
         drug: drug('861007', 'Metformin 500 MG', strength: '500 MG'),
         schedule: daily,
       );
-      expect(find.text('From the medicine catalog'), findsOneWidget);
-      await t.tap(field('med-form-save'));
+      expect(field('add-med-catalog-badge'), findsOneWidget);
+      expect(field('add-med-catalog-match'), findsOneWidget);
+      await tapSave(t);
       await t.pumpAndSettle();
       expect(created.single.rxcui, '861007');
       expect(created.single.source, MedicationSource.search);
@@ -135,7 +144,7 @@ void main() {
         schedule: daily,
       );
       await t.enterText(field('med-form-name'), 'Some other medicine');
-      await t.tap(field('med-form-save'));
+      await tapSave(t);
       await t.pumpAndSettle();
       expect(
         created.single.rxcui,
@@ -149,7 +158,7 @@ void main() {
       final created = await openAdd(t, schedule: daily);
       await t.enterText(field('med-form-name'), 'Aspirin');
       await t.enterText(field('med-form-amount'), '1,5');
-      await t.tap(field('med-form-save'));
+      await tapSave(t);
       await t.pumpAndSettle();
       expect(created.single.doseAmount, 1.5);
     });
@@ -158,7 +167,7 @@ void main() {
       final created2 = await openAdd(t, schedule: daily);
       await t.enterText(field('med-form-name'), 'Aspirin');
       await t.enterText(field('med-form-amount'), '1.2.3');
-      await t.tap(field('med-form-save'));
+      await tapSave(t);
       await t.pump();
       expect(created2, isEmpty);
       expect(
@@ -200,7 +209,7 @@ void main() {
         ),
       );
       await t.enterText(field('med-form-name'), 'Aspirin');
-      await t.tap(field('med-form-save'));
+      await tapSave(t);
       await t.pumpAndSettle();
       expect(find.textContaining('secret'), findsNothing);
       expect(find.byType(SnackBar), findsOneWidget);
@@ -263,7 +272,7 @@ void main() {
       await t.enterText(find.byType(TextField).at(2), '');
       await t.enterText(field('med-form-amount'), '');
       await t.enterText(find.byType(TextField).at(5), '');
-      await t.tap(field('med-form-save'));
+      await tapSave(t);
       await t.pumpAndSettle();
       final m = updated.single;
       expect(m.strength, isNull);
@@ -278,7 +287,7 @@ void main() {
     testWidgets('a decimal dose is kept', (t) async {
       final updated = await openEdit(t, medication: med(amount: 0.5));
       expect(textIn(t, field('med-form-amount')), '0.5');
-      await t.tap(field('med-form-save'));
+      await tapSave(t);
       await t.pumpAndSettle();
       expect(updated.single.doseAmount, 0.5);
     });
@@ -286,7 +295,7 @@ void main() {
     testWidgets('an empty name is refused', (t) async {
       final updated = await openEdit(t, medication: med());
       await t.enterText(field('med-form-name'), '  ');
-      await t.tap(field('med-form-save'));
+      await tapSave(t);
       await t.pump();
       expect(updated, isEmpty);
       expect(find.text('Enter the medicine name.'), findsOneWidget);
@@ -298,7 +307,7 @@ void main() {
         medication: med(),
         updateError: StateError('secret detail'),
       );
-      await t.tap(field('med-form-save'));
+      await tapSave(t);
       await t.pumpAndSettle();
       expect(find.textContaining('secret'), findsNothing);
       expect(find.byType(SnackBar), findsOneWidget);
@@ -464,9 +473,10 @@ void main() {
           await t.pump();
           final l10n = await AppLocalizations.delegate.load(Locale(code));
           expect(find.text(l10n.addMedTitle), findsOneWidget);
-          expect(find.text(l10n.medFormDrugName), findsOneWidget);
-          expect(find.text(l10n.medFormDirections), findsOneWidget);
-          expect(find.text(l10n.medFormSave), findsOneWidget);
+          expect(find.textContaining(l10n.addMedNameLabel), findsOneWidget);
+          expect(find.text(l10n.medFormInstructions), findsOneWidget);
+          expect(find.text(l10n.addMedSaveMedicine), findsOneWidget);
+          expect(find.text(l10n.addMedStepReview), findsOneWidget);
           expect(find.text(l10n.schedTypeDaily), findsOneWidget);
           if (code != 'en') {
             expect(find.text('Drug Name *'), findsNothing);
@@ -474,7 +484,7 @@ void main() {
           }
           expect(t.takeException(), isNull);
 
-          await t.tap(field('med-form-save'));
+          await tapSave(t);
           await t.pump();
           expect(find.text(l10n.medFormNameRequired), findsOneWidget);
         });

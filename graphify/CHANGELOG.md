@@ -1252,3 +1252,12 @@ Community was already translated, tested at logic level and covered by server ru
 - The small avatars (app bars, Home) use the profile's shared picture copy when this phone has no file (`ProfileController.sharedThumb`, fed by `ProfileAccessController`).
 - Join screen "Done" uses the app colour (was purple).
 - Checked on the emulator with owner + viewer accounts. Full suite 3706 pass.
+
+## 2026-12-10 - Add Medication details: new design
+
+- New look for the details step (navy header with step bar, "Medication details"): name with scan/search icons, strength as amount + unit (menu and chips), form tiles with photos, pill colour, dose, stock, instructions, a safety-check note and one "Continue to Schedule" button (opens the schedule, then saves; "Save medicine" once a schedule is set).
+- Catalog badge and "Matches the medicine catalog / Also known as ..." only when the medicine really came from the catalog and its name was not changed. No "Save as Draft" (there is no draft system).
+- New optional `color` on medications (white/yellow/pink/blue/orange/red/green), kept on edit, checked by the rules (`validPillColor`), shown as a dot on the Meds list card.
+- After saving, the Add screen closes too (also when the save was only queued), back to where the person started.
+- Keys in en/es/fr/ar/hi; tests: add_medication_details_test, updated manual/form/add screen tests, rules test for the colour. Full suite 3719 pass.
+- Needs: deploy firestore rules (colour) to staging, then production.

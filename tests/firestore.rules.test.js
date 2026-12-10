@@ -166,6 +166,15 @@ describe("Firestore Security Rules — M0", () => {
     );
   });
 
+  test("A pill colour from the list is accepted, others are not", async () => {
+    const db = testEnv.authenticatedContext("caregiver123").firestore();
+    const ref = doc(db, "profiles", "profile1", "medications", "med1");
+    await assertSucceeds(updateDoc(ref, { color: "yellow", updatedAt: new Date() }));
+    await assertSucceeds(updateDoc(ref, { color: null, updatedAt: new Date() }));
+    await assertFails(updateDoc(ref, { color: "purple", updatedAt: new Date() }));
+    await assertFails(updateDoc(ref, { color: 7, updatedAt: new Date() }));
+  });
+
   test("Viewer cannot update medication", async () => {
     const db = testEnv.authenticatedContext("viewer123").firestore();
 

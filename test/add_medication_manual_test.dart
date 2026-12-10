@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/features/meds/add_medication_manual_screen.dart';
+import 'package:med_remind_app/features/meds/schedule_picker_screen.dart';
 import 'package:med_remind_app/l10n/app_localizations.dart';
 import 'package:med_remind_app/models/medication.dart';
 import 'package:med_remind_app/models/schedule.dart';
@@ -59,6 +62,13 @@ Future<void> open(
   await t.pumpAndSettle();
 }
 
+Future<void> tapSave(WidgetTester t) async {
+  final save = find.byKey(const Key('med-form-save'));
+  await t.ensureVisible(save);
+  await t.pump();
+  await t.tap(save);
+}
+
 void main() {
   testWidgets('empty name is refused and nothing is created', (t) async {
     var created = 0;
@@ -70,14 +80,14 @@ void main() {
         return 'x';
       },
     );
-    await t.tap(find.text('Save'));
+    await tapSave(t);
     await t.pump();
     expect(find.text('Enter the medicine name.'), findsOneWidget);
     expect(created, 0);
     expect(closed, isFalse);
   });
 
-  testWidgets('no schedule is refused', (t) async {
+  testWidgets('no schedule: Continue opens the schedule step first', (t) async {
     var created = 0;
     await open(
       t,
@@ -87,16 +97,17 @@ void main() {
       },
     );
     await t.enterText(find.byType(TextField).first, 'Metformin');
-    await t.tap(find.text('Save'));
-    await t.pump();
-    expect(find.text('Set a schedule before saving.'), findsOneWidget);
+    await tapSave(t);
+    await t.pumpAndSettle();
+    // "Continue to Schedule": the schedule picker is the next step.
+    expect(find.byType(SchedulePickerScreen), findsOneWidget);
     expect(created, 0);
   });
 
   testWidgets('a name with whitespace only counts as empty', (t) async {
     await open(t, initial: schedule);
     await t.enterText(find.byType(TextField).first, '   ');
-    await t.tap(find.text('Save'));
+    await tapSave(t);
     await t.pump();
     expect(find.text('Enter the medicine name.'), findsOneWidget);
   });
@@ -112,7 +123,7 @@ void main() {
       },
     );
     await t.enterText(find.byType(TextField).first, '  Metformin ');
-    await t.tap(find.text('Save'));
+    await tapSave(t);
     await t.pumpAndSettle();
     expect(saved, isNotNull);
     expect(saved!.name, 'Metformin', reason: 'trimmed');
@@ -139,13 +150,17 @@ void main() {
       },
     );
     await t.enterText(find.byType(TextField).first, 'Aspirin');
-    await t.tap(find.text('Save'));
+    await tapSave(t);
     await t.pumpAndSettle();
     expect(closed, isFalse);
-    expect(find.text('Save'), findsOneWidget, reason: 'spinner is gone');
+    expect(
+      find.text('Save medicine'),
+      findsOneWidget,
+      reason: 'spinner is gone',
+    );
     expect(find.byType(SnackBar), findsOneWidget);
 
-    await t.tap(find.text('Save'));
+    await tapSave(t);
     await t.pumpAndSettle();
     expect(calls, 2);
     expect(popped, 'med1');
@@ -163,9 +178,9 @@ void main() {
       },
     );
     await t.enterText(find.byType(TextField).first, 'Aspirin');
-    await t.tap(find.text('Save'));
+    await tapSave(t);
     await t.pump(const Duration(milliseconds: 50));
-    expect(find.text('Save'), findsNothing);
+    expect(find.text('Save medicine'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await t.pumpAndSettle();
     expect(popped, 'm');
@@ -182,8 +197,8 @@ void main() {
       },
     );
     await t.enterText(find.byType(TextField).first, 'Aspirin');
-    await t.enterText(find.byType(TextField).at(3), '1.5');
-    await t.tap(find.text('Save'));
+    await t.enterText(find.byKey(const Key('med-form-amount')), '1.5');
+    await tapSave(t);
     await t.pumpAndSettle();
     expect(saved!.doseAmount, 1.5);
   });
@@ -194,7 +209,7 @@ void main() {
       if (stock != null) {
         await t.enterText(find.byKey(const Key('add-med-stock')), stock);
       }
-      await t.tap(find.text('Save'));
+      await tapSave(t);
       await t.pump();
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -330,5 +345,16 @@ void main() {
       await t.pump();
       expect(t.takeException(), isNull);
     });
+  });
+
+  testWidgets('a save that is only queued still closes the screen', (t) async {
+    final never = Completer<String>();
+    await open(t, initial: schedule, onCreate: (_) => never.future);
+    await t.enterText(find.byType(TextField).first, 'Aspirin');
+    await tapSave(t);
+    await t.pump(const Duration(seconds: 4));
+    await t.pumpAndSettle();
+    expect(closed, isTrue);
+    expect(popped, '', reason: 'saved, but the id is not back yet');
   });
 }

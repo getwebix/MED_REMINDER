@@ -1460,6 +1460,144 @@ abstract class AppLocalizations {
   /// **'Verification email sent! Please check your inbox.'**
   String get resendSent;
 
+  /// No description provided for @pillColorWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get pillColorWhite;
+
+  /// No description provided for @pillColorYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get pillColorYellow;
+
+  /// No description provided for @pillColorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get pillColorPink;
+
+  /// No description provided for @pillColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get pillColorBlue;
+
+  /// No description provided for @pillColorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get pillColorOrange;
+
+  /// No description provided for @pillColorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get pillColorRed;
+
+  /// No description provided for @pillColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get pillColorGreen;
+
+  /// No description provided for @addMedStepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2 of 3 · Details'**
+  String get addMedStepDetails;
+
+  /// No description provided for @addMedStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3 of 3 · Review'**
+  String get addMedStepReview;
+
+  /// No description provided for @addMedDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication details'**
+  String get addMedDetailsSection;
+
+  /// No description provided for @addMedCatalogBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'In catalog'**
+  String get addMedCatalogBadge;
+
+  /// No description provided for @addMedCatalogMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches the medicine catalog'**
+  String get addMedCatalogMatch;
+
+  /// No description provided for @addMedAlsoKnownAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Also known as {names}'**
+  String addMedAlsoKnownAs(String names);
+
+  /// No description provided for @addMedNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication name'**
+  String get addMedNameLabel;
+
+  /// No description provided for @addMedUnitMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength unit'**
+  String get addMedUnitMenu;
+
+  /// No description provided for @addMedFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication form'**
+  String get addMedFormTitle;
+
+  /// No description provided for @addMedColorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color (optional)'**
+  String get addMedColorTitle;
+
+  /// No description provided for @addMedOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get addMedOptional;
+
+  /// No description provided for @addMedInstructionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Take with food after breakfast'**
+  String get addMedInstructionsHint;
+
+  /// No description provided for @addMedSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic safety check'**
+  String get addMedSafetyTitle;
+
+  /// No description provided for @addMedSafetyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you save, this medicine is checked against the other medicines and the allergies on this profile.'**
+  String get addMedSafetyBody;
+
+  /// No description provided for @addMedContinueSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Schedule'**
+  String get addMedContinueSchedule;
+
+  /// No description provided for @addMedSaveMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Save medicine'**
+  String get addMedSaveMedicine;
+
   /// No description provided for @familySomeone.
   ///
   /// In en, this message translates to:

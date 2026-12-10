@@ -787,6 +787,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendSent => 'Verification email sent! Please check your inbox.';
 
   @override
+  String get pillColorWhite => 'White';
+
+  @override
+  String get pillColorYellow => 'Yellow';
+
+  @override
+  String get pillColorPink => 'Pink';
+
+  @override
+  String get pillColorBlue => 'Blue';
+
+  @override
+  String get pillColorOrange => 'Orange';
+
+  @override
+  String get pillColorRed => 'Red';
+
+  @override
+  String get pillColorGreen => 'Green';
+
+  @override
+  String get addMedStepDetails => 'Step 2 of 3 · Details';
+
+  @override
+  String get addMedStepReview => 'Step 3 of 3 · Review';
+
+  @override
+  String get addMedDetailsSection => 'Medication details';
+
+  @override
+  String get addMedCatalogBadge => 'In catalog';
+
+  @override
+  String get addMedCatalogMatch => 'Matches the medicine catalog';
+
+  @override
+  String addMedAlsoKnownAs(String names) {
+    return 'Also known as $names';
+  }
+
+  @override
+  String get addMedNameLabel => 'Medication name';
+
+  @override
+  String get addMedUnitMenu => 'Strength unit';
+
+  @override
+  String get addMedFormTitle => 'Medication form';
+
+  @override
+  String get addMedColorTitle => 'Color (optional)';
+
+  @override
+  String get addMedOptional => 'Optional';
+
+  @override
+  String get addMedInstructionsHint => 'e.g. Take with food after breakfast';
+
+  @override
+  String get addMedSafetyTitle => 'Automatic safety check';
+
+  @override
+  String get addMedSafetyBody =>
+      'When you save, this medicine is checked against the other medicines and the allergies on this profile.';
+
+  @override
+  String get addMedContinueSchedule => 'Continue to Schedule';
+
+  @override
+  String get addMedSaveMedicine => 'Save medicine';
+
+  @override
   String get familySomeone => 'Someone';
 
   @override

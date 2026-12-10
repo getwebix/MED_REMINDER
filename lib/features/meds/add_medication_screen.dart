@@ -139,7 +139,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     );
     if (!ok || !mounted) return;
 
-    await Navigator.of(context).push(
+    await _openDetails(
       MaterialPageRoute(
         builder: (_) => AddMedicationManualScreen(
           profileId: widget.profileId,
@@ -157,7 +157,7 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
       MaterialPageRoute(builder: (_) => const ScanLabelScreen()),
     );
     if (!mounted || result == null) return;
-    await Navigator.of(context).push(
+    await _openDetails(
       MaterialPageRoute(
         builder: (_) => AddMedicationManualScreen(
           profileId: widget.profileId,
@@ -167,8 +167,15 @@ class _AddMedicationScreenState extends State<AddMedicationScreen> {
     );
   }
 
+  /// Opens the details form; once the medicine is saved this screen closes
+  /// too (with the new id), so the person lands back where they started.
+  Future<void> _openDetails(MaterialPageRoute<String> route) async {
+    final id = await Navigator.of(context).push<String>(route);
+    if (id != null && mounted) Navigator.of(context).pop(id);
+  }
+
   void _addManually() {
-    Navigator.of(context).push(
+    _openDetails(
       MaterialPageRoute(
         builder: (_) => AddMedicationManualScreen(profileId: widget.profileId),
       ),

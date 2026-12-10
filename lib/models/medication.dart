@@ -59,6 +59,9 @@ class Medication {
   /// (e.g., "Take with food, avoid grapefruit")
   final String? instructions;
 
+  /// The colour of the pill, as one of [PillColor] names (optional).
+  final String? color;
+
   /// RxNorm ID from M4 drug catalog (nullable for manual entries)
   final String? rxcui;
 
@@ -133,6 +136,7 @@ class Medication {
     this.doseAmount,
     this.doseUnit,
     this.instructions,
+    this.color,
     this.rxcui,
     this.prescriberId,
     this.pharmacyId,
@@ -164,6 +168,7 @@ class Medication {
       doseAmount: (json['doseAmount'] as num?)?.toDouble(),
       doseUnit: json['doseUnit'] as String?,
       instructions: json['instructions'] as String?,
+      color: json['color'] as String?,
       rxcui: json['rxcui'] as String?,
       prescriberId: json['prescriberId'] as String?,
       pharmacyId: json['pharmacyId'] as String?,
@@ -200,6 +205,7 @@ class Medication {
       'doseAmount': doseAmount,
       'doseUnit': doseUnit,
       'instructions': instructions,
+      'color': color,
       'rxcui': rxcui,
       'prescriberId': prescriberId,
       'pharmacyId': pharmacyId,
@@ -274,6 +280,7 @@ class Medication {
       doseAmount: doseAmount,
       doseUnit: doseUnit,
       instructions: instructions,
+      color: color,
       rxcui: rxcui,
       prescriberId: prescriberId,
       pharmacyId: pharmacyId,
@@ -301,6 +308,7 @@ class Medication {
     double? doseAmount,
     String? doseUnit,
     String? instructions,
+    String? color,
     String? rxcui,
     String? prescriberId,
     String? pharmacyId,
@@ -326,6 +334,7 @@ class Medication {
       doseAmount: doseAmount ?? this.doseAmount,
       doseUnit: doseUnit ?? this.doseUnit,
       instructions: instructions ?? this.instructions,
+      color: color ?? this.color,
       rxcui: rxcui ?? this.rxcui,
       prescriberId: prescriberId ?? this.prescriberId,
       pharmacyId: pharmacyId ?? this.pharmacyId,

@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/features/meds/add_medication_manual_screen.dart';
 import 'package:med_remind_app/features/meds/add_medication_screen.dart';
-import 'package:med_remind_app/features/meds/medicine_safety_check.dart' show ActiveMedicineNames;
+import 'package:med_remind_app/features/meds/medicine_safety_check.dart'
+    show ActiveMedicineNames;
 import 'package:med_remind_app/l10n/app_localizations.dart';
 import 'package:med_remind_app/models/drug.dart';
 
@@ -285,5 +286,46 @@ void main() {
         expect(t.takeException(), isNull);
       });
     }
+  });
+
+  testWidgets('once the medicine is saved, the add screen closes too', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(900, 2400);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    String? result;
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              result = await Navigator.of(context).push<String>(
+                MaterialPageRoute(
+                  builder: (_) => AddMedicationScreen(
+                    profileId: 'p1',
+                    searchDrugs: (q) async => [metformin],
+                    activeMedicineNames: (_) async => const [],
+                    allergenNames: (_) async => const [],
+                  ),
+                ),
+              );
+            },
+            child: const Text('start'),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('start'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Manual Entry'));
+    await t.pumpAndSettle();
+    // The details form saves and closes with the new id.
+    Navigator.of(t.element(find.byType(AddMedicationManualScreen))).pop('m9');
+    await t.pumpAndSettle();
+    expect(find.byType(AddMedicationScreen), findsNothing);
+    expect(result, 'm9');
   });
 }

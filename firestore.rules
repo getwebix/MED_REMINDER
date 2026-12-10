@@ -292,8 +292,18 @@ service cloud.firestore {
         && data.lowStockDays >= 1
         && data.lowStockDays <= 90
 
+        && validPillColor(data)
+
         // Schedule shape validation
         && validSchedule(data.schedule);
+    }
+
+    // The pill colour picked on Add Medication (optional).
+    function validPillColor(data) {
+      return !('color' in data)
+        || data.color == null
+        || data.color in ['white', 'yellow', 'pink', 'blue', 'orange',
+                          'red', 'green'];
     }
 
     // M5: Validate medication document on update.
@@ -339,6 +349,8 @@ service cloud.firestore {
 
         // Block server-maintained fields (only functions update these)
         && !diff.hasAny(['daysOfSupply', 'flags'])
+
+        && validPillColor(data)
 
         // Stock count: only through the bounded rule above
         && (!diff.hasAny(['quantityOnHand']) || validStockChange())

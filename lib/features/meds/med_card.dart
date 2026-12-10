@@ -10,6 +10,7 @@ import '../../core/medicine_type.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/medicine_photo.dart';
 import 'med_card_info.dart';
+import '../../core/pill_color.dart';
 
 // ============================================================
 // MEDICINE PRESENTATION
@@ -27,7 +28,11 @@ class MedCardData {
     required this.info,
     required this.asOf,
     required this.isArchived,
+    this.color,
   });
+
+  /// The pill colour picked on Add Medication (a small dot on the photo).
+  final PillColor? color;
 
   final String id;
   final String name;
@@ -320,7 +325,30 @@ class MedicineCardContent extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          MedicinePhoto(type: medicine.type, highlight: isLow),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              MedicinePhoto(type: medicine.type, highlight: isLow),
+              if (medicine.color != null)
+                Positioned(
+                  right: -2,
+                  bottom: -2,
+                  child: Container(
+                    key: Key('med-card-color-${medicine.id}'),
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: medicine.color!.color,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black26, blurRadius: 2),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(width: 13),
           Expanded(
             child: Column(

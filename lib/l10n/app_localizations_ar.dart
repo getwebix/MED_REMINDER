@@ -782,6 +782,78 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resendSent => 'تم إرسال بريد التحقق! تحقق من صندوق الوارد.';
 
   @override
+  String get pillColorWhite => 'أبيض';
+
+  @override
+  String get pillColorYellow => 'أصفر';
+
+  @override
+  String get pillColorPink => 'وردي';
+
+  @override
+  String get pillColorBlue => 'أزرق';
+
+  @override
+  String get pillColorOrange => 'برتقالي';
+
+  @override
+  String get pillColorRed => 'أحمر';
+
+  @override
+  String get pillColorGreen => 'أخضر';
+
+  @override
+  String get addMedStepDetails => 'الخطوة 2 من 3 · التفاصيل';
+
+  @override
+  String get addMedStepReview => 'الخطوة 3 من 3 · المراجعة';
+
+  @override
+  String get addMedDetailsSection => 'تفاصيل الدواء';
+
+  @override
+  String get addMedCatalogBadge => 'في الكتالوج';
+
+  @override
+  String get addMedCatalogMatch => 'يطابق كتالوج الأدوية';
+
+  @override
+  String addMedAlsoKnownAs(String names) {
+    return 'يُعرف أيضًا باسم $names';
+  }
+
+  @override
+  String get addMedNameLabel => 'اسم الدواء';
+
+  @override
+  String get addMedUnitMenu => 'وحدة التركيز';
+
+  @override
+  String get addMedFormTitle => 'شكل الدواء';
+
+  @override
+  String get addMedColorTitle => 'اللون (اختياري)';
+
+  @override
+  String get addMedOptional => 'اختياري';
+
+  @override
+  String get addMedInstructionsHint => 'مثال: يؤخذ مع الطعام بعد الإفطار';
+
+  @override
+  String get addMedSafetyTitle => 'فحص أمان تلقائي';
+
+  @override
+  String get addMedSafetyBody =>
+      'عند الحفظ، تتم مقارنة هذا الدواء بالأدوية الأخرى والحساسية المسجلة في هذا الملف.';
+
+  @override
+  String get addMedContinueSchedule => 'المتابعة إلى الجدول';
+
+  @override
+  String get addMedSaveMedicine => 'حفظ الدواء';
+
+  @override
   String get familySomeone => 'شخص ما';
 
   @override

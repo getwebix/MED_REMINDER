@@ -31,6 +31,7 @@ import '../../core/notification_feed.dart';
 import 'pharmacy_info_screen.dart';
 import 'side_effects_screen.dart';
 import '../../core/profile/profile_access.dart';
+import '../../core/pill_color.dart';
 
 /// ============================================================
 /// MEDS: the person's medications.
@@ -283,6 +284,7 @@ class _MedsScreenState extends State<MedsScreen> {
       name: medication.name,
       dose: medication.strength ?? '',
       type: medicineTypeFromForm(medication.form),
+      color: pillColorFrom(medication.color),
       frequency: ScheduleLabel.of(
         AppLocalizations.of(context),
         medication.schedule,

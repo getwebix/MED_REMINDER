@@ -792,6 +792,78 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resendSent => 'सत्यापन ईमेल भेज दिया गया! अपना इनबॉक्स देखें।';
 
   @override
+  String get pillColorWhite => 'सफ़ेद';
+
+  @override
+  String get pillColorYellow => 'पीला';
+
+  @override
+  String get pillColorPink => 'गुलाबी';
+
+  @override
+  String get pillColorBlue => 'नीला';
+
+  @override
+  String get pillColorOrange => 'नारंगी';
+
+  @override
+  String get pillColorRed => 'लाल';
+
+  @override
+  String get pillColorGreen => 'हरा';
+
+  @override
+  String get addMedStepDetails => 'चरण 3 में से 2 · विवरण';
+
+  @override
+  String get addMedStepReview => 'चरण 3 में से 3 · समीक्षा';
+
+  @override
+  String get addMedDetailsSection => 'दवा का विवरण';
+
+  @override
+  String get addMedCatalogBadge => 'कैटलॉग में';
+
+  @override
+  String get addMedCatalogMatch => 'दवा कैटलॉग से मेल खाती है';
+
+  @override
+  String addMedAlsoKnownAs(String names) {
+    return 'इसे $names भी कहते हैं';
+  }
+
+  @override
+  String get addMedNameLabel => 'दवा का नाम';
+
+  @override
+  String get addMedUnitMenu => 'मात्रा की इकाई';
+
+  @override
+  String get addMedFormTitle => 'दवा का रूप';
+
+  @override
+  String get addMedColorTitle => 'रंग (वैकल्पिक)';
+
+  @override
+  String get addMedOptional => 'वैकल्पिक';
+
+  @override
+  String get addMedInstructionsHint => 'जैसे नाश्ते के बाद खाने के साथ लें';
+
+  @override
+  String get addMedSafetyTitle => 'स्वचालित सुरक्षा जाँच';
+
+  @override
+  String get addMedSafetyBody =>
+      'सहेजने पर, इस दवा की जाँच इस प्रोफ़ाइल की दूसरी दवाओं और एलर्जी से की जाती है।';
+
+  @override
+  String get addMedContinueSchedule => 'शेड्यूल पर जाएँ';
+
+  @override
+  String get addMedSaveMedicine => 'दवा सहेजें';
+
+  @override
   String get familySomeone => 'कोई';
 
   @override

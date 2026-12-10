@@ -792,6 +792,79 @@ class AppLocalizationsEs extends AppLocalizations {
       '¡Correo de verificación enviado! Revisa tu bandeja de entrada.';
 
   @override
+  String get pillColorWhite => 'Blanco';
+
+  @override
+  String get pillColorYellow => 'Amarillo';
+
+  @override
+  String get pillColorPink => 'Rosa';
+
+  @override
+  String get pillColorBlue => 'Azul';
+
+  @override
+  String get pillColorOrange => 'Naranja';
+
+  @override
+  String get pillColorRed => 'Rojo';
+
+  @override
+  String get pillColorGreen => 'Verde';
+
+  @override
+  String get addMedStepDetails => 'Paso 2 de 3 · Detalles';
+
+  @override
+  String get addMedStepReview => 'Paso 3 de 3 · Revisión';
+
+  @override
+  String get addMedDetailsSection => 'Detalles del medicamento';
+
+  @override
+  String get addMedCatalogBadge => 'En el catálogo';
+
+  @override
+  String get addMedCatalogMatch => 'Coincide con el catálogo de medicamentos';
+
+  @override
+  String addMedAlsoKnownAs(String names) {
+    return 'También conocido como $names';
+  }
+
+  @override
+  String get addMedNameLabel => 'Nombre del medicamento';
+
+  @override
+  String get addMedUnitMenu => 'Unidad de concentración';
+
+  @override
+  String get addMedFormTitle => 'Forma del medicamento';
+
+  @override
+  String get addMedColorTitle => 'Color (opcional)';
+
+  @override
+  String get addMedOptional => 'Opcional';
+
+  @override
+  String get addMedInstructionsHint =>
+      'p. ej. Tomar con comida después del desayuno';
+
+  @override
+  String get addMedSafetyTitle => 'Comprobación de seguridad automática';
+
+  @override
+  String get addMedSafetyBody =>
+      'Al guardar, este medicamento se compara con los demás medicamentos y las alergias de este perfil.';
+
+  @override
+  String get addMedContinueSchedule => 'Continuar al horario';
+
+  @override
+  String get addMedSaveMedicine => 'Guardar medicamento';
+
+  @override
   String get familySomeone => 'Alguien';
 
   @override

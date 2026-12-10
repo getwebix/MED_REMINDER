@@ -796,6 +796,79 @@ class AppLocalizationsFr extends AppLocalizations {
       'E-mail de vérification envoyé ! Consultez votre boîte de réception.';
 
   @override
+  String get pillColorWhite => 'Blanc';
+
+  @override
+  String get pillColorYellow => 'Jaune';
+
+  @override
+  String get pillColorPink => 'Rose';
+
+  @override
+  String get pillColorBlue => 'Bleu';
+
+  @override
+  String get pillColorOrange => 'Orange';
+
+  @override
+  String get pillColorRed => 'Rouge';
+
+  @override
+  String get pillColorGreen => 'Vert';
+
+  @override
+  String get addMedStepDetails => 'Étape 2 sur 3 · Détails';
+
+  @override
+  String get addMedStepReview => 'Étape 3 sur 3 · Vérification';
+
+  @override
+  String get addMedDetailsSection => 'Détails du médicament';
+
+  @override
+  String get addMedCatalogBadge => 'Dans le catalogue';
+
+  @override
+  String get addMedCatalogMatch => 'Correspond au catalogue des médicaments';
+
+  @override
+  String addMedAlsoKnownAs(String names) {
+    return 'Aussi appelé $names';
+  }
+
+  @override
+  String get addMedNameLabel => 'Nom du médicament';
+
+  @override
+  String get addMedUnitMenu => 'Unité de dosage';
+
+  @override
+  String get addMedFormTitle => 'Forme du médicament';
+
+  @override
+  String get addMedColorTitle => 'Couleur (facultatif)';
+
+  @override
+  String get addMedOptional => 'Facultatif';
+
+  @override
+  String get addMedInstructionsHint =>
+      'ex. À prendre avec de la nourriture après le petit-déjeuner';
+
+  @override
+  String get addMedSafetyTitle => 'Vérification de sécurité automatique';
+
+  @override
+  String get addMedSafetyBody =>
+      'À l\'enregistrement, ce médicament est comparé aux autres médicaments et aux allergies de ce profil.';
+
+  @override
+  String get addMedContinueSchedule => 'Continuer vers l\'horaire';
+
+  @override
+  String get addMedSaveMedicine => 'Enregistrer le médicament';
+
+  @override
   String get familySomeone => 'Quelqu\'un';
 
   @override
