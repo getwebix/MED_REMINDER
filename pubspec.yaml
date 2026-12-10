@@ -30,11 +30,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Keeps the native alarm list in step from every engine (see the package).
+  alarm_bridge:
+    path: packages/alarm_bridge
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  flutter_svg: ^2.3.0
+  flutter_svg: ^2.5.1
   camera: ^0.12.1
   image_picker: ^1.2.3
   google_mlkit_text_recognition: ^0.14.0
@@ -76,6 +79,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0 
+  flutter_launcher_icons: ^0.14.4
 
 
 # For information on the generic Dart part of this file, see the
@@ -101,7 +105,14 @@ flutter:
     - assets/fonts/
     # - images/a_dot_ham.jpeg
     - assets/data/drugs.json
-
+ 
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/med_remind_logo.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/med_remind_logo.png"
+  min_sdk_android: 21
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

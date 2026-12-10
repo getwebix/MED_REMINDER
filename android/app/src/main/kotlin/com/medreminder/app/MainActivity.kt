@@ -59,33 +59,8 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         // Second exact alarm that opens the alarm screen over other apps.
-        MethodChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            "medremind/alarm_launch"
-        ).setMethodCallHandler { call, result ->
-            try {
-                when (call.method) {
-                    "replace" -> {
-                        val entries = (call.argument<List<Map<String, Any>>>("entries") ?: emptyList())
-                            .map { entryOf(it, false) }
-                        val keep = (call.argument<List<String>>("keepProfiles") ?: emptyList()).toSet()
-                        AlarmLaunch.replace(applicationContext, entries, keep)
-                        result.success(true)
-                    }
-                    "addTest" -> {
-                        AlarmLaunch.addTest(applicationContext, entryOf(call.arguments as Map<String, Any>, true))
-                        result.success(true)
-                    }
-                    "cancelDose" -> {
-                        AlarmLaunch.cancelDose(applicationContext, call.argument<String>("doseId") ?: "")
-                        result.success(true)
-                    }
-                    else -> result.notImplemented()
-                }
-            } catch (e: Exception) {
-                result.error("alarm_launch", e.javaClass.simpleName, null)
-            }
-        }
+        // "medremind/alarm_launch" is registered by the alarm_bridge plugin, in
+        // every engine (see AlarmLaunchBridge).
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "medremind/reminder_permissions"
@@ -157,13 +132,6 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
     }
-
-    private fun entryOf(map: Map<String, Any>, test: Boolean) = AlarmLaunch.Entry(
-        (map["id"] as Number).toInt(),
-        (map["at"] as Number).toLong(),
-        map["payload"] as String,
-        test
-    )
 
     private fun tryStart(intent: Intent): Boolean {
         return try {

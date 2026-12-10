@@ -12,6 +12,7 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.Ringtone
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.Handler
@@ -20,6 +21,7 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.Log
 
 // Plays the medicine alarm itself, on the phone's alarm volume, like a clock
 // app. A notification's own sound is muted by some phones (Xiaomi and others)
@@ -40,6 +42,7 @@ class AlarmSoundService : Service() {
         private const val APPEAR_MS = 15 * 1000L
 
         private const val PREFS = "FlutterSharedPreferences"
+        private const val TAG = "AlarmSound"
 
         fun start(context: Context, notificationId: Int): Boolean = try {
             val intent = Intent(context, AlarmSoundService::class.java)
@@ -53,6 +56,7 @@ class AlarmSoundService : Service() {
         } catch (e: Exception) {
             // Not allowed to start from the background right now: the
             // notification is still shown.
+            Log.w(TAG, "service not started: ${e.javaClass.simpleName}")
             false
         }
 
@@ -68,6 +72,7 @@ class AlarmSoundService : Service() {
     private val ringing = mutableMapOf<Int, Long>()
     private val seen = mutableSetOf<Int>()
     private var player: MediaPlayer? = null
+    private var ringtone: Ringtone? = null
     private var focus: AudioFocusRequest? = null
     private var vibrator: Vibrator? = null
 
@@ -164,19 +169,44 @@ class AlarmSoundService : Service() {
                 .build()
                 .also { audio.requestAudioFocus(it) }
         }
-        val tone = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        player = try {
-            MediaPlayer().apply {
-                setAudioAttributes(attributes)
-                setDataSource(this@AlarmSoundService, tone)
-                isLooping = true
-                prepare()
-                start()
+        // The chosen alarm tone, then the system defaults. A tone the app may
+        // not read (some phones keep it in a private folder) must not leave
+        // the alarm silent.
+        val tones = listOfNotNull(
+            RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM),
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        ).distinct()
+        for (tone in tones) {
+            player = try {
+                MediaPlayer().apply {
+                    setAudioAttributes(attributes)
+                    setDataSource(this@AlarmSoundService, tone)
+                    isLooping = true
+                    prepare()
+                    start()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "tone $tone not played: ${e.javaClass.simpleName} ${e.message}")
+                null
             }
-        } catch (e: Exception) {
-            null
+            if (player != null) {
+                Log.i(TAG, "playing $tone")
+                break
+            }
+        }
+        if (player == null) {
+            ringtone = try {
+                RingtoneManager.getRingtone(this, tones.firstOrNull())?.apply {
+                    audioAttributes = attributes
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isLooping = true
+                    play()
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "ringtone not played: ${e.javaClass.simpleName}")
+                null
+            }
         }
         vibrate()
     }
@@ -240,6 +270,11 @@ class AlarmSoundService : Service() {
         }
         player?.release()
         player = null
+        try {
+            ringtone?.stop()
+        } catch (e: Exception) {
+        }
+        ringtone = null
         vibrator?.cancel()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             focus?.let {

@@ -1286,3 +1286,10 @@ Community was already translated, tested at logic level and covered by server ru
 - It stops when the dose notification is gone (Taken/Skip/Snooze, alarm screen, swiped away, 2-minute timeout), on "Stop sound", or after 2 minutes. Not started when late, notification-only style, or already answered.
 - Used only when the alarm style is on and exact alarms are allowed (`alarm_own_sound` in prefs); the dose notification then goes to a new silent channel `dose_alarms_app_sound`. Otherwise the old sounding channel is kept. Texts in en/es/fr/ar/hi.
 - Emulator (silent mode): test alarm rang on STREAM_ALARM; stopped after Taken, after swiping the notification (<1 s), and with Stop sound. Full suite pass (3725 before the Stop button; reminder tests 253 after). Not checked on the Xiaomi phone or iOS (iOS unchanged).
+
+## 2026-12-10 - Alarm list kept in step from the background too (Xiaomi: alarm did not ring)
+
+- Real phone log (Xiaomi, HyperOS 2, Android 15): the 23:00 dose notification came, silent, but AlarmLaunchReceiver never fired: tonight's entries (and snoozed doses) were missing from the native alarm list. Reschedules that run in the background engine (notification buttons) could not reach the "medremind/alarm_launch" channel, which was registered only in MainActivity; the MissingPluginException was swallowed.
+- New local plugin `packages/alarm_bridge` registers that channel in every engine and calls the app's `AlarmLaunchBridge` (kept in proguard-rules). MainActivity's own handler removed.
+- AlarmSoundService: tries the chosen alarm tone, then the default alarm/ringtone/notification tones, then a Ringtone; failures are logged (tag AlarmSound).
+- Emulator: test alarm in silent mode rang through the plugin ("playing ...Cesium") and stopped on Taken. Full suite 3725 pass. Installed on the Xiaomi phone; ring there not yet confirmed.
