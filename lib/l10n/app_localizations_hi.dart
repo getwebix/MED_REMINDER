@@ -792,6 +792,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resendSent => 'सत्यापन ईमेल भेज दिया गया! अपना इनबॉक्स देखें।';
 
   @override
+  String get schedEditTime => 'समय बदलें';
+
+  @override
+  String get schedEditTimeHint => 'किसी समय को बदलने के लिए उस पर टैप करें।';
+
+  @override
   String get pillColorWhite => 'सफ़ेद';
 
   @override

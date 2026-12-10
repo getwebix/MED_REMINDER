@@ -782,6 +782,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resendSent => 'تم إرسال بريد التحقق! تحقق من صندوق الوارد.';
 
   @override
+  String get schedEditTime => 'تغيير الوقت';
+
+  @override
+  String get schedEditTimeHint => 'اضغط على وقت لتغييره.';
+
+  @override
   String get pillColorWhite => 'أبيض';
 
   @override

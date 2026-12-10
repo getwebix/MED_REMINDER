@@ -226,6 +226,8 @@
   "resendCancel": "Cancelar",
   "resendConfirm": "Reenviar",
   "resendSent": "¡Correo de verificación enviado! Revisa tu bandeja de entrada.",
+  "schedEditTime": "Cambiar hora",
+  "schedEditTimeHint": "Toca una hora para cambiarla.",
   "pillColorWhite": "Blanco",
   "pillColorYellow": "Amarillo",
   "pillColorPink": "Rosa",

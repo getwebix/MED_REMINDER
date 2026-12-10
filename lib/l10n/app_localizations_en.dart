@@ -787,6 +787,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendSent => 'Verification email sent! Please check your inbox.';
 
   @override
+  String get schedEditTime => 'Change time';
+
+  @override
+  String get schedEditTimeHint => 'Tap a time to change it.';
+
+  @override
   String get pillColorWhite => 'White';
 
   @override

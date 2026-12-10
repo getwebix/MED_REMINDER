@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:med_remind_app/features/meds/schedule_picker_screen.dart';
@@ -156,19 +157,18 @@ void main() {
       await open(t, initial: daily(times: const ['20:00']));
       await t.tap(find.text('Add Time'));
       await t.pumpAndSettle();
-      await t.tap(find.text('OK'));
+      await t.tap(find.byKey(const Key('time-wheel-done')));
       await t.pumpAndSettle();
       // The picker starts at the current time: it is added, before 8 PM or
       // after it, as one more chip.
-      expect(find.byType(Chip), findsNWidgets(2));
+      expect(find.byType(InputChip), findsNWidgets(2));
       // Adding the same time again does not make a second chip.
       await t.tap(find.text('Add Time'));
       await t.pumpAndSettle();
-      await t.tap(find.text('OK'));
+      await t.tap(find.byKey(const Key('time-wheel-done')));
       await t.pumpAndSettle();
-      expect(find.byType(Chip), findsNWidgets(2));
+      expect(find.byType(InputChip), findsNWidgets(2));
 
-      await t.tap(find.byKey(const Key('sched-time-20:00')).first);
       // The delete icon of the chip removes it.
       await t.tap(
         find.descendant(
@@ -178,6 +178,53 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.byKey(const Key('sched-time-20:00')), findsNothing);
+    });
+
+    testWidgets('tapping a time opens the wheel at that time and changes it', (
+      t,
+    ) async {
+      final host = await open(
+        t,
+        initial: daily(times: const ['08:00', '20:00']),
+      );
+      await t.tap(find.byKey(const Key('sched-time-20:00')));
+      await t.pumpAndSettle();
+      final wheel = t.widget<CupertinoDatePicker>(
+        find.byType(CupertinoDatePicker),
+      );
+      expect(wheel.initialDateTime.hour, 20);
+      expect(wheel.initialDateTime.minute, 0);
+      // Turn the wheel to 21:07 (any single minute) and confirm.
+      wheel.onDateTimeChanged(DateTime(2026, 1, 1, 21, 7));
+      await t.tap(find.byKey(const Key('time-wheel-done')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('sched-time-20:00')), findsNothing);
+      expect(find.byKey(const Key('sched-time-21:07')), findsOneWidget);
+      await save(t);
+      expect(host.result!.times, ['08:00', '21:07']);
+    });
+
+    testWidgets('Cancel on the wheel leaves the time as it was', (t) async {
+      await open(t, initial: daily(times: const ['08:00']));
+      await t.tap(find.byKey(const Key('sched-time-08:00')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('time-wheel-cancel')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('sched-time-08:00')), findsOneWidget);
+    });
+
+    testWidgets('changing a time to one already there keeps one chip', (
+      t,
+    ) async {
+      await open(t, initial: daily(times: const ['08:00', '20:00']));
+      await t.tap(find.byKey(const Key('sched-time-20:00')));
+      await t.pumpAndSettle();
+      t
+          .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+          .onDateTimeChanged(DateTime(2026, 1, 1, 8, 0));
+      await t.tap(find.byKey(const Key('time-wheel-done')));
+      await t.pumpAndSettle();
+      expect(find.byType(InputChip), findsOneWidget);
     });
 
     testWidgets('times are shown the way the phone language shows them', (

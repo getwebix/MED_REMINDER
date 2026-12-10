@@ -1460,6 +1460,18 @@ abstract class AppLocalizations {
   /// **'Verification email sent! Please check your inbox.'**
   String get resendSent;
 
+  /// No description provided for @schedEditTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get schedEditTime;
+
+  /// No description provided for @schedEditTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a time to change it.'**
+  String get schedEditTimeHint;
+
   /// No description provided for @pillColorWhite.
   ///
   /// In en, this message translates to:

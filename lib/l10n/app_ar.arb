@@ -226,6 +226,8 @@
   "resendCancel": "إلغاء",
   "resendConfirm": "إعادة الإرسال",
   "resendSent": "تم إرسال بريد التحقق! تحقق من صندوق الوارد.",
+  "schedEditTime": "تغيير الوقت",
+  "schedEditTimeHint": "اضغط على وقت لتغييره.",
   "pillColorWhite": "أبيض",
   "pillColorYellow": "أصفر",
   "pillColorPink": "وردي",

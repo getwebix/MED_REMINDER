@@ -254,6 +254,8 @@
   "resendCancel": "Cancel",
   "resendConfirm": "Resend",
   "resendSent": "Verification email sent! Please check your inbox.",
+  "schedEditTime": "Change time",
+  "schedEditTimeHint": "Tap a time to change it.",
   "pillColorWhite": "White",
   "pillColorYellow": "Yellow",
   "pillColorPink": "Pink",

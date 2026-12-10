@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/schedule.dart';
 import 'schedule_label.dart';
+import 'time_wheel_sheet.dart';
 
 /// The screen where a medicine's schedule is set. It returns a [Schedule]
 /// with `Navigator.pop` when the person taps Save (null when they leave).
@@ -70,11 +71,6 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
 
   static List<String> _sortedUnique(Iterable<String> times) {
     return times.toSet().toList()..sort();
-  }
-
-  static String _hhmm(TimeOfDay time) {
-    return '${time.hour.toString().padLeft(2, '0')}:'
-        '${time.minute.toString().padLeft(2, '0')}';
   }
 
   // ============================================================
@@ -366,9 +362,19 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
     );
   }
 
-  Widget _timeChip(String hhmm, VoidCallback onDelete, {double size = 14}) {
-    return Chip(
+  /// An added time: tap it to change it, x to remove it.
+  Widget _timeChip(
+    String hhmm,
+    VoidCallback onDelete, {
+    required VoidCallback onEdit,
+    double size = 14,
+  }) {
+    return InputChip(
       key: Key('sched-time-$hhmm'),
+      onPressed: onEdit,
+      tooltip: AppLocalizations.of(context).schedEditTime,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      avatar: const Icon(Icons.schedule, size: 16, color: AppColors.formAccent),
       label: Text(
         ScheduleWords.time(context, hhmm),
         style: TextStyle(fontSize: size),
@@ -396,20 +402,38 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
             runSpacing: 8,
             children: [
               for (final time in _times)
-                _timeChip(time, () => setState(() => _times.remove(time))),
+                _timeChip(
+                  time,
+                  () => setState(() => _times.remove(time)),
+                  onEdit: () => _editTime(time),
+                ),
             ],
           ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.schedEditTimeHint,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
       ],
     );
   }
 
-  Future<String?> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-      helpText: AppLocalizations.of(context).schedPickTimeHelp,
+  Future<String?> _pickTime({String? initial}) {
+    final l10n = AppLocalizations.of(context);
+    return showTimeWheel(
+      context,
+      title: initial == null ? l10n.schedPickTimeHelp : l10n.schedEditTime,
+      initial: initial,
     );
-    return picked == null ? null : _hhmm(picked);
+  }
+
+  /// Changes an added time (the list stays sorted, with no repeats).
+  Future<void> _editTime(String old) async {
+    final time = await _pickTime(initial: old);
+    if (time == null || time == old || !mounted) return;
+    setState(
+      () => _times = _sortedUnique([..._times.where((t) => t != old), time]),
+    );
   }
 
   Future<void> _addTime() async {
@@ -657,6 +681,7 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
                       ),
                       rebuild: true,
                     ),
+                    onEdit: () => _editStepTime(index, time),
                     size: 12,
                   ),
                 ActionChip(
@@ -698,6 +723,19 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
     } else {
       _taperSteps[index] = updated;
     }
+  }
+
+  Future<void> _editStepTime(int index, String old) async {
+    final time = await _pickTime(initial: old);
+    if (time == null || time == old || !mounted) return;
+    final step = _taperSteps[index];
+    _updateStep(
+      index,
+      step.copyWith(
+        times: _sortedUnique([...step.times.where((t) => t != old), time]),
+      ),
+      rebuild: true,
+    );
   }
 
   Future<void> _addTimeToStep(int index) async {

@@ -1261,3 +1261,9 @@ Community was already translated, tested at logic level and covered by server ru
 - After saving, the Add screen closes too (also when the save was only queued), back to where the person started.
 - Keys in en/es/fr/ar/hi; tests: add_medication_details_test, updated manual/form/add screen tests, rules test for the colour. Full suite 3719 pass.
 - Needs: deploy firestore rules (colour) to staging, then production.
+
+## 2026-12-10 - Schedule: simple time wheel, tap a time to change it
+
+- Add Time opens a bottom sheet with an hour/minute scroll wheel (every minute, 12/24 h as the phone) instead of the clock face (`time_wheel_sheet.dart`).
+- Tapping an added time opens the wheel at that time ("Change time") and replaces it (sorted, no repeats); also for tapering step times. Hint "Tap a time to change it." in en/es/fr/ar/hi.
+- Tests updated/added in schedule_picker_screen_test; emulator-checked (one-minute step, edit in place). Full suite 3723 pass.

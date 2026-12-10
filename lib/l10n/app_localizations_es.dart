@@ -792,6 +792,12 @@ class AppLocalizationsEs extends AppLocalizations {
       '¡Correo de verificación enviado! Revisa tu bandeja de entrada.';
 
   @override
+  String get schedEditTime => 'Cambiar hora';
+
+  @override
+  String get schedEditTimeHint => 'Toca una hora para cambiarla.';
+
+  @override
   String get pillColorWhite => 'Blanco';
 
   @override

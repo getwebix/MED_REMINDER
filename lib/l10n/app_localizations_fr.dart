@@ -796,6 +796,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'E-mail de vérification envoyé ! Consultez votre boîte de réception.';
 
   @override
+  String get schedEditTime => 'Modifier l\'heure';
+
+  @override
+  String get schedEditTimeHint => 'Touchez une heure pour la modifier.';
+
+  @override
   String get pillColorWhite => 'Blanc';
 
   @override
