@@ -20,6 +20,24 @@ void main() {
     expect(android.actions!.map((a) => a.id), ['taken', 'skipped', 'snooze']);
   });
 
+  test('when the app rings itself the notification is silent', () {
+    final android = ReminderScheduler.detailsFor(
+      true,
+      l10n,
+      ownSound: true,
+    ).android!;
+    expect(android.channelId, ReminderScheduler.silentChannelId);
+    expect(android.playSound, isFalse);
+    expect(android.sound, isNull);
+    expect(android.enableVibration, isFalse);
+    expect(android.additionalFlags, isNull);
+    // Still the full-screen alarm with the same buttons and the same end.
+    expect(android.fullScreenIntent, isTrue);
+    expect(android.category, AndroidNotificationCategory.alarm);
+    expect(android.timeoutAfter, 120000);
+    expect(android.actions!.map((a) => a.id), ['taken', 'skipped', 'snooze']);
+  });
+
   test('the alarm repeats its sound and stops by itself', () {
     final android = ReminderScheduler.detailsFor(true, l10n).android!;
     expect(android.additionalFlags, [4]);

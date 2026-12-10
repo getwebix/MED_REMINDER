@@ -782,6 +782,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resendSent => 'تم إرسال بريد التحقق! تحقق من صندوق الوارد.';
 
   @override
+  String get alarmSoundStop => 'إيقاف الصوت';
+
+  @override
+  String get notifChannelDoseAppSound => 'منبهات الأدوية (صوت من التطبيق)';
+
+  @override
+  String get alarmSoundRinging => 'منبه الدواء يرن';
+
+  @override
+  String get notifChannelAlarmSound => 'صوت المنبه';
+
+  @override
   String get schedEditTime => 'تغيير الوقت';
 
   @override

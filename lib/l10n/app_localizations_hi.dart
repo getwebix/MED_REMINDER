@@ -792,6 +792,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resendSent => 'सत्यापन ईमेल भेज दिया गया! अपना इनबॉक्स देखें।';
 
   @override
+  String get alarmSoundStop => 'आवाज़ बंद करें';
+
+  @override
+  String get notifChannelDoseAppSound => 'दवा अलार्म (ऐप की आवाज़)';
+
+  @override
+  String get alarmSoundRinging => 'दवा का अलार्म बज रहा है';
+
+  @override
+  String get notifChannelAlarmSound => 'अलार्म की आवाज़';
+
+  @override
   String get schedEditTime => 'समय बदलें';
 
   @override

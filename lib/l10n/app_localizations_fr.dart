@@ -796,6 +796,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'E-mail de vérification envoyé ! Consultez votre boîte de réception.';
 
   @override
+  String get alarmSoundStop => 'Arrêter le son';
+
+  @override
+  String get notifChannelDoseAppSound =>
+      'Alarmes de médicaments (son de l\'appli)';
+
+  @override
+  String get alarmSoundRinging => 'Alarme de médicament en cours';
+
+  @override
+  String get notifChannelAlarmSound => 'Son de l\'alarme';
+
+  @override
   String get schedEditTime => 'Modifier l\'heure';
 
   @override

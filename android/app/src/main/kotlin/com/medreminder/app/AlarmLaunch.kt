@@ -146,6 +146,12 @@ object AlarmLaunch {
         context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
             .getBoolean("flutter.dose_alarm_style_notification_only", false)
 
+    // Set by the Dart side when the dose notification is silent and the sound
+    // comes from AlarmSoundService (exact alarms allowed).
+    private fun ownSound(context: Context): Boolean =
+        context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            .getBoolean("flutter.alarm_own_sound", false)
+
     fun fire(context: Context, id: Int, done: () -> Unit) {
         val entry = load(context).firstOrNull { it.id == id }
         if (entry == null) {
@@ -154,9 +160,12 @@ object AlarmLaunch {
         }
         save(context, load(context).filter { it.id != id })
         val late = System.currentTimeMillis() - entry.at > MAX_LATE_MS
-        if (late || !Settings.canDrawOverlays(context) || notificationOnly(context) ||
-            answered(context, entry.doseId)
-        ) {
+        if (late || notificationOnly(context) || answered(context, entry.doseId)) {
+            done()
+            return
+        }
+        if (ownSound(context)) AlarmSoundService.start(context, entry.id)
+        if (!Settings.canDrawOverlays(context)) {
             done()
             return
         }

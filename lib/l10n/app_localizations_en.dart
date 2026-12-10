@@ -787,6 +787,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendSent => 'Verification email sent! Please check your inbox.';
 
   @override
+  String get alarmSoundStop => 'Stop sound';
+
+  @override
+  String get notifChannelDoseAppSound => 'Medicine alarms (sound by the app)';
+
+  @override
+  String get alarmSoundRinging => 'Medicine alarm ringing';
+
+  @override
+  String get notifChannelAlarmSound => 'Alarm sound';
+
+  @override
   String get schedEditTime => 'Change time';
 
   @override

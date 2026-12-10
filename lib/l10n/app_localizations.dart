@@ -1460,6 +1460,30 @@ abstract class AppLocalizations {
   /// **'Verification email sent! Please check your inbox.'**
   String get resendSent;
 
+  /// No description provided for @alarmSoundStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sound'**
+  String get alarmSoundStop;
+
+  /// No description provided for @notifChannelDoseAppSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine alarms (sound by the app)'**
+  String get notifChannelDoseAppSound;
+
+  /// No description provided for @alarmSoundRinging.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine alarm ringing'**
+  String get alarmSoundRinging;
+
+  /// No description provided for @notifChannelAlarmSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm sound'**
+  String get notifChannelAlarmSound;
+
   /// No description provided for @schedEditTime.
   ///
   /// In en, this message translates to:

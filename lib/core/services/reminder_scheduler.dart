@@ -8,6 +8,7 @@ import 'dart:ui' show DartPluginRegistrant, IsolateNameServer;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -56,6 +57,13 @@ class ReminderScheduler with WidgetsBindingObserver {
   static const String channelId = 'dose_alarms';
   static const String _oldChannelId = 'dose_reminders';
 
+  /// The alarm notification when the app plays the sound itself
+  /// (AlarmSoundService, Android): silent, so it is not heard twice.
+  static const String silentChannelId = 'dose_alarms_app_sound';
+
+  /// Read by the Android side at the dose time.
+  static const String ownSoundKey = 'alarm_own_sound';
+
   /// What stays after an alarm has stopped by itself: no sound, same buttons.
   static const String quietChannelId = 'dose_reminders_quiet';
 
@@ -96,29 +104,35 @@ class ReminderScheduler with WidgetsBindingObserver {
   // phone's own setting decides); "public" is used only when the user chose to
   // show the medicine name.
   @visibleForTesting
-  static NotificationDetails detailsFor(bool hide, AppLocalizations l10n) =>
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          channelId,
-          l10n.notifChannelDose,
-          channelDescription: l10n.notifChannelDoseDesc,
-          icon: _icon,
-          importance: Importance.max,
-          priority: Priority.high,
-          category: AndroidNotificationCategory.alarm,
-          // Asks Android to open the app over a locked or sleeping screen.
-          // MainActivity covers every app screen while it does.
-          fullScreenIntent: true,
-          sound: _alarmSound,
-          audioAttributesUsage: AudioAttributesUsage.alarm,
-          enableVibration: true,
-          additionalFlags: Int32List.fromList(const [_insistent]),
-          timeoutAfter: DoseAlarmPlanner.ringFor.inMilliseconds,
-          actions: _actions(l10n),
-          visibility: _visibility(hide),
-        ),
-        iOS: const DarwinNotificationDetails(),
-      );
+  static NotificationDetails detailsFor(
+    bool hide,
+    AppLocalizations l10n, {
+    bool ownSound = false,
+  }) => NotificationDetails(
+    android: AndroidNotificationDetails(
+      ownSound ? silentChannelId : channelId,
+      ownSound ? l10n.notifChannelDoseAppSound : l10n.notifChannelDose,
+      channelDescription: l10n.notifChannelDoseDesc,
+      icon: _icon,
+      importance: Importance.max,
+      priority: Priority.high,
+      category: AndroidNotificationCategory.alarm,
+      // Asks Android to open the app over a locked or sleeping screen.
+      // MainActivity covers every app screen while it does.
+      fullScreenIntent: true,
+      // With [ownSound] the app rings and vibrates on the alarm volume
+      // itself, which phones in silent mode do not mute.
+      playSound: !ownSound,
+      sound: ownSound ? null : _alarmSound,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      enableVibration: !ownSound,
+      additionalFlags: ownSound ? null : Int32List.fromList(const [_insistent]),
+      timeoutAfter: DoseAlarmPlanner.ringFor.inMilliseconds,
+      actions: _actions(l10n),
+      visibility: _visibility(hide),
+    ),
+    iOS: const DarwinNotificationDetails(),
+  );
 
   /// "Notification only": shown and heard once, never full screen.
   @visibleForTesting
@@ -252,6 +266,16 @@ class ReminderScheduler with WidgetsBindingObserver {
         sound: _alarmSound,
         audioAttributesUsage: AudioAttributesUsage.alarm,
         enableVibration: true,
+      ),
+    );
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        silentChannelId,
+        _l10n.notifChannelDoseAppSound,
+        description: _l10n.notifChannelDoseDesc,
+        importance: Importance.max,
+        playSound: false,
+        enableVibration: false,
       ),
     );
     await _android?.createNotificationChannel(
@@ -510,6 +534,7 @@ class ReminderScheduler with WidgetsBindingObserver {
 
     final mode = await _scheduleMode();
     final asAlarm = await AlarmStyle.isAlarm();
+    final ownSound = await _useOwnSound(mode, asAlarm);
     final launches = <LaunchEntry>[];
     for (var i = 0; i < plan.length; i++) {
       final alarm = plan[i];
@@ -522,6 +547,7 @@ class ReminderScheduler with WidgetsBindingObserver {
         next: next,
         mode: mode,
         asAlarm: asAlarm,
+        ownSound: ownSound,
         person: people[alarm.dose.profileId],
         launches: launches,
       );
@@ -602,6 +628,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     required DateTime? next,
     required AndroidScheduleMode mode,
     required bool asAlarm,
+    bool ownSound = false,
     List<LaunchEntry>? launches,
   }) async {
     final dose = alarm.dose;
@@ -625,7 +652,13 @@ class ReminderScheduler with WidgetsBindingObserver {
       mode: mode,
       person: person,
       details: asAlarm
-          ? null
+          ? (ownSound
+                ? detailsFor(
+                    NotificationPrivacy.instance.hideNames,
+                    _l10n,
+                    ownSound: true,
+                  )
+                : null)
           : plainDetailsFor(NotificationPrivacy.instance.hideNames, _l10n),
     );
     if (set == 1 && asAlarm && _android != null) {
@@ -711,6 +744,33 @@ class ReminderScheduler with WidgetsBindingObserver {
     }
   }
 
+  /// The app plays the alarm sound itself only where its own exact alarm may
+  /// start that sound from the background: Android, alarm style, exact alarms
+  /// allowed. Otherwise the notification keeps its own sound. The choice and
+  /// the words of the "ringing" line are stored for the Android side.
+  Future<bool> _useOwnSound(AndroidScheduleMode mode, bool asAlarm) async {
+    final own =
+        _android != null &&
+        asAlarm &&
+        mode == AndroidScheduleMode.exactAllowWhileIdle;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(ownSoundKey, own);
+      await prefs.setString('alarm_sound_text', _l10n.alarmSoundRinging);
+      await prefs.setString(
+        'alarm_sound_channel',
+        _l10n.notifChannelAlarmSound,
+      );
+      await prefs.setString('alarm_sound_stop', _l10n.alarmSoundStop);
+    } catch (e) {
+      debugPrint(
+        'ReminderScheduler: sound choice not saved (${e.runtimeType})',
+      );
+      return false;
+    }
+    return own;
+  }
+
   /// Exact alarms need a user grant on Android 14+; fall back to inexact.
   Future<AndroidScheduleMode> _scheduleMode() async {
     final android = _android;
@@ -789,6 +849,7 @@ class ReminderScheduler with WidgetsBindingObserver {
         for (final shown in await _plugin.getActiveNotifications())
           if (shown.id != null &&
               (shown.channelId == channelId ||
+                  shown.channelId == silentChannelId ||
                   (!ringingOnly &&
                       (shown.channelId == quietChannelId ||
                           shown.channelId == plainChannelId))))
@@ -848,7 +909,11 @@ class ReminderScheduler with WidgetsBindingObserver {
       final ids = doseIds.toSet();
       for (final shown in await _plugin.getActiveNotifications()) {
         final id = shown.id;
-        if (id == null || shown.channelId != channelId) continue;
+        if (id == null ||
+            (shown.channelId != channelId &&
+                shown.channelId != silentChannelId)) {
+          continue;
+        }
         for (final payload in await AlarmPayloadStore.read([id])) {
           if (ids.contains(AlarmRequest.parse(payload)?.doseId)) {
             await _plugin.cancel(id: id);
@@ -915,11 +980,14 @@ class ReminderScheduler with WidgetsBindingObserver {
       createdAt: now,
     );
     final launches = <LaunchEntry>[];
+    final mode = await _scheduleMode();
+    final asAlarm = await AlarmStyle.isAlarm();
     await _scheduleOne(
       PlannedAlarm(dose: fake, index: 0, at: at),
       next: null,
-      mode: await _scheduleMode(),
-      asAlarm: await AlarmStyle.isAlarm(),
+      mode: mode,
+      asAlarm: asAlarm,
+      ownSound: await _useOwnSound(mode, asAlarm),
       launches: launches,
     );
     for (final entry in launches) {

@@ -1278,3 +1278,11 @@ Community was already translated, tested at logic level and covered by server ru
 
 - The "Make reminders reliable" sheet opened by itself on each app start while any step was missing, e.g. full-screen alarm on phones (Xiaomi) where it stays off. Now it opens by itself only for a missing step it has not shown before (stored in prefs `reminder_setup_prompted_v1`); reminders that cannot ring at all (notifications off / total silence) still open it. The Home card keeps offering "Fix now".
 - Test added; full suite 3724 pass. Not checked on the Xiaomi phone.
+
+## 2026-12-10 - The medicine alarm plays its own sound (rings in silent mode)
+
+- Why: the alarm sound came from the notification; Xiaomi and some other phones mute every notification sound in silent mode, alarm-usage ones too.
+- New `AlarmSoundService` (Android foreground service, mediaPlayback): started by the app's own exact alarm (AlarmLaunch) at the dose minute; plays the phone's alarm tone looping on the alarm stream (USAGE_ALARM) and vibrates; shows a "Medicine alarm ringing" line with "Stop sound".
+- It stops when the dose notification is gone (Taken/Skip/Snooze, alarm screen, swiped away, 2-minute timeout), on "Stop sound", or after 2 minutes. Not started when late, notification-only style, or already answered.
+- Used only when the alarm style is on and exact alarms are allowed (`alarm_own_sound` in prefs); the dose notification then goes to a new silent channel `dose_alarms_app_sound`. Otherwise the old sounding channel is kept. Texts in en/es/fr/ar/hi.
+- Emulator (silent mode): test alarm rang on STREAM_ALARM; stopped after Taken, after swiping the notification (<1 s), and with Stop sound. Full suite pass (3725 before the Stop button; reminder tests 253 after). Not checked on the Xiaomi phone or iOS (iOS unchanged).
