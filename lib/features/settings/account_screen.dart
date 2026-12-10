@@ -337,7 +337,7 @@ class _AccountScreenState extends State<AccountScreen> {
         children: [
           Container(
             width: double.infinity,
-            color: AppColors.permissionsHeader,
+            color: AppColors.headerDark,
             child: SafeArea(
               bottom: false,
               child: Padding(

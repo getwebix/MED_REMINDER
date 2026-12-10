@@ -303,7 +303,7 @@ class _AddAllergyScreenState extends State<AddAllergyScreen> {
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      color: AppColors.permissionsHeader,
+      color: AppColors.headerDark,
       child: SafeArea(
         bottom: false,
         child: Padding(

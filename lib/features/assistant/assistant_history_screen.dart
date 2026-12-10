@@ -191,7 +191,7 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
   Widget _buildHeader(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
-      color: AppColors.permissionsHeader,
+      color: AppColors.headerDark,
       child: SafeArea(
         bottom: false,
         child: Padding(

@@ -364,9 +364,6 @@ class _MedicationDetailScreenState extends State<MedicationDetailScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(med.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
         actions: [
           AccessGate(
             allow: (a) => a.canEditMedications,

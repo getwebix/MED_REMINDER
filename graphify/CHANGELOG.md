@@ -1267,3 +1267,9 @@ Community was already translated, tested at logic level and covered by server ru
 - Add Time opens a bottom sheet with an hour/minute scroll wheel (every minute, 12/24 h as the phone) instead of the clock face (`time_wheel_sheet.dart`).
 - Tapping an added time opens the wheel at that time ("Change time") and replaces it (sorted, no repeats); also for tapering step times. Hint "Tap a time to change it." in en/es/fr/ar/hi.
 - Tests updated/added in schedule_picker_screen_test; emulator-checked (one-minute step, edit in place). Full suite 3723 pass.
+
+## 2026-12-10 - One header colour everywhere (Home's)
+
+- App theme: every AppBar uses the Home header colour (headerDark) with white text/icons; the white app bars (medicine detail, edit medicine, schedule) and the white interaction-warning and medicine-search headers now use it too.
+- Navy (#053F5C) headers switched to headerDark: Reports, PDF viewer, Allergies, Add allergy, Member permissions, Account, AI consent/chat/history, all Community screens, Streaks, Add Medication details.
+- Emulator-checked Home, Meds, Reports, medicine detail, Allergies. Full suite 3723 pass.

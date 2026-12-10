@@ -126,7 +126,7 @@ class _CommunityProfileScreenState extends State<CommunityProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.permissionsHeader,
+        backgroundColor: AppColors.headerDark,
         foregroundColor: AppColors.surface,
         title: Text(
           _editing ? l10n.communityEditTitle : l10n.communityCreateTitle,

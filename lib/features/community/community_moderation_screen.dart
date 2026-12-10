@@ -166,7 +166,7 @@ class _CommunityModerationScreenState extends State<CommunityModerationScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.permissionsHeader,
+        backgroundColor: AppColors.headerDark,
         foregroundColor: AppColors.surface,
         title: Text(
           l10n.communityModerationTitle,

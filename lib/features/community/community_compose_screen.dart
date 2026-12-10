@@ -127,7 +127,7 @@ class _CommunityComposeScreenState extends State<CommunityComposeScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.permissionsHeader,
+        backgroundColor: AppColors.headerDark,
         foregroundColor: AppColors.surface,
         title: Text(
           _editing ? l10n.communityEditPost : l10n.communityNewPost,

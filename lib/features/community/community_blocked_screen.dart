@@ -81,7 +81,7 @@ class _CommunityBlockedScreenState extends State<CommunityBlockedScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.permissionsHeader,
+        backgroundColor: AppColors.headerDark,
         foregroundColor: AppColors.surface,
         title: Text(
           l10n.communityBlockedTitle,

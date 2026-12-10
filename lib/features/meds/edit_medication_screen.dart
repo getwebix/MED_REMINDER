@@ -203,13 +203,7 @@ class _EditMedicationScreenState extends State<EditMedicationScreen> {
   }
 
   AppBar _appBar(AppLocalizations l10n, {List<Widget>? actions}) {
-    return AppBar(
-      title: Text(l10n.medFormEditTitle),
-      backgroundColor: AppColors.surface,
-      foregroundColor: AppColors.textPrimary,
-      elevation: 0,
-      actions: actions,
-    );
+    return AppBar(title: Text(l10n.medFormEditTitle), actions: actions);
   }
 
   @override
@@ -275,7 +269,7 @@ class _EditMedicationScreenState extends State<EditMedicationScreen> {
               child: Text(
                 l10n.medFormSave,
                 style: const TextStyle(
-                  color: AppColors.formAccent,
+                  color: AppColors.surface,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                 ),

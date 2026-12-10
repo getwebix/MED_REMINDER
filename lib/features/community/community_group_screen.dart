@@ -126,7 +126,7 @@ class _CommunityGroupScreenState extends State<CommunityGroupScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.permissionsHeader,
+        backgroundColor: AppColors.headerDark,
         foregroundColor: AppColors.surface,
         title: Text(
           widget.group.name,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../l10n/app_localizations.dart';
@@ -118,20 +119,39 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeader(),
-                Expanded(child: _buildBody()),
-              ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The Home header colour, edge to edge under the status bar.
+          AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light,
+            child: ColoredBox(
+              color: AppColors.headerDark,
+              child: SafeArea(
+                bottom: false,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: _buildHeader(),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: _buildBody(),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -158,7 +178,7 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(
                   Icons.arrow_back_rounded,
-                  color: AppColors.textPrimary,
+                  color: AppColors.surface,
                 ),
               ),
               const SizedBox(width: 8),
@@ -170,7 +190,7 @@ class _AddMedicationSearchScreenState extends State<AddMedicationSearchScreen> {
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: AppColors.surface,
                   ),
                 ),
               ),

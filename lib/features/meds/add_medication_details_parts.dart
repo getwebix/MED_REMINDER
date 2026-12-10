@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/constants/app_colors.dart';
 import '../../core/medicine_type.dart';
 import '../../core/pill_color.dart';
 import '../../l10n/app_localizations.dart';
@@ -104,7 +105,7 @@ class AddMedHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
-      color: AddMedColors.navy,
+      color: AppColors.headerDark,
       padding: EdgeInsets.fromLTRB(
         4,
         MediaQuery.paddingOf(context).top + 4,

@@ -145,9 +145,6 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.schedTitle),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
         actions: [
           TextButton(
             key: const Key('sched-save'),
@@ -155,7 +152,7 @@ class _SchedulePickerScreenState extends State<SchedulePickerScreen> {
             child: Text(
               l10n.schedSave,
               style: const TextStyle(
-                color: AppColors.formAccent,
+                color: AppColors.surface,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
               ),

@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'features/onboarding/splash_screen.dart';
 
@@ -50,6 +51,7 @@ import 'widgets/app_lock_gate.dart';
 import 'widgets/dose_alarm_host.dart';
 import 'widgets/offline_banner.dart';
 import 'repositories/auth_repository.dart';
+import 'core/constants/app_colors.dart';
 
 /// ============================================================
 /// APP ENTRY POINT
@@ -312,7 +314,17 @@ class MyApp extends StatelessWidget {
           navigatorKey: appNavigatorKey,
           scaffoldMessengerKey: appMessengerKey,
           title: 'MedRemind',
-          theme: ThemeData(useMaterial3: true),
+          theme: ThemeData(
+            useMaterial3: true,
+            // Every app bar has the Home header colour.
+            appBarTheme: const AppBarTheme(
+              backgroundColor: AppColors.headerDark,
+              foregroundColor: AppColors.surface,
+              surfaceTintColor: AppColors.transparent,
+              elevation: 0,
+              systemOverlayStyle: SystemUiOverlayStyle.light,
+            ),
+          ),
           locale: LocaleController.instance.locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

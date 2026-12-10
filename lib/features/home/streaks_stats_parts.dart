@@ -69,7 +69,7 @@ class StreaksHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: AppColors.streakHeader,
+      color: AppColors.headerDark,
       child: SafeArea(
         bottom: false,
         child: Padding(

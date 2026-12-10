@@ -330,7 +330,7 @@ class _ReportPreviewScreenState extends State<ReportPreviewScreen> {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: AppColors.permissionsHeader,
+        color: AppColors.headerDark,
         boxShadow: [
           BoxShadow(
             color: AppColors.reportHeaderShadow,

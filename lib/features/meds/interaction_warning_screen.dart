@@ -36,9 +36,9 @@ class InteractionWarningScreen extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: AppColors.surface,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarColor: AppColors.headerDark,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -69,7 +69,7 @@ class InteractionWarningScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.headerDark,
         boxShadow: [
           BoxShadow(
             color: AppColors.interactionWarningHeaderShadow,
@@ -92,7 +92,7 @@ class InteractionWarningScreen extends StatelessWidget {
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(
                     Icons.close,
-                    color: AppColors.reportPrimary,
+                    color: AppColors.surface,
                     size: 24,
                   ),
                 ),
@@ -108,7 +108,7 @@ class InteractionWarningScreen extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.reportPrimary,
+                      color: AppColors.surface,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),

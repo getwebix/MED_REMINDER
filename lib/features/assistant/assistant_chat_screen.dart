@@ -184,7 +184,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: AppColors.permissionsHeader,
+        color: AppColors.headerDark,
         boxShadow: [
           BoxShadow(
             color: AppColors.reportCardShadow,

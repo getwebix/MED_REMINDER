@@ -208,7 +208,7 @@ class _AllergiesScreenState extends State<AllergiesScreen> {
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      color: AppColors.permissionsHeader,
+      color: AppColors.headerDark,
       child: SafeArea(
         bottom: false,
         child: Padding(
