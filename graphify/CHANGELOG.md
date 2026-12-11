@@ -1313,3 +1313,9 @@ Community was already translated, tested at logic level and covered by server ru
 - Only the earliest 90 alarms use the app's own sound; later ones (beyond the native list of 100) keep the notification sound so none is silent.
 - Phone review: 16:58 and 17:02 alarms rang from the app (MediaPlayer) on the minute while locked. Full-screen permission found switched off again by the phone (cause not known). Full suite 3729 pass. Snooze on the phone not yet confirmed.
 
+## 2026-12-11 - Reminder setup reads Xiaomi's lock screen and background pop-up switches
+
+- Phone log 17:50: alarm rang but MIUI blocked the alarm screen ("Permission Denied Activity"); op 10021 "Display pop-up windows while running in the background" was off.
+- The reminder setup now reads MIUI ops 10020 and 10021 (AppOpsManager.checkOpNoThrow by reflection) and keeps the Xiaomi step open while either is off; where they cannot be read, the old once-only tip stays.
+- Tests 3730 pass. Not checked on the phone: the phone refused the USB install (prompt not accepted).
+

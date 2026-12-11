@@ -64,6 +64,22 @@ void main() {
     expect(r(maker: 'oppo', lockShown: false).needsLockScreenTip, isFalse);
   });
 
+  test('Xiaomi switches read from the phone decide the lock screen step', () {
+    ReminderReadiness x(bool? popups, {bool shown = true}) => ReminderReadiness(
+      notifications: true,
+      exactAlarms: true,
+      batteryUnrestricted: true,
+      manufacturer: 'xiaomi',
+      lockScreenShown: shown,
+      xiaomiPopups: popups,
+    );
+    expect(x(false).needsLockScreenTip, isTrue);
+    expect(x(false).allGood, isFalse);
+    expect(x(true, shown: false).needsLockScreenTip, isFalse);
+    expect(x(null, shown: false).needsLockScreenTip, isTrue);
+    expect(x(null).needsLockScreenTip, isFalse);
+  });
+
   test('a Pixel never gets the autostart tip', () {
     expect(r(maker: 'google').needsAutostartTip, isFalse);
   });

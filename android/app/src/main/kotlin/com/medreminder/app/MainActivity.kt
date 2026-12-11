@@ -121,6 +121,10 @@ class MainActivity : FlutterFragmentActivity() {
                             .putExtra("extra_pkgname", packageName)
                     )
                 )
+                // Xiaomi's "Show on Lock screen" (10020) and "Display pop-up
+                // windows while running in the background" (10021) switches,
+                // read through AppOpsManager. Null where they cannot be read.
+                "xiaomiPopupsAllowed" -> result.success(xiaomiPopupsAllowed())
                 "openAutostartSettings" -> result.success(openAutostart())
                 "openAppSettings" -> result.success(
                     tryStart(
@@ -131,6 +135,22 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun xiaomiPopupsAllowed(): Boolean? = try {
+        val ops = getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+        val check = android.app.AppOpsManager::class.java.getMethod(
+            "checkOpNoThrow",
+            Int::class.javaPrimitiveType,
+            Int::class.javaPrimitiveType,
+            String::class.java
+        )
+        val uid = applicationInfo.uid
+        listOf(10020, 10021).all {
+            check.invoke(ops, it, uid, packageName) as Int == android.app.AppOpsManager.MODE_ALLOWED
+        }
+    } catch (e: Exception) {
+        null
     }
 
     private fun tryStart(intent: Intent): Boolean {

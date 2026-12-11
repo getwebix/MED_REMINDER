@@ -50,6 +50,11 @@ class ReminderPermissionService {
     final overlay = Platform.isAndroid && await AlarmStyle.isAlarm()
         ? await _call<bool>('canDrawOverlays')
         : null;
+    final popups =
+        ReminderReadiness.xiaomiMakers.contains(maker) &&
+            await AlarmStyle.isAlarm()
+        ? await _call<bool>('xiaomiPopupsAllowed')
+        : null;
     final fullScreen = Platform.isAndroid && await AlarmStyle.isAlarm()
         ? await _call<bool>('canUseFullScreen')
         : null;
@@ -72,6 +77,7 @@ class ReminderPermissionService {
       totalSilence: silence,
       overlay: overlay,
       lockScreenShown: lockShown,
+      xiaomiPopups: popups,
     );
   }
 
