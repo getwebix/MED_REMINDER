@@ -492,7 +492,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     };
 
     final plan = DoseAlarmPlanner.plan(
-      doses: doses,
+      doses: withQueuedAnswers(doses, await _queuedAnswers()),
       now: now,
       escalationMinutes: _escalationMinutes,
       doseEnabled: _doseEnabled,
@@ -535,6 +535,9 @@ class ReminderScheduler with WidgetsBindingObserver {
     final mode = await _scheduleMode();
     final asAlarm = await AlarmStyle.isAlarm();
     final ownSound = await _useOwnSound(mode, asAlarm);
+    // The Android side keeps only the earliest alarms of its own; a later
+    // reminder keeps its notification sound, so it is never silent.
+    final lastOwn = ownSound ? ownSoundUntil(plan, maxOwnSound) : null;
     final launches = <LaunchEntry>[];
     for (var i = 0; i < plan.length; i++) {
       final alarm = plan[i];
@@ -547,7 +550,7 @@ class ReminderScheduler with WidgetsBindingObserver {
         next: next,
         mode: mode,
         asAlarm: asAlarm,
-        ownSound: ownSound,
+        ownSound: lastOwn != null && !alarm.at.isAfter(lastOwn),
         person: people[alarm.dose.profileId],
         launches: launches,
       );
@@ -769,6 +772,93 @@ class ReminderScheduler with WidgetsBindingObserver {
       return false;
     }
     return own;
+  }
+
+  /// Alarms the app rings itself, at most (AlarmLaunch.kt keeps 100; the
+  /// rest is room for a snooze and the test).
+  static const int maxOwnSound = 90;
+
+  /// The time of the [max]-th earliest alarm of [plan]: alarms up to it are
+  /// rung by the app, later ones by their notification. Null for none.
+  @visibleForTesting
+  static DateTime? ownSoundUntil(List<PlannedAlarm> plan, int max) {
+    if (plan.isEmpty || max <= 0) return null;
+    final times = [for (final a in plan) a.at]..sort();
+    return times[(max < times.length ? max : times.length) - 1];
+  }
+
+  Future<Map<String, ({String action, DateTime? snoozeUntil})>>
+  _queuedAnswers() async {
+    try {
+      return await ReminderActionQueue.instance.pending();
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Doses as they will be once the queued button presses reach the
+  /// database: answered ones are left out, snoozed ones ring at the snooze.
+  @visibleForTesting
+  static List<Dose> withQueuedAnswers(
+    Iterable<Dose> doses,
+    Map<String, ({String action, DateTime? snoozeUntil})> queued,
+  ) => [
+    for (final dose in doses)
+      if (queued[dose.id] case final q?)
+        if (q.action == 'snooze' && q.snoozeUntil != null)
+          dose.copyWith(
+            snoozedUntil: q.snoozeUntil,
+            missDeadline: dose.missDeadline.isAfter(q.snoozeUntil!)
+                ? dose.missDeadline
+                : q.snoozeUntil!.add(const Duration(minutes: 30)),
+          )
+        else
+          ...[]
+      else
+        dose,
+  ];
+
+  /// Snooze pressed on a notification, maybe with the app closed: the next
+  /// alarm is set here at once, without the database (that can take long
+  /// on a slow line, or wait until the app is opened).
+  Future<void> scheduleSnoozeNow(String? payload, int minutes) async {
+    if (_android == null || payload == null) return;
+    try {
+      final map = jsonDecode(payload) as Map<String, dynamic>;
+      if (tz.local.name == 'UTC') await _setupTimeZone();
+      // This isolate has no settings loaded: the reminder keeps its own.
+      NotificationPrivacy.instance.hideNames = map['hide'] == true;
+      final now = DateTime.now();
+      final at = now.add(Duration(minutes: minutes));
+      final dose = Dose(
+        id: map['doseId'] as String,
+        profileId: map['profileId'] as String,
+        medicationId: '',
+        medName: map['medName'] as String? ?? '',
+        doseLabel: map['doseLabel'] as String? ?? '',
+        scheduledAt: DateTime.tryParse(map['at'] as String? ?? '') ?? now,
+        missDeadline: at.add(const Duration(minutes: 30)),
+        snoozedUntil: at,
+        createdAt: now,
+      );
+      final mode = await _scheduleMode();
+      final asAlarm = await AlarmStyle.isAlarm();
+      final launches = <LaunchEntry>[];
+      await _scheduleOne(
+        PlannedAlarm(dose: dose, index: 0, at: at),
+        person: map['person'] as String?,
+        next: null,
+        mode: mode,
+        asAlarm: asAlarm,
+        ownSound: await _useOwnSound(mode, asAlarm),
+        launches: launches,
+      );
+      for (final entry in launches) {
+        await AlarmLaunch.instance.add(entry);
+      }
+    } catch (e) {
+      debugPrint('ReminderScheduler: snooze not set (${e.runtimeType})');
+    }
   }
 
   /// Exact alarms need a user grant on Android 14+; fall back to inexact.
@@ -1080,6 +1170,12 @@ void notificationTapBackground(NotificationResponse response) async {
   } catch (e) {
     // Cancelling is a nicety; the queued action is what matters.
     debugPrint('ReminderScheduler: background cancel failed: $e');
+  }
+  if (action == 'snooze') {
+    await ReminderScheduler.instance.scheduleSnoozeNow(
+      response.payload,
+      ReminderActionQueue.snoozeMinutes,
+    );
   }
   ReminderScheduler.announceAction();
 }

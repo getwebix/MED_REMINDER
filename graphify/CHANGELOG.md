@@ -1306,3 +1306,10 @@ Community was already translated, tested at logic level and covered by server ru
 - Phone log, 16:45 locked test: the notification and alarm screen came on the minute, but MIUI lined the app's own exact alarm (setExactAndAllowWhileIdle) up with its push timer, ~66 s late, so no sound at 16:45.
 - AlarmLaunch now uses setAlarmClock (as clock apps do; shows the system's next-alarm icon). When the alarm screen opens, the app also starts its sound for every alarm notification on screen (bridge "ring"); notifications silenced with "Stop sound" are not started again.
 - Checked on the phone: alarms set as alarm-clock type (flags 0x3). Full suite 3725 pass. Locked, silent ring still to confirm.
+
+## 2026-12-11 - Snooze rings with the app closed; later alarms keep a sound
+
+- Snooze pressed with the app closed now sets the next alarm at once (bridge "add"), and reschedules plan with queued Taken/Skip/Snooze not yet written.
+- Only the earliest 90 alarms use the app's own sound; later ones (beyond the native list of 100) keep the notification sound so none is silent.
+- Phone review: 16:58 and 17:02 alarms rang from the app (MediaPlayer) on the minute while locked. Full-screen permission found switched off again by the phone (cause not known). Full suite 3729 pass. Snooze on the phone not yet confirmed.
+

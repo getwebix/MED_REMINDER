@@ -18,6 +18,7 @@ object AlarmLaunchBridge {
                 AlarmLaunch.replace(app, entries, keep)
             }
             "addTest" -> AlarmLaunch.addTest(app, entryOf(args as Map<String, Any>, true))
+            "add" -> AlarmLaunch.add(app, entryOf(args as Map<String, Any>, false))
             "cancelDose" -> AlarmLaunch.cancelDose(app, args["doseId"] as? String ?: "")
             // The alarm screen is up: ring now, even if the alarm above was
             // held back by the phone. Only where the app plays the sound.

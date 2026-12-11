@@ -66,6 +66,32 @@ class ReminderActionQueue {
     await prefs.setStringList(_key, actions);
   }
 
+  /// What is queued and not yet written, as dose id -> (action, when the
+  /// snoozed alarm is due). Reminders are planned with these, so a snooze
+  /// tapped on a slow line or in a closed app still rings.
+  Future<Map<String, ({String action, DateTime? snoozeUntil})>>
+  pending() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    final result = <String, ({String action, DateTime? snoozeUntil})>{};
+    for (final raw in prefs.getStringList(_key) ?? const <String>[]) {
+      try {
+        final data = jsonDecode(raw) as Map<String, dynamic>;
+        final at = DateTime.tryParse(data['queuedAt'] as String? ?? '');
+        final minutes = data['snoozeMinutes'] as int?;
+        result[data['doseId'] as String] = (
+          action: data['action'] as String,
+          snoozeUntil: at != null && minutes != null
+              ? at.add(Duration(minutes: minutes))
+              : null,
+        );
+      } catch (_) {
+        // A corrupt entry is dropped by replay().
+      }
+    }
+    return result;
+  }
+
   /// Applies every queued action. Safe to call repeatedly and concurrently.
   Future<void> replay() async {
     if (_replaying) return;

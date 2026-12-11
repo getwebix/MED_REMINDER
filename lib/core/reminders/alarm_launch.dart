@@ -59,6 +59,9 @@ class AlarmLaunch {
     'keepProfiles': keepProfiles.toList(),
   });
 
+  /// One alarm more (a snooze), the others stay.
+  Future<void> add(LaunchEntry entry) => _call('add', entry.toMap());
+
   /// The "send a test" reminder.
   Future<void> addTest(LaunchEntry entry) => _call('addTest', entry.toMap());
 

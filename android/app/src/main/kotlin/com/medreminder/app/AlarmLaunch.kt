@@ -122,6 +122,12 @@ object AlarmLaunch {
         )
     }
 
+    fun add(context: Context, entry: Entry) {
+        val others = load(context).filter { it.id != entry.id }
+        set(context, entry)
+        save(context, others + entry)
+    }
+
     fun addTest(context: Context, entry: Entry) {
         val others = load(context).filter { !it.test }
         for (e in load(context)) if (e.test) unset(context, e.id)
