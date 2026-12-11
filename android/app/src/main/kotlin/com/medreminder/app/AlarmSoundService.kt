@@ -44,7 +44,13 @@ class AlarmSoundService : Service() {
         private const val PREFS = "FlutterSharedPreferences"
         private const val TAG = "AlarmSound"
 
-        fun start(context: Context, notificationId: Int): Boolean = try {
+        // Notifications whose sound was stopped with "Stop sound": opening
+        // the alarm screen for them does not start it again.
+        private val silenced = mutableSetOf<Int>()
+
+        fun start(context: Context, notificationId: Int): Boolean = if (notificationId in silenced) {
+            false
+        } else try {
             val intent = Intent(context, AlarmSoundService::class.java)
                 .putExtra(EXTRA_ID, notificationId)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -82,6 +88,7 @@ class AlarmSoundService : Service() {
         goForeground()
         // "Stop" on the ringing line: silence only, the dose reminder stays.
         if (intent?.action == ACTION_STOP) {
+            silenced.addAll(ringing.keys)
             ringing.clear()
             stopSelf()
             return START_NOT_STICKY

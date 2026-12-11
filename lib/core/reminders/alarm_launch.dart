@@ -62,6 +62,11 @@ class AlarmLaunch {
   /// The "send a test" reminder.
   Future<void> addTest(LaunchEntry entry) => _call('addTest', entry.toMap());
 
+  /// The alarm screen is up for these notifications: the app's own alarm
+  /// sound starts now (it may have been held back by the phone).
+  Future<void> ring(Iterable<int> notificationIds) =>
+      _call('ring', {'ids': notificationIds.toList()});
+
   /// A dose that was answered must not open the screen later.
   Future<void> cancelDose(String doseId) =>
       _call('cancelDose', {'doseId': doseId});

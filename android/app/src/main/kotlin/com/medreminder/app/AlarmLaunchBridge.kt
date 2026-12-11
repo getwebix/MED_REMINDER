@@ -19,6 +19,17 @@ object AlarmLaunchBridge {
             }
             "addTest" -> AlarmLaunch.addTest(app, entryOf(args as Map<String, Any>, true))
             "cancelDose" -> AlarmLaunch.cancelDose(app, args["doseId"] as? String ?: "")
+            // The alarm screen is up: ring now, even if the alarm above was
+            // held back by the phone. Only where the app plays the sound.
+            "ring" -> {
+                val on = app.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                    .getBoolean("flutter.alarm_own_sound", false)
+                if (on) {
+                    for (id in args["ids"] as? List<Number> ?: emptyList()) {
+                        AlarmSoundService.start(app, id.toInt())
+                    }
+                }
+            }
             else -> return false
         }
         return true

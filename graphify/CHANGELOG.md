@@ -1300,3 +1300,9 @@ Community was already translated, tested at logic level and covered by server ru
 - Now the medicine and its doses are written to the phone at once (doc() + set, dose batches not awaited, a failure only logged), a new medicine skips the "existing doses" lookup, reminders are rescheduled, and the server's answer is awaited last. Profile settings (missed-after, time zone) are read from the phone's copy first, the server for at most 5 s.
 - Logging: AlarmLaunch.replace logs how many alarms came in and were set; a missing alarm_launch channel is logged instead of ignored.
 - Xiaomi phone: medicine added for 16:27, alarm screen opened over another app and the alarm rang. Locked-phone case still to check. Full suite 3725 pass (no unit test for this path: no Firestore fake in the project).
+
+## 2026-12-11 - Alarm sound on time on Xiaomi (alarm clock alarms, ring when the screen opens)
+
+- Phone log, 16:45 locked test: the notification and alarm screen came on the minute, but MIUI lined the app's own exact alarm (setExactAndAllowWhileIdle) up with its push timer, ~66 s late, so no sound at 16:45.
+- AlarmLaunch now uses setAlarmClock (as clock apps do; shows the system's next-alarm icon). When the alarm screen opens, the app also starts its sound for every alarm notification on screen (bridge "ring"); notifications silenced with "Stop sound" are not started again.
+- Checked on the phone: alarms set as alarm-clock type (flags 0x3). Full suite 3725 pass. Locked, silent ring still to confirm.

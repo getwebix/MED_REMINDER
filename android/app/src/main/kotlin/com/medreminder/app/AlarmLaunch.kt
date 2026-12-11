@@ -82,7 +82,17 @@ object AlarmLaunch {
         val pending = pendingIntent(context, entry.id)
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
         if (exact) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, entry.at, pending)
+            // An alarm clock alarm, like a clock app's: phones that line
+            // ordinary alarms up with their own (Xiaomi: about a minute late)
+            // leave these on the minute.
+            val show = PendingIntent.getActivity(
+                context,
+                entry.id,
+                Intent(context, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            manager.setAlarmClock(AlarmManager.AlarmClockInfo(entry.at, show), pending)
         } else {
             manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, entry.at, pending)
         }

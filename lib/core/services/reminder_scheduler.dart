@@ -839,6 +839,7 @@ class ReminderScheduler with WidgetsBindingObserver {
     final first = AlarmRequest.parse(payload);
     if (first == null) return;
     DoseAlarmController.instance.show([first, ...await _onScreen()]);
+    await _ringOwnSound();
   }
 
   /// The doses whose reminder is on screen now; [ringingOnly] leaves out the
@@ -862,6 +863,21 @@ class ReminderScheduler with WidgetsBindingObserver {
     } catch (e) {
       debugPrint('ReminderScheduler: active list failed (${e.runtimeType})');
       return const [];
+    }
+  }
+
+  /// Starts the app's own sound for every alarm notification on screen
+  /// (silent channel); the Android side does nothing when the app does not
+  /// play the sound itself, or after "Stop sound".
+  Future<void> _ringOwnSound() async {
+    try {
+      final ids = [
+        for (final shown in await _plugin.getActiveNotifications())
+          if (shown.channelId == silentChannelId) ?shown.id,
+      ];
+      if (ids.isNotEmpty) await AlarmLaunch.instance.ring(ids);
+    } catch (e) {
+      debugPrint('ReminderScheduler: ring failed (${e.runtimeType})');
     }
   }
 
