@@ -42,7 +42,8 @@ class AlarmLaunch {
     try {
       await (invoke ?? _channel.invokeMethod)(method, arguments);
     } on MissingPluginException {
-      // Background isolate or not Android: the native side is not there.
+      // Not Android, or a build without the alarm_bridge plugin.
+      debugPrint('AlarmLaunch: $method not connected');
     } on PlatformException catch (e) {
       debugPrint('AlarmLaunch: $method failed (${e.code})');
     }

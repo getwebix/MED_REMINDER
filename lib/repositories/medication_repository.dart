@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../core/app_exception.dart';
 import '../core/services/reminder_scheduler.dart';
+import '../models/dose.dart';
 import '../models/medication.dart';
 import '../core/dose_engine.dart';
 import '../core/dose_zone.dart';
@@ -70,15 +71,24 @@ class MedicationRepository {
     required Medication medication,
   }) async {
     try {
-      // 1. Create the medication document
-      final docRef = await _medicationsRef(profileId)
-          .add(medication.toJsonForCreate());
+      // 1. The medicine, written to the phone at once. The server's answer
+      // is awaited last: on a slow line it can take minutes, and the
+      // reminders must not wait for it.
+      final docRef = _medicationsRef(profileId).doc();
+      final saved = docRef.set(medication.toJsonForCreate());
 
-      // 2. Generate 14-day doses (M6 client-side dose generation)
+      // 2. Its 14-day doses (M6 client-side dose generation), same way.
       final medicationWithId = medication.copyWith(id: docRef.id);
-      await _generateAndWriteDoses(profileId, medicationWithId);
+      await _generateAndWriteDoses(
+        profileId,
+        medicationWithId,
+        isNew: true,
+        waitForServer: false,
+      );
 
+      // 3. Reminders from what is on the phone now.
       unawaited(ReminderScheduler.instance.rescheduleAll());
+      await saved;
       return docRef.id;
     } on FirebaseException catch (e) {
       throw AppException.fromFirebaseException(e);
@@ -351,10 +361,26 @@ class MedicationRepository {
   // M6: CLIENT-SIDE DOSE GENERATION HELPERS
   // ──────────────────────────────────────────────────────────────
 
+  /// The profile as this phone has it; the server only when it is not here,
+  /// and not for longer than a few seconds (a slow line must not hold up
+  /// a new medicine's reminders).
+  Future<DocumentSnapshot<Map<String, dynamic>>> _profileDoc(
+    String profileId,
+  ) async {
+    final ref = _db.collection('profiles').doc(profileId);
+    try {
+      final cached = await ref.get(const GetOptions(source: Source.cache));
+      if (cached.exists) return cached;
+    } catch (_) {
+      // Not on this phone yet.
+    }
+    return ref.get().timeout(const Duration(seconds: 5));
+  }
+
   /// Fetches the profile's missedAfterMin (default 30 if not set).
   Future<int> _getProfileMissedAfterMin(String profileId) async {
     try {
-      final doc = await _db.collection('profiles').doc(profileId).get();
+      final doc = await _profileDoc(profileId);
       if (!doc.exists) return 30;
       final data = doc.data()!;
       return (data['missedAfterMin'] as num?)?.toInt() ?? 30;
@@ -368,7 +394,7 @@ class MedicationRepository {
   Future<tz.Location> _getProfileZone(String profileId) async {
     String? name;
     try {
-      final doc = await _db.collection('profiles').doc(profileId).get();
+      final doc = await _profileDoc(profileId);
       name = doc.data()?['timezone'] as String?;
     } catch (_) {
       name = null;
@@ -387,6 +413,8 @@ class MedicationRepository {
     DateTime? notBefore,
     int? missedAfterMin,
     tz.Location? zone,
+    bool isNew = false,
+    bool waitForServer = true,
   }) async {
     missedAfterMin ??= await _getProfileMissedAfterMin(profileId);
     // PDF M6: doses are generated in the PROFILE's time zone.
@@ -404,6 +432,11 @@ class MedicationRepository {
         .collection('profiles')
         .doc(profileId)
         .collection('doses');
+
+    // A new medicine has no doses yet: nothing to look up.
+    if (isNew) {
+      return _writeDoses(dosesRef, generated, waitForServer: waitForServer);
+    }
 
     // Which of these ids exist already (one query per medicine).
     final first = generated
@@ -424,16 +457,35 @@ class MedicationRepository {
       notBefore: notBefore,
     );
     if (toWrite.isEmpty) return 0;
+    return _writeDoses(dosesRef, toWrite, waitForServer: waitForServer);
+  }
 
-    // Batches stay far below the 500-write limit.
-    for (var i = 0; i < toWrite.length; i += 400) {
+  /// Batches stay far below the 500-write limit. Without [waitForServer] the
+  /// doses are on the phone (and readable) at once and reach the server
+  /// when it answers; a failure is only logged.
+  Future<int> _writeDoses(
+    CollectionReference<Map<String, dynamic>> dosesRef,
+    List<Dose> doses, {
+    required bool waitForServer,
+  }) async {
+    for (var i = 0; i < doses.length; i += 400) {
       final batch = _db.batch();
-      for (final dose in toWrite.skip(i).take(400)) {
+      for (final dose in doses.skip(i).take(400)) {
         batch.set(dosesRef.doc(dose.id), dose.toJson());
       }
-      await batch.commit();
+      final commit = batch.commit();
+      if (waitForServer) {
+        await commit;
+      } else {
+        unawaited(
+          commit.catchError(
+            (Object e) =>
+                debugPrint('MedicationRepository: doses not sent: $e'),
+          ),
+        );
+      }
     }
-    return toWrite.length;
+    return doses.length;
   }
 
   /// Keeps every active medicine topped up to today + 14 days (the old code

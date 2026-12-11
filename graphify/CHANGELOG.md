@@ -1293,3 +1293,10 @@ Community was already translated, tested at logic level and covered by server ru
 - New local plugin `packages/alarm_bridge` registers that channel in every engine and calls the app's `AlarmLaunchBridge` (kept in proguard-rules). MainActivity's own handler removed.
 - AlarmSoundService: tries the chosen alarm tone, then the default alarm/ringtone/notification tones, then a Ringtone; failures are logged (tag AlarmSound).
 - Emulator: test alarm in silent mode rang through the plugin ("playing ...Cesium") and stopped on Taken. Full suite 3725 pass. Installed on the Xiaomi phone; ring there not yet confirmed.
+
+## 2026-12-11 - A new medicine's reminders no longer wait for the server
+
+- Phone log (slow line): after adding a medicine nothing was set for its first time. createMedication awaited the server for the medicine and every dose batch before it rescheduled reminders.
+- Now the medicine and its doses are written to the phone at once (doc() + set, dose batches not awaited, a failure only logged), a new medicine skips the "existing doses" lookup, reminders are rescheduled, and the server's answer is awaited last. Profile settings (missed-after, time zone) are read from the phone's copy first, the server for at most 5 s.
+- Logging: AlarmLaunch.replace logs how many alarms came in and were set; a missing alarm_launch channel is logged instead of ignored.
+- Xiaomi phone: medicine added for 16:27, alarm screen opened over another app and the alarm rang. Locked-phone case still to check. Full suite 3725 pass (no unit test for this path: no Firestore fake in the project).

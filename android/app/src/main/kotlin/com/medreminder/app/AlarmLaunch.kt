@@ -106,6 +106,10 @@ object AlarmLaunch {
         for (e in old) if (next.none { it.id == e.id }) unset(context, e.id)
         for (e in next) set(context, e)
         save(context, next)
+        android.util.Log.i(
+            "AlarmLaunch",
+            "replace: ${incoming.size} in, ${next.size} set, first in ${incoming.minOfOrNull { it.at }}, first set ${next.firstOrNull()?.at}"
+        )
     }
 
     fun addTest(context: Context, entry: Entry) {
