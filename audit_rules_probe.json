@@ -1,0 +1,2064 @@
+{
+  "current": [
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/medications",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/medications",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/medications",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/medications",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/medications",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/medications",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/doses",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/doses",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/doses",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/doses",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/doses",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/doses",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "get  profiles/p1",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "get  profiles/p1",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "get  profiles/p1",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no health)",
+      "what": "get  profiles/p1",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "get  profiles/p1",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "get  profiles/p1",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "LIST profiles (no filter)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles (no filter)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "LIST profiles (no filter)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles (no filter)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles where memberUids array-contains me",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "LIST profiles where memberUids array-contains me",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "LIST profiles where memberUids array-contains owner",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "profile: add self to roles/memberUids",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "profile: add self to roles/memberUids",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "profile: change ownerUid",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "profile: edit name",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "profile: grant a caregiver more permissions",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "medication: write quantityOnHand",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "medication: write flags",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "medication: change status",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no permission)",
+      "what": "medication: edit",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "medication: edit",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "dose: create with ANY fields and status 'taken'",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no logDoses)",
+      "what": "dose: create",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "viewer",
+      "what": "dose: create",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "dose: pending -> missed (PDF: only the server)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "dose: pending -> taken",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "dose: change medicationId",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "owner",
+      "what": "dose: scheduledAt in the past/future",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "allergy: create a 5 KB junk document",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver(no permission)",
+      "what": "allergy: create a valid one",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "pharmacy: create a 5 KB junk document",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "caregiver",
+      "what": "inventoryEvent: create a junk event",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "users/other: read someone else",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "users/self: write plan/role",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "users/self: write settings 50 KB",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "users/self/devices: write 50 KB doc",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "customers/self: write entitlement",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "stranger",
+      "what": "config/x: write",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "signed-out",
+      "what": "supportTickets: create",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    }
+  ],
+  "candidate": [
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/medications",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/medications",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/medications",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/medications",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/medications",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/medications/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/medications",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/doses",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/doses",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/doses",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/doses",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/doses",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/doses/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/doses",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/pharmacies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/pharmacies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/dailySummaries/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/dailySummaries",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/allergies/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/allergies",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/vitals/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/vitals",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/symptoms/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/symptoms",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/prescribers/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/prescribers",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/appointments/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/appointments",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1/doctorNotes/x",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles/p1/doctorNotes",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "get  profiles/p1",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "get  profiles/p1",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "get  profiles/p1",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver(no health)",
+      "what": "get  profiles/p1",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] caregiver",
+      "what": "get  profiles/p1",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "get  profiles/p1",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] signed-out",
+      "what": "LIST profiles (no filter)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles (no filter)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] viewer",
+      "what": "LIST profiles (no filter)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles (no filter)",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles where memberUids array-contains me",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] owner",
+      "what": "LIST profiles where memberUids array-contains me",
+      "rules": "ALLOWED",
+      "expected": "allowed",
+      "verdict": "ok"
+    },
+    {
+      "who": "[candidate] stranger",
+      "what": "LIST profiles where memberUids array-contains owner",
+      "rules": "denied",
+      "expected": "denied",
+      "verdict": "ok"
+    }
+  ]
+}
